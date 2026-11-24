@@ -37,7 +37,7 @@
   - D8 Sin `owner_id` se busca en todos los usuarios del tenant. Es el contrato actual: se fija con un test y se lleva a decisión.
 - Phase status: la fase 1 figura cerrada desde el 2026-11-21 y las reglas no cambian en este ciclo. La fase 2 queda sin programar hasta el informe de C07. Reabrir formalmente la fase 1 es U01.
 - Open risks inherited:
-  - Rotar `POSTGRES_PASSWORD` y `API_KEY_HMAC_SECRET` de Skynet (vistos en logs, F05d) y la clave de OpenCode Go (pasó por el chat). Sin confirmar.
+  - Secretos de Skynet y clave de OpenCode vistos en logs y chat: el usuario los da por aceptados porque el despliegue es local y privado (2026-11-24). No se planifica rotación.
   - Revisión humana del piloto G04, pendiente.
   - La reserva NLI de 70 pares está quemada y filtra la etiqueta por la forma. El golden set da recall 1,0 y no discrimina.
 - Pendientes menores heredados, fuera de este ciclo:
@@ -155,7 +155,13 @@ scripts/phase1-agent.sh full
 | Phase | Title | Status |
 |-------|-------|--------|
 | C07 | Ejecución completa e informe base | Done (salida 3, espera U01 para calidad) |
-| U01-U03 | Decisiones, arreglos y examen final | Not scheduled (usuario) |
+| N01 | Elegir candidatos de modelo NLI | Pending |
+| N02 | Instrumento: modelo NLI por variable de entorno | Pending (tras N01) |
+| N03 | Medición comparada de modelos NLI en práctica | Pending (tras N02) |
+| N04 | Adoptar el modelo ganador | Pending (condicional, decisión del usuario tras N03) |
+| S01 | Búsqueda sobre documentos reales | Pending (bloqueada: faltan preguntas del usuario) |
+| Z01 | Confirmación final y cierre del ciclo | Pending (tras N03/N04 y S01) |
+| U03 | Examen final con los sellados | Not scheduled (solo con orden expresa del usuario) |
 | G05 | Escalado del lector de fase 2 | Not scheduled (usuario) |
 | F10 | Cambios de contrato de errores | Not scheduled (usuario) |
 
@@ -269,10 +275,98 @@ scripts/phase1-agent.sh full
 - Decisión: `candidates` se queda en 30 (DECISIONS §3.40). El cliente puede pedir hasta 100 por petición.
 - Status: Done.
 
-### U02 resto, U03, G05, F10: requieren plan tras D1
-- U03 Examen final único con los sellados, con código, umbrales y criterio congelados. Excluye los artículos de XQuAD que ya están en el golden set. Nunca dentro de `run all`.
+### Plan del 2026-11-24: refinar la fase 1 (N01 a Z01)
+
+- Punto de partida: `full` `20261124T065825-26e084ad` en verde (D1-D8 cerrados). El único número apretado es el verificador: respaldo falso 4,7 % con recall de apoyo 50,5 % (suelo 50 %). Con este modelo no hay más margen de umbral (U02-VER, DECISIONS §3.35).
+- Hecho verificado que abre el plan: el modelo `MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7` se eligió como «candidato inicial» y su elección no se comparó con ningún otro en el corpus de Ragmur (DECISIONS §3.34).
+- Datos permitidos: solo práctica (`eval/.datasets/phase1/prepared/nli.json`, 4.602 pares, 3.124 principales). Sellados, reservas y XQuAD reserve, prohibidos. Sin LLM en ninguna etapa (regla 2).
+- Dependencias entre fases: N01 → N02 → N03 → decisión del usuario → N04 → Z01. S01 es independiente. U03 va siempre al final y solo con orden expresa.
+- Puerta compartida (antes de cada commit): `uv run ruff check . && uv run ruff format --check . && uv run mypy` y los tests locales que no usan Docker. La suite completa solo corre en Skynet (134 s medidos el 2026-11-24).
+- Regla de decisión para adoptar un modelo (se fija antes de medir, para no ajustarla a los resultados): en práctica, con recall de apoyo ≥ 0,50, el respaldo falso baja al menos 1,0 punto (≤ 3,7 %), o con respaldo falso ≤ 4,7 % el recall sube al menos 5 puntos. El umbral del modelo nuevo se elige con una mitad de los pares (por hash del id) y se confirma en la otra mitad. Además debe caber en la VRAM junto a los otros dos modelos y no triplicar la latencia de `/v1/verify`.
+
+#### N01: elegir candidatos de modelo NLI
+
+- Objetivo: lista corta de 2 o 3 modelos con motivo, antes de descargar nada.
+- Tareas:
+  - [ ] Buscar modelos NLI multilingües con español, licencia que permita el uso y tamaño que quepa en la GPU (Skynet tiene unos 13 GiB libres; el runner exige 8 GiB).
+  - [ ] Comprobar que el modelo es un clasificador de secuencias con las tres etiquetas (entailment, neutral, contradiction) y cómo las nombra, porque `nli.py` depende de ese orden.
+  - [ ] Anotar longitud máxima de contexto y tamaño en disco.
+- Dependencias: ninguna.
+- Criterios: tabla en `TASKS.md` con modelo, revisión fija, licencia, tamaño, etiquetas y motivo. Ningún modelo descargado en esta fase.
+- Pruebas: ninguna. Es investigación de fuentes primarias (fichas de Hugging Face).
+- Riesgo: una ficha no demuestra calidad en español de Ragmur; solo la medición de N03 lo hace.
+- Status: Pending
+
+#### N02: modelo NLI configurable en la etapa de medida
+
+- Objetivo: medir otro modelo sin cambiar el valor por defecto del servicio.
+- Tareas:
+  - [ ] Hacer que la etapa `nli` pase `NLI_MODEL` y `NLI_REVISION` al contenedor cuando la variable `RAGMUR_NLI_MODEL` esté definida (los ajustes de `config.py` ya leen esas variables).
+  - [ ] Registrar el modelo y la revisión usados en `nli.json` y en el resumen.
+  - [ ] Comprobar que el mapa de etiquetas del modelo no está fijado en el código; si lo está, hacerlo configurable con una prueba.
+  - [ ] Dividir los pares en dos mitades por hash del id (selección y confirmación) y publicar las cifras de las dos.
+- Dependencias: N01.
+- Criterios: sin la variable, la medida sale igual que hoy (respaldo falso 0,0472, recall 0,5048). Con ella, el resumen nombra el modelo.
+- Pruebas: tests unitarios con el modelo simulado (regla de ML en tests unitarios); `--only static nli` en Skynet sin variable debe reproducir las cifras actuales.
+- Riesgo: que la etapa copie el árbol de trabajo (no editar ficheros rastreados con una ejecución en curso).
+- Status: Pending
+
+#### N03: medición comparada
+
+- Objetivo: cifras de cada candidato frente al modelo actual, sobre los mismos 3.124 pares.
+- Tareas:
+  - [ ] Descargar en Skynet solo los modelos de la lista corta (con aprobación del usuario antes de bajarlos).
+  - [ ] Ejecutar `--only static nli` por candidato con `RAGMUR_NLI_MODEL`.
+  - [ ] Elegir el umbral de cada modelo en la mitad de selección con la regla vigente (suelo de recall 0,50) y confirmarlo en la otra mitad.
+  - [ ] Medir latencia de `/v1/verify` y VRAM por modelo.
+  - [ ] Tabla comparada en `TASKS.md`, con el hardware.
+- Dependencias: N02 y aprobación del usuario para descargar.
+- Criterios: la tabla aplica la regla de decisión de arriba sin cambiarla. Si ningún modelo la cumple, el resultado es «se mantiene el modelo actual» y queda en DECISIONS.
+- Pruebas: Skynet `static+nli` por candidato; 0 recursos `ragmur-p1-*` al final.
+- Riesgo: sobreajuste a práctica; por eso hay mitad de confirmación y el modelo ganador solo se confirma de verdad en U03.
+- Status: Pending
+
+#### N04: adoptar el modelo ganador (condicional)
+
+- Objetivo: cambiar el modelo por defecto solo si N03 cumple la regla y el usuario lo aprueba.
+- Tareas:
+  - [ ] Cambiar `nli_model`, `nli_revision` y los umbrales por defecto; recalibrar las celdas de `nli_data.py`; actualizar DECISIONS y ARCHITECTURE.
+  - [ ] Revisar la ventana de contexto y el tamaño de lote en `nli.py`.
+  - [ ] Descargar el modelo al directorio de modelos del despliegue sin recrearlo (regla: nunca recrear `ragmur_deploy*`).
+- Dependencias: N03 con decisión positiva y orden del usuario.
+- Criterios: suite verde en Skynet, NLI dentro de la regla de decisión, `/v1/verify` dentro del presupuesto de latencia.
+- Pruebas: puerta compartida + Skynet `static suite nli service`.
+- Riesgo: cambia el comportamiento de `/v1/verify` y obliga a reiniciar la API de despliegue.
+- Status: Pending (condicional)
+
+#### S01: búsqueda sobre documentos reales
+
+- Objetivo: saber si las cifras de XQuAD y SQAC (noticias, con preguntas que no se entienden solas) valen para los documentos reales del usuario.
+- Hecho: el golden set actual usa XQuAD y SQuAD (DECISIONS §3.29); no existe un conjunto de preguntas para los 88 PDF del despliegue.
+- Decisión que falta del usuario: de dónde salen las preguntas. Opción A (recomendada): el usuario escribe 30 a 50 preguntas con el PDF y la página donde está la respuesta. Opción B: consultas por construcción, por ejemplo títulos y encabezados que deben devolver su documento, sin LLM.
+- Tareas (cuando haya entrada):
+  - [ ] Copiar los PDF a un directorio local fuera de Git y del despliegue (no tocar `ragmur_deploy*`).
+  - [ ] Montar un índice desechable en Skynet y medir recall@5 y recall@10 con y sin reranker.
+- Criterios: cifras con etapa, hardware y tamaño del conjunto. Sin cambios de `top_k`, troceado o candidatos sin esos datos.
+- Status: Pending (bloqueada por el usuario)
+
+#### Z01: confirmación final
+
+- Objetivo: una ejecución `full` en verde sobre el último commit y un resumen versionado.
+- Dependencias: N03 (y N04 si procede) y S01 si el usuario la desbloquea.
+- Criterios: `full` con salida 0, `eval/results/phase1-AAAA-MM-DD-full.md` actualizado, 0 restos en Skynet, `ragmur_deploy-api-1` parada tras la tarea de GPU.
+- Duración medida: 84 min (búsqueda 76).
+- Status: Pending
+
+#### U03: examen final con los sellados
+
+- Código, umbrales y criterio congelados antes de abrir los sellados. Excluye los artículos de XQuAD que ya están en el golden set. Nunca dentro de `run all`. Solo con orden expresa del usuario.
+
+#### Fuera del plan
+
 - G05 Escalado del lector: tras la revisión humana de G04. Datos para reanudar en `git show f35ee93:TASKS.md`, §9.
 - F10 A5 (toda excepción da 503) y A8 (duplicado en proceso da 200): solo con decisión expresa.
+- Rotación de secretos: descartada por el usuario el 2026-11-24.
 
 ## 8. Completed phases
 
@@ -298,12 +392,11 @@ scripts/phase1-agent.sh full
 
 ## 9. Recommended next action
 
-- Sesión nocturna del 2026-11-24: D2, D3, D4, D5 y D6 cerrados y U02-SEARCH medido (candidates se queda en 30). Ya no queda ningún defecto D1-D8 abierto. Ejecución `full` `20261124T065825-26e084ad` sobre `7bb7fdd`: salida 0, primera ejecución completa en verde. Resumen en `eval/results/phase1-2026-11-24-full.md`. Todo commiteado en local, sin push.
-- Siguiente paso: U03 (examen final con los sellados) solo con decisión del usuario. Alternativas: modelo mejor o segunda señal para el 4,7 % de respaldo falso (pide sellados o reserva nueva) y F10.
+- Estado: sesión nocturna del 2026-11-24 cerrada. D1-D8 resueltos y `full` `20261124T065825-26e084ad` sobre `7bb7fdd` con salida 0. Resumen en `eval/results/phase1-2026-11-24-full.md`. Todo commiteado en local, sin push.
+- Siguiente fase: N01 (elegir candidatos de modelo NLI), sin descargas. Plan en §7 («Plan del 2026-11-24»).
+- Necesita al usuario: aprobar la descarga de modelos antes de N03; decidir el origen de las preguntas de S01; decidir N04 tras ver N03; ordenar U03.
+- Estado del despliegue: `ragmur_deploy-api-1` PARADA a propósito (regla de stop de VRAM; Postgres y Qdrant siguen encendidos). Las etapas del runner usan contenedores desechables y no la necesitan.
 - Reanudar una ejecución: mismo commit y mismo `--only`. Las etapas copian el árbol de trabajo, no el commit: no editar ficheros rastreados mientras queden etapas.
-- Estado del despliegue: `ragmur_deploy-api-1` PARADA a propósito (regla de stop de VRAM; Postgres y Qdrant siguen encendidos). Antes de cualquier tarea con GPU: `docker start ragmur_deploy-api-1` y esperar `/ready` en verde.
-- Opciones para mañana: 1) `full` de confirmación (~100 min, necesita 5080 libre); 2) U03 examen con sellados (código y umbrales congelados); 3) D5/D6/SIGLAS-CAF con medida antes/después; 4) modelo mejor o segunda señal para el 4,7% restante (pide sellados o reserva nueva).
-- Next phase: U01, decisión del usuario. C07 queda hecha con salida 3 (repetición `20261123T170737-f7bb9404` sobre `6ef524f`). Lista de decisiones en `eval/results/phase1-2026-11-23-full-2.md`.
 - Para repetir `full`, exportar `RAGMUR_TEST_SSH_HOST=skynet-ts`. Sin ella usa el Docker local y sale con 2.
 - C01 cerrada el 2026-11-22: `skynet-ts` es host Windows con Docker en modo Linux (motor `linux/amd64`, runtime `nvidia`, VRAM libre ~9,9 GiB); el shell remoto es `cmd` (sin `head/grep`, sin `;`): usar llamadas SSH separadas o `powershell`. Red `ragmur-p1-*` y ciclo run/exec/stop/rm verificados con 0 restos. Hallazgos menores de revisión (sufijo de skips, contraseña en argv de ssh, sin espera tras SIGKILL) quedan como deuda no bloqueante fuera de este ciclo.
 - Ensayo en solo lectura del 2026-11-22 con `opencode run --agent jefe`: entendió fases, exclusiones, puerta y bloqueo de C07 sin ayuda.
