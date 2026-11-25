@@ -155,7 +155,7 @@ scripts/phase1-agent.sh full
 | Phase | Title | Status |
 |-------|-------|--------|
 | C07 | Ejecución completa e informe base | Done (salida 3, espera U01 para calidad) |
-| N01 | Elegir candidatos de modelo NLI | Pending |
+| N01 | Elegir candidatos de modelo NLI | Done |
 | N02 | Instrumento: modelo NLI por variable de entorno | Pending (tras N01) |
 | N03 | Medición comparada de modelos NLI en práctica | Pending (tras N02) |
 | N04 | Adoptar el modelo ganador | Pending (condicional, decisión del usuario tras N03) |
@@ -288,14 +288,16 @@ scripts/phase1-agent.sh full
 
 - Objetivo: lista corta de 2 o 3 modelos con motivo, antes de descargar nada.
 - Tareas:
-  - [ ] Buscar modelos NLI multilingües con español, licencia que permita el uso y tamaño que quepa en la GPU (Skynet tiene unos 13 GiB libres; el runner exige 8 GiB).
-  - [ ] Comprobar que el modelo es un clasificador de secuencias con las tres etiquetas (entailment, neutral, contradiction) y cómo las nombra, porque `nli.py` depende de ese orden.
-  - [ ] Anotar longitud máxima de contexto y tamaño en disco.
+  - [x] Buscar modelos NLI multilingües con español, licencia que permita el uso y tamaño que quepa en la GPU (Skynet tiene unos 13 GiB libres; el runner exige 8 GiB).
+  - [x] Comprobar que el modelo es un clasificador de secuencias con las tres etiquetas (entailment, neutral, contradiction) y cómo las nombra, porque `nli.py` depende de ese orden.
+  - [x] Anotar longitud máxima de contexto y tamaño en disco.
 - Dependencias: ninguna.
 - Criterios: tabla en `TASKS.md` con modelo, revisión fija, licencia, tamaño, etiquetas y motivo. Ningún modelo descargado en esta fase.
 - Pruebas: ninguna. Es investigación de fuentes primarias (fichas de Hugging Face).
 - Riesgo: una ficha no demuestra calidad en español de Ragmur; solo la medición de N03 lo hace.
-- Status: Pending
+- Outcome (2026-11-24, explora sin descargas, base `9cc848d`): 3 candidatos MIT con revisión fija. C1 `joeddav/xlm-roberta-large-xnli` @ `b227ee8` (560,9 M, safetensors 2,2 GB F32, contexto 514, etiquetas 0:contradiction/1:neutral/2:entailment, orden DISTINTO al actual). C2 `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli` @ `8adb042` (278,8 M, safetensors 0,56 GB F16, contexto 512, etiquetas 0:entailment/1:neutral/2:contradiction, igual que el actual, XNLI-es 0,845). C3 `vicgalle/xlm-roberta-large-xnli-anli` @ `85981da` (559,9 M, safetensors 2,2 GB F32, contexto 514, etiquetas 0:contradiction/1:neutral/2:entailment, orden DISTINTO). Detalle en `/tmp/opencode/taskflow/ragmur/N01-explora/report.md` (fuera de Git).
+- Verification (orquestador): informe con tabla completa, revisiones SHA, licencias MIT, mapas de etiquetas, contextos y motivos; sin pesos descargados; `git status` solo muestra `TASKS.md`. Puerta compartida: ruff+mypy+leak OK; pytest local 471 passed, 4 skipped. Sin cambios de comportamiento: se omite `revision` (fichas, no código).
+- Status: Done. Sigue N02 (el mapa invertido de C1/C3 exige leer `id2label` desde la configuración).
 
 #### N02: modelo NLI configurable en la etapa de medida
 
@@ -393,7 +395,7 @@ scripts/phase1-agent.sh full
 ## 9. Recommended next action
 
 - Estado: sesión nocturna del 2026-11-24 cerrada. D1-D8 resueltos y `full` `20261124T065825-26e084ad` sobre `7bb7fdd` con salida 0. Resumen en `eval/results/phase1-2026-11-24-full.md`. Todo commiteado en local, sin push.
-- Siguiente fase: N01 (elegir candidatos de modelo NLI), sin descargas. Plan en §7 («Plan del 2026-11-24»).
+- Siguiente fase: N02 (modelo NLI configurable en la etapa de medida). N01 cerrada con 3 candidatos MIT (C1/C3 con orden de etiquetas invertido).
 - Necesita al usuario: aprobar la descarga de modelos antes de N03; decidir el origen de las preguntas de S01; decidir N04 tras ver N03; ordenar U03.
 - Estado del despliegue: `ragmur_deploy-api-1` PARADA a propósito (regla de stop de VRAM; Postgres y Qdrant siguen encendidos). Las etapas del runner usan contenedores desechables y no la necesitan.
 - Reanudar una ejecución: mismo commit y mismo `--only`. Las etapas copian el árbol de trabajo, no el commit: no editar ficheros rastreados mientras queden etapas.
