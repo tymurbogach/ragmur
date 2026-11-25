@@ -167,7 +167,7 @@ scripts/phase1-agent.sh full
 | Phase | Title | Status |
 |-------|-------|--------|
 | V00 | Registrar la regla nueva del verificador LLM | Done |
-| V01 | Análisis: barrido, reglas y combinaciones | Pending |
+| V01 | Análisis: barrido, reglas y combinaciones | Done |
 | V02 | Instrumento: candidatos NLI descargables, sin cuelgues | Pending |
 | V03 | Instrumento: segunda prueba EU y sonda de coste | Pending |
 | V04 | Medir C1, C3 y C4 | Pending |
@@ -249,20 +249,21 @@ Dependencias (para la regla de salto de §9):
 
 - Objetivo: un programa, no un LLM, aplica las reglas de arriba a las filas por par y escribe la tabla.
 - Tareas:
-  - [ ] `eval/phase1/nli_select.py`: funciones puras y una orden de línea. Barrido en selección, confirmación y global, Wilson del FS, R1, R2, R3, AND con rejilla, candidatos discretos y salida en Markdown y JSON.
-  - [ ] Entrada NLI: el formato de salida del cálculo, `{"model", "revision", "rows": [...]}` con filas `id`, `y`, `kind`, `e`, `c` (las de N03 ya lo tienen). Filas EU en la clave `eu_rows`, con los mismos campos.
-  - [ ] Entrada LLM: `llm-rows.jsonl` de V05, una fila por par con `id`, `y`, `kind`, `set` (`inferes` o `eu`) y `v`.
-  - [ ] Falla cerrado si faltan ids, si se repiten o si las mitades no cuadran con `half_of`.
-  - [ ] Documentar la orden en `docs/pruebas-fase-1.md`.
+  - [x] `eval/phase1/nli_select.py`: funciones puras y una orden de línea. Barrido en selección, confirmación y global, Wilson del FS, R1, R2, R3, AND con rejilla, candidatos discretos y salida en Markdown y JSON.
+  - [x] Entrada NLI: el formato de salida del cálculo, `{"model", "revision", "rows": [...]}` con filas `id`, `y`, `kind`, `e`, `c` (las de N03 ya lo tienen). Filas EU en la clave `eu_rows`, con los mismos campos.
+  - [x] Entrada LLM: `llm-rows.jsonl` de V05, una fila por par con `id`, `y`, `kind`, `set` (`inferes` o `eu`) y `v`.
+  - [x] Falla cerrado si faltan ids, si se repiten o si las mitades no cuadran con `half_of`.
+  - [x] Documentar la orden en `docs/pruebas-fase-1.md`.
 - Owned files: `eval/phase1/nli_select.py`, `tests/eval/phase1/test_nli_select.py`, `docs/pruebas-fase-1.md`.
 - Criterios:
   - Puerta compartida en verde. Tests con filas sintéticas: bordes exactos (FS = 0,037 y 0,047; recall = 0,50), empates, mitades, AND, candidato discreto y filas que faltan.
   - Con las filas de N03 (`/tmp/opencode/taskflow/ragmur/N03-codigo/`): base a 0,90 da selección 0,0484/0,5134 y confirmación 0,0460/0,4972; C2 elige 0,95 con selección 0,0887/0,5480 y confirmación 0,0734/0,5537; AND(base, C2) elige (0,65; 0,75) con selección 0,0507/0,5008 y confirmación 0,0449/0,5014.
   - Si esas filas ya no existen, V01 se cierra con los tests sintéticos y lo anota. La reproducción con filas reales pasa a ser criterio de V03: con las filas de la base (V03) y de C2 (V02), `nli_select` reproduce las cifras de arriba.
-- Revisión: obligatoria (`revision`): es la lógica que decide.
+- Outcome: `nli_select.py` nuevo (barrido, R1/R2/R3, AND 10×10, discretos, Wilson, Markdown+JSON, fallo cerrado). 28 tests (26 + 2 de EU/LLM). N03 reproduce exacto. Revisión ronda 1 BLOCKED (AND EU con umbral erróneo; AND-LLM sin EU) → reparación puntual → ronda 2 OK.
+- Verification (orquestador): puerta llamada 1 en verde; pytest 503 passed, 4 skipped, exit 0. `revision` VERDICT: OK.
 - Commit: `test: V01 add threshold sweep and decision rule tool`.
 - Plazo: 90 min. No necesita Skynet.
-- Status: Pending
+- Status: Done
 
 #### V02: instrumento — candidatos NLI descargables, sin cuelgues
 
@@ -468,7 +469,7 @@ Dependencias (para la regla de salto de §9):
 
 - Estado de la noche: NOCHE: EN CURSO
 - (El lanzador lee la línea anterior. Conservar su formato: `- Estado de la noche: NOCHE: <PENDIENTE|EN CURSO|PAUSA (motivo)|PARADA (motivo)|TERMINADA>`.)
-- Siguiente fase: V00. Después V01, V02, V03, V04, V05, V06, V07 y Z01.
+- Siguiente fase: V02 (instrumento NLI descargable). Después V03, V04, V05, V06, V07 y Z01.
 - Necesita al usuario: nada para la noche. Por la mañana: leer el informe de V07, decidir N04, escribir las preguntas de S01 y ordenar U03 cuando quiera.
 - Recommended effort: high.
 
@@ -607,7 +608,7 @@ echo $! > "$out/pid"
 
 ### Trabajo en curso
 
-- Ninguno.
+- Ninguno (V01 Done, pendiente commit).
 
 ### Decisiones para la mañana
 
@@ -616,6 +617,7 @@ echo $! > "$out/pid"
 ### Registro de la noche
 
 - 2026-11-25 sesión 1 (`run all`): EN CURSO. Skynet OK (deploy sano, VRAM 12.929 MiB, ollama-general Up). Empiezo por V00.
+- V00 Done (`9a97752`). V01 Done (28 tests, revisión OK tras 1 reparación; puerta 503 passed, 4 skipped).
 
 ### Resumen para la mañana
 

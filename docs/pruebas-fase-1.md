@@ -74,6 +74,49 @@ llamado en solo lectura y con plazo. Empieza avisando de que **no cambia
 la nota**. Si el agente no responde, el fichero lo dice y la nota sigue
 igual.
 
+## Elegir el verificador con `nli_select` (ciclo V)
+
+`eval/phase1/nli_select.py` no mide nada: aplica las reglas congeladas del
+plan a filas ya medidas y escribe la tabla con la que se decide el ganador.
+Toda comparación usa valores redondeados a 4 decimales.
+
+Entradas:
+
+- `--base RUTA`: salida del cálculo NLI de la base
+  (`{"model", "revision", "rows": [...]}` con filas `id, y, kind, e, c`;
+  filas EU opcionales en `eu_rows` con los mismos campos).
+- `--candidate NOMBRE=RUTA` (repetible): otro modelo NLI con el mismo formato
+  y los mismos ids que la base.
+- `--llm NOMBRE=RUTA` (repetible): `llm-rows.jsonl` de V05, una fila por par
+  con `id, y, kind, set` (`inferes` o `eu`) y `v`.
+- `--binary NOMBRE`: el candidato es binario (como C4: nunca contradice).
+  Solo no puede ganar; su combinación AND sí.
+- `--llm-unstable NOMBRE`: el LLM tuvo formato inestable en el piloto.
+- `--costs RUTA`: JSON `{nombre: {ms_per_pair, fits}}` con la sonda de V03
+  (`fits` dice si cabe en VRAM junto a los otros dos modelos).
+- `--hardware TEXTO`: se publica con cada cifra.
+
+```sh
+uv run python -m eval.phase1.nli_select \
+  --base eval/results/per_query/<run-base>/nli-rows.json \
+  --candidate c2=eval/results/per_query/<run-c2>/nli-rows.json \
+  --costs eval/results/costs-2026-11-26.json \
+  --hardware "RTX 5080" \
+  --out-md eval/results/nli-select-2026-11-26.md \
+  --out-json eval/results/nli-select-2026-11-26.json
+```
+
+Qué hace, en este orden: valida que no falten ni sobren ids y que las
+mitades cuadren con `half_of` (si no, sale con 2 sin escribir tabla);
+barre el umbral 0,50–0,95 en selección (menor FS con recall ≥ 0,50; empate:
+mayor recall, después menor umbral); publica selección, confirmación y
+global con n e intervalo de Wilson del FS; aplica R1 (confirmación), R2
+(EU dev contra la base de V03) y R3 (coste, solo NLI); combina
+AND(base, X) con rejilla 10×10; y elige ganador (elegible + R1 + R2
+(+ R3 si es NLI solo); desempate: menor FS, mayor recall, menor coste).
+Sin filas EU de la base ningún candidato es elegible. Si nadie gana, el
+resultado es «se mantiene el modelo actual».
+
 ## Reglas que no se rompen
 
 - El Docker del portátil está prohibido: todo sale con
