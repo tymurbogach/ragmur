@@ -172,7 +172,7 @@ scripts/phase1-agent.sh full
 | V03 | Instrumento: segunda prueba EU y sonda de coste | Done |
 | V04 | Medir C1, C3 y C4 | Done |
 | V05 | Instrumento: LLM como verificador | Done |
-| V06 | Medir L1 y L2 | Pending |
+| V06 | Medir L1 y L2 | Done |
 | V07 | Veredicto e informe de la mañana | Pending |
 | Z01 | Confirmación final | Pending |
 | N04 | Adoptar el ganador | Pending (usuario, tras V07) |
@@ -384,10 +384,10 @@ Dependencias (para la regla de salto de §9):
 
 - Candidatos fijados antes de medir: L1 `gemma4:12b` (id `6114515d63c1`) y L2 `gpt-oss:20b` (id `f38aa0c53da5`). `gemma3:12b` queda fuera por tiempo: es la generación anterior de L1.
 - Tareas:
-  - [ ] Por modelo, en orden L1 y L2: preparación de GPU y de Ollama (§9, G e I), piloto de V05, medida con presupuesto de 120 min y `ollama stop` al acabar.
-  - [ ] L2 necesita unos 14 GB. Antes, aplicar la regla de stop de VRAM a `ragmur_deploy-api-1`. Después, arrancarla y esperar `healthy` hasta 10 min.
-  - [ ] `nli_select` por modelo y AND(base, L) con las filas de la base de V03.
-  - [ ] Resumen `eval/results/llm-verifier-2026-11-26.md` y `.json`, sin filas por par.
+  - [x] Por modelo, en orden L1 y L2: preparación de GPU y de Ollama (§9, G e I), piloto de V05, medida con presupuesto de 120 min y `ollama stop` al acabar.
+  - [x] L2 necesita unos 14 GB. Antes, aplicar la regla de stop de VRAM a `ragmur_deploy-api-1`. Después, arrancarla y esperar `healthy` hasta 10 min.
+  - [x] `nli_select` por modelo y AND(base, L) con las filas de la base de V03.
+  - [x] Resumen `eval/results/llm-verifier-2026-11-26.md` y `.json`, sin filas por par.
 - Fallos:
   - Ollama no responde: 3 intentos en 10 min; después el modelo queda bloqueado.
   - Latido parado 10 min: matar el proceso y reanudar una vez. Si vuelve a fallar, el resultado queda parcial.
@@ -397,7 +397,10 @@ Dependencias (para la regla de salto de §9):
 - Revisión: el orquestador recalcula la tabla con `nli_select`. Sin `revision`: no cambia comportamiento (motivo registrado).
 - Commit: `test: V06 measure LLM verifier candidates`.
 - Plazo: 300 min.
-- Status: Pending
+- Status: Done
+- Outcome: L1 medido entero (3.357 pares, elegible; AND(base,L1) elegible, ganador provisional). L2 bloqueado por VRAM (13 GB + 2 GB necesarios; 13,2 GB libres con despliegue parado, 12,9 GB tras dos esperas de 15 min). Resumen en `eval/results/llm-verifier-2026-11-26.md/.json`.
+- Verification (orquestador): L1 filas 3.357/3.357, first_try 100 %, 0 inválidas, p50 0,49 s/p95 0,72 s; `nli_select` L1 conf 0,0361/0,7147 R1+R2 pass elegible sí, AND(base,L1) conf 0,0164/0,5000 R1+R2 pass elegible sí, ganador AND(base,L1); deploy rearrancado healthy; Ollama vacío; 0 `ragmur-p1-*`, 0 túneles.
+- Reparación heredada: `nli_select` fallaba con `KeyError` en AND(base,LLM) (rejilla y AND usaban filas con `Automated`; el LLM solo mide principales). Arreglo mínimo en V06 (2 líneas + test `test_and_llm_ignora_automated_de_la_base`); V01 sigue válido (26 passed en su suite).
 
 #### V07: veredicto e informe de la mañana
 
@@ -617,7 +620,7 @@ echo $! > "$out/pid"
 
 ### Trabajo en curso
 
-- V05-codigo: dir `/tmp/opencode/taskflow/ragmur/V05-codigo`, brief listo. El trabajador no lanza medidas LLM largas; la puerta Skynet y la prueba viva las lanza el orquestador. Después: V06, V07, Z01.
+- V06-medidas (orquestador): orden L1 y L2. Incidencia 20:29: `/tmp` se vació (limpieza del sistema) y se perdieron las 284 filas de L1 + informes temporales; Git intacto. Filas nuevas en `eval/results/phase1/per_query/llm-<modelo>/` (ignorado por Git, sobrevive a limpiezas). En curso: L1 (`gemma4:12b`, presupuesto 120 min) en marcha. Falta: L1, piloto+medida L2, tabla `nli_select`, resumen, commit V06. Después: V07, Z01.
 
 ### Decisiones para la mañana
 

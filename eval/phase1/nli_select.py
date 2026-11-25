@@ -336,7 +336,11 @@ def and_grid_llm(
 
     Devuelve (umbral, cifras en selección, exploración). Sin filas LLM en
     selección no hay elección: se publica como exploración, no elegible.
+
+    El LLM solo mide pares principales; la base trae además `Automated`,
+    que aquí se aparta (reparación heredada V01 en V06).
     """
+    base_rows = [r for r in base_rows if r.get("kind") != "Automated"]
     sel_base = [r for r in base_rows if nli_data.half_of(str(r["id"])) == "selection"]
     sel_llm = [r for r in llm_rows if nli_data.half_of(str(r["id"])) == "selection"]
     if not sel_llm:
@@ -989,7 +993,7 @@ def main(argv: list[str] | None = None) -> int:
                     )
                 continue
             assert best is not None
-            halves_b = split_inferes(base_rows)
+            halves_b = split_inferes(base_principal)
             by_llm = {str(r["id"]): r for r in inferes}
             llm_by_half = {
                 half: [by_llm[str(r["id"])] for r in rows] for half, rows in halves_b.items()

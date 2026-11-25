@@ -1,0 +1,308 @@
+{
+ "hardware": "Skynet RTX 5080 16 GiB, CUDA (Ollama)",
+ "rules": {
+  "thresholds": [
+   0.5,
+   0.55,
+   0.6,
+   0.65,
+   0.7,
+   0.75,
+   0.8,
+   0.85,
+   0.9,
+   0.95
+  ],
+  "service": {
+   "weak": 0.5,
+   "contradiction": 0.75,
+   "margin": 0.15
+  },
+  "base_reference": {
+   "fs": 0.046,
+   "recall": 0.4972
+  }
+ },
+ "base": {
+  "model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+  "revision": "b5113eb38ab63efdd7f280f8c144ea8b13f978ce",
+  "threshold": 0.9,
+  "selection": {
+   "dataset": "inferes",
+   "split": "selection",
+   "n": 1503,
+   "n_supported": 635,
+   "hardware": "Skynet RTX 5080 16 GiB, CUDA (Ollama)",
+   "fs": 0.0484,
+   "recall": 0.5134,
+   "fs_wilson": [
+    0.036,
+    0.0648
+   ]
+  },
+  "confirmation": {
+   "dataset": "inferes",
+   "split": "confirmation",
+   "n": 1621,
+   "n_supported": 708,
+   "hardware": "Skynet RTX 5080 16 GiB, CUDA (Ollama)",
+   "fs": 0.046,
+   "recall": 0.4972,
+   "fs_wilson": [
+    0.0342,
+    0.0616
+   ]
+  },
+  "global": {
+   "dataset": "inferes",
+   "split": "global",
+   "n": 3124,
+   "n_supported": 1343,
+   "hardware": "Skynet RTX 5080 16 GiB, CUDA (Ollama)",
+   "fs": 0.0472,
+   "recall": 0.5048,
+   "fs_wilson": [
+    0.0383,
+    0.058
+   ]
+  },
+  "eu": {
+   "dataset": "eu_dev",
+   "split": "global",
+   "n": 233,
+   "n_supported": 74,
+   "hardware": "Skynet RTX 5080 16 GiB, CUDA (Ollama)",
+   "fs": 0.0377,
+   "recall": 0.473,
+   "fs_wilson": [
+    0.0174,
+    0.0799
+   ]
+  },
+  "sweep_selection": [
+   {
+    "threshold": 0.5,
+    "fs": 0.1025,
+    "recall": 0.6331
+   },
+   {
+    "threshold": 0.55,
+    "fs": 0.0945,
+    "recall": 0.6205
+   },
+   {
+    "threshold": 0.6,
+    "fs": 0.0876,
+    "recall": 0.611
+   },
+   {
+    "threshold": 0.65,
+    "fs": 0.0783,
+    "recall": 0.5921
+   },
+   {
+    "threshold": 0.7,
+    "fs": 0.076,
+    "recall": 0.5906
+   },
+   {
+    "threshold": 0.75,
+    "fs": 0.0726,
+    "recall": 0.5748
+   },
+   {
+    "threshold": 0.8,
+    "fs": 0.0645,
+    "recall": 0.5591
+   },
+   {
+    "threshold": 0.85,
+    "fs": 0.0553,
+    "recall": 0.5449
+   },
+   {
+    "threshold": 0.9,
+    "fs": 0.0484,
+    "recall": 0.5134
+   },
+   {
+    "threshold": 0.95,
+    "fs": 0.0392,
+    "recall": 0.4551
+   }
+  ]
+ },
+ "candidates": [],
+ "discrete": [
+  {
+   "name": "L1",
+   "selection": {
+    "dataset": "inferes",
+    "split": "selection",
+    "n": 1503,
+    "n_supported": 635,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA (Ollama)",
+    "fs": 0.0415,
+    "recall": 0.7307,
+    "fs_wilson": [
+     0.0301,
+     0.0569
+    ]
+   },
+   "confirmation": {
+    "dataset": "inferes",
+    "split": "confirmation",
+    "n": 1621,
+    "n_supported": 708,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA (Ollama)",
+    "fs": 0.0361,
+    "recall": 0.7147,
+    "fs_wilson": [
+     0.0259,
+     0.0503
+    ]
+   },
+   "global": {
+    "dataset": "inferes",
+    "split": "global",
+    "n": 3124,
+    "n_supported": 1343,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA (Ollama)",
+    "fs": 0.0387,
+    "recall": 0.7223,
+    "fs_wilson": [
+     0.0307,
+     0.0487
+    ]
+   },
+   "eu": {
+    "dataset": "eu_dev",
+    "split": "global",
+    "n": 233,
+    "n_supported": 74,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA (Ollama)",
+    "fs": 0.0314,
+    "recall": 1.0,
+    "fs_wilson": [
+     0.0135,
+     0.0715
+    ]
+   },
+   "r1": {
+    "status": "pass",
+    "reason": "confirmación FS 0.0361 recall 0.7147 cumple R1"
+   },
+   "r2": {
+    "status": "pass",
+    "reason": "EU FS 0.0314 recall 1.0000 cumple R2"
+   },
+   "eligible": true,
+   "eligibility_reason": "elegible: cumple R1 y R2"
+  }
+ ],
+ "combinations": [
+  {
+   "name": "AND(base,L1)",
+   "base_threshold": 0.75,
+   "other_threshold": null,
+   "exploration": false,
+   "selection": {
+    "dataset": "inferes",
+    "split": "selection",
+    "n": 1503,
+    "n_supported": 635,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA (Ollama)",
+    "fs": 0.0242,
+    "recall": 0.5118,
+    "fs_wilson": [
+     0.0159,
+     0.0367
+    ]
+   },
+   "confirmation": {
+    "dataset": "inferes",
+    "split": "confirmation",
+    "n": 1621,
+    "n_supported": 708,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA (Ollama)",
+    "fs": 0.0164,
+    "recall": 0.5,
+    "fs_wilson": [
+     0.01,
+     0.0269
+    ]
+   },
+   "global": {
+    "dataset": "inferes",
+    "split": "global",
+    "n": 3124,
+    "n_supported": 1343,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA (Ollama)",
+    "fs": 0.0202,
+    "recall": 0.5056,
+    "fs_wilson": [
+     0.0146,
+     0.0279
+    ]
+   },
+   "eu": {
+    "dataset": "eu_dev",
+    "split": "global",
+    "n": 233,
+    "n_supported": 74,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA (Ollama)",
+    "fs": 0.0063,
+    "recall": 0.5541,
+    "fs_wilson": [
+     0.0011,
+     0.0348
+    ]
+   },
+   "r1": {
+    "status": "pass",
+    "reason": "confirmación FS 0.0164 recall 0.5000 cumple R1"
+   },
+   "r2": {
+    "status": "pass",
+    "reason": "EU FS 0.0063 recall 0.5541 cumple R2"
+   },
+   "eligible": true,
+   "eligibility_reason": "elegible: cumple R1 y R2"
+  }
+ ],
+ "winner": "AND(base,L1)",
+ "meta": {
+  "fecha": "2026-11-26",
+  "fase": "V06",
+  "L1": {
+   "modelo": "gemma4:12b",
+   "ollama_id": "6114515d63c1",
+   "filas": "eval/results/phase1/per_query/llm-L1-gemma4/llm-rows.jsonl (fuera de Git)",
+   "medidos": 3357,
+   "completo": true,
+   "presupuesto_agotado": false,
+   "first_try_rate": 1.0,
+   "invalidas": 0,
+   "latencia_ms": {
+    "p50": 491.5,
+    "p95": 723.68,
+    "n": 3357
+   },
+   "max_tokens": 1024,
+   "think": false,
+   "temperature": 0.0,
+   "seed": 7,
+   "prompt_sha256": "567c70e72e36886f05c065fdd71b35c78fcbbc1709a108390048788cef84314b",
+   "ollama_ps_fin": "gemma4:12b 1.5 GB, 100% GPU, contexto 16384",
+   "segundos_totales": 621.3
+  },
+  "L2": {
+   "modelo": "gpt-oss:20b",
+   "ollama_id": "f38aa0c53da5",
+   "estado": "bloqueado por VRAM",
+   "motivo": "Necesita 15 GB libres (13 GB + 2 GB); solo 13,2 GB con despliegue parado y 12,9 GB tras dos esperas de 15 min (regla G4). No se midió ni el piloto.",
+   "despliegue": "ragmur_deploy-api-1 parado para el intento y rearrancado después (regla G3)."
+  },
+  "nota_reparacion": "nli_select fallaba con KeyError en AND(base,LLM): la rejilla y el AND usaban todas las filas de la base (con Automated) pero el LLM solo mide principales. Reparación mínima heredada V01 en V06 (2 líneas + test de regresión)."
+ }
+}

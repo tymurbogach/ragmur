@@ -472,6 +472,66 @@ def test_and_llm_con_eu_publica_cifras_y_es_elegible(tmp_path: Path) -> None:
     assert combo["eligible"] is True
 
 
+def test_and_llm_ignora_automated_de_la_base(tmp_path: Path) -> None:
+    """AND-LLM: las filas `Automated` de la base no rompen la combinación.
+
+    El LLM solo mide pares principales; la base trae además `Automated`.
+    Regresión: el AND se calculaba sobre todas las filas y fallaba con
+    `KeyError` en el primer id `Automated` (reparación heredada V01 en V06).
+    """
+    base_rows = _perfect_rows("h", 40)
+    base_rows[0]["kind"] = "Automated"
+    base_rows[1]["kind"] = "Automated"
+    base_eu = _perfect_rows("he", 10)
+    base_path = tmp_path / "base.json"
+    _write_nli(base_path, base_rows, base_eu)
+    auto_ids = {r["id"] for r in base_rows if r["kind"] == "Automated"}
+    assert len(auto_ids) == 2
+    llm_lines = [
+        json.dumps(
+            {
+                "id": r["id"],
+                "y": r["y"],
+                "kind": r["kind"],
+                "set": "inferes",
+                "v": "supported" if r["y"] == "supported" else "unsupported",
+            }
+        )
+        for r in base_rows
+        if r["kind"] != "Automated"
+    ]
+    llm_lines += [
+        json.dumps(
+            {
+                "id": r["id"],
+                "y": r["y"],
+                "kind": r["kind"],
+                "set": "eu",
+                "v": "supported" if r["y"] == "supported" else "unsupported",
+            }
+        )
+        for r in base_eu
+    ]
+    llm_path = tmp_path / "llm.jsonl"
+    llm_path.write_text("\n".join(llm_lines), encoding="utf-8")
+    code = nli_select.main(
+        [
+            "--base",
+            str(base_path),
+            "--llm",
+            f"l1={llm_path}",
+            "--out-md",
+            str(tmp_path / "t.md"),
+            "--out-json",
+            str(tmp_path / "t.json"),
+        ]
+    )
+    assert code == 0
+    payload = json.loads((tmp_path / "t.json").read_text(encoding="utf-8"))
+    combos = [c for c in payload["combinations"] if c["name"] == "AND(base,l1)"]
+    assert len(combos) == 1
+
+
 def test_n03_reproduce_and(tmp_path: Path) -> None:
     """AND(base, C2) elige (0,65; 0,75) con las cifras publicadas."""
     base_path = N03_DIR / "base-nli-out.json"
