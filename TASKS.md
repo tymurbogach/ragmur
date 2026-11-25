@@ -173,7 +173,7 @@ scripts/phase1-agent.sh full
 | V04 | Medir C1, C3 y C4 | Done |
 | V05 | Instrumento: LLM como verificador | Done |
 | V06 | Medir L1 y L2 | Done |
-| V07 | Veredicto e informe de la mañana | Pending |
+| V07 | Veredicto e informe de la mañana | Done |
 | Z01 | Confirmación final | Pending |
 | N04 | Adoptar el ganador | Pending (usuario, tras V07) |
 | S01 | Búsqueda sobre documentos reales | Pending (bloqueada: faltan preguntas del usuario) |
@@ -406,17 +406,19 @@ Dependencias (para la regla de salto de §9):
 
 - Objetivo: el usuario entiende al despertar qué se midió, quién gana y qué tiene que decidir.
 - Tareas:
-  - [ ] Unir las tablas de V04 y V06 y aplicar la regla de ganador. Un candidato no elegible no puede ganar ni recomendarse como ganador.
-  - [ ] Pedir a `explora` el plan B por si nadie gana: datos en español para reentrenar el verificador, licencias, solapes con práctica y sellados, y coste estimado. Máximo una página, con fuentes. No se ejecuta. El plan B nunca usa sellados ni reservas para entrenar ni para medir: `test.csv`, temas 6 y 10, `eval/eu_nli_test.yaml`, reservas y XQuAD `reserve`.
-  - [ ] `eval/results/vigilante-2026-11-26.md` en español sencillo: qué se midió, quién gana en calidad, cuánto cuesta, la recomendación y la decisión del usuario. Pocas cifras y cada término explicado.
-  - [ ] `DECISIONS.md` §3.42 con el resultado. Si nadie gana: «se mantiene el modelo actual».
-  - [ ] Pasar al orquestador los pasos concretos de N04 para el ganador.
+  - [x] Unir las tablas de V04 y V06 y aplicar la regla de ganador. Un candidato no elegible no puede ganar ni recomendarse como ganador.
+  - [x] Pedir a `explora` el plan B por si nadie gana: datos en español para reentrenar el verificador, licencias, solapes con práctica y sellados, y coste estimado. Máximo una página, con fuentes. No se ejecuta. El plan B nunca usa sellados ni reservas para entrenar ni para medir: `test.csv`, temas 6 y 10, `eval/eu_nli_test.yaml`, reservas y XQuAD `reserve`.
+  - [x] `eval/results/vigilante-2026-11-26.md` en español sencillo: qué se midió, quién gana en calidad, cuánto cuesta, la recomendación y la decisión del usuario. Pocas cifras y cada término explicado.
+  - [x] `DECISIONS.md` §3.42 con el resultado. Si nadie gana: «se mantiene el modelo actual».
+  - [x] Pasar al orquestador los pasos concretos de N04 para el ganador.
 - Owned files: `eval/results/vigilante-2026-11-26.md`, `DECISIONS.md`.
 - Criterios: cada cifra del informe coincide con las tablas de V04 y V06; las fases bloqueadas aparecen con su motivo; nada se adopta.
-- Revisión: `revision` comprueba las cifras contra las tablas.
+- Revisión: `revision` comprueba las cifras contra las tablas. VERDICT: OK.
 - Commit: `docs: V07 verifier comparison and recommendation`.
 - Plazo: 90 min. Se ejecuta aunque V04 o V06 estén bloqueadas, con lo que haya.
-- Status: Pending
+- Status: Done
+- Outcome: informe `eval/results/vigilante-2026-11-26.md` + `DECISIONS.md` §3.42; ganador final AND(base,L1); L2 bloqueado; plan B incluido; N04 esbozado (umbral base 0,75); nada adoptado.
+- Verification (orquestador): llamada 1 verde; pytest 568 passed, 7 skipped (2 saltos nuevos por borrado de `/tmp`: filas N03, por diseño con skip); `revision` VERDICT: OK; ganador recalculado AND(base,L1); SHA del prompt verificado.
 
 #### Z01: confirmación final
 
@@ -620,7 +622,7 @@ echo $! > "$out/pid"
 
 ### Trabajo en curso
 
-- V06-medidas (orquestador): orden L1 y L2. Incidencia 20:29: `/tmp` se vació (limpieza del sistema) y se perdieron las 284 filas de L1 + informes temporales; Git intacto. Filas nuevas en `eval/results/phase1/per_query/llm-<modelo>/` (ignorado por Git, sobrevive a limpiezas). En curso: L1 (`gemma4:12b`, presupuesto 120 min) en marcha. Falta: L1, piloto+medida L2, tabla `nli_select`, resumen, commit V06. Después: V07, Z01.
+- V07-explora: dir `/tmp/opencode/taskflow/ragmur/V07-explora`, brief listo (plan B, 1 página). V06 Done y commiteado (`aea7805`; L1 elegible, L2 bloqueado por VRAM). Después V07-codigo redacta con tablas V04+V06 + plan B.
 
 ### Decisiones para la mañana
 

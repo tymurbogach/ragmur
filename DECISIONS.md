@@ -550,6 +550,16 @@ Los 125 falsos apoyos de práctica son errores seguros del modelo (respaldo alto
 
 **Sustituye:** la frase de la regla 2 «si una solución de fase 1 requiere un LLM, la solución es incorrecta», solo para el verificador.
 
+### 3.42 Veredicto del ciclo vigilante (2026-11-26)
+
+**Decidido:** el ganador del ciclo V es **AND(base, L1)** (el apoyo solo vale si la base y `gemma4:12b` apoyan a la vez; base a umbral 0,75, L1 discreto).
+
+**Medido (Skynet, RTX 5080):** confirmación FS 0,0164 / recall 0,5000 (n=1.621, Wilson [0,0100, 0,0269]); global 0,0202/0,5056 (n=3.124); EU dev 0,0063/0,5541 (n=233). Elegibles que cumplen R1 y R2: AND(base,C3) (0,0350/0,5226), L1 (0,0361/0,7147) y AND(base,L1) (0,0164/0,5000). Gana el menor FS en confirmación: AND(base,L1).
+
+**Bloqueadas con motivo:** L2 (`gpt-oss:20b`) sin cifras: pide 15 GB libres de VRAM y solo había 13,2 GB con el despliegue parado (12,9 GB tras dos esperas de 15 min, regla G4). C1, C3 y C4 solos, AND(base,C1) y AND(base,C4): no cumplen R1. C4 solo, además, no es elegible por diseño: es binario y nunca contradice. Detalle en `eval/results/vigilante-2026-11-26.md`; cifras en `nli-candidates-2026-11-26.md/.json` y `llm-verifier-2026-11-26.md/.json`.
+
+**No se adopta nada:** la adopción es N04 y exige orden del usuario (dos modelos en `/verify`, cascada con Ollama, VRAM conjunta, latencia suma de ~0,5 s por frase).
+
 ## 8. Trabajo posterior contemplado
 
 Solo tras cerrar las tres fases: servidor MCP sobre Ragmur, ingesta incremental sin downtime, cache de embeddings de consultas frecuentes, panel de administración.
