@@ -438,7 +438,7 @@ Puntos que se aclararon durante el diseño y que conviene no volver a confundir:
 |---|---|
 | "Entrenar los embeddings" | Los modelos de embeddings **no se entrenan**. Se usa un modelo preentrenado (bge-m3) para convertir texto en vectores. |
 | "La búsqueda vectorial busca palabras literales" | La búsqueda densa opera por **significado**; BM25 es la que opera por coincidencia literal. La búsqueda híbrida combina ambas porque cubren fallos distintos. |
-| "La fase 1 no usa IA" | La fase 1 no usa **LLM**. Sí usa modelos: embeddings, cross-encoder de reranking y NLI de verificación. Ninguno requiere GPU; todos funcionan en CPU. |
+| "La fase 1 no usa IA" | La búsqueda de la fase 1 no usa **LLM**. Sí usa modelos: embeddings, cross-encoder de reranking y NLI de verificación. Ninguno requiere GPU; todos funcionan en CPU. Desde el 2026-11-25 el verificador puede usar un LLM (§3.41). |
 | "La fase 3 hace falta para subir PDFs" | Ingerir PDF con capa de texto es extracción programática y pertenece a la fase 1. La fase 3 solo resuelve documentos **escaneados o fotografiados**, que carecen de texto extraíble. |
 | "Cliente" en la documentación | Significa **aplicación cliente** (la que consume la API), no cliente de pago. |
 | "La redacción la hace el cliente" | Cierto **solo en fase 1**. En el estado final, `/answer` redacta dentro de Ragmur. |
@@ -537,6 +537,18 @@ Los 125 falsos apoyos de práctica son errores seguros del modelo (respaldo alto
 **Alternativa disponible sin cambio de código:** la API admite `candidates` hasta `search_max_candidates` (100) por petición. Un cliente que valore más la cobertura que la latencia puede pedir 50 o 100.
 
 **Límite:** el barrido usa solo datos de práctica y el corpus de noticias de XQuAD y SQAC. No predice el comportamiento sobre otros corpus. La medida con los 88 PDF reales queda fuera de este ciclo.
+
+### 3.41 El verificador puede usar un LLM (decisión del usuario, 2026-11-25)
+
+**Decidido:** se retira la prohibición de usar un LLM como verificador en la fase 1. `/search` sigue sin LLM.
+
+**Motivo:** el verificador NLI actual queda en respaldo falso 0,0472 con recall de apoyo 0,5048 y ya no tiene margen de umbral (§3.35). En el examen ciego de 150 pares del prototipo del 2026-11-22, dos LLM acertaron más que el verificador (73,3 % y 77,3 % frente a 56,0 %). El usuario quiere medir un LLM como verificador y usarlo si gana.
+
+**Se mantiene:** toda llamada pasa por `llm/provider.py` (regla 7). Ningún LLM crea etiquetas de referencia, corrige la nota ni decide una aceptación: la nota la calcula un programa contra las etiquetas del conjunto. Las cifras con LLM se publican aparte.
+
+**Consecuencias:** un verificador LLM añade latencia (cientos de milisegundos por frase frente a unos pocos), memoria de GPU y un servicio más del que depende `/verify`. Medirlo no lo adopta: la adopción exige una decisión aparte con esos costes medidos.
+
+**Sustituye:** la frase de la regla 2 «si una solución de fase 1 requiere un LLM, la solución es incorrecta», solo para el verificador.
 
 ## 8. Trabajo posterior contemplado
 

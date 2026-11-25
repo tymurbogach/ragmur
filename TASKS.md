@@ -166,7 +166,7 @@ scripts/phase1-agent.sh full
 
 | Phase | Title | Status |
 |-------|-------|--------|
-| V00 | Registrar la regla nueva del verificador LLM | Pending |
+| V00 | Registrar la regla nueva del verificador LLM | Done |
 | V01 | Análisis: barrido, reglas y combinaciones | Pending |
 | V02 | Instrumento: candidatos NLI descargables, sin cuelgues | Pending |
 | V03 | Instrumento: segunda prueba EU y sonda de coste | Pending |
@@ -235,14 +235,15 @@ Dependencias (para la regla de salto de §9):
 - Objetivo: dejar en Git el cambio de regla que pidió el usuario: un LLM puede ser el verificador.
 - Hecho al planificar, sin commit: `AGENTS.md` (contexto y regla 2), `DECISIONS.md` (§3.41 y fila de §4) y `ARCHITECTURE.md` (excepción en «El LLM se integra en la fase 2, no en la 1»).
 - Tareas:
-  - [ ] Comprobar que el diff de esos tres ficheros solo trae el cambio de regla.
-  - [ ] Registrar en §9 el estado inicial de Skynet (paso A de la política).
+  - [x] Comprobar que el diff de esos tres ficheros solo trae el cambio de regla.
+  - [x] Registrar en §9 el estado inicial de Skynet (paso A de la política).
 - Owned files: `AGENTS.md`, `DECISIONS.md`, `ARCHITECTURE.md`.
 - Trabajador: ninguno, el texto ya existe. Sin `revision`: no cambia comportamiento (motivo registrado aquí).
 - Criterios: diff solo de regla; llamada 1 de la puerta en verde.
+- Outcome: diff verificado (solo regla 2 + excepción + §3.41); puerta llamada 1 en verde (ruff, formato, mypy, anti-fuga). Estado inicial anotado en §9.
 - Commit: `docs: V00 allow an LLM verifier in phase 1`.
 - Plazo: 15 min.
-- Status: Pending
+- Status: Done
 
 #### V01: análisis — barrido, reglas y combinaciones
 

@@ -526,6 +526,8 @@ Resumen. El razonamiento completo, con las alternativas descartadas, está en [`
 
 El sistema final ejecuta el LLM dentro de Ragmur. La fase 1 se construye sin él por una razón de método: con generación activa, un resultado incorrecto no permite distinguir si falló la recuperación o el modelo. Midiendo primero la recuperación aislada se obtiene una línea base sobre la que atribuir cualquier cambio posterior.
 
+Excepción desde el 2026-11-25: el verificador puede usar un LLM (`DECISIONS.md` §3.41). La recuperación sigue sin LLM, así que su línea base no cambia.
+
 Los endpoints sin generación permanecen tras la fase 2 como interfaz de bajo nivel y como base de la suite de evaluación.
 
 ### Sin frameworks RAG de alto nivel
