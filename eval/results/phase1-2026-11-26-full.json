@@ -1,0 +1,235 @@
+{
+  "run_id": "20261125T202054-31e2c71a",
+  "date": "2026-11-26",
+  "phase": "Z01",
+  "mode": "full",
+  "commit": "19e7eaabb91ec355a24941cc94c9a1a7480675eb",
+  "dirty": [],
+  "exit_code": 2,
+  "verdict": "blocked: exit 2 twice (deploy guard, ssh tunnel); all six stage measurements completed; nothing adopted",
+  "hardware": {
+    "orchestrator": {
+      "platform": "Linux-7.2.15-4-omarchy-x86_64-with-glibc2.44",
+      "python": "3.14.8",
+      "cpu_count": 16
+    },
+    "test_host": "skynet-ts",
+    "gpu": "NVIDIA GeForce RTX 5080"
+  },
+  "stages": {
+    "static": {
+      "state": "passed",
+      "reason": null,
+      "elapsed_s": 4.7
+    },
+    "ingest": {
+      "state": "passed",
+      "reason": "100000 documentos, 1054330 chunks sin fallos",
+      "elapsed_s": 32.4
+    },
+    "suite": {
+      "state": "infra_error",
+      "reason": "infraestructura: túnel hacia 50365 no abrió su puerto a tiempo",
+      "elapsed_s": 108.3
+    },
+    "nli": {
+      "state": "passed",
+      "reason": "3124 pares, respaldo falso 0.047",
+      "elapsed_s": 66.0
+    },
+    "search": {
+      "state": "passed",
+      "reason": "15944 casos, rerank doc@5 91.0%",
+      "elapsed_s": 372.7
+    },
+    "service": {
+      "state": "passed",
+      "reason": "pasos solo con limitados: 0",
+      "elapsed_s": 232.8
+    }
+  },
+  "suite": {
+    "tests": 622,
+    "passed": 613,
+    "failed": 0,
+    "skipped": 9,
+    "skipped_ids": [
+      "tests.eval.phase1.test_explainer_live::test_explicador_real_con_paquete_pequeno",
+      "tests.eval.phase1.test_nli_select::test_n03_reproduce_cifras[base-base-nli-out.json-0.9-0.0484-0.5134-0.046-0.4972]",
+      "tests.eval.phase1.test_nli_select::test_n03_reproduce_cifras[c2-c2-nli-out.json-0.95-0.0887-0.548-0.0734-0.5537]",
+      "tests.eval.phase1.test_nli_select::test_n03_reproduce_and",
+      "tests.llm.test_provider_live::test_live_completion_returns_text_and_usage",
+      "tests.retrieval.test_benchmark_cpu::test_search_p95_with_real_cpu_models",
+      "tests.retrieval.test_real_models::test_real_models_find_semantic_and_rare_terms_with_isolation",
+      "tests.verification.test_real_nli::test_real_nli_supports_contradicts_and_marks_unknown",
+      "tests.verification.test_real_nli::test_real_nli_coreference_without_mitigation"
+    ]
+  },
+  "ingest": {
+    "seed": 20261122,
+    "docs": 100000,
+    "chunks": 1054330,
+    "issues": [],
+    "issue_count": 0,
+    "elapsed_s": 32.3
+  },
+  "nli": {
+    "device": "cuda",
+    "model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+    "revision": "b5113eb38ab63efdd7f280f8c144ea8b13f978ce",
+    "tokenizer_revision": "b5113eb38ab63efdd7f280f8c144ea8b13f978ce",
+    "thresholds": [
+      0.9,
+      0.5,
+      0.75,
+      0.15
+    ],
+    "counts": {
+      "total": 4602,
+      "principal": 3124
+    },
+    "selection_refs": {
+      "false_support": 0.04838709677419355,
+      "false_support_wilson_hi": 0.06475937920941328,
+      "recall_support": 0.5133858267716536
+    },
+    "confirmation_refs": {
+      "false_support": 0.04600219058050383,
+      "false_support_wilson_hi": 0.06159761435850061,
+      "recall_support": 0.4971751412429379
+    },
+    "frozen_reference": {
+      "false_support": 0.046,
+      "recall_support": 0.4972
+    },
+    "false_support_limit": 0.05,
+    "elapsed_s": 55.0
+  },
+  "search": {
+    "device": "cuda",
+    "models": {
+      "dense": [
+        "BAAI/bge-m3",
+        "5617a9f61b028005a4858fdac845db406aefb181"
+      ],
+      "sparse": [
+        "Qdrant/bm25",
+        "22b8d2af71a76161e18dd432d2cee0eefa66e412"
+      ],
+      "reranker": [
+        "BAAI/bge-reranker-v2-m3",
+        "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+      ]
+    },
+    "config": {
+      "chunk_size": 800,
+      "chunk_overlap": 120,
+      "candidates": 30,
+      "rrf_k": 2,
+      "top_k": 10
+    },
+    "corpus": {
+      "docs": 5226,
+      "chunks": 11778,
+      "index_s": 178.0,
+      "search_s": 125.8,
+      "answers_missed": 0,
+      "cases_empty": 0
+    },
+    "cases": 15944,
+    "uncovered": 8,
+    "latency_ms_without_http": {
+      "p50": 231.9,
+      "p95": 249.9
+    },
+    "hybrid": {
+      "all": {
+        "n": 15944,
+        "doc@1": 0.7074,
+        "doc@5": 0.8477,
+        "doc@10": 0.8843,
+        "doc_mrr10": 0.7682
+      },
+      "xquad": {
+        "n": 908,
+        "doc@1": 0.9009,
+        "doc@5": 0.9504,
+        "doc@10": 0.9648,
+        "doc_mrr10": 0.9225
+      },
+      "sqac": {
+        "n": 15036,
+        "doc@1": 0.6957,
+        "doc@5": 0.8415,
+        "doc@10": 0.8794,
+        "doc_mrr10": 0.7589
+      }
+    },
+    "rerank": {
+      "all": {
+        "n": 15944,
+        "doc@1": 0.8184,
+        "doc@5": 0.9096,
+        "doc@10": 0.9287,
+        "doc_mrr10": 0.8585
+      },
+      "xquad": {
+        "n": 908,
+        "doc@1": 0.9758,
+        "doc@5": 0.989,
+        "doc@10": 0.9923,
+        "doc_mrr10": 0.9821
+      },
+      "sqac": {
+        "n": 15036,
+        "doc@1": 0.8089,
+        "doc@5": 0.9048,
+        "doc@10": 0.9248,
+        "doc_mrr10": 0.851
+      }
+    },
+    "isolation": {
+      "tenant_results": 478320,
+      "tenant_leaks": 0,
+      "owner_results": 478320,
+      "owner_leaks": 0,
+      "cross_tenant_reads": 15944,
+      "cross_tenant_read_leaks": 0,
+      "cross_owner_reads": 15944,
+      "cross_owner_read_leaks": 0,
+      "control_read": 2
+    }
+  },
+  "service": {
+    "steps_passed": 10,
+    "steps_failed": 0,
+    "limited_429_503": 0,
+    "deploy_equal": true,
+    "load_levels": [
+      1,
+      4,
+      16,
+      32
+    ],
+    "load_codes": {
+      "200": 48
+    },
+    "load_saw_500": false,
+    "load_isolation": {
+      "alien_owner_id": "intruso-f05c",
+      "alien_search_status": 200,
+      "alien_search_results": 0,
+      "alien_verify_status": null,
+      "ok": true
+    }
+  },
+  "notes": [
+    "Suite junit is from attempt 1 (21:23); the resumed suite aborted at its ssh tunnel before pytest. 622 tests, 0 failures, 9 skipped: 6 environment + 3 N03 whose /tmp fixtures were wiped mid-night.",
+    "N03 fixtures restored at 23:07 from real V02 runs (per_query/20261125T140611-d2970dbe and 20261125T142729-ddf11582); the 3 tests pass 3/3 locally. A future suite re-run will clear them from the runner record.",
+    "nli confirmation equals the frozen base reference exactly: FS 0.0460, recall 0.4972.",
+    "Attempt 1 flagged nli/search/service infra_error after the orchestrator stopped and restarted ragmur_deploy-api-1 mid-run for VRAM; the search computation finished anyway (15,944 scored, 0 leaks) and the resume reused it.",
+    "Exit 2 twice: Z01 Blocked per the frozen rule (TASKS.md section 7). All six stage measurements exist. Nothing adopted; N04 stays with the user.",
+    "Search latency is measured without HTTP on the RTX 5080 of skynet-ts.",
+    "Per-query outputs stay in eval/results/phase1/per_query/<run_id>/ and are not versioned."
+  ]
+}
