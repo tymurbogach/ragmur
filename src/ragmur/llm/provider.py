@@ -161,6 +161,7 @@ async def complete(
     temperature: float = 0.0,
     seed: int | None = None,
     max_tokens: int | None = None,
+    think: bool | None = None,
 ) -> Completion:
     """Completa un historial de chat con un solo modelo, sin `fallback`.
 
@@ -172,6 +173,10 @@ async def complete(
     `0.5 * 2**intento`, también acotada a 10 s. Nunca registra el
     contenido de los mensajes, la clave ni los valores de
     `llm_extra_headers`; solo modelo, tokens, latencia e intento.
+
+    `think` apaga o enciende el razonamiento interno del modelo
+    (`thinking`): con `None` no se envía nada y el modelo decide;
+    con `True`/`False` se pasa tal cual a LiteLLM.
     """
     model = settings.llm_model
     if not model:
@@ -204,6 +209,8 @@ async def complete(
             }
             if seed is not None:
                 kwargs["seed"] = seed
+            if think is not None:
+                kwargs["think"] = think
             if api_key is not None:
                 kwargs["api_key"] = api_key
             if settings.llm_api_base is not None:

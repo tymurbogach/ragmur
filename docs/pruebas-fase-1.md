@@ -203,6 +203,76 @@ Nota de la noche: si C2 falla dos veces por descarga o red, se usa C4
 C2 queda anotada como no hecha. Si C2 carga pero da otras cifras, la fase
 queda Blocked (fallo real).
 
+## Medir un LLM como verificador (V05)
+
+Un LLM (modelo de lenguaje grande: una IA que escribe) puede actuar como
+verificador bajo prueba: lee cada texto y dice si apoya, contradice o no dice
+nada sobre la afirmación. La orden `llm_verify` lo mide sobre los mismos pares
+que el NLI, sin cambiar ningún valor por defecto del servicio.
+
+```sh
+export LLM_MODEL=ollama_chat/gemma4:12b
+export LLM_API_BASE=http://100.92.24.54:11434
+export LLM_TIMEOUT_SECONDS=120
+uv run python -m eval.phase1.llm_verify \
+  --prepared eval/.datasets/phase1/prepared/nli.json \
+  --eu-prepared eval/.datasets/phase1/prepared/eu_dev.json \
+  --prompt eval/phase1/prompts/verify_llm_v1.md \
+  --out /tmp/llm/llm-rows.jsonl
+```
+
+Qué hace, en este orden:
+
+- Comprueba `GET /api/tags`: si el modelo no está listado, sale con 2 sin
+  medir. Nunca descarga modelos.
+- Mide en orden fijo: mitad de confirmación, EU dev y mitad de selección,
+  con `temperature=0`, `seed=7` y 4 peticiones a la vez. El tope de respuesta
+  (`max_tokens`) va por modelo: `gemma4:12b` y `gpt-oss:20b` usan 1024 y el
+  resto usa `LLM_MAX_TOKENS` o 256. El motivo: los modelos que piensan
+  (`thinking`) gastan el presupuesto en el razonamiento interno y con pares
+  reales agotan 256 dejando la respuesta vacía; con 1024 cabe el pensamiento
+  y la respuesta. El flag `--max-tokens` manda sobre el mapa, y el mapa manda
+  sobre el entorno. El valor usado queda en el resumen (`settings.max_tokens`).
+- El razonamiento interno (`think`) también va por modelo: `gemma4:12b` mide
+  con `think=False` y el resto no envía nada (el modelo decide). El motivo:
+  `gemma4:12b` piensa en campo aparte y con pares reales no termina nunca
+  (ni 1024 tokens bastan y el contenido llega vacío); con `think=False`
+  responde en 12 tokens. El flag `--think on|off|auto` manda sobre el mapa
+  (`auto` es el mapa) y el mapa manda sobre no enviar nada. El valor usado
+  queda en el resumen (`settings.think`).
+- Ante una respuesta ilegible, reintenta una vez con un recordatorio de
+  formato. Si sigue ilegible, cuenta como `unsupported` y queda marcada como
+  inválida. Nunca cuenta como apoyo.
+- Escribe `llm-rows.jsonl` fila a fila y un latido cada 30 s. Al reanudar,
+  salta los ids ya hechos.
+- Para al agotar `--budget-min` (120 por defecto) y conserva lo medido.
+- Guarda junto a las filas un resumen con modelo, id de Ollama, SHA-256 del
+  prompt, ajustes, ms por par (p50 y p95) y la foto de `ollama ps` y
+  `nvidia-smi` al principio y al final.
+- La foto de máquina se toma donde corre la orden; como Ollama y la GPU están
+  en Skynet, el orquestador pasa `--ssh-host skynet-ts` para ejecutar esas dos
+  órdenes por SSH en ese anfitrión (sin pedir clave, con 10 s de límite; vacío
+  significa en local). Por SSH, `ollama ps` corre dentro del contenedor
+  (`docker exec ollama-general ollama ps`) porque el programa no existe en el
+  anfitrión; en local sigue siendo `ollama ps`. Si
+  el SSH falla, se registra el motivo sin tumbar la medida.
+
+El piloto solo mira formato y tiempo sobre 100 pares fijos de selección:
+
+```sh
+# ... mismas variables y ficheros ...
+uv run python -m eval.phase1.llm_verify ... --out /tmp/llm/piloto.jsonl --pilot 100
+```
+
+Si menos del 95 % sale legible a la primera, se permite un único ajuste de
+formato (texto de formato del prompt, `max_tokens` o nivel de razonamiento),
+nunca de criterio, y se anota en el informe. Si el segundo piloto también
+falla, el modelo queda como «formato inestable» y no se mide entero
+(`nli_select` lo marca con `--llm-unstable` y deja de ser elegible).
+
+La nota final la pone `nli_select` contra las etiquetas del conjunto: el LLM
+nunca etiqueta ni decide la aceptación.
+
 ## Reglas que no se rompen
 
 - El Docker del portátil está prohibido: todo sale con

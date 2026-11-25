@@ -171,7 +171,7 @@ scripts/phase1-agent.sh full
 | V02 | Instrumento: candidatos NLI descargables, sin cuelgues | Done |
 | V03 | Instrumento: segunda prueba EU y sonda de coste | Done |
 | V04 | Medir C1, C3 y C4 | Done |
-| V05 | Instrumento: LLM como verificador | Pending |
+| V05 | Instrumento: LLM como verificador | Done |
 | V06 | Medir L1 y L2 | Pending |
 | V07 | Veredicto e informe de la mañana | Pending |
 | Z01 | Confirmación final | Pending |
@@ -350,33 +350,35 @@ Dependencias (para la regla de salto de §9):
 
 - Objetivo: medir un LLM local como verificador sobre los mismos pares, por `llm/provider.py`, con tiempo acotado y reanudable.
 - Tareas:
-  - [ ] Prompt congelado `eval/phase1/prompts/verify_llm_v1.md`, en español:
+  - [x] Prompt congelado `eval/phase1/prompts/verify_llm_v1.md`, en español:
     - Recibe un texto y una afirmación. Responde solo JSON `{"veredicto": "apoya" | "contradice" | "no_consta"}`.
     - «apoya» solo si el texto lo dice o se deduce sin duda.
     - Mapa: `apoya` → `supported`, `contradice` → `contradicted`, `no_consta` → `unsupported`.
-  - [ ] `eval/phase1/llm_verify.py`, orden de línea que corre en el portátil:
+  - [x] `eval/phase1/llm_verify.py`, orden de línea que corre en el portátil:
     - `temperature=0`, `seed=7`, `max_tokens` por modelo, 4 peticiones a la vez y orden fijo por id.
     - Orden de medida: mitad de confirmación, EU dev y mitad de selección.
     - Escribe `llm-rows.jsonl` fila a fila y un latido cada 30 s. Al reanudar, salta los ids hechos.
     - Para al agotar `--budget-min` (120 por defecto) y conserva lo medido.
-  - [ ] Respuesta ilegible: un reintento con un recordatorio de formato. Si sigue ilegible, cuenta como `unsupported` y como inválida. Nunca cuenta como apoyo.
-  - [ ] Piloto `--pilot 100`: 100 pares fijos de la mitad de selección; solo mide formato y tiempo.
+  - [x] Respuesta ilegible: un reintento con un recordatorio de formato. Si sigue ilegible, cuenta como `unsupported` y como inválida. Nunca cuenta como apoyo.
+  - [x] Piloto `--pilot 100`: 100 pares fijos de la mitad de selección; solo mide formato y tiempo.
     - Si menos del 95 % es legible a la primera, se permite un único ajuste de formato, nunca de criterio: texto de formato del prompt, `max_tokens` o nivel de razonamiento. Se anota en el informe.
     - Si el segundo piloto falla, el modelo queda «formato inestable» y no se mide entero.
-  - [ ] Comprobación previa: `GET /api/tags` lista el modelo y su id. Si no, sale con 2 sin medir. Nunca descarga modelos.
-  - [ ] Conexión por los ajustes existentes: `LLM_MODEL=ollama_chat/<modelo>`, `LLM_API_BASE=http://100.92.24.54:11434` y `LLM_TIMEOUT_SECONDS` según el modelo.
-  - [ ] Registro: modelo, id de Ollama, SHA-256 del prompt, ajustes, ms por par (p50 y p95), `ollama ps` (tamaño y % en GPU) y `nvidia-smi` al principio y al final.
-  - [ ] Si `complete()` necesita un parámetro nuevo, por ejemplo el nivel de razonamiento de `gpt-oss`, se añade como opcional, con test y sin cambiar el comportamiento por defecto.
-  - [ ] Documentar la orden en `docs/pruebas-fase-1.md`.
+  - [x] Comprobación previa: `GET /api/tags` lista el modelo y su id. Si no, sale con 2 sin medir. Nunca descarga modelos.
+  - [x] Conexión por los ajustes existentes: `LLM_MODEL=ollama_chat/<modelo>`, `LLM_API_BASE=http://100.92.24.54:11434` y `LLM_TIMEOUT_SECONDS` según el modelo.
+  - [x] Registro: modelo, id de Ollama, SHA-256 del prompt, ajustes, ms por par (p50 y p95), `ollama ps` (tamaño y % en GPU) y `nvidia-smi` al principio y al final.
+  - [x] Si `complete()` necesita un parámetro nuevo, por ejemplo el nivel de razonamiento de `gpt-oss`, se añade como opcional, con test y sin cambiar el comportamiento por defecto.
+  - [x] Documentar la orden en `docs/pruebas-fase-1.md`.
 - Owned files: `eval/phase1/llm_verify.py`, `eval/phase1/prompts/verify_llm_v1.md`, `tests/eval/phase1/test_llm_verify.py`, `docs/pruebas-fase-1.md`. Solo si hace falta el parámetro: `src/ragmur/llm/provider.py` y `tests/llm/test_provider.py`.
 - Criterios:
   - Puerta compartida en verde. Tests con el proveedor simulado: respuestas válidas e inválidas, reanudación, presupuesto, orden y mitades.
   - Prueba viva de 10 pares contra `gemma4:12b`, con 10 respuestas legibles y tiempos registrados. Después, `ollama stop gemma4:12b`.
   - `eval.check_nli_leak` en verde. Ningún LLM fija etiquetas ni notas: la nota sale de `nli_select`.
-- Revisión: obligatoria (`revision`).
+- Revisión: obligatoria (`revision`). VERDICT: OK.
 - Commit: `test: V05 add LLM verifier measurement`.
 - Plazo: 150 min.
-- Status: Pending
+- Status: Done
+- Outcome: instrumento LLM con prompt congelado, reintento, piloto, reanudación, presupuesto y foto de máquina; `think` opcional apagado para `gemma4:12b` (piensa sin fin y vacía la respuesta) y tope por modelo.
+- Verification (orquestador): llamada 1 verde; pytest 570 passed, 4 skipped; `revision` VERDICT: OK; viva 10/10 `gemma4:12b` (first_try 100 %, p50 0,60 s, think False, prompt SHA 567c70e72e36); piloto 100/100 pass (18,1 s, p50 0,49 s); `ollama stop` ejecutado; SHA del prompt coincide en viva y piloto.
 
 #### V06: medir L1 y L2
 
@@ -615,7 +617,7 @@ echo $! > "$out/pid"
 
 ### Trabajo en curso
 
-- V04-medidas (orquestador): C3 `20261125T161510-81805eea` Done salida 3 (FS 0,0769/recall 0,6575; EU 0,176/0,932; 2,93 ms/par, 2307 MB). C1 `20261125T184006-de918442` Done salida 3 (FS 0,1151/recall 0,6314; EU 0,0943/0,8649; 2,79 ms/par, 2307 MB). C4 `20261125T184524-2dd6afc6` Done salida 3 (FS 0,0354/recall 0,4989; EU 0,0126/0,8649; binario; 1,21 ms/par, 1186 MB). Tabla `nli_select`: ganador AND(base,C3) (conf 0,0350/0,5226, R1+R2 pass, elegible). Ninguno en marcha. Falta: commit V04. Después: V05, V06, V07, Z01.
+- V05-codigo: dir `/tmp/opencode/taskflow/ragmur/V05-codigo`, brief listo. El trabajador no lanza medidas LLM largas; la puerta Skynet y la prueba viva las lanza el orquestador. Después: V06, V07, Z01.
 
 ### Decisiones para la mañana
 

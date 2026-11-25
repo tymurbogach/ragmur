@@ -455,3 +455,27 @@ async def test_lm_studio_without_api_key_sends_no_api_key(
     assert result.text == "hola"
     assert "api_key" not in calls["kwargs"]
     assert calls["kwargs"]["api_base"] == "http://127.0.0.1:1234/v1"
+
+
+async def test_think_not_sent_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Sin `think` no viaja nada: el comportamiento por defecto no cambia."""
+    calls: dict[str, Any] = {"count": 0, "kwargs": {}}
+    monkeypatch.setattr(
+        "ragmur.llm.provider.litellm.acompletion", _fake_success(calls, text="hola")
+    )
+
+    await complete(_messages(), settings=_settings())
+
+    assert "think" not in calls["kwargs"]
+
+
+async def test_think_false_reaches_litellm(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Con `think=False` el parámetro llega a LiteLLM tal cual."""
+    calls: dict[str, Any] = {"count": 0, "kwargs": {}}
+    monkeypatch.setattr(
+        "ragmur.llm.provider.litellm.acompletion", _fake_success(calls, text="hola")
+    )
+
+    await complete(_messages(), settings=_settings(), think=False)
+
+    assert calls["kwargs"]["think"] is False
