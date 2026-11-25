@@ -1,0 +1,741 @@
+{
+ "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+ "rules": {
+  "thresholds": [
+   0.5,
+   0.55,
+   0.6,
+   0.65,
+   0.7,
+   0.75,
+   0.8,
+   0.85,
+   0.9,
+   0.95
+  ],
+  "service": {
+   "weak": 0.5,
+   "contradiction": 0.75,
+   "margin": 0.15
+  },
+  "base_reference": {
+   "fs": 0.046,
+   "recall": 0.4972
+  }
+ },
+ "base": {
+  "model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+  "revision": "b5113eb38ab63efdd7f280f8c144ea8b13f978ce",
+  "threshold": 0.9,
+  "selection": {
+   "dataset": "inferes",
+   "split": "selection",
+   "n": 1503,
+   "n_supported": 635,
+   "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+   "fs": 0.0484,
+   "recall": 0.5134,
+   "fs_wilson": [
+    0.036,
+    0.0648
+   ]
+  },
+  "confirmation": {
+   "dataset": "inferes",
+   "split": "confirmation",
+   "n": 1621,
+   "n_supported": 708,
+   "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+   "fs": 0.046,
+   "recall": 0.4972,
+   "fs_wilson": [
+    0.0342,
+    0.0616
+   ]
+  },
+  "global": {
+   "dataset": "inferes",
+   "split": "global",
+   "n": 3124,
+   "n_supported": 1343,
+   "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+   "fs": 0.0472,
+   "recall": 0.5048,
+   "fs_wilson": [
+    0.0383,
+    0.058
+   ]
+  },
+  "eu": {
+   "dataset": "eu_dev",
+   "split": "global",
+   "n": 233,
+   "n_supported": 74,
+   "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+   "fs": 0.0377,
+   "recall": 0.473,
+   "fs_wilson": [
+    0.0174,
+    0.0799
+   ]
+  },
+  "sweep_selection": [
+   {
+    "threshold": 0.5,
+    "fs": 0.1025,
+    "recall": 0.6331
+   },
+   {
+    "threshold": 0.55,
+    "fs": 0.0945,
+    "recall": 0.6205
+   },
+   {
+    "threshold": 0.6,
+    "fs": 0.0876,
+    "recall": 0.611
+   },
+   {
+    "threshold": 0.65,
+    "fs": 0.0783,
+    "recall": 0.5921
+   },
+   {
+    "threshold": 0.7,
+    "fs": 0.076,
+    "recall": 0.5906
+   },
+   {
+    "threshold": 0.75,
+    "fs": 0.0726,
+    "recall": 0.5748
+   },
+   {
+    "threshold": 0.8,
+    "fs": 0.0645,
+    "recall": 0.5591
+   },
+   {
+    "threshold": 0.85,
+    "fs": 0.0553,
+    "recall": 0.5449
+   },
+   {
+    "threshold": 0.9,
+    "fs": 0.0484,
+    "recall": 0.5134
+   },
+   {
+    "threshold": 0.95,
+    "fs": 0.0392,
+    "recall": 0.4551
+   }
+  ]
+ },
+ "candidates": [
+  {
+   "name": "C1",
+   "threshold": 0.95,
+   "selection": {
+    "dataset": "inferes",
+    "split": "selection",
+    "n": 1503,
+    "n_supported": 635,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.106,
+    "recall": 0.6236,
+    "fs_wilson": [
+     0.0872,
+     0.1282
+    ]
+   },
+   "confirmation": {
+    "dataset": "inferes",
+    "split": "confirmation",
+    "n": 1621,
+    "n_supported": 708,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.1062,
+    "recall": 0.6144,
+    "fs_wilson": [
+     0.0879,
+     0.1279
+    ]
+   },
+   "global": {
+    "dataset": "inferes",
+    "split": "global",
+    "n": 3124,
+    "n_supported": 1343,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.1061,
+    "recall": 0.6188,
+    "fs_wilson": [
+     0.0927,
+     0.1213
+    ]
+   },
+   "eu": {
+    "dataset": "eu_dev",
+    "split": "global",
+    "n": 233,
+    "n_supported": 74,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.0818,
+    "recall": 0.8649,
+    "fs_wilson": [
+     0.0484,
+     0.1349
+    ]
+   },
+   "sweep_selection": [
+    {
+     "threshold": 0.5,
+     "fs": 0.1417,
+     "recall": 0.6677
+    },
+    {
+     "threshold": 0.55,
+     "fs": 0.1417,
+     "recall": 0.6661
+    },
+    {
+     "threshold": 0.6,
+     "fs": 0.1382,
+     "recall": 0.663
+    },
+    {
+     "threshold": 0.65,
+     "fs": 0.1371,
+     "recall": 0.6598
+    },
+    {
+     "threshold": 0.7,
+     "fs": 0.1336,
+     "recall": 0.6535
+    },
+    {
+     "threshold": 0.75,
+     "fs": 0.1279,
+     "recall": 0.6535
+    },
+    {
+     "threshold": 0.8,
+     "fs": 0.1244,
+     "recall": 0.6472
+    },
+    {
+     "threshold": 0.85,
+     "fs": 0.1187,
+     "recall": 0.6409
+    },
+    {
+     "threshold": 0.9,
+     "fs": 0.1141,
+     "recall": 0.6346
+    },
+    {
+     "threshold": 0.95,
+     "fs": 0.106,
+     "recall": 0.6236
+    }
+   ],
+   "r1": {
+    "status": "fail",
+    "reason": "confirmación FS 0.1062 recall 0.6144 no cumple R1 (base fija 0.0460/0.4972)"
+   },
+   "r2": {
+    "status": "fail",
+    "reason": "EU FS 0.0818 recall 0.8649 no cumple R2 (base EU 0.0377/0.4730)"
+   },
+   "r3": {
+    "status": "pass",
+    "reason": "2.79 ms/par dentro de 3x la base (1.21 ms/par)"
+   },
+   "eligible": false,
+   "eligibility_reason": "no cumple R1 y R2"
+  },
+  {
+   "name": "C3",
+   "threshold": 0.95,
+   "selection": {
+    "dataset": "inferes",
+    "split": "selection",
+    "n": 1503,
+    "n_supported": 635,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.0634,
+    "recall": 0.6236,
+    "fs_wilson": [
+     0.049,
+     0.0816
+    ]
+   },
+   "confirmation": {
+    "dataset": "inferes",
+    "split": "confirmation",
+    "n": 1621,
+    "n_supported": 708,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.0646,
+    "recall": 0.6229,
+    "fs_wilson": [
+     0.0504,
+     0.0825
+    ]
+   },
+   "global": {
+    "dataset": "inferes",
+    "split": "global",
+    "n": 3124,
+    "n_supported": 1343,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.064,
+    "recall": 0.6232,
+    "fs_wilson": [
+     0.0536,
+     0.0763
+    ]
+   },
+   "eu": {
+    "dataset": "eu_dev",
+    "split": "global",
+    "n": 233,
+    "n_supported": 74,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.1006,
+    "recall": 0.9189,
+    "fs_wilson": [
+     0.0629,
+     0.1572
+    ]
+   },
+   "sweep_selection": [
+    {
+     "threshold": 0.5,
+     "fs": 0.1071,
+     "recall": 0.7291
+    },
+    {
+     "threshold": 0.55,
+     "fs": 0.1071,
+     "recall": 0.7228
+    },
+    {
+     "threshold": 0.6,
+     "fs": 0.1037,
+     "recall": 0.7181
+    },
+    {
+     "threshold": 0.65,
+     "fs": 0.1037,
+     "recall": 0.7134
+    },
+    {
+     "threshold": 0.7,
+     "fs": 0.0991,
+     "recall": 0.7071
+    },
+    {
+     "threshold": 0.75,
+     "fs": 0.0968,
+     "recall": 0.6945
+    },
+    {
+     "threshold": 0.8,
+     "fs": 0.0933,
+     "recall": 0.6898
+    },
+    {
+     "threshold": 0.85,
+     "fs": 0.0876,
+     "recall": 0.6819
+    },
+    {
+     "threshold": 0.9,
+     "fs": 0.0795,
+     "recall": 0.6583
+    },
+    {
+     "threshold": 0.95,
+     "fs": 0.0634,
+     "recall": 0.6236
+    }
+   ],
+   "r1": {
+    "status": "fail",
+    "reason": "confirmación FS 0.0646 recall 0.6229 no cumple R1 (base fija 0.0460/0.4972)"
+   },
+   "r2": {
+    "status": "fail",
+    "reason": "EU FS 0.1006 recall 0.9189 no cumple R2 (base EU 0.0377/0.4730)"
+   },
+   "r3": {
+    "status": "pass",
+    "reason": "2.93 ms/par dentro de 3x la base (1.21 ms/par)"
+   },
+   "eligible": false,
+   "eligibility_reason": "no cumple R1 y R2"
+  },
+  {
+   "name": "C4",
+   "threshold": 0.75,
+   "selection": {
+    "dataset": "inferes",
+    "split": "selection",
+    "n": 1503,
+    "n_supported": 635,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.0369,
+    "recall": 0.5197,
+    "fs_wilson": [
+     0.0262,
+     0.0516
+    ]
+   },
+   "confirmation": {
+    "dataset": "inferes",
+    "split": "confirmation",
+    "n": 1621,
+    "n_supported": 708,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.034,
+    "recall": 0.4802,
+    "fs_wilson": [
+     0.024,
+     0.0478
+    ]
+   },
+   "global": {
+    "dataset": "inferes",
+    "split": "global",
+    "n": 3124,
+    "n_supported": 1343,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.0354,
+    "recall": 0.4989,
+    "fs_wilson": [
+     0.0277,
+     0.045
+    ]
+   },
+   "eu": {
+    "dataset": "eu_dev",
+    "split": "global",
+    "n": 233,
+    "n_supported": 74,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.0126,
+    "recall": 0.8649,
+    "fs_wilson": [
+     0.0035,
+     0.0447
+    ]
+   },
+   "sweep_selection": [
+    {
+     "threshold": 0.5,
+     "fs": 0.0588,
+     "recall": 0.6457
+    },
+    {
+     "threshold": 0.55,
+     "fs": 0.0541,
+     "recall": 0.6252
+    },
+    {
+     "threshold": 0.6,
+     "fs": 0.0472,
+     "recall": 0.6
+    },
+    {
+     "threshold": 0.65,
+     "fs": 0.0449,
+     "recall": 0.5811
+    },
+    {
+     "threshold": 0.7,
+     "fs": 0.0403,
+     "recall": 0.5543
+    },
+    {
+     "threshold": 0.75,
+     "fs": 0.0369,
+     "recall": 0.5197
+    },
+    {
+     "threshold": 0.8,
+     "fs": 0.0311,
+     "recall": 0.474
+    },
+    {
+     "threshold": 0.85,
+     "fs": 0.0253,
+     "recall": 0.4315
+    },
+    {
+     "threshold": 0.9,
+     "fs": 0.0138,
+     "recall": 0.3669
+    },
+    {
+     "threshold": 0.95,
+     "fs": 0.0092,
+     "recall": 0.2835
+    }
+   ],
+   "r1": {
+    "status": "fail",
+    "reason": "confirmación FS 0.0340 recall 0.4802 no cumple R1 (base fija 0.0460/0.4972)"
+   },
+   "r2": {
+    "status": "pass",
+    "reason": "EU FS 0.0126 recall 0.8649 cumple R2"
+   },
+   "r3": {
+    "status": "pass",
+    "reason": "1.21 ms/par dentro de 3x la base (1.21 ms/par)"
+   },
+   "eligible": false,
+   "eligibility_reason": "C4 solo no es elegible: modelo binario, nunca contradice"
+  }
+ ],
+ "discrete": [],
+ "combinations": [
+  {
+   "name": "AND(base,C1)",
+   "base_threshold": 0.6,
+   "other_threshold": 0.95,
+   "exploration": false,
+   "selection": {
+    "dataset": "inferes",
+    "split": "selection",
+    "n": 1503,
+    "n_supported": 635,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.053,
+    "recall": 0.5071,
+    "fs_wilson": [
+     0.04,
+     0.07
+    ]
+   },
+   "confirmation": {
+    "dataset": "inferes",
+    "split": "confirmation",
+    "n": 1621,
+    "n_supported": 708,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.0493,
+    "recall": 0.5099,
+    "fs_wilson": [
+     0.037,
+     0.0653
+    ]
+   },
+   "global": {
+    "dataset": "inferes",
+    "split": "global",
+    "n": 3124,
+    "n_supported": 1343,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.0511,
+    "recall": 0.5086,
+    "fs_wilson": [
+     0.0418,
+     0.0623
+    ]
+   },
+   "eu": {
+    "dataset": "eu_dev",
+    "split": "global",
+    "n": 233,
+    "n_supported": 74,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.0063,
+    "recall": 0.6081,
+    "fs_wilson": [
+     0.0011,
+     0.0348
+    ]
+   },
+   "r1": {
+    "status": "fail",
+    "reason": "confirmación FS 0.0493 recall 0.5099 no cumple R1 (base fija 0.0460/0.4972)"
+   },
+   "r2": {
+    "status": "pass",
+    "reason": "EU FS 0.0063 recall 0.6081 cumple R2"
+   },
+   "eligible": false,
+   "eligibility_reason": "no cumple R1 y R2"
+  },
+  {
+   "name": "AND(base,C3)",
+   "base_threshold": 0.6,
+   "other_threshold": 0.95,
+   "exploration": false,
+   "selection": {
+    "dataset": "inferes",
+    "split": "selection",
+    "n": 1503,
+    "n_supported": 635,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.0403,
+    "recall": 0.5087,
+    "fs_wilson": [
+     0.0291,
+     0.0556
+    ]
+   },
+   "confirmation": {
+    "dataset": "inferes",
+    "split": "confirmation",
+    "n": 1621,
+    "n_supported": 708,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.035,
+    "recall": 0.5226,
+    "fs_wilson": [
+     0.0249,
+     0.0491
+    ]
+   },
+   "global": {
+    "dataset": "inferes",
+    "split": "global",
+    "n": 3124,
+    "n_supported": 1343,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.0376,
+    "recall": 0.516,
+    "fs_wilson": [
+     0.0297,
+     0.0475
+    ]
+   },
+   "eu": {
+    "dataset": "eu_dev",
+    "split": "global",
+    "n": 233,
+    "n_supported": 74,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.0314,
+    "recall": 0.6216,
+    "fs_wilson": [
+     0.0135,
+     0.0715
+    ]
+   },
+   "r1": {
+    "status": "pass",
+    "reason": "confirmación FS 0.0350 recall 0.5226 cumple R1"
+   },
+   "r2": {
+    "status": "pass",
+    "reason": "EU FS 0.0314 recall 0.6216 cumple R2"
+   },
+   "eligible": true,
+   "eligibility_reason": "elegible: cumple R1 y R2"
+  },
+  {
+   "name": "AND(base,C4)",
+   "base_threshold": 0.5,
+   "other_threshold": 0.65,
+   "exploration": false,
+   "selection": {
+    "dataset": "inferes",
+    "split": "selection",
+    "n": 1503,
+    "n_supported": 635,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.0311,
+    "recall": 0.5008,
+    "fs_wilson": [
+     0.0215,
+     0.0449
+    ]
+   },
+   "confirmation": {
+    "dataset": "inferes",
+    "split": "confirmation",
+    "n": 1621,
+    "n_supported": 708,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.034,
+    "recall": 0.4972,
+    "fs_wilson": [
+     0.024,
+     0.0478
+    ]
+   },
+   "global": {
+    "dataset": "inferes",
+    "split": "global",
+    "n": 3124,
+    "n_supported": 1343,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.0326,
+    "recall": 0.4989,
+    "fs_wilson": [
+     0.0253,
+     0.0419
+    ]
+   },
+   "eu": {
+    "dataset": "eu_dev",
+    "split": "global",
+    "n": 233,
+    "n_supported": 74,
+    "hardware": "Skynet RTX 5080 16 GiB, CUDA",
+    "fs": 0.0063,
+    "recall": 0.6757,
+    "fs_wilson": [
+     0.0011,
+     0.0348
+    ]
+   },
+   "r1": {
+    "status": "fail",
+    "reason": "confirmación FS 0.0340 recall 0.4972 no cumple R1 (base fija 0.0460/0.4972)"
+   },
+   "r2": {
+    "status": "pass",
+    "reason": "EU FS 0.0063 recall 0.6757 cumple R2"
+   },
+   "eligible": false,
+   "eligibility_reason": "no cumple R1 y R2"
+  }
+ ],
+ "winner": "AND(base,C3)",
+ "meta": {
+  "fecha": "2026-11-26",
+  "fase": "V04",
+  "runs": {
+   "base": "20261125T160918-00526378",
+   "C1": "20261125T184006-de918442",
+   "C3": "20261125T161510-81805eea",
+   "C4": "20261125T184524-2dd6afc6"
+  },
+  "costes": {
+   "base": {
+    "ms_par": 1.21,
+    "pico_mb": 656.2
+   },
+   "C1": {
+    "ms_par": 2.79,
+    "pico_mb": 2307.4
+   },
+   "C3": {
+    "ms_par": 2.93,
+    "pico_mb": 2307.4
+   },
+   "C4": {
+    "ms_par": 1.21,
+    "pico_mb": 1186.4
+   }
+  },
+  "nota_C2": "C2 medido en V02 (20261125T142729-ddf11582): global FS 0.0949/recall 0.5778 con umbral 0.90; sin filas EU (etapa V02 aun sin EU). No entra en esta tabla; veredicto: no cumple R1.",
+  "nota_R3_AND": "La herramienta V01 (aprobada) no aplica R3 a combinaciones AND; V07 informa el coste combinado. AND(base,C3) en serie suma ~4,14 ms/par (supera 3x la base 3,63) y ~3 GB de VRAM conjunta: decide el usuario en N04."
+ }
+}

@@ -170,7 +170,7 @@ scripts/phase1-agent.sh full
 | V01 | Análisis: barrido, reglas y combinaciones | Done |
 | V02 | Instrumento: candidatos NLI descargables, sin cuelgues | Done |
 | V03 | Instrumento: segunda prueba EU y sonda de coste | Done |
-| V04 | Medir C1, C3 y C4 | Pending |
+| V04 | Medir C1, C3 y C4 | Done |
 | V05 | Instrumento: LLM como verificador | Pending |
 | V06 | Medir L1 y L2 | Pending |
 | V07 | Veredicto e informe de la mañana | Pending |
@@ -330,19 +330,21 @@ Dependencias (para la regla de salto de §9):
 
 - Objetivo: cifras de los tres candidatos con las reglas preregistradas.
 - Tareas:
-  - [ ] Por candidato, en este orden: C3 (entrenado con ANLI, apunta al error principal), C1 y C4.
+  - [x] Por candidato, en este orden: C3 (entrenado con ANLI, apunta al error principal), C1 y C4.
     - Preparación de GPU (§9, G).
     - `RAGMUR_NLI_CANDIDATE=<id> uv run python -m eval.phase1 start --only static nli` y seguimiento con `status`.
     - Las filas se quedan en `eval/results/per_query/<run_id>/nli-rows.json`, fuera de Git. «Trabajo en curso» y el registro de la fase anotan cada `run_id`.
-  - [ ] `nli_select` para cada candidato y para AND(base, candidato), con las filas de la base de V03.
-  - [ ] Resumen versionado `eval/results/nli-candidates-2026-11-26.md` y `.json`, sin filas por par.
+  - [x] `nli_select` para cada candidato y para AND(base, candidato), con las filas de la base de V03.
+  - [x] Resumen versionado `eval/results/nli-candidates-2026-11-26.md` y `.json`, sin filas por par.
 - Fallos por candidato: una descarga o carga fallida se reintenta una vez. Si se repite, el candidato queda «no medible» con el error y se sigue con el siguiente. Una ejecución de más de 40 min se cancela y cuenta como fallo.
 - Owned files: `eval/results/nli-candidates-2026-11-26.md`, `eval/results/nli-candidates-2026-11-26.json`.
 - Criterios: cada candidato tiene fila o motivo con evidencia; la fila base está; reglas aplicadas sin cambios; 0 `ragmur-p1-*`, despliegue igual y Ollama descargado.
 - Revisión: el orquestador recalcula la tabla con `nli_select` desde las filas. Sin `revision`: no cambia comportamiento (motivo registrado).
 - Commit: `test: V04 measure NLI candidates C1 C3 C4`.
 - Plazo: 150 min.
-- Status: Pending
+- Status: Done
+- Outcome: C1, C3 y C4 medidos con las mismas reglas; tabla versionada en `eval/results/nli-candidates-2026-11-26.md/.json`. Ganador provisional: AND(base,C3) (confirmación 0,0350/0,5226, R1+R2 pass, elegible).
+- Verification (orquestador): C3 `20261125T161510-81805eea` exit 3 (global 0,0640/0,6232; EU 0,1006/0,9189); C1 `20261125T184006-de918442` exit 3 (global 0,1061/0,6188; EU 0,0818/0,8649); C4 `20261125T184524-2dd6afc6` exit 3 (global 0,0354/0,4989; EU 0,0126/0,8649; binario); `nli_select` con base+C1+C3+C4(binario)+costes: ganador AND(base,C3); 0 restos, deploy healthy, Ollama vacío.
 
 #### V05: instrumento — LLM como verificador
 
@@ -474,7 +476,7 @@ Dependencias (para la regla de salto de §9):
 
 - Estado de la noche: NOCHE: EN CURSO
 - (El lanzador lee la línea anterior. Conservar su formato: `- Estado de la noche: NOCHE: <PENDIENTE|EN CURSO|PAUSA (motivo)|PARADA (motivo)|TERMINADA>`.)
-- Siguiente fase: V04 (medidas del orquestador: C3, C1, C4). Después V05, V06, V07 y Z01.
+- Siguiente fase: V05 (codigo: instrumento LLM como verificador). Después V06, V07 y Z01.
 - Necesita al usuario: nada para la noche. Por la mañana: leer el informe de V07, decidir N04, escribir las preguntas de S01 y ordenar U03 cuando quiera.
 - Recommended effort: high.
 
@@ -613,7 +615,7 @@ echo $! > "$out/pid"
 
 ### Trabajo en curso
 
-- Ninguno (V03 Done, pendiente commit). Siguiente: V04 medidas C3, C1, C4.
+- V04-medidas (orquestador): C3 `20261125T161510-81805eea` Done salida 3 (FS 0,0769/recall 0,6575; EU 0,176/0,932; 2,93 ms/par, 2307 MB). C1 `20261125T184006-de918442` Done salida 3 (FS 0,1151/recall 0,6314; EU 0,0943/0,8649; 2,79 ms/par, 2307 MB). C4 `20261125T184524-2dd6afc6` Done salida 3 (FS 0,0354/recall 0,4989; EU 0,0126/0,8649; binario; 1,21 ms/par, 1186 MB). Tabla `nli_select`: ganador AND(base,C3) (conf 0,0350/0,5226, R1+R2 pass, elegible). Ninguno en marcha. Falta: commit V04. Después: V05, V06, V07, Z01.
 
 ### Decisiones para la mañana
 
@@ -622,7 +624,7 @@ echo $! > "$out/pid"
 ### Registro de la noche
 
 - 2026-11-25 sesión 1 (`run all`): EN CURSO. Skynet OK (deploy sano, VRAM 12.929 MiB, ollama-general Up). Empiezo por V00.
-- V00 Done (`9a97752`). V01 Done (28 tests, revisión OK tras 1 reparación; puerta 503 passed, 4 skipped). V02 Done (puerta local 527 passed; base 0,0472/0,5048 y C2 0,0949/0,5778 con 4.602 filas; revisión OK; 0 restos, deploy sano). V03 Done (541 passed; base igual a V02 + EU 233 FS 0,0377/recall 0,4730 + sonda 1,21 ms/par 656 MB; revisión OK).
+- V00 Done (`9a97752`). V01 Done (28 tests, revisión OK tras 1 reparación; puerta 503 passed, 4 skipped). V02 Done (puerta local 527 passed; base 0,0472/0,5048 y C2 0,0949/0,5778 con 4.602 filas; revisión OK; 0 restos, deploy sano). V03 Done (541 passed; base igual a V02 + EU 233 FS 0,0377/recall 0,4730 + sonda 1,21 ms/par 656 MB; revisión OK). V04 Done (C3 0,0640/0,6232, C1 0,1061/0,6188, C4 0,0354/0,4989 binario; ganador provisional AND(base,C3); 0 restos, deploy sano, modo automático cada 4 min).
 
 ### Resumen para la mañana
 
