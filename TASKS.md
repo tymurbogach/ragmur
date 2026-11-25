@@ -174,7 +174,7 @@ scripts/phase1-agent.sh full
 | V05 | Instrumento: LLM como verificador | Done |
 | V06 | Medir L1 y L2 | Done |
 | V07 | Veredicto e informe de la mañana | Done |
-| Z01 | Confirmación final | Pending |
+| Z01 | Confirmación final | Blocked |
 | N04 | Adoptar el ganador | Pending (usuario, tras V07) |
 | S01 | Búsqueda sobre documentos reales | Pending (bloqueada: faltan preguntas del usuario) |
 | U03 | Examen final con los sellados | Not scheduled (solo con orden expresa del usuario) |
@@ -424,9 +424,9 @@ Dependencias (para la regla de salto de §9):
 
 - Objetivo: una ejecución `full` en verde sobre el último commit y un resumen versionado.
 - Tareas:
-  - [ ] Árbol limpio, con `TASKS.md` ya commiteado. Ollama descargado.
-  - [ ] `scripts/phase1-agent.sh full` con `nohup` y seguimiento.
-  - [ ] Resumen en `eval/results/phase1-2026-11-26-full.md`.
+  - [x] Árbol limpio, con `TASKS.md` ya commiteado. Ollama descargado.
+  - [x] `scripts/phase1-agent.sh full` con `nohup` y seguimiento.
+  - [x] Resumen en `eval/results/phase1-2026-11-26-full.md`.
 - Owned files: `eval/results/phase1-2026-11-26-full.md`, `eval/results/phase1-2026-11-26-full.json`.
 - Criterios:
   - Salida 0, 0 restos en Skynet y despliegue en su estado inicial.
@@ -434,7 +434,9 @@ Dependencias (para la regla de salto de §9):
   - Salida 1 o 3: Blocked sin reintento, con el informe.
 - Commit: `test: Z01 full phase 1 run after verifier cycle`.
 - Plazo: 150 min. No empezar con menos de 2 h hasta la hora límite.
-- Status: Pending
+- Status: Blocked
+- Outcome: salida 2 dos veces (regla congelada aplicada). Las seis medidas quedaron hechas: static/ingest/nli/search/service pasados; nli clava la referencia congelada (FS 0,0460, recall 0,4972); search 15.944 casos, 0 fugas, rerank doc@5 91,0 %, p50 231,9 ms; service 10/10 y 48 cargas sin 500. La suite sacó pytest verde en el intento 1 (613 pasan, 0 fallan, 9 saltos de entorno); el intento 2 abortó en su túnel SSH antes de pytest. Filas N03 restauradas desde V02 y tests 3/3 en local. Resumen: `eval/results/phase1-2026-11-26-full.md/.json`.
+- Verification (orquestador): primer intento 21:20-23:10 salida 2 (marcas `infra_error` por mi parada de despliegue de las 21:32; la medida de search acabó igualmente y se reutilizó); resume 23:12-23:25 con deploy parado y 12,9 GB libres: nli/search/service en verde, salida 2 repetida por el túnel de la suite → Blocked. Limpieza verificada: 0 `ragmur-p1-*`, deploy rearrancado y `healthy`, Ollama vacío.
 
 #### N04: adoptar el ganador (usuario)
 
@@ -481,7 +483,7 @@ Dependencias (para la regla de salto de §9):
 
 ## 9. Recommended next action
 
-- Estado de la noche: NOCHE: EN CURSO
+- Estado de la noche: NOCHE: TERMINADA
 - (El lanzador lee la línea anterior. Conservar su formato: `- Estado de la noche: NOCHE: <PENDIENTE|EN CURSO|PAUSA (motivo)|PARADA (motivo)|TERMINADA>`.)
 - Siguiente fase: V05 (codigo: instrumento LLM como verificador). Después V06, V07 y Z01.
 - Necesita al usuario: nada para la noche. Por la mañana: leer el informe de V07, decidir N04, escribir las preguntas de S01 y ordenar U03 cuando quiera.
@@ -622,7 +624,16 @@ echo $! > "$out/pid"
 
 ### Trabajo en curso
 
-- V07-explora: dir `/tmp/opencode/taskflow/ragmur/V07-explora`, brief listo (plan B, 1 página). V06 Done y commiteado (`aea7805`; L1 elegible, L2 bloqueado por VRAM). Después V07-codigo redacta con tablas V04+V06 + plan B.
+- Ninguno. Noche terminada 23:40.
+
+### Parte de la mañana (ciclo V, 2026-11-26)
+
+- **Ganador final: AND(base,L1)** — el apoyo solo vale si el modelo actual y el verificador LLM local (`gemma4:12b`) apoyan a la vez. Confirmación: respaldo falso 0,0164 (el más bajo entre los elegibles) y recall 0,5000. Fallo poco y cuesta ~0,5 s por afirmación. L2 (`gpt-oss:20b`) quedó bloqueado: no cabe en la GPU con el despliegue arriba.
+- **Nada adoptado**: modelo, umbral (0,90) y top_k siguen como estaban. Adoptar es N04 y es decisión tuya tras leer `eval/results/vigilante-2026-11-26.md`.
+- **Z01 (puerta final): Blocked por regla** — salida 2 dos veces; las seis medidas quedaron hechas y guardadas en `eval/results/phase1-2026-11-26-full.md/.json`: nli clava la referencia congelada (FS 0,0460, recall 0,4972); search 15.944 casos, 0 fugas, rerank doc@5 91,0 %, p50 231,9 ms; service 10/10 con 48 cargas sin 500; suite pytest verde (613 pasan, 0 fallan) con 9 saltos de entorno (3 de N03 por el borrado de `/tmp`, filas restauradas desde V02 y tests 3/3 en local).
+- **Errores de la noche, sin adornos**: 21:32 paré el despliegue para liberar GPU y el guard del run marcó tres etapas `infra_error`; el reintento (23:12, deploy parado, 12,9 GB) pasó nli/search/service, pero el túnel SSH de la suite flaqueó y la salida repitió 2. La medida de search del primer intento no se desperdició: el reintento la reutilizó.
+- **Cierre verificado**: 0 contenedores `ragmur-p1-*`; despliegue `ragmur_deploy*` rearrancado y `healthy`; `ollama-general` sin modelos cargados; árbol limpio salvo este parte.
+- **Pendiente tuyo**: N04 (adoptar o no el ganador), rehacer la suite con el túnel estable para los 3 tests N03, U03 (sellados) y S01 (tus 88 PDF).
 
 ### Decisiones para la mañana
 
