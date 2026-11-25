@@ -4,8 +4,15 @@ Clasifica pares (premisa, hipótesis) como entailment, neutral o contradiction.
 La ejecución es local y reutiliza el modelo entre peticiones. Los umbrales se
 calibran en desarrollo y se evalúan con datos reservados; este módulo solo
 puntúa, no decide veredictos.
+
+Un NLI (Natural Language Inference) es un modelo que, dada una premisa y una
+hipótesis, dice si la premisa implica la hipótesis (entailment), la contradice
+(contradiction) o no dice nada al respecto (neutral). Hay modelos binarios
+(C4) que solo distinguen entailment de not_entailment: en ellos la
+contradicción vale siempre 0,0 porque el modelo nunca contradice.
 """
 
+import logging
 from pathlib import Path
 
 import torch
@@ -13,10 +20,32 @@ from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from ragmur.core.config import Settings
 
+logger = logging.getLogger(__name__)
+
+
+def _negated(label: str, name: str) -> bool:
+    """Dice si `name` aparece negado dentro de `label`.
+
+    `not_entailment` contiene `entail`, pero negado por el prefijo `not_`;
+    sin esta guarda se confundiría con `entailment`.
+    """
+    position = label.find(name)
+    prefix = label[:position] if position >= 0 else label
+    return "not" in prefix or "non" in prefix
+
 
 def _find_label_index(id2label: dict[int, str], names: tuple[str, ...]) -> int:
-    """Localiza un índice de etiqueta sin suponer su orden."""
+    """Localiza un índice de etiqueta sin suponer su orden.
+
+    Primero busca una coincidencia no negada (`entailment` antes que
+    `not_entailment`); si no hay ninguna, repite la búsqueda histórica por
+    subcadena para no cambiar el comportamiento con modelos de 3 etiquetas.
+    """
     normalized = {index: label.lower() for index, label in id2label.items()}
+    for index, label in normalized.items():
+        for name in names:
+            if name in label and not _negated(label, name):
+                return index
     for index, label in normalized.items():
         if any(name in label for name in names):
             return index
@@ -33,26 +62,59 @@ class NliVerifier:
         device: str,
         cache_dir: Path,
         max_windows: int = 2000,
+        tokenizer_name: str | None = None,
+        tokenizer_revision: str | None = None,
     ) -> None:
+        tokenizer_repo = tokenizer_name or model_name
+        tokenizer_rev = tokenizer_revision or revision
         self.tokenizer = AutoTokenizer.from_pretrained(
-            model_name,
-            revision=revision,
+            tokenizer_repo,
+            revision=tokenizer_rev,
             cache_dir=str(cache_dir / "hub"),
             trust_remote_code=False,
         )
-        self.model = AutoModelForSequenceClassification.from_pretrained(
-            model_name,
-            revision=revision,
-            cache_dir=str(cache_dir / "hub"),
-            trust_remote_code=False,
-        )
+        try:
+            self.model = AutoModelForSequenceClassification.from_pretrained(
+                model_name,
+                revision=revision,
+                cache_dir=str(cache_dir / "hub"),
+                trust_remote_code=False,
+                use_safetensors=True,
+            )
+            self.safetensors = True
+        except OSError:
+            # La base en caché puede no traer pesos `safetensors` (formato de
+            # pesos seguro frente al clásico `pytorch_model.bin`): se carga sin
+            # forzarlo y se anota, en lugar de fallar.
+            logger.warning(
+                "nli weights without safetensors, loading without forcing it: %s",
+                model_name,
+            )
+            self.model = AutoModelForSequenceClassification.from_pretrained(
+                model_name,
+                revision=revision,
+                cache_dir=str(cache_dir / "hub"),
+                trust_remote_code=False,
+            )
+            self.safetensors = False
         self.model.to(device)
         self.model.eval()
         self.device = device
         raw_labels: dict[int, str] = dict(self.model.config.id2label)
         self.entailment_index = _find_label_index(raw_labels, ("entail",))
-        self.contradiction_index = _find_label_index(raw_labels, ("contradict", "contra"))
-        _find_label_index(raw_labels, ("neutral",))
+        self.contradiction_index: int | None = None
+        try:
+            self.contradiction_index = _find_label_index(raw_labels, ("contradict", "contra"))
+        except RuntimeError:
+            labels = sorted(label.lower() for label in raw_labels.values())
+            if labels != ["entailment", "not_entailment"]:
+                raise
+            # Modelo binario (C4): nunca contradice; la contradicción vale 0,0.
+        if self.contradiction_index is None:
+            self.label_kind = "binary"
+        else:
+            _find_label_index(raw_labels, ("neutral",))
+            self.label_kind = "three-way"
         position_embeddings = getattr(self.model.config, "max_position_embeddings", 512)
         self.max_length = min(int(position_embeddings), 512)
         self.max_windows = max_windows
@@ -118,7 +180,10 @@ class NliVerifier:
                 probs = torch.softmax(logits, dim=-1).cpu().tolist()
                 for row in probs:
                     window_ents.append(float(row[self.entailment_index]))
-                    window_contras.append(float(row[self.contradiction_index]))
+                    if self.contradiction_index is None:
+                        window_contras.append(0.0)
+                    else:
+                        window_contras.append(float(row[self.contradiction_index]))
         best: dict[int, list[float]] = {}
         for sample, ent, contra in zip(mapping, window_ents, window_contras, strict=True):
             current = best.get(sample)
@@ -138,4 +203,6 @@ def load_verifier(settings: Settings) -> NliVerifier:
         settings.resolved_device,
         settings.model_cache_dir,
         settings.verify_max_windows,
+        settings.nli_tokenizer,
+        settings.nli_tokenizer_revision,
     )

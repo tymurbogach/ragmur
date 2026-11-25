@@ -77,6 +77,13 @@ class Settings(BaseSettings):
     inference_max_requests: int = Field(default=16, gt=0)
     nli_model: str = "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7"
     nli_revision: str = "b5113eb38ab63efdd7f280f8c144ea8b13f978ce"
+    # Tokenizador separado (ciclo V): por defecto sale del propio modelo.
+    # C1 y C3 traen solo `sentencepiece.bpe.model` y la librería
+    # `sentencepiece` no está instalada, así que usan el tokenizador de
+    # `FacebookAI/xlm-roberta-large`, cuya huella se registra en
+    # `eval/phase1/candidates.py`. Si se da uno, se exige el otro.
+    nli_tokenizer: str | None = None
+    nli_tokenizer_revision: str | None = None
     nli_batch_size: int = Field(default=8, gt=0)
     verify_max_answer_chars: int = Field(default=4096, gt=0)
     verify_max_claims: int = Field(default=20, gt=0)
@@ -107,6 +114,16 @@ class Settings(BaseSettings):
 
     log_level: str = "INFO"
 
+    @field_validator("nli_tokenizer", "nli_tokenizer_revision", mode="before")
+    @classmethod
+    def empty_nli_string_is_none(cls, value: object) -> object:
+        """Convierte `""` en `None` para el tokenizador separado.
+
+        Igual que con el LLM: una variable vacía en el entorno significa
+        ausencia, y el tokenizador sale del propio modelo.
+        """
+        return None if value == "" else value
+
     @field_validator("llm_model", "llm_api_key", "llm_api_base", mode="before")
     @classmethod
     def empty_llm_string_is_none(cls, value: object) -> object:
@@ -132,6 +149,13 @@ class Settings(BaseSettings):
                 "CUDA requested but unavailable; check PyTorch, drivers and GPU access"
             )
         return "cuda" if available else "cpu"
+
+    @model_validator(mode="after")
+    def validate_nli_tokenizer(self) -> "Settings":
+        """Exige el tokenizador y su revisión juntos o ninguno."""
+        if (self.nli_tokenizer is None) != (self.nli_tokenizer_revision is None):
+            raise ValueError("nli_tokenizer and nli_tokenizer_revision must be set together")
+        return self
 
     @model_validator(mode="after")
     def validate_chunk_overlap(self) -> "Settings":

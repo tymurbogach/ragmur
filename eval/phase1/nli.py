@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from eval.phase1 import datasets, nli_data, skynet
+from eval.phase1 import candidates, datasets, nli_data, skynet
 from eval.phase1.nli_data import Pair
 from eval.phase1.runner import REPO_ROOT, write_json
 
@@ -31,20 +31,58 @@ VRAM_WAIT_SECONDS = 900.0
 POLL_EVERY_SECONDS = 60.0
 PREPARED_NAME = "nli.json"
 
+# Rutas dentro del contenedor de cálculo (ver `nli_compute.main`).
+NLI_OUT_PATH = "/tmp/nli-out.json"
+NLI_DONE_PATH = "/tmp/nli-done"
+NLI_ERROR_PATH = "/tmp/nli-error"
+NLI_PID_PATH = "/tmp/nli-pid"
+
 # Sin estas variables el contenedor usa el modelo por defecto del servicio.
 # Con ellas, la etapa mide otro modelo sin cambiar ese valor por defecto:
 # ``config.py`` ya lee ``NLI_MODEL`` y ``NLI_REVISION`` del entorno.
 NLI_MODEL_ENV = "RAGMUR_NLI_MODEL"
 NLI_REVISION_ENV = "RAGMUR_NLI_REVISION"
+# Candidato del registro (`eval/phase1/candidates.py`): modelo, revisión,
+# tokenizador y su revisión viajan al contenedor; fuera del registro, la etapa
+# falla en el portátil antes de tocar Skynet. Tiene prioridad sobre
+# ``RAGMUR_NLI_MODEL``, que sigue funcionando igual cuando no se usa.
+NLI_CANDIDATE_ENV = "RAGMUR_NLI_CANDIDATE"
+NLI_CANDIDATE_CONTAINER_ENV = "NLI_CANDIDATE"
+
+
+def resolve_stage_candidate() -> candidates.Candidate:
+    """Resuelve el candidato de la etapa o falla en el portátil."""
+    return candidates.resolve_candidate(os.environ.get(NLI_CANDIDATE_ENV))
 
 
 def nli_container_env() -> list[str]:
     """Traduce las variables del portátil a ``-e`` de Docker para el contenedor.
 
-    La revisión solo viaja con un modelo: sin modelo seguiría combinada con
-    el modelo por defecto, que no es lo que se quiere medir.
+    Con candidato del registro viajan modelo, revisión, tokenizador y su
+    revisión, más el identificador para el resumen. Sin candidato, la revisión
+    solo viaja con un modelo (N02): sin modelo seguiría combinada con el
+    modelo por defecto, que no es lo que se quiere medir.
     """
-    extra: list[str] = []
+    candidate_raw = os.environ.get(NLI_CANDIDATE_ENV, "").strip()
+    if candidate_raw:
+        spec = candidates.resolve_candidate(candidate_raw)
+        extra = [
+            "-e",
+            f"NLI_MODEL={spec.model}",
+            "-e",
+            f"NLI_REVISION={spec.revision}",
+            "-e",
+            f"{NLI_CANDIDATE_CONTAINER_ENV}={spec.id}",
+        ]
+        if spec.tokenizer is not None:
+            extra += [
+                "-e",
+                f"NLI_TOKENIZER={spec.tokenizer}",
+                "-e",
+                f"NLI_TOKENIZER_REVISION={spec.tokenizer_revision}",
+            ]
+        return extra
+    extra = []
     model = os.environ.get(NLI_MODEL_ENV, "").strip()
     revision = os.environ.get(NLI_REVISION_ENV, "").strip()
     if model:
@@ -157,8 +195,20 @@ def deploy_snapshot(host: str | None) -> set[str]:
 
 
 def start_api(host: str, run_id: str, network: str) -> str:
-    """Levanta el contenedor de cálculo con GPU y modelos de solo lectura."""
+    """Levanta el contenedor de cálculo con GPU y modelos de solo lectura.
+
+    La base sale de la caché del volumen (`HF_HUB_OFFLINE=1`). Un candidato
+    distinto de `base` se descarga dentro del contenedor desechable
+    (`HF_HUB_OFFLINE=0` con caché en `/tmp/candidates`, que muere con él);
+    el volumen de modelos sigue montado de solo lectura en ambos casos.
+    """
     name = f"{skynet.prefix(run_id)}-api"
+    candidate = resolve_stage_candidate()
+    offline = "1"
+    cache = "/app/models/huggingface"
+    if candidate.id != "base":
+        offline = "0"
+        cache = "/tmp/candidates"
     skynet.remote(
         host,
         "docker",
@@ -183,9 +233,9 @@ def start_api(host: str, run_id: str, network: str) -> str:
         "-w",
         "/tmp",
         "-e",
-        "HF_HUB_OFFLINE=1",
+        f"HF_HUB_OFFLINE={offline}",
         "-e",
-        "MODEL_CACHE_DIR=/app/models/huggingface",
+        f"MODEL_CACHE_DIR={cache}",
         "-e",
         "STORAGE_DIR=/app/storage",
         "-e",
@@ -269,17 +319,71 @@ def container_alive(host: str, api: str) -> bool:
 def compute_done(host: str, api: str) -> bool:
     """Comprueba el marcador que el cálculo escribe al terminar."""
     try:
-        skynet.remote(host, "docker", "exec", api, "test", "-f", "/tmp/nli-done")
+        skynet.remote(host, "docker", "exec", api, "test", "-f", NLI_DONE_PATH)
+    except skynet.SkynetError:
+        return False
+    return True
+
+
+def compute_error(host: str, api: str) -> str | None:
+    """Lee el marcador de error del cálculo, si existe."""
+    try:
+        return skynet.remote(host, "docker", "exec", api, "cat", NLI_ERROR_PATH)
+    except skynet.SkynetError:
+        return None
+
+
+def compute_pid(host: str, api: str) -> int | None:
+    """Lee el PID que el cálculo escribe al arrancar, si ya existe."""
+    try:
+        raw = skynet.remote(host, "docker", "exec", api, "cat", NLI_PID_PATH)
+    except skynet.SkynetError:
+        return None
+    try:
+        return int(raw.strip())
+    except ValueError:
+        return None
+
+
+def compute_process_dead(host: str, api: str, pid: int) -> bool:
+    """Dice si el proceso del cálculo ya no vive (por `/proc`, sin shell)."""
+    try:
+        skynet.remote(host, "docker", "exec", api, "test", "-d", f"/proc/{pid}")
+    except skynet.SkynetError:
+        return True
+    return False
+
+
+def compute_output_present(host: str, api: str) -> bool:
+    """Dice si el cálculo dejó salida, aunque aún no marcase el final."""
+    try:
+        skynet.remote(host, "docker", "exec", api, "test", "-f", NLI_OUT_PATH)
     except skynet.SkynetError:
         return False
     return True
 
 
 def wait_compute(host: str, api: str, deadline: float, log: Any) -> None:
-    """Espera el marcador del cálculo; si el contenedor muere, falla."""
+    """Espera el marcador del cálculo; ningún fallo espera al plazo.
+
+    Sale con error si el cálculo escribe su marcador de error, si su proceso
+    ya no vive sin dejar salida, o si el contenedor muere antes de terminar.
+    """
+    pid: int | None = None
     while time.time() < deadline:
         if compute_done(host, api):
             return
+        error = compute_error(host, api)
+        if error is not None:
+            raise skynet.SkynetError(f"el cálculo NLI falló: {error[:500]}")
+        if pid is None:
+            pid = compute_pid(host, api)
+        if (
+            pid is not None
+            and compute_process_dead(host, api, pid)
+            and not compute_output_present(host, api)
+        ):
+            raise skynet.SkynetError("el cálculo NLI murió sin dejar salida")
         if not container_alive(host, api):
             raise skynet.SkynetError("el contenedor de cálculo murió antes de terminar")
         log("cálculo en curso...")
@@ -317,7 +421,7 @@ def run_remote(host: str, run_id: str, log: Any, log_path: Path, deadline: float
             "--prepared",
             "/tmp/code/eval/.datasets/phase1/prepared/nli.json",
             "--out",
-            "/tmp/nli-out.json",
+            NLI_OUT_PATH,
             "--log",
             "/tmp/nli-run.log",
         )
@@ -327,7 +431,7 @@ def run_remote(host: str, run_id: str, log: Any, log_path: Path, deadline: float
             log(f"contenedor: {container_log.strip()[-2000:]}")
         except skynet.SkynetError:
             log("contenedor: sin log interno")
-        payload = json.loads(collect_text(host, api, "/tmp/nli-out.json"))
+        payload = json.loads(collect_text(host, api, NLI_OUT_PATH))
         if not isinstance(payload, dict):
             raise skynet.SkynetError("salida del cálculo ilegible")
         return payload
@@ -343,7 +447,13 @@ def run_remote(host: str, run_id: str, log: Any, log_path: Path, deadline: float
 
 
 def summarize(pairs: list[Pair], payload: dict[str, Any]) -> tuple[str, str, dict[str, Any]]:
-    """Compara celdas (±5), aplica referencias y devuelve estado, motivo y resumen."""
+    """Compara celdas (±5, solo la base), aplica referencias y devuelve estado.
+
+    Las celdas esperadas son las de la base: un candidato distinto da celdas
+    distintas por construcción y no falla por ellas. Sin filas completas o
+    con identificadores mal, cualquier candidato sigue siendo hard_failed.
+    """
+    candidate = str(payload.get("candidate", "base"))
     rows = payload.get("rows")
     if not isinstance(rows, list) or len(rows) != nli_data.EXPECTED_TOTAL:
         got = len(rows) if isinstance(rows, list) else type(rows).__name__
@@ -358,11 +468,12 @@ def summarize(pairs: list[Pair], payload: dict[str, Any]) -> tuple[str, str, dic
     for row in principal:
         row["y"] = str(row.get("y"))
     matrices = {key: nli_data.confusion(principal, key) for key in ("v", "v3", "v5")}
-    mismatches: list[str] = []
-    for key, count in ((1, "v"), (3, "v3"), (5, "v5")):
-        mismatches.extend(nli_data.cell_mismatches(matrices[count], key))
-    if mismatches:
-        return "hard_failed", "; ".join(mismatches[:6]), {"mismatches": mismatches}
+    if candidate == "base":
+        mismatches: list[str] = []
+        for key, count in ((1, "v"), (3, "v3"), (5, "v5")):
+            mismatches.extend(nli_data.cell_mismatches(matrices[count], key))
+        if mismatches:
+            return "hard_failed", "; ".join(mismatches[:6]), {"mismatches": mismatches}
     refs = nli_data.quality_refs(matrices["v"])
     baseline_hits = sum(
         1
@@ -380,8 +491,14 @@ def summarize(pairs: list[Pair], payload: dict[str, Any]) -> tuple[str, str, dic
         }
     summary: dict[str, Any] = {
         "device": payload.get("device"),
+        "candidate": payload.get("candidate", "base"),
         "model": payload.get("model", "unknown"),
         "revision": payload.get("revision", "unknown"),
+        "tokenizer": payload.get("tokenizer", payload.get("model", "unknown")),
+        "tokenizer_revision": payload.get("tokenizer_revision", payload.get("revision", "unknown")),
+        "label_kind": payload.get("label_kind", "three-way"),
+        "download_s": payload.get("download_s", 0.0),
+        "load_s": payload.get("load_s", 0.0),
         "thresholds": payload.get("thresholds"),
         "elapsed_s": payload.get("elapsed_s"),
         "counts": {"total": len(rows), "principal": len(principal)},
@@ -407,6 +524,7 @@ def run(
     """Ejecuta la etapa nli y escribe su log y su JSON."""
     log_path = directory / "nli.log"
     json_path = directory / "nli.json"
+    rows_path = directory / "nli-rows.json"
     notes: list[str] = []
 
     def log(message: str) -> None:
@@ -417,12 +535,16 @@ def run(
     started = time.time()
     result: dict[str, Any] = {"state": "infra_error", "reason": "sin empezar"}
     try:
+        candidate = resolve_stage_candidate()
+        log(f"candidato: {candidate.id} ({candidate.model} @ {candidate.revision})")
         if ssh_host is None:
             raise skynet.SkynetError("sin Skynet no hay GPU para la etapa nli")
         pairs, _, prepare_notes = prepare()
         for note in prepare_notes:
             log(note)
         payload = run_remote(ssh_host, directory.name, log, log_path, time.time() + timeout)
+        write_json(rows_path, payload)
+        log(f"filas: {rows_path} ({len(payload.get('rows', []))} pares)")
         state, reason, summary = summarize(pairs, payload)
         result = {
             "state": state,
@@ -469,7 +591,13 @@ def run(
 __all__ = [
     "API_IMAGE",
     "MODEL_VOLUME",
+    "NLI_CANDIDATE_CONTAINER_ENV",
+    "NLI_CANDIDATE_ENV",
+    "NLI_DONE_PATH",
+    "NLI_ERROR_PATH",
     "NLI_MODEL_ENV",
+    "NLI_OUT_PATH",
+    "NLI_PID_PATH",
     "NLI_REVISION_ENV",
     "POLL_EVERY_SECONDS",
     "PREPARED_NAME",
@@ -478,6 +606,10 @@ __all__ = [
     "check_vectors",
     "collect_text",
     "compute_done",
+    "compute_error",
+    "compute_output_present",
+    "compute_pid",
+    "compute_process_dead",
     "container_alive",
     "copy_code",
     "deploy_snapshot",
@@ -486,6 +618,7 @@ __all__ = [
     "nli_container_env",
     "prepare",
     "read_train_rows",
+    "resolve_stage_candidate",
     "run",
     "run_remote",
     "start_api",

@@ -7,6 +7,7 @@ hace la etapa ``nli`` del runner sobre Skynet.
 import asyncio
 import hashlib
 import json
+import time
 import urllib.request
 from collections import Counter
 from pathlib import Path
@@ -215,13 +216,18 @@ def test_metricas_y_celdas() -> None:
 
 
 def test_calculo_sin_cargadores_de_conjuntos() -> None:
-    """El cálculo del contenedor no importa cargadores de datasets."""
+    """El cálculo del contenedor no importa cargadores de datasets.
+
+    La única descarga permitida es la de pesos del modelo y su tokenizador
+    desde Hugging Face (`snapshot_download` de `huggingface_hub` con patrones
+    cerrados a `safetensors` y ficheros de tokenizador, V02): nunca conjuntos,
+    reservas ni cachés de datasets.
+    """
     root = Path(__file__).resolve().parents[3] / "eval" / "phase1"
     forbidden = (
         "eval.inferes",
         "eval.reader",
         "load_dataset",
-        "snapshot_download",
         "git clone",
         "datasets.download",
     )
@@ -229,6 +235,9 @@ def test_calculo_sin_cargadores_de_conjuntos() -> None:
         source = (root / name).read_text(encoding="utf-8")
         for marker in forbidden:
             assert marker not in source, f"{name} menciona {marker}"
+    compute = (root / "nli_compute.py").read_text(encoding="utf-8")
+    assert "snapshot_download" in compute
+    assert "allow_patterns" in compute
 
 
 def test_etapa_nli_sin_skynet_es_infra(tmp_path: Path) -> None:
@@ -415,3 +424,362 @@ def test_contenedor_recibe_modelo_solo_con_variable(
     monkeypatch.delenv("RAGMUR_NLI_MODEL", raising=False)
     nli.start_api("skynet-ts", "run1", "red1")
     assert "NLI_REVISION" not in " ".join(llamadas[-1])
+
+
+def test_candidato_viaja_al_contenedor_y_descarga_dentro(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """El candidato traduce modelo, revisión y tokenizador al contenedor.
+
+    Un candidato distinto de `base` descarga dentro del contenedor desechable
+    (`HF_HUB_OFFLINE=0` con caché en `/tmp/candidates`); el volumen sigue de
+    solo lectura.
+    """
+    llamadas: list[list[str]] = []
+
+    def falso_remote(host: str | None, *args: str, **kwargs: Any) -> str:
+        llamadas.append(list(args))
+        return ""
+
+    monkeypatch.setattr(skynet, "remote", falso_remote)
+    monkeypatch.delenv("RAGMUR_NLI_MODEL", raising=False)
+    monkeypatch.delenv("RAGMUR_NLI_REVISION", raising=False)
+    monkeypatch.setenv("RAGMUR_NLI_CANDIDATE", "C1")
+    nli.start_api("skynet-ts", "run1", "red1")
+    texto = " ".join(llamadas[-1])
+    assert "NLI_MODEL=joeddav/xlm-roberta-large-xnli" in texto
+    assert "NLI_TOKENIZER=FacebookAI/xlm-roberta-large" in texto
+    assert "NLI_TOKENIZER_REVISION=c23d21b" in texto
+    assert "HF_HUB_OFFLINE=0" in texto
+    assert "MODEL_CACHE_DIR=/tmp/candidates" in texto
+    assert ":ro" in texto
+    monkeypatch.setenv("RAGMUR_NLI_CANDIDATE", "C4")
+    nli.start_api("skynet-ts", "run1", "red1")
+    assert "NLI_MODEL=MoritzLaurer/bge-m3-zeroshot-v2.0" in " ".join(llamadas[-1])
+
+
+def test_base_sigue_desde_la_cache_de_solo_lectura(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Sin candidato, la etapa usa la caché del volumen sin red."""
+    llamadas: list[list[str]] = []
+
+    def falso_remote(host: str | None, *args: str, **kwargs: Any) -> str:
+        llamadas.append(list(args))
+        return ""
+
+    monkeypatch.setattr(skynet, "remote", falso_remote)
+    monkeypatch.delenv("RAGMUR_NLI_MODEL", raising=False)
+    monkeypatch.delenv("RAGMUR_NLI_REVISION", raising=False)
+    monkeypatch.delenv("RAGMUR_NLI_CANDIDATE", raising=False)
+    nli.start_api("skynet-ts", "run1", "red1")
+    texto = " ".join(llamadas[-1])
+    assert "HF_HUB_OFFLINE=1" in texto
+    assert "MODEL_CACHE_DIR=/app/models/huggingface" in texto
+    assert "NLI_MODEL" not in texto
+    assert "NLI_CANDIDATE" not in texto
+
+
+def test_candidato_desconocido_falla_en_el_portatil(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Un `id` fuera del registro ni siquiera toca Skynet."""
+
+    def _prohibido(*args: Any, **kwargs: Any) -> Any:
+        raise AssertionError("no debe tocar Skynet con un candidato desconocido")
+
+    monkeypatch.setattr(skynet, "remote", _prohibido)
+    monkeypatch.setenv("RAGMUR_NLI_CANDIDATE", "C9")
+    resultado = nli.run(tmp_path, "skynet-ts", timeout=10.0)
+    assert resultado["state"] == "hard_failed"
+    assert "desconocido" in resultado["reason"]
+    with pytest.raises(ValueError, match="desconocido"):
+        nli.start_api("skynet-ts", "run1", "red1")
+
+
+def _remote_por_marcadores(
+    monkeypatch: pytest.MonkeyPatch,
+    hecho: bool = False,
+    error: str | None = None,
+    pid: str | None = None,
+    proceso_vivo: bool = True,
+) -> None:
+    """Simula el contenedor de cálculo con los marcadores dados."""
+
+    def falso_remote(host: str | None, *args: str, **kwargs: Any) -> str:
+        cola = list(args[3:])
+        if cola == ["test", "-f", nli.NLI_DONE_PATH]:
+            if hecho:
+                return ""
+            raise skynet.SkynetError("sin marcador")
+        if cola == ["cat", nli.NLI_ERROR_PATH]:
+            if error is not None:
+                return error
+            raise skynet.SkynetError("sin marcador")
+        if cola == ["cat", nli.NLI_PID_PATH]:
+            if pid is not None:
+                return pid
+            raise skynet.SkynetError("sin marcador")
+        if len(cola) == 3 and cola[:2] == ["test", "-d"] and cola[2].startswith("/proc/"):
+            if proceso_vivo:
+                return ""
+            raise skynet.SkynetError("sin proceso")
+        if cola == ["test", "-f", nli.NLI_OUT_PATH]:
+            raise skynet.SkynetError("sin salida")
+        if cola == ["docker", "ps", "-q", "--filter", "name=api"]:
+            return "id-falso"
+        raise AssertionError(f"orden inesperada: {cola}")
+
+    monkeypatch.setattr(skynet, "remote", falso_remote)
+    monkeypatch.setattr(nli, "POLL_EVERY_SECONDS", 0)
+
+
+def test_wait_compute_termina_con_el_marcador(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Con el marcador de fin, la espera sale sin error."""
+    _remote_por_marcadores(monkeypatch, hecho=True)
+    nli.wait_compute("skynet-ts", "api", time.time() + 30.0, lambda mensaje: None)
+
+
+def test_wait_compute_falla_con_el_marcador_de_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """El marcador de error sale con error sin esperar al plazo."""
+    _remote_por_marcadores(monkeypatch, error="OSError: no se pudo descargar")
+    with pytest.raises(skynet.SkynetError, match="falló"):
+        nli.wait_compute("skynet-ts", "api", time.time() + 30.0, lambda mensaje: None)
+
+
+def test_wait_compute_falla_si_el_proceso_muere_sin_salida(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Proceso muerto sin salida: error inmediato, no 5.400 s de espera."""
+    _remote_por_marcadores(monkeypatch, pid="4242", proceso_vivo=False)
+    with pytest.raises(skynet.SkynetError, match="sin dejar salida"):
+        nli.wait_compute("skynet-ts", "api", time.time() + 30.0, lambda mensaje: None)
+
+
+def test_resumen_incluye_candidato_y_costes(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`nli.json` publica candidato, tokenizador y segundos de cada fase."""
+    pares = [_pair(f"p{i:04d}", "1", f"premisa {i}") for i in range(100)]
+    monkeypatch.setattr(nli_data, "EXPECTED_TOTAL", len(pares))
+    monkeypatch.setattr(nli_data, "EXPECTED_PRINCIPAL", len(pares))
+    monkeypatch.setattr(nli_data, "cell_mismatches", Mock(return_value=[]))
+    filas = [
+        {"id": par.id, "y": "supported", "v": "supported", "v3": "supported", "v5": "supported"}
+        for par in pares
+    ]
+    for index in range(20):
+        filas[index] = {
+            **filas[index],
+            "y": "unsupported",
+            "v": "unsupported",
+            "v3": "unsupported",
+            "v5": "unsupported",
+        }
+    for index in range(20, 40):
+        filas[index] = {
+            **filas[index],
+            "y": "contradicted",
+            "v": "contradicted",
+            "v3": "contradicted",
+            "v5": "contradicted",
+        }
+    carga: dict[str, Any] = {
+        "rows": filas,
+        "candidate": "C2",
+        "model": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+        "revision": "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c",
+        "tokenizer": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+        "tokenizer_revision": "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c",
+        "label_kind": "three-way",
+        "download_s": 41.2,
+        "load_s": 6.8,
+        "thresholds": [0.9, 0.5, 0.75, 0.15],
+        "device": "cuda",
+    }
+    estado, _motivo, resumen = nli.summarize(pares, carga)
+    assert estado == "passed"
+    assert resumen["candidate"] == "C2"
+    assert resumen["tokenizer"] == "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli"
+    assert resumen["label_kind"] == "three-way"
+    assert resumen["download_s"] == 41.2
+    assert resumen["load_s"] == 6.8
+
+
+def test_resumen_solo_compara_celdas_con_la_base(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Un candidato distinto no falla por celdas distintas de la base; la base sí."""
+    pares = [_pair(f"q{i:04d}", f"t{i}", f"premisa {i}") for i in range(100)]
+    filas = []
+    for index, par in enumerate(pares):
+        etiqueta = "supported" if index < 40 else ("unsupported" if index < 70 else "contradicted")
+        filas.append(
+            {
+                "id": par.id,
+                "y": etiqueta,
+                "v": etiqueta,
+                "v3": etiqueta,
+                "v5": etiqueta,
+            }
+        )
+    monkeypatch.setattr(nli_data, "EXPECTED_TOTAL", len(pares))
+    monkeypatch.setattr(nli_data, "EXPECTED_PRINCIPAL", len(pares))
+    base: dict[str, Any] = {"candidate": "base", "model": "m", "revision": "r", "rows": filas}
+    estado, motivo, _resumen = nli.summarize(pares, base)
+    assert estado == "hard_failed"
+    assert "textos" in motivo
+    candidato: dict[str, Any] = {
+        "candidate": "C2",
+        "model": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+        "revision": "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c",
+        "rows": filas,
+    }
+    estado_c2, _motivo_c2, resumen_c2 = nli.summarize(pares, candidato)
+    assert estado_c2 == "passed"
+    assert resumen_c2["candidate"] == "C2"
+    assert {"matrices", "refs", "halves"} <= set(resumen_c2)
+
+
+def test_etapa_guarda_las_filas_completas(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """La salida del cálculo queda en `nli-rows.json` del directorio."""
+    pares = [_pair(f"p{i:04d}", f"t{i % 2}", f"premisa {i}") for i in range(6)]
+    carga: dict[str, Any] = {
+        "candidate": "base",
+        "model": "m",
+        "revision": "r",
+        "tokenizer": "m",
+        "tokenizer_revision": "r",
+        "label_kind": "three-way",
+        "download_s": 0.0,
+        "load_s": 1.0,
+        "thresholds": [0.9, 0.5, 0.75, 0.15],
+        "device": "cpu",
+        "rows": [
+            {"id": par.id, "y": "supported", "v": "supported", "v3": "supported", "v5": "supported"}
+            for par in pares
+        ],
+    }
+    monkeypatch.setattr(nli, "prepare", Mock(return_value=(pares, tmp_path, ["nota"])))
+    monkeypatch.setattr(nli, "run_remote", Mock(return_value=carga))
+    monkeypatch.setattr(nli_data, "EXPECTED_TOTAL", len(pares))
+    monkeypatch.setattr(nli_data, "EXPECTED_PRINCIPAL", len(pares))
+    monkeypatch.setattr(nli_data, "cell_mismatches", Mock(return_value=[]))
+    # La puerta de calidad ya la cubren los tests de métricas: aquí solo se
+    # comprueba el fichero de filas y el fontanero del candidato.
+    monkeypatch.setattr(nli_data, "quality_errors", Mock(return_value=[]))
+    monkeypatch.delenv("RAGMUR_NLI_CANDIDATE", raising=False)
+    resultado = nli.run(tmp_path, "skynet-ts", timeout=10.0)
+    assert resultado["state"] == "passed"
+    filas = json.loads((tmp_path / "nli-rows.json").read_text(encoding="utf-8"))
+    assert len(filas["rows"]) == 6
+    assert filas["candidate"] == "base"
+    assert (tmp_path / "nli.json").is_file()
+
+
+def _prepared_compute(tmp_path: Path, count: int = 6) -> Path:
+    """Escribe un preparado mínimo con temas únicos.
+
+    `distractors` exige 4 textos con tema distinto y premisa distinta: con
+    temas repetidos el bucle no terminaría nunca.
+    """
+    pares = [
+        {
+            "id": f"c{i:04d}",
+            "premise": f"premisa {i} con texto",
+            "hypothesis": f"hipótesis {i}",
+            "label": "supported",
+            "topic": str(i),
+            "anno": "Generate",
+        }
+        for i in range(count)
+    ]
+    prepared = tmp_path / "nli.json"
+    prepared.write_text(json.dumps(pares), encoding="utf-8")
+    return prepared
+
+
+def _compute_env(monkeypatch: pytest.MonkeyPatch, offline: str = "1") -> Mock:
+    """Entorno mínimo del cálculo con el verificador simulado."""
+
+    monkeypatch.setenv("DATABASE_URL", "postgresql+asyncpg://x:x@127.0.0.1:59999/x")
+    monkeypatch.setenv("API_KEY_HMAC_SECRET", "test-only-hmac-secret")
+    monkeypatch.setenv("HF_HUB_OFFLINE", offline)
+    monkeypatch.delenv("NLI_TOKENIZER", raising=False)
+    monkeypatch.delenv("NLI_TOKENIZER_REVISION", raising=False)
+    monkeypatch.delenv("NLI_CANDIDATE", raising=False)
+    monkeypatch.delenv("NLI_MODEL", raising=False)
+    verifier = Mock()
+    verifier.score_pairs.side_effect = lambda ps, hs, b: [(0.95, 0.1)] * len(hs)
+    verifier.label_kind = "three-way"
+    verifier.safetensors = True
+    monkeypatch.setattr("ragmur.verification.nli.load_verifier", Mock(return_value=verifier))
+    return verifier
+
+
+def test_calculo_escribe_salida_y_marcadores(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """El cálculo publica candidato, costes y filas, y marca el final."""
+    from eval.phase1 import nli_compute
+
+    _compute_env(monkeypatch)
+    prepared = _prepared_compute(tmp_path)
+    out = tmp_path / "salida" / "nli-out.json"
+    assert (
+        nli_compute.main(
+            ["--prepared", str(prepared), "--out", str(out), "--log", str(tmp_path / "run.log")]
+        )
+        == 0
+    )
+    carga = json.loads(out.read_text(encoding="utf-8"))
+    assert len(carga["rows"]) == 6
+    assert carga["candidate"] == "base"
+    assert carga["tokenizer"] == carga["model"]
+    assert carga["download_s"] == 0.0
+    assert carga["load_s"] >= 0.0
+    assert carga["label_kind"] == "three-way"
+    assert (out.parent / "nli-done").is_file()
+    assert not (out.parent / "nli-error").exists()
+    assert (out.parent / "nli-pid").is_file()
+
+
+def test_calculo_fallido_escribe_el_marcador_de_error(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Si la carga falla, sale con 1 y deja el motivo en `nli-error`."""
+    from eval.phase1 import nli_compute
+
+    _compute_env(monkeypatch)
+    monkeypatch.setattr(
+        "ragmur.verification.nli.load_verifier",
+        Mock(side_effect=RuntimeError("boom de prueba")),
+    )
+    prepared = _prepared_compute(tmp_path)
+    out = tmp_path / "salida" / "nli-out.json"
+    assert nli_compute.main(["--prepared", str(prepared), "--out", str(out)]) == 1
+    assert "boom de prueba" in (out.parent / "nli-error").read_text(encoding="utf-8")
+    assert not (out.parent / "nli-done").exists()
+    assert not out.exists()
+
+
+def test_calculo_descarga_pesos_y_tokenizador_con_red(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Con red, los pesos y el tokenizador se descargan antes de cargar."""
+    import huggingface_hub
+
+    from eval.phase1 import nli_compute
+
+    _compute_env(monkeypatch, offline="0")
+    monkeypatch.setenv("NLI_TOKENIZER", "FacebookAI/xlm-roberta-large")
+    monkeypatch.setenv("NLI_TOKENIZER_REVISION", "c23d21b")
+    descarga = Mock()
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", descarga)
+    prepared = _prepared_compute(tmp_path)
+    out = tmp_path / "salida" / "nli-out.json"
+    assert nli_compute.main(["--prepared", str(prepared), "--out", str(out)]) == 0
+    assert descarga.call_count == 2
+    modelos = [llamada.kwargs["repo_id"] for llamada in descarga.call_args_list]
+    assert "FacebookAI/xlm-roberta-large" in modelos
+    carga = json.loads(out.read_text(encoding="utf-8"))
+    assert carga["tokenizer"] == "FacebookAI/xlm-roberta-large"
+    assert carga["download_s"] >= 0.0

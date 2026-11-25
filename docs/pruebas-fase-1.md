@@ -117,6 +117,48 @@ AND(base, X) con rejilla 10×10; y elige ganador (elegible + R1 + R2
 Sin filas EU de la base ningún candidato es elegible. Si nadie gana, el
 resultado es «se mantiene el modelo actual».
 
+## Medir otro candidato NLI (ciclo V)
+
+La etapa `nli` mide por defecto el modelo del servicio. Con
+`RAGMUR_NLI_CANDIDATE=<id>` mide un candidato del registro cerrado
+(`eval/phase1/candidates.py`: `base`, `C1`, `C2`, `C3`, `C4`, todos MIT):
+
+```sh
+export DOCKER_HOST=unix:///nonexistent RAGMUR_TEST_SSH_HOST=skynet-ts
+RAGMUR_NLI_CANDIDATE=C3 uv run python -m eval.phase1 start --only static nli
+```
+
+Qué pasa: el portátil traduce el `id` a `NLI_MODEL`, `NLI_REVISION` y, si
+el candidato lo necesita, `NLI_TOKENIZER` y `NLI_TOKENIZER_REVISION`, y los
+pasa al contenedor. Un `id` fuera del registro falla en el portátil antes
+de tocar Skynet. Sin candidato, `RAGMUR_NLI_MODEL` (N02) sigue funcionando
+igual.
+
+Un candidato distinto de `base` se descarga dentro del contenedor
+desechable (`HF_HUB_OFFLINE=0` con caché en `/tmp/candidates`, que muere
+con él; solo pesos `safetensors`); el volumen de modelos sigue montado de
+solo lectura. C1 y C3 cargan el tokenizador de
+`FacebookAI/xlm-roberta-large`, porque sus repositorios solo traen
+`sentencepiece.bpe.model` y esa librería no está instalada. C4 es binario
+(`entailment` frente a `not_entailment`): nunca contradice y su
+contradicción vale 0,0.
+
+El cálculo escribe su PID al arrancar y, si la descarga, la carga o la
+puntuación fallan, un marcador de error con el motivo. La etapa sale con
+error al ver ese marcador, o si el proceso del cálculo ya no vive sin
+dejar salida: ningún fallo espera al plazo de 5.400 s.
+
+La salida completa del cálculo queda en `nli-rows.json` del directorio de
+la ejecución (`eval/results/phase1/per_query/<run_id>/`, ignorado por Git).
+`nli.json` publica el resumen con candidato, modelo, revisión,
+tokenizador, tipo de etiquetas (`three-way` o `binary`) y segundos de
+descarga y de carga.
+
+Nota de la noche: si C2 falla dos veces por descarga o red, se usa C4
+(1,1 GB) como prueba de la vía de descarga y la comprobación de cifras de
+C2 queda anotada como no hecha. Si C2 carga pero da otras cifras, la fase
+queda Blocked (fallo real).
+
 ## Reglas que no se rompen
 
 - El Docker del portátil está prohibido: todo sale con

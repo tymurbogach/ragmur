@@ -2,11 +2,14 @@
 
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 from unittest.mock import Mock
 
 import pytest
 import torch
+from pydantic import ValidationError
 
+from ragmur.core.config import Settings
 from ragmur.verification.nli import NliVerifier
 
 
@@ -112,3 +115,166 @@ def test_long_hypothesis_with_cached_tokenizer(monkeypatch: pytest.MonkeyPatch) 
     hypothesis = "palabra " * 230
     assert len(verifier.tokenizer(hypothesis, add_special_tokens=False)["input_ids"]) == 460
     assert len(verifier.score_pairs(["texto de evidencia " * 100], [hypothesis], 8)) == 1
+
+
+def _custom_verifier(
+    monkeypatch: pytest.MonkeyPatch,
+    id2label: dict[int, str],
+    logits: list[list[float]],
+    tokenizer_name: str | None = None,
+    tokenizer_revision: str | None = None,
+) -> tuple[NliVerifier, Mock, Mock]:
+    """Construye un verificador con etiquetas y logits a medida."""
+    encoding = {
+        "input_ids": torch.tensor([[1, 2, 3]]),
+        "attention_mask": torch.tensor([[1, 1, 1]]),
+        "overflow_to_sample_mapping": torch.tensor([0]),
+    }
+
+    def fake_tokenize(*args: object, **kwargs: object) -> dict[str, object]:
+        if kwargs.get("add_special_tokens") is False:
+            text = args[0]
+            assert isinstance(text, str)
+            return {"input_ids": [1] * min(len(text.split()), 10)}
+        return encoding  # type: ignore[return-value]
+
+    tokenizer = Mock()
+    tokenizer.num_special_tokens_to_add.return_value = 3
+    tokenizer.side_effect = fake_tokenize
+    model = Mock()
+    model.config = SimpleNamespace(id2label=id2label, max_position_embeddings=512)
+    model.return_value = SimpleNamespace(logits=torch.tensor(logits))
+    tok_mock = Mock(return_value=tokenizer)
+    model_mock = Mock(return_value=model)
+    monkeypatch.setattr("ragmur.verification.nli.AutoTokenizer.from_pretrained", tok_mock)
+    monkeypatch.setattr(
+        "ragmur.verification.nli.AutoModelForSequenceClassification.from_pretrained",
+        model_mock,
+    )
+    verifier = NliVerifier(
+        "modelo/falso",
+        "rev-falsa",
+        "cpu",
+        Path("/tmp"),
+        tokenizer_name=tokenizer_name,
+        tokenizer_revision=tokenizer_revision,
+    )
+    return verifier, tok_mock, model_mock
+
+
+def test_nli_binary_labels_never_contradict(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Las etiquetas binarias (`entailment`, `not_entailment`) valen 0,0 contra."""
+    verifier, _, _ = _custom_verifier(
+        monkeypatch, {0: "entailment", 1: "not_entailment"}, [[3.0, 0.5]]
+    )
+    assert verifier.label_kind == "binary"
+    assert verifier.contradiction_index is None
+    (ent, contra) = verifier.score_pairs(["premisa"], ["hipótesis"], batch_size=8)[0]
+    assert ent > 0.9
+    assert contra == 0.0
+
+
+def test_nli_does_not_confuse_not_entailment(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`not_entailment` no se toma por apoyo aunque vaya primero."""
+    verifier, _, _ = _custom_verifier(
+        monkeypatch, {0: "not_entailment", 1: "entailment"}, [[0.5, 3.0]]
+    )
+    assert verifier.entailment_index == 1
+    (ent, _) = verifier.score_pairs(["premisa"], ["hipótesis"], batch_size=8)[0]
+    assert ent > 0.9
+
+
+def test_nli_loads_separate_tokenizer(monkeypatch: pytest.MonkeyPatch) -> None:
+    """El tokenizador sale de `nli_tokenizer` cuando está definido."""
+    _, tok_mock, model_mock = _custom_verifier(
+        monkeypatch,
+        {0: "contradiction", 1: "neutral", 2: "entailment"},
+        [[0.1, 0.1, 2.0]],
+        tokenizer_name="FacebookAI/xlm-roberta-large",
+        tokenizer_revision="c23d21b",
+    )
+    assert tok_mock.call_args.args[0] == "FacebookAI/xlm-roberta-large"
+    assert tok_mock.call_args.kwargs["revision"] == "c23d21b"
+    assert tok_mock.call_args.kwargs["trust_remote_code"] is False
+    assert model_mock.call_args.args[0] == "modelo/falso"
+    assert model_mock.call_args.kwargs["use_safetensors"] is True
+    assert model_mock.call_args.kwargs["trust_remote_code"] is False
+
+
+def test_nli_default_loads_tokenizer_from_model(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Sin tokenizador separado, el comportamiento es el actual."""
+    _, tok_mock, _model_mock = _custom_verifier(
+        monkeypatch,
+        {0: "contradiction", 1: "entailment", 2: "neutral"},
+        [[0.1, 2.0, 0.1]],
+    )
+    assert tok_mock.call_args.args[0] == "modelo/falso"
+    assert tok_mock.call_args.kwargs["revision"] == "rev-falsa"
+    assert tok_mock.call_args.kwargs["trust_remote_code"] is False
+
+
+def test_nli_safetensors_fallback_is_annotated(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Sin `safetensors` en caché, carga sin forzarlo y lo anota."""
+    tokenizer = Mock()
+    tokenizer.num_special_tokens_to_add.return_value = 3
+    monkeypatch.setattr(
+        "ragmur.verification.nli.AutoTokenizer.from_pretrained",
+        Mock(return_value=tokenizer),
+    )
+    model = Mock()
+    model.config = SimpleNamespace(
+        id2label={0: "contradiction", 1: "entailment", 2: "neutral"},
+        max_position_embeddings=512,
+    )
+    model.return_value = SimpleNamespace(logits=torch.tensor([[0.1, 2.0, 0.1]]))
+    from_pretrained = Mock(side_effect=[OSError("sin safetensors"), model])
+    monkeypatch.setattr(
+        "ragmur.verification.nli.AutoModelForSequenceClassification.from_pretrained",
+        from_pretrained,
+    )
+    with caplog.at_level("WARNING", logger="ragmur.verification.nli"):
+        verifier = NliVerifier("modelo/falso", "rev-falsa", "cpu", Path("/tmp"))
+    assert verifier.safetensors is False
+    assert "safetensors" in caplog.text
+    assert from_pretrained.call_count == 2
+    assert from_pretrained.call_args_list[0].kwargs["use_safetensors"] is True
+    assert "use_safetensors" not in from_pretrained.call_args_list[1].kwargs
+
+
+def _settings(**overrides: Any) -> Settings:
+    values: dict[str, Any] = {
+        "database_url": "postgresql+asyncpg://localhost/db",
+        "api_key_hmac_secret": "test-secret",
+    }
+    values.update(overrides)
+    return Settings(_env_file=None, **values)
+
+
+def test_nli_tokenizer_defaults_to_model() -> None:
+    """Sin tokenizador separado, sale del propio modelo."""
+    settings = _settings()
+    assert settings.nli_tokenizer is None
+    assert settings.nli_tokenizer_revision is None
+
+
+def test_nli_tokenizer_requires_revision() -> None:
+    """Tokenizador y revisión viajan juntos o no viajan."""
+    with pytest.raises(ValidationError):
+        _settings(nli_tokenizer="FacebookAI/xlm-roberta-large")
+    with pytest.raises(ValidationError):
+        _settings(nli_tokenizer_revision="c23d21b")
+    settings = _settings(
+        nli_tokenizer="FacebookAI/xlm-roberta-large",
+        nli_tokenizer_revision="c23d21b",
+    )
+    assert settings.nli_tokenizer == "FacebookAI/xlm-roberta-large"
+    assert settings.nli_tokenizer_revision == "c23d21b"
+
+
+def test_empty_nli_tokenizer_becomes_none() -> None:
+    """Una variable vacía equivale a no definir el tokenizador."""
+    settings = _settings(nli_tokenizer="", nli_tokenizer_revision="")
+    assert settings.nli_tokenizer is None
+    assert settings.nli_tokenizer_revision is None

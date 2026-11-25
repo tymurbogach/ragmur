@@ -168,7 +168,7 @@ scripts/phase1-agent.sh full
 |-------|-------|--------|
 | V00 | Registrar la regla nueva del verificador LLM | Done |
 | V01 | Análisis: barrido, reglas y combinaciones | Done |
-| V02 | Instrumento: candidatos NLI descargables, sin cuelgues | Pending |
+| V02 | Instrumento: candidatos NLI descargables, sin cuelgues | Done |
 | V03 | Instrumento: segunda prueba EU y sonda de coste | Pending |
 | V04 | Medir C1, C3 y C4 | Pending |
 | V05 | Instrumento: LLM como verificador | Pending |
@@ -269,21 +269,21 @@ Dependencias (para la regla de salto de §9):
 
 - Objetivo: medir cualquier candidato registrado con la etapa `nli`, de forma reproducible en Git y sin esperas de 90 min.
 - Tareas:
-  - [ ] `Settings`: `nli_tokenizer` y `nli_tokenizer_revision`, por defecto `None` (el tokenizador sale del modelo). Si se da uno, se exige el otro.
-  - [ ] `NliVerifier`:
+  - [x] `Settings`: `nli_tokenizer` y `nli_tokenizer_revision`, por defecto `None` (el tokenizador sale del modelo). Si se da uno, se exige el otro.
+  - [x] `NliVerifier`:
     - Carga el tokenizador de `nli_tokenizer` si está definido.
     - Usa `use_safetensors=True`. Si la base en caché no lo admite, no se fuerza y se anota.
     - Acepta etiquetas binarias (`entailment` y `not_entailment`). La contradicción vale 0,0: el modelo nunca contradice.
     - La búsqueda de etiquetas no confunde `not_entailment` con `entailment`.
     - Sin `nli_tokenizer` y con un modelo de 3 etiquetas, el comportamiento es idéntico al actual. La ventana sigue en 512 tokens. `trust_remote_code` sigue en `False`.
-  - [ ] `eval/phase1/candidates.py`: registro cerrado `base`, `C1`, `C2`, `C3`, `C4` con modelo, revisión, tokenizador y su revisión, tipo de etiquetas y licencia. C1 y C3 usan el tokenizador de `FacebookAI/xlm-roberta-large` @ `c23d21b0620b635a76227c604d44e43a9f0ee389`, con la huella SHA-256 de §2 como evidencia.
-  - [ ] `RAGMUR_NLI_CANDIDATE=<id>` en la etapa `nli`:
+  - [x] `eval/phase1/candidates.py`: registro cerrado `base`, `C1`, `C2`, `C3`, `C4` con modelo, revisión, tokenizador y su revisión, tipo de etiquetas y licencia. C1 y C3 usan el tokenizador de `FacebookAI/xlm-roberta-large` @ `c23d21b0620b635a76227c604d44e43a9f0ee389`, con la huella SHA-256 de §2 como evidencia.
+  - [x] `RAGMUR_NLI_CANDIDATE=<id>` en la etapa `nli`:
     - Pasa `NLI_MODEL`, `NLI_REVISION`, `NLI_TOKENIZER` y `NLI_TOKENIZER_REVISION` al contenedor.
     - Si el candidato no es `base`: `HF_HUB_OFFLINE=0` y caché dentro del contenedor (`MODEL_CACHE_DIR=/tmp/candidates`). El volumen de modelos sigue de solo lectura.
     - Un id fuera del registro falla en el portátil antes de tocar Skynet. `RAGMUR_NLI_MODEL` (N02) sigue igual.
-  - [ ] Fallo rápido: el cálculo escribe un marcador de error si la descarga, la carga o la puntuación fallan. `wait_compute` sale con error si ve el marcador o si el proceso del cálculo ya no vive y no hay salida. Ningún fallo espera al plazo de 5.400 s.
-  - [ ] Guardar la salida del cálculo completa en `nli-rows.json` del directorio de la ejecución (`eval/results/per_query/<run_id>/`, ignorado por Git). En `nli.json`: candidato, modelo, revisión, tokenizador, tipo de etiquetas y segundos de descarga y de carga.
-  - [ ] Documentar `RAGMUR_NLI_CANDIDATE` en `docs/pruebas-fase-1.md` y los ajustes nuevos en `.env.example` y en `ARCHITECTURE.md` si este lista la configuración NLI.
+  - [x] Fallo rápido: el cálculo escribe un marcador de error si la descarga, la carga o la puntuación fallan. `wait_compute` sale con error si ve el marcador o si el proceso del cálculo ya no vive y no hay salida. Ningún fallo espera al plazo de 5.400 s.
+  - [x] Guardar la salida del cálculo completa en `nli-rows.json` del directorio de la ejecución (`eval/results/per_query/<run_id>/`, ignorado por Git). En `nli.json`: candidato, modelo, revisión, tokenizador, tipo de etiquetas y segundos de descarga y de carga.
+  - [x] Documentar `RAGMUR_NLI_CANDIDATE` en `docs/pruebas-fase-1.md` y los ajustes nuevos en `.env.example` y en `ARCHITECTURE.md` si este lista la configuración NLI.
 - Owned files: `src/ragmur/core/config.py`, `src/ragmur/verification/nli.py`, `eval/phase1/candidates.py`, `eval/phase1/nli.py`, `eval/phase1/nli_compute.py`, `eval/phase1/stages.py`, `tests/verification/test_nli.py`, `tests/eval/phase1/test_nli.py`, `tests/eval/phase1/test_candidates.py`, `docs/pruebas-fase-1.md`, `.env.example`, `ARCHITECTURE.md`.
 - Criterios:
   - Puerta compartida en verde. Tests nuevos para: tokenizador separado, etiquetas binarias, `not_entailment` no tomado por apoyo, valor por defecto sin cambios, id fuera del registro, marcador de error y proceso muerto (con `skynet.remote` simulado).
@@ -291,10 +291,12 @@ Dependencias (para la regla de salto de §9):
   - Skynet `--only static nli` con un candidato descargado, primero C2: global con el umbral del servicio FS 0,0949 y recall 0,5778 (± 0,002), y `nli-rows.json` con 4.602 filas.
   - Si C2 falla dos veces por descarga o red, se usa C4 (1,1 GB) como prueba de la vía de descarga y la comprobación de cifras de C2 se anota como no hecha. Si C2 carga pero da otras cifras, la fase queda Blocked: es un fallo real.
   - Las dos ejecuciones dejan 0 recursos `ragmur-p1-*` y el despliegue igual.
-- Revisión: obligatoria (`revision`).
+- Revisión: obligatoria (`revision`). VERDICT: OK.
 - Commit: `feat: V02 measure downloadable NLI candidates without hanging`.
 - Plazo: 150 min.
-- Status: Pending
+- Status: Done
+- Outcome: instrumento descargable con fail-fast, binarias y `nli-rows.json`; puerta de celdas solo para base (r2). Skynet base 0,0472/0,5048 y C2 0,0949/0,5778 con 4.602 filas cada uno.
+- Verification (orquestador): llamada 1 verde (ruff, formato 237, mypy 197, anti-fuga); pytest 527 passed, 4 skipped; `revision` VERDICT: OK; base `20261125T140611-d2970dbe` exit 0; C2 `20261125T142729-ddf11582` exit 3 (medida válida); 0 `ragmur-p1-*`, deploy healthy, Ollama vacío, VRAM 13.047 MiB.
 
 #### V03: instrumento — segunda prueba EU y sonda de coste
 
@@ -469,7 +471,7 @@ Dependencias (para la regla de salto de §9):
 
 - Estado de la noche: NOCHE: EN CURSO
 - (El lanzador lee la línea anterior. Conservar su formato: `- Estado de la noche: NOCHE: <PENDIENTE|EN CURSO|PAUSA (motivo)|PARADA (motivo)|TERMINADA>`.)
-- Siguiente fase: V02 (instrumento NLI descargable). Después V03, V04, V05, V06, V07 y Z01.
+- Siguiente fase: V03 (codigo pendiente). Después V04, V05, V06, V07 y Z01.
 - Necesita al usuario: nada para la noche. Por la mañana: leer el informe de V07, decidir N04, escribir las preguntas de S01 y ordenar U03 cuando quiera.
 - Recommended effort: high.
 
@@ -608,7 +610,7 @@ echo $! > "$out/pid"
 
 ### Trabajo en curso
 
-- Ninguno (V01 Done, pendiente commit).
+- Ninguno (V02 Done, pendiente commit). Siguiente: V03 codigo.
 
 ### Decisiones para la mañana
 
@@ -617,7 +619,7 @@ echo $! > "$out/pid"
 ### Registro de la noche
 
 - 2026-11-25 sesión 1 (`run all`): EN CURSO. Skynet OK (deploy sano, VRAM 12.929 MiB, ollama-general Up). Empiezo por V00.
-- V00 Done (`9a97752`). V01 Done (28 tests, revisión OK tras 1 reparación; puerta 503 passed, 4 skipped).
+- V00 Done (`9a97752`). V01 Done (28 tests, revisión OK tras 1 reparación; puerta 503 passed, 4 skipped). V02 Done (puerta local 527 passed; base 0,0472/0,5048 y C2 0,0949/0,5778 con 4.602 filas; revisión OK; 0 restos, deploy sano).
 
 ### Resumen para la mañana
 
