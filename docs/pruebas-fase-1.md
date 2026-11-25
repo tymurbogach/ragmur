@@ -117,6 +117,50 @@ AND(base, X) con rejilla 10×10; y elige ganador (elegible + R1 + R2
 Sin filas EU de la base ningún candidato es elegible. Si nadie gana, el
 resultado es «se mantiene el modelo actual».
 
+## Segunda prueba EU y sonda de coste (V03)
+
+Cada ejecución `nli` mide, además de la práctica InferES, los 233 pares EU
+de desarrollo y el coste del modelo. La nota de la etapa sigue saliendo
+solo de InferES: EU y coste solo informan.
+
+### Generar `eu_dev.json`
+
+El portátil lee `eval/eu_nli_dev.yaml` (revisado a mano) y escribe una fila
+por afirmación en `eval/.datasets/phase1/prepared/eu_dev.json`:
+
+- `id` une caso y posición: `<caso>#<n>`.
+- Cada fila trae `premise`, `hypothesis` (el texto de la afirmación),
+  `label` (`supported`, `contradicted` o `unsupported`) y `document_id`.
+
+Falla cerrado si algún caso trae otro `split`, si no hay 233 afirmaciones
+o si se intenta abrir el sellado `eval/eu_nli_test.yaml` (se rechaza por
+su nombre antes de tocar el disco). El fichero viaja al contenedor junto a
+`nli.json`, como parte de la lista cerrada `TRAVEL_FILES` (solo ficheros
+nombrados, nunca el directorio entero). Regenerarlo es repetir `prepare`:
+no hay orden separada.
+
+### Leer la sonda
+
+La salida del cálculo trae `eu_rows` (una fila por par EU con `id`, `y`,
+`kind`, `e` y `c`, puntuada con el mismo verificador y un solo texto) y
+`probe`:
+
+- `pairs`: 64 (los primeros pares principales), `batch_size`: 8 (el del
+  servicio), `warmup_batches`: 1 y `repeats`: 3.
+- `ms_per_pair`: mediana de las tres repeticiones.
+- `peak_mb`: pico de `torch.cuda.max_memory_allocated` en MB (`None` sin
+  CUDA); `cuda_available` lo confirma.
+- `load_s` y `download_s` siguen a nivel superior: segundos de carga del
+  modelo y de descarga de pesos (0,0 si salió de la caché).
+
+El resumen `nli.json` añade `eu` (FS y recall EU con intervalo de Wilson,
+calculados con los umbrales medidos) y `host_probe`:
+
+- `ollama_models`: modelos cargados en Ollama antes de medir (vacío es
+  descargado; `None`, que la comprobación falló).
+- `deploy_api_on`: si el despliegue propio seguía encendido (su VRAM
+  cuenta al leer el pico).
+
 ## Medir otro candidato NLI (ciclo V)
 
 La etapa `nli` mide por defecto el modelo del servicio. Con

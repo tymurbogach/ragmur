@@ -39,6 +39,16 @@ EXPECTED_VECTORS: Final[dict[str, tuple[str, ...]]] = {
 Verdict = Literal["supported", "weak", "unsupported", "contradicted"]
 VERDICTS: Final[tuple[str, ...]] = ("supported", "weak", "unsupported", "contradicted")
 
+# Segunda prueba EU (V03): afirmaciones sobre documentos reales en español,
+# revisadas a mano (F02). Una fila por afirmación, no por caso: el
+# identificador une caso y posición (`<caso>#<n>`).
+# `EU_TEST_NAME` solo existe para rechazar el sellado sin abrirlo jamás:
+# ningún código de este módulo (ni de la etapa) lo lee ni lo lista.
+EU_DEV_FILENAME: Final[str] = "eu_nli_dev.yaml"
+EU_TEST_NAME: Final[str] = "eu_nli_test.yaml"
+EU_EXPECTED_CLAIMS: Final[int] = 233
+EU_LABELS: Final[frozenset[str]] = frozenset({"supported", "contradicted", "unsupported"})
+
 # Celdas de 3 y 5 textos recalibradas el 2026-11-24 con el margen de conflicto
 # D7 y embebidas al valor medido (Skynet 20261124T025744-1508a4ad, salida 0).
 EXPECTED_CELLS: Final[dict[int, dict[str, tuple[int, int, int, int]]]] = {
@@ -263,8 +273,141 @@ def cell_mismatches(
     return mismatches
 
 
+@dataclass(frozen=True, slots=True)
+class EuPair:
+    """Una afirmación EU de desarrollo con su premisa y su documento."""
+
+    id: str
+    premise: str
+    hypothesis: str
+    label: str
+    document_id: str
+
+
+def _eu_claim_id(case_id: str, index: int) -> str:
+    """Identificador de fila EU: caso más posición de la afirmación."""
+    return f"{case_id}#{index}"
+
+
+def select_eu_pairs(cases: object) -> list[EuPair]:
+    """Aplica la selección EU congelada: solo `dev`, 233 afirmaciones.
+
+    Falla cerrado si algún caso trae otro `split`, si una etiqueta no es
+    `supported`, `contradicted` o `unsupported`, o si el total de
+    afirmaciones no es 233.
+    """
+    if not isinstance(cases, list):
+        raise ValueError("EU dev debe ser una lista de casos")
+    pairs: list[EuPair] = []
+    for case in cases:
+        if not isinstance(case, dict):
+            raise ValueError("EU dev tiene un caso sin formato de diccionario")
+        case_id = case.get("id")
+        split = case.get("split")
+        if split != "dev":
+            raise ValueError(f"EU dev solo admite split dev, caso {case_id!r}: {split!r}")
+        premise = case.get("premise")
+        document_id = case.get("document_id")
+        if not isinstance(premise, str) or not premise.strip():
+            raise ValueError(f"EU dev {case_id!r} necesita una premisa no vacía")
+        if not isinstance(document_id, str) or not document_id:
+            raise ValueError(f"EU dev {case_id!r} necesita document_id")
+        claims = case.get("claims")
+        if not isinstance(claims, list) or not claims:
+            raise ValueError(f"EU dev {case_id!r} necesita afirmaciones no vacías")
+        for index, claim in enumerate(claims):
+            if not isinstance(claim, dict):
+                raise ValueError(f"EU dev {case_id!r} tiene una afirmación ilegible")
+            label = claim.get("label")
+            if label not in EU_LABELS:
+                raise ValueError(f"EU dev {case_id!r}#{index}: etiqueta {label!r} inválida")
+            text = claim.get("text")
+            if not isinstance(text, str) or not text.strip():
+                raise ValueError(f"EU dev {case_id!r}#{index} tiene una afirmación vacía")
+            pairs.append(
+                EuPair(
+                    id=_eu_claim_id(str(case_id), index),
+                    premise=premise,
+                    hypothesis=text,
+                    label=str(label),
+                    document_id=document_id,
+                )
+            )
+    if len(pairs) != EU_EXPECTED_CLAIMS:
+        raise ValueError(f"EU dev trae {len(pairs)} afirmaciones frente a {EU_EXPECTED_CLAIMS}")
+    return pairs
+
+
+def load_eu_dev(path: object) -> list[EuPair]:
+    """Lee el yaml EU de desarrollo y devuelve sus 233 pares.
+
+    Rechaza el sellado por su nombre antes de abrir nada: el fichero de
+    test nunca se lee, ni siquiera para comprobarlo.
+    """
+    from pathlib import Path as _Path
+
+    if not isinstance(path, _Path):
+        path = _Path(str(path))
+    if path.name == EU_TEST_NAME:
+        raise ValueError(f"sellado {EU_TEST_NAME}: ni abrir ni evaluar")
+    import yaml as _yaml  # type: ignore[import-untyped]
+
+    try:
+        raw = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise ValueError(f"no se pudo leer EU dev en {path}: {exc}") from exc
+    try:
+        cases = _yaml.safe_load(raw)
+    except Exception as exc:
+        raise ValueError(f"EU dev ilegible en {path}: {exc}") from exc
+    return select_eu_pairs(cases)
+
+
+def summarize_eu(
+    rows: list[dict[str, str]],
+    supported: float,
+    weak: float,
+    contradiction_threshold: float,
+    conflict_margin: float,
+) -> dict[str, float]:
+    """FS y recall EU con Wilson sobre filas ya puntuadas (un texto).
+
+    `rows` lleva `y` (etiqueta humana), `e` y `c` (máximos del verificador).
+    """
+    scored = [
+        {
+            "y": row["y"],
+            "v": apply_verdict(
+                float(row["e"]),
+                float(row["c"]),
+                supported,
+                weak,
+                contradiction_threshold,
+                conflict_margin,
+            ),
+        }
+        for row in rows
+    ]
+    matrix = confusion(scored, "v")
+    refs = quality_refs(matrix)
+    false_n = matrix["contradicted"]["supported"] + matrix["unsupported"]["supported"]
+    false_d = sum(matrix["contradicted"].values()) + sum(matrix["unsupported"].values())
+    low, high = wilson(false_n, false_d)
+    return {
+        "n": float(len(rows)),
+        "fs": refs["false_support"],
+        "recall": refs["recall_support"],
+        "wilson_lo": low,
+        "wilson_hi": high,
+    }
+
+
 __all__ = [
     "CELL_TOLERANCE",
+    "EU_DEV_FILENAME",
+    "EU_EXPECTED_CLAIMS",
+    "EU_LABELS",
+    "EU_TEST_NAME",
     "EXPECTED_CELLS",
     "EXPECTED_PRINCIPAL",
     "EXPECTED_TOTAL",
@@ -276,6 +419,7 @@ __all__ = [
     "SUPPORT_RECALL_MIN",
     "TOPICS",
     "VERDICTS",
+    "EuPair",
     "Pair",
     "Verdict",
     "apply_verdict",
@@ -284,10 +428,13 @@ __all__ = [
     "confusion",
     "distractors",
     "half_of",
+    "load_eu_dev",
     "principal_only",
     "quality_errors",
     "quality_refs",
+    "select_eu_pairs",
     "select_pairs",
     "split_halves",
+    "summarize_eu",
     "wilson",
 ]

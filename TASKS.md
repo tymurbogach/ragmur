@@ -169,7 +169,7 @@ scripts/phase1-agent.sh full
 | V00 | Registrar la regla nueva del verificador LLM | Done |
 | V01 | Análisis: barrido, reglas y combinaciones | Done |
 | V02 | Instrumento: candidatos NLI descargables, sin cuelgues | Done |
-| V03 | Instrumento: segunda prueba EU y sonda de coste | Pending |
+| V03 | Instrumento: segunda prueba EU y sonda de coste | Done |
 | V04 | Medir C1, C3 y C4 | Pending |
 | V05 | Instrumento: LLM como verificador | Pending |
 | V06 | Medir L1 y L2 | Pending |
@@ -302,26 +302,29 @@ Dependencias (para la regla de salto de §9):
 
 - Objetivo: cada ejecución de `nli` mide también los 233 pares EU de desarrollo y el coste del modelo.
 - Tareas:
-  - [ ] Preparar en el portátil `eval/.datasets/phase1/prepared/eu_dev.json`, solo desde `eval/eu_nli_dev.yaml`:
+  - [x] Preparar en el portátil `eval/.datasets/phase1/prepared/eu_dev.json`, solo desde `eval/eu_nli_dev.yaml`:
     - Una fila por afirmación: id `<caso>#<n>`, premisa, afirmación, etiqueta (`supported`, `contradicted` o `unsupported`) y `document_id`.
     - Falla cerrado si aparece otro `split`, si no hay 233 afirmaciones o si algún código abre `eval/eu_nli_test.yaml`.
-  - [ ] `nli_compute` puntúa esos pares con el mismo verificador (un texto) y añade `eu_rows` a la salida. El resumen da FS y recall EU con Wilson. EU no cambia la nota de la etapa.
-  - [ ] Sonda en el contenedor, igual para todos los modelos:
+  - [x] `nli_compute` puntúa esos pares con el mismo verificador (un texto) y añade `eu_rows` a la salida. El resumen da FS y recall EU con Wilson. EU no cambia la nota de la etapa.
+  - [x] Sonda en el contenedor, igual para todos los modelos:
     - 64 primeros pares principales, lote fijo de 8 (el de N03 y del servicio) y un lote de calentamiento.
     - Tres repeticiones; se publica la mediana de ms/par.
     - Pico de `torch.cuda.max_memory_allocated` y segundos de carga.
     - Antes de medir: ningún modelo de Ollama cargado. Se registra si `ragmur_deploy-api-1` está encendida.
-  - [ ] Ampliar la lista cerrada de ficheros que viajan y su test de ausencia de sellados. `eval.check_nli_leak` sigue en verde.
+  - [x] Ampliar la lista cerrada de ficheros que viajan y su test de ausencia de sellados. `eval.check_nli_leak` sigue en verde.
 - Owned files: `eval/phase1/datasets.py`, `eval/phase1/nli.py`, `eval/phase1/nli_compute.py`, `eval/phase1/nli_data.py`, `tests/eval/phase1/test_nli.py`, `tests/eval/phase1/test_eu_dev.py`, `docs/pruebas-fase-1.md`.
 - Criterios:
   - Puerta compartida en verde.
   - Skynet `--only static nli` con la base: cifras InferES iguales a V02; 233 filas EU; FS y recall EU de la base registrados aquí como línea base de R2; sonda registrada (referencia N03: 3,63 ms/par y 625,8 MB).
   - `nli_select` (V01) reproduce con estas filas las cifras de la base de V01 y, si V02 midió C2, las de C2 y AND(base, C2).
   - 0 restos y despliegue igual.
-- Revisión: obligatoria (`revision`).
+- Revisión: obligatoria (`revision`). VERDICT: OK.
 - Commit: `test: V03 add EU dev check and cost probe to the NLI stage`.
 - Plazo: 120 min.
-- Status: Pending
+- Status: Done
+- Outcome: EU dev 233 filas con fallo cerrado + sonda idéntica (64 pares, lote 8, 3 repeticiones, mediana ms/par, pico CUDA). EU no cambia la nota.
+- Verification (orquestador): llamada 1 verde; pytest 541 passed, 4 skipped; `revision` VERDICT: OK; base `20261125T160918-00526378` exit 0 (InferES igual a V02; EU FS 0,0377/recall 0,4730; sonda 1,21 ms/par y 656,2 MB); `nli_select` reproduce base/C2/AND exacto; 0 restos, deploy healthy.
+- Línea base R2/R3 (V03, base): EU dev FS 0,0377 recall 0,4730 (n=233, Wilson FS [0,0174, 0,0799]); sonda 1,21 ms/par, pico 656,2 MB, carga 4,5 s, RTX 5080.
 
 #### V04: medir C1, C3 y C4
 
@@ -471,7 +474,7 @@ Dependencias (para la regla de salto de §9):
 
 - Estado de la noche: NOCHE: EN CURSO
 - (El lanzador lee la línea anterior. Conservar su formato: `- Estado de la noche: NOCHE: <PENDIENTE|EN CURSO|PAUSA (motivo)|PARADA (motivo)|TERMINADA>`.)
-- Siguiente fase: V03 (codigo pendiente). Después V04, V05, V06, V07 y Z01.
+- Siguiente fase: V04 (medidas del orquestador: C3, C1, C4). Después V05, V06, V07 y Z01.
 - Necesita al usuario: nada para la noche. Por la mañana: leer el informe de V07, decidir N04, escribir las preguntas de S01 y ordenar U03 cuando quiera.
 - Recommended effort: high.
 
@@ -610,7 +613,7 @@ echo $! > "$out/pid"
 
 ### Trabajo en curso
 
-- Ninguno (V02 Done, pendiente commit). Siguiente: V03 codigo.
+- Ninguno (V03 Done, pendiente commit). Siguiente: V04 medidas C3, C1, C4.
 
 ### Decisiones para la mañana
 
@@ -619,7 +622,7 @@ echo $! > "$out/pid"
 ### Registro de la noche
 
 - 2026-11-25 sesión 1 (`run all`): EN CURSO. Skynet OK (deploy sano, VRAM 12.929 MiB, ollama-general Up). Empiezo por V00.
-- V00 Done (`9a97752`). V01 Done (28 tests, revisión OK tras 1 reparación; puerta 503 passed, 4 skipped). V02 Done (puerta local 527 passed; base 0,0472/0,5048 y C2 0,0949/0,5778 con 4.602 filas; revisión OK; 0 restos, deploy sano).
+- V00 Done (`9a97752`). V01 Done (28 tests, revisión OK tras 1 reparación; puerta 503 passed, 4 skipped). V02 Done (puerta local 527 passed; base 0,0472/0,5048 y C2 0,0949/0,5778 con 4.602 filas; revisión OK; 0 restos, deploy sano). V03 Done (541 passed; base igual a V02 + EU 233 FS 0,0377/recall 0,4730 + sonda 1,21 ms/par 656 MB; revisión OK).
 
 ### Resumen para la mañana
 

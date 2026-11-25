@@ -20,6 +20,7 @@ from typing import Final
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATASETS_DIR = REPO_ROOT / "eval" / ".datasets"
 PREPARED_DIR = DATASETS_DIR / "phase1" / "prepared"
+EU_DEV_PREPARED_NAME: Final[str] = "eu_dev.json"
 
 SQAC_URL: Final[str] = (
     "https://huggingface.co/datasets/PlanTL-GOB-ES/SQAC/resolve/"
@@ -178,10 +179,26 @@ def assert_no_sealed() -> None:
         raise SealedError("; ".join(errors))
 
 
+def write_eu_dev(payload: list[dict[str, str]], prepared_dir: Path | None = None) -> Path:
+    """Escribe el preparado EU de desarrollo de forma atómica.
+
+    `payload` trae una fila por afirmación (`id`, `premise`, `hypothesis`,
+    `label`, `document_id`). Nunca viaja a Git: vive bajo `eval/.datasets/`.
+    """
+    root = PREPARED_DIR if prepared_dir is None else prepared_dir
+    root.mkdir(parents=True, exist_ok=True)
+    target = root / EU_DEV_PREPARED_NAME
+    tmp_path = target.with_name(target.name + ".tmp")
+    tmp_path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    tmp_path.replace(target)
+    return target
+
+
 __all__ = [
     "ALLOWED",
     "DATASETS_DIR",
     "DOWNLOAD_TIMEOUT_SECONDS",
+    "EU_DEV_PREPARED_NAME",
     "INFERES_SHA256",
     "INFERES_URL",
     "PREPARED_DIR",
@@ -198,4 +215,5 @@ __all__ = [
     "sealed_precheck",
     "sha256_file",
     "verify_file",
+    "write_eu_dev",
 ]

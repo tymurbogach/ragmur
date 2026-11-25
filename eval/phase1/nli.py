@@ -30,6 +30,20 @@ VRAM_REQUIRED_MIB = 8192
 VRAM_WAIT_SECONDS = 900.0
 POLL_EVERY_SECONDS = 60.0
 PREPARED_NAME = "nli.json"
+EU_PREPARED_NAME = "eu_dev.json"
+EU_DEV_SOURCE = "eval/eu_nli_dev.yaml"
+
+# Lista cerrada de lo que viaja al contenedor de cálculo: código más los dos
+# preparados (práctica InferES y desarrollo EU). Ningún sellado viaja jamás:
+# la lista nombra ficheros, nunca directorios enteros que pudieran colarlo.
+TRAVEL_FILES: tuple[str, ...] = (
+    "src",
+    "alembic.ini",
+    "eval/__init__.py",
+    "eval/phase1",
+    "eval/.datasets/phase1/prepared/nli.json",
+    "eval/.datasets/phase1/prepared/eu_dev.json",
+)
 
 # Rutas dentro del contenedor de cálculo (ver `nli_compute.main`).
 NLI_OUT_PATH = "/tmp/nli-out.json"
@@ -127,6 +141,35 @@ def check_vectors(pairs: list[Pair]) -> list[str]:
     return errors
 
 
+def prepare_eu() -> tuple[list[nli_data.EuPair], Path, list[str]]:
+    """Prepara los 233 pares EU de desarrollo desde el yaml revisado a mano.
+
+    Falla cerrado si aparece otro `split` o si no hay 233 afirmaciones. El
+    sellado de test no se abre nunca: `load_eu_dev` lo rechaza por su nombre
+    antes de tocar el disco.
+    """
+    notes: list[str] = []
+    sealed = datasets.sealed_precheck()
+    if sealed:
+        raise datasets.SealedError("; ".join(sealed))
+    source = REPO_ROOT / EU_DEV_SOURCE
+    pairs = nli_data.load_eu_dev(source)
+    notes.append(f"EU dev: {len(pairs)} pares desde {source.name}")
+    payload = [
+        {
+            "id": pair.id,
+            "premise": pair.premise,
+            "hypothesis": pair.hypothesis,
+            "label": pair.label,
+            "document_id": pair.document_id,
+        }
+        for pair in pairs
+    ]
+    prepared = datasets.write_eu_dev(payload)
+    notes.append(f"preparado: {prepared} ({len(payload)} pares)")
+    return pairs, prepared, notes
+
+
 def prepare() -> tuple[list[Pair], Path, list[str]]:
     """Prepara los pares de práctica y escribe el fichero que viaja al contenedor."""
     notes: list[str] = []
@@ -162,6 +205,8 @@ def prepare() -> tuple[list[Pair], Path, list[str]]:
     tmp_path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
     tmp_path.replace(prepared)
     notes.append(f"preparado: {prepared} ({len(payload)} pares)")
+    _eu_pairs, _eu_prepared, eu_notes = prepare_eu()
+    notes.extend(eu_notes)
     return pairs, prepared, notes
 
 
@@ -266,11 +311,7 @@ def copy_code(host: str, api: str, log_path: Path) -> None:
                 "tar",
                 "-czf",
                 "-",
-                "src",
-                "alembic.ini",
-                "eval/__init__.py",
-                "eval/phase1",
-                "eval/.datasets/phase1/prepared",
+                *TRAVEL_FILES,
             ],
             cwd=REPO_ROOT,
             stdout=subprocess.PIPE,
@@ -400,6 +441,25 @@ def collect_text(host: str, api: str, path: str) -> str:
         raise skynet.SkynetError(f"no se pudo decodificar {path}: {exc}") from exc
 
 
+def deploy_api_on(snapshot: set[str]) -> bool:
+    """Dice si el despliegue propio sigue encendido (VRAM ocupada por él)."""
+    return any("ragmur_deploy-api-1" in line for line in snapshot)
+
+
+def ollama_loaded_models(host: str) -> list[str] | None:
+    """Lista los modelos cargados en Ollama, o None si no se pudo mirar.
+
+    Antes de medir el coste, la sonda exige que no haya ningún modelo
+    cargado: un Ollama ocupado robaría VRAM y falsearía el pico. Vacío
+    significa descargado; None, que la comprobación falló.
+    """
+    try:
+        out = skynet.remote(host, "docker", "exec", "ollama-general", "ollama", "ps")
+    except skynet.SkynetError:
+        return None
+    return [line.strip() for line in out.splitlines() if line.strip()]
+
+
 def run_remote(host: str, run_id: str, log: Any, log_path: Path, deadline: float) -> dict[str, Any]:
     """Levanta el contenedor GPU, calcula, recoge y limpia siempre."""
     before = deploy_snapshot(host)
@@ -407,6 +467,10 @@ def run_remote(host: str, run_id: str, log: Any, log_path: Path, deadline: float
     api = ""
     try:
         wait_for_gpu(host, time.time() + VRAM_WAIT_SECONDS, log)
+        host_probe: dict[str, Any] = {
+            "ollama_models": ollama_loaded_models(host),
+            "deploy_api_on": deploy_api_on(before),
+        }
         api = start_api(host, run_id, network)
         copy_code(host, api, log_path)
         skynet.remote(
@@ -420,6 +484,8 @@ def run_remote(host: str, run_id: str, log: Any, log_path: Path, deadline: float
             "eval.phase1.nli_compute",
             "--prepared",
             "/tmp/code/eval/.datasets/phase1/prepared/nli.json",
+            "--eu-prepared",
+            "/tmp/code/eval/.datasets/phase1/prepared/eu_dev.json",
             "--out",
             NLI_OUT_PATH,
             "--log",
@@ -434,6 +500,7 @@ def run_remote(host: str, run_id: str, log: Any, log_path: Path, deadline: float
         payload = json.loads(collect_text(host, api, NLI_OUT_PATH))
         if not isinstance(payload, dict):
             raise skynet.SkynetError("salida del cálculo ilegible")
+        payload["host_probe"] = host_probe
         return payload
     finally:
         if api:
@@ -510,6 +577,28 @@ def summarize(pairs: list[Pair], payload: dict[str, Any]) -> tuple[str, str, dic
         "refs": refs,
         "baseline_shape_accuracy": baseline_hits / len(principal) if principal else 0.0,
     }
+    # Segunda prueba (V03): FS y recall EU con Wilson. Solo informa: la nota
+    # de la etapa sale de la práctica InferES, nunca de estas filas.
+    eu_rows = payload.get("eu_rows", [])
+    if isinstance(eu_rows, list) and eu_rows:
+        thresholds = payload.get("thresholds") or [0.9, 0.5, 0.75, 0.15]
+        summary["eu"] = nli_data.summarize_eu(
+            [
+                {"y": str(row.get("y")), "e": str(row.get("e")), "c": str(row.get("c"))}
+                for row in eu_rows
+                if isinstance(row, dict)
+            ],
+            float(thresholds[0]),
+            float(thresholds[1]),
+            float(thresholds[2]),
+            float(thresholds[3]),
+        )
+    else:
+        summary["eu"] = None
+    # Sonda de coste del contenedor más contexto del anfitrión. También
+    # informa: ningún umbral, `top_k` ni defecto cambia por ella.
+    summary["probe"] = payload.get("probe")
+    summary["host_probe"] = payload.get("host_probe")
     quality = nli_data.quality_errors(refs)
     if quality:
         return "quality_failed", "; ".join(quality), summary
@@ -544,7 +633,9 @@ def run(
             log(note)
         payload = run_remote(ssh_host, directory.name, log, log_path, time.time() + timeout)
         write_json(rows_path, payload)
-        log(f"filas: {rows_path} ({len(payload.get('rows', []))} pares)")
+        eu_rows = payload.get("eu_rows", [])
+        eu_count = len(eu_rows) if isinstance(eu_rows, list) else 0
+        log(f"filas: {rows_path} ({len(payload.get('rows', []))} pares, {eu_count} EU)")
         state, reason, summary = summarize(pairs, payload)
         result = {
             "state": state,
@@ -590,6 +681,8 @@ def run(
 
 __all__ = [
     "API_IMAGE",
+    "EU_DEV_SOURCE",
+    "EU_PREPARED_NAME",
     "MODEL_VOLUME",
     "NLI_CANDIDATE_CONTAINER_ENV",
     "NLI_CANDIDATE_ENV",
@@ -601,6 +694,7 @@ __all__ = [
     "NLI_REVISION_ENV",
     "POLL_EVERY_SECONDS",
     "PREPARED_NAME",
+    "TRAVEL_FILES",
     "VRAM_REQUIRED_MIB",
     "VRAM_WAIT_SECONDS",
     "check_vectors",
@@ -612,11 +706,14 @@ __all__ = [
     "compute_process_dead",
     "container_alive",
     "copy_code",
+    "deploy_api_on",
     "deploy_snapshot",
     "ensure_practice",
     "gpu_free_mib",
     "nli_container_env",
+    "ollama_loaded_models",
     "prepare",
+    "prepare_eu",
     "read_train_rows",
     "resolve_stage_candidate",
     "run",
