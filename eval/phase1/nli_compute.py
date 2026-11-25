@@ -131,6 +131,8 @@ def main(argv: list[str] | None = None) -> int:
         json.dumps(
             {
                 "device": settings.resolved_device,
+                "model": settings.nli_model,
+                "revision": settings.nli_revision,
                 "thresholds": [
                     settings.verify_supported_threshold,
                     settings.verify_weak_threshold,

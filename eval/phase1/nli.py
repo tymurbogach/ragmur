@@ -14,6 +14,7 @@ import base64
 import binascii
 import csv
 import json
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -29,6 +30,28 @@ VRAM_REQUIRED_MIB = 8192
 VRAM_WAIT_SECONDS = 900.0
 POLL_EVERY_SECONDS = 60.0
 PREPARED_NAME = "nli.json"
+
+# Sin estas variables el contenedor usa el modelo por defecto del servicio.
+# Con ellas, la etapa mide otro modelo sin cambiar ese valor por defecto:
+# ``config.py`` ya lee ``NLI_MODEL`` y ``NLI_REVISION`` del entorno.
+NLI_MODEL_ENV = "RAGMUR_NLI_MODEL"
+NLI_REVISION_ENV = "RAGMUR_NLI_REVISION"
+
+
+def nli_container_env() -> list[str]:
+    """Traduce las variables del portátil a ``-e`` de Docker para el contenedor.
+
+    La revisión solo viaja con un modelo: sin modelo seguiría combinada con
+    el modelo por defecto, que no es lo que se quiere medir.
+    """
+    extra: list[str] = []
+    model = os.environ.get(NLI_MODEL_ENV, "").strip()
+    revision = os.environ.get(NLI_REVISION_ENV, "").strip()
+    if model:
+        extra += ["-e", f"NLI_MODEL={model}"]
+        if revision:
+            extra += ["-e", f"NLI_REVISION={revision}"]
+    return extra
 
 
 def read_train_rows(path: Path) -> list[dict[str, str]]:
@@ -175,6 +198,7 @@ def start_api(host: str, run_id: str, network: str) -> str:
         "QDRANT_URL=http://127.0.0.1:6333",
         "-e",
         "PYTHONPATH=/tmp/code/src:/tmp/code",
+        *nli_container_env(),
         API_IMAGE,
         "sleep",
         "7200",
@@ -345,11 +369,23 @@ def summarize(pairs: list[Pair], payload: dict[str, Any]) -> tuple[str, str, dic
         for pair in pairs
         if pair.anno != "Automated" and nli_data.baseline_shape(pair.hypothesis) == pair.label
     )
+    halves: dict[str, Any] = {}
+    for half_name in nli_data.HALVES:
+        half_rows = [row for row in principal if nli_data.half_of(str(row.get("id"))) == half_name]
+        half_matrix = nli_data.confusion(half_rows, "v")
+        half_refs = nli_data.quality_refs(half_matrix)
+        halves[half_name] = {
+            "counts": {"principal": len(half_rows)},
+            "refs": half_refs,
+        }
     summary: dict[str, Any] = {
         "device": payload.get("device"),
+        "model": payload.get("model", "unknown"),
+        "revision": payload.get("revision", "unknown"),
         "thresholds": payload.get("thresholds"),
         "elapsed_s": payload.get("elapsed_s"),
         "counts": {"total": len(rows), "principal": len(principal)},
+        "halves": halves,
         "matrices": {
             key: {human: dict(counter) for human, counter in matrix.items()}
             for key, matrix in matrices.items()
@@ -433,6 +469,8 @@ def run(
 __all__ = [
     "API_IMAGE",
     "MODEL_VOLUME",
+    "NLI_MODEL_ENV",
+    "NLI_REVISION_ENV",
     "POLL_EVERY_SECONDS",
     "PREPARED_NAME",
     "VRAM_REQUIRED_MIB",
@@ -445,6 +483,7 @@ __all__ = [
     "deploy_snapshot",
     "ensure_practice",
     "gpu_free_mib",
+    "nli_container_env",
     "prepare",
     "read_train_rows",
     "run",

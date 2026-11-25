@@ -65,6 +65,9 @@ FALSE_SUPPORT_WILSON_MAX: Final[float] = 0.10
 SUPPORT_RECALL_MIN: Final[float] = 0.50
 
 
+HALVES: Final[tuple[str, str]] = ("selection", "confirmation")
+
+
 @dataclass(frozen=True, slots=True)
 class Pair:
     """Un par premisa-hipótesis con su etiqueta humana y su procedencia."""
@@ -107,6 +110,26 @@ def select_pairs(rows: Iterable[Mapping[str, str]]) -> list[Pair]:
 def principal_only(pairs: list[Pair]) -> list[Pair]:
     """Filtra la cifra principal: todo lo que no sea ``Automated``."""
     return [pair for pair in pairs if pair.anno != "Automated"]
+
+
+def half_of(pair_id: str) -> str:
+    """Mitad determinista de un par por el hash de su id.
+
+    ``selection`` elige el umbral y ``confirmation`` lo confirma, con la misma
+    regla vigente (suelo de recall 0,50). El reparto usa el hash SHA-256 del
+    identificador, así que no depende del orden de la lista y es estable entre
+    ejecuciones y modelos.
+    """
+    digest = hashlib.sha256(pair_id.encode("utf-8")).hexdigest()
+    return "selection" if int(digest, 16) % 2 == 0 else "confirmation"
+
+
+def split_halves(pairs: list[Pair]) -> dict[str, list[Pair]]:
+    """Reparte los pares en las dos mitades por hash del id."""
+    halves: dict[str, list[Pair]] = {"selection": [], "confirmation": []}
+    for pair in pairs:
+        halves[half_of(pair.id)].append(pair)
+    return halves
 
 
 def distractors(ordered: list[Pair], pair: Pair, texts: int = 5) -> list[Pair]:
@@ -248,6 +271,7 @@ __all__ = [
     "EXPECTED_VECTORS",
     "FALSE_SUPPORT_MAX",
     "FALSE_SUPPORT_WILSON_MAX",
+    "HALVES",
     "LABELS",
     "SUPPORT_RECALL_MIN",
     "TOPICS",
@@ -259,9 +283,11 @@ __all__ = [
     "cell_mismatches",
     "confusion",
     "distractors",
+    "half_of",
     "principal_only",
     "quality_errors",
     "quality_refs",
     "select_pairs",
+    "split_halves",
     "wilson",
 ]

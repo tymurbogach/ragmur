@@ -17,7 +17,7 @@ from uuid import uuid4
 import pytest
 from eval.phase1.nli_data import Pair
 
-from eval.phase1 import datasets, nli_data, stages
+from eval.phase1 import datasets, nli, nli_data, skynet, stages
 
 
 def _pair(pair_id: str, topic: str, premise: str, anno: str = "Generate") -> Pair:
@@ -300,3 +300,118 @@ def test_paridad_con_la_ruta_verify(monkeypatch: pytest.MonkeyPatch, tmp_path: P
         esperado = nli_data.apply_verdict(ent, contra)
         assert asyncio.run(_llamar(ent, contra)) == esperado
     get_settings.cache_clear()
+
+
+def test_mapa_de_etiquetas_lee_id2label_en_los_dos_ordenes() -> None:
+    """El mapa se lee de la configuración del modelo, no de un orden supuesto.
+
+    El modelo actual usa 0:entailment y los candidatos C1/C3 de N01 usan el
+    orden invertido 0:contradiction (N01): ambos deben resolverse al concepto.
+    No se instancia ningún modelo: solo la función pura de búsqueda de índice.
+    """
+    from ragmur.verification.nli import _find_label_index
+
+    actual = {0: "ENTAILMENT", 1: "NEUTRAL", 2: "CONTRADICTION"}
+    assert _find_label_index(actual, ("entail",)) == 0
+    assert _find_label_index(actual, ("neutral",)) == 1
+    assert _find_label_index(actual, ("contradict", "contra")) == 2
+
+    invertido = {0: "contradiction", 1: "neutral", 2: "entailment"}
+    assert _find_label_index(invertido, ("entail",)) == 2
+    assert _find_label_index(invertido, ("neutral",)) == 1
+    assert _find_label_index(invertido, ("contradict", "contra")) == 0
+
+
+def test_mitades_por_hash_son_estables_y_cubren_todo() -> None:
+    """El reparto por hash del id es determinista, disjunto y completo."""
+    pares = [_pair(f"p{i:04d}", "1", f"premisa {i}") for i in range(200)]
+    mitades = nli_data.split_halves(pares)
+    assert set(mitades) == {"selection", "confirmation"}
+    assert len(mitades["selection"]) + len(mitades["confirmation"]) == len(pares)
+    assert {par.id for par in mitades["selection"]}.isdisjoint(
+        {par.id for par in mitades["confirmation"]}
+    )
+    assert mitades["selection"] and mitades["confirmation"]
+    assert abs(len(mitades["selection"]) - len(mitades["confirmation"])) < 60
+    # Estable entre llamadas y ajeno al orden de la lista: cada id cae
+    # siempre en la misma mitad, aunque el orden interno siga a la entrada.
+    repetidas = nli_data.split_halves(list(reversed(pares)))
+    for nombre in nli_data.HALVES:
+        assert {par.id for par in repetidas[nombre]} == {par.id for par in mitades[nombre]}
+    assert all(nli_data.half_of(par.id) in nli_data.HALVES for par in pares)
+
+
+def test_resumen_publica_modelo_y_mitades(monkeypatch: pytest.MonkeyPatch) -> None:
+    """``nli.json`` registra el modelo usado y las cifras de cada mitad.
+
+    Con 40 negativos sin fallos el Wilson superior queda bajo 0,10 y el
+    resumen sale en verde: lo que se comprueba son las claves nuevas, no la
+    calidad.
+    """
+    pares = [_pair(f"p{i:04d}", "1", f"premisa {i}") for i in range(100)]
+    monkeypatch.setattr(nli_data, "EXPECTED_TOTAL", len(pares))
+    monkeypatch.setattr(nli_data, "EXPECTED_PRINCIPAL", len(pares))
+    monkeypatch.setattr(nli_data, "cell_mismatches", Mock(return_value=[]))
+    filas = [
+        {"id": par.id, "y": "supported", "v": "supported", "v3": "supported", "v5": "supported"}
+        for par in pares
+    ]
+    for index in range(20):
+        filas[index] = {
+            **filas[index],
+            "y": "unsupported",
+            "v": "unsupported",
+            "v3": "unsupported",
+            "v5": "unsupported",
+        }
+    for index in range(20, 40):
+        filas[index] = {
+            **filas[index],
+            "y": "contradicted",
+            "v": "contradicted",
+            "v3": "contradicted",
+            "v5": "contradicted",
+        }
+    carga: dict[str, Any] = {
+        "rows": filas,
+        "model": "candidato/modelo",
+        "revision": "rev-falsa",
+        "thresholds": [0.9, 0.5, 0.75, 0.15],
+        "device": "cpu",
+    }
+    estado, _motivo, resumen = nli.summarize(pares, carga)
+    assert estado == "passed"
+    assert resumen["model"] == "candidato/modelo"
+    assert resumen["revision"] == "rev-falsa"
+    assert set(resumen["halves"]) == {"selection", "confirmation"}
+    total = sum(int(mitad["counts"]["principal"]) for mitad in resumen["halves"].values())
+    assert total == len(pares)
+    for mitad in resumen["halves"].values():
+        assert {"false_support", "recall_support"} <= set(mitad["refs"])
+
+
+def test_contenedor_recibe_modelo_solo_con_variable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Sin variable no viaja nada; la revisión solo viaja con un modelo."""
+    llamadas: list[list[str]] = []
+
+    def falso_remote(host: str | None, *args: str, **kwargs: Any) -> str:
+        llamadas.append(list(args))
+        return ""
+
+    monkeypatch.setattr(skynet, "remote", falso_remote)
+    monkeypatch.delenv("RAGMUR_NLI_MODEL", raising=False)
+    monkeypatch.delenv("RAGMUR_NLI_REVISION", raising=False)
+    nli.start_api("skynet-ts", "run1", "red1")
+    assert "NLI_MODEL" not in " ".join(llamadas[-1])
+    monkeypatch.setenv("RAGMUR_NLI_MODEL", "candidato/modelo")
+    nli.start_api("skynet-ts", "run1", "red1")
+    assert "NLI_MODEL=candidato/modelo" in " ".join(llamadas[-1])
+    assert "NLI_REVISION" not in " ".join(llamadas[-1])
+    monkeypatch.setenv("RAGMUR_NLI_REVISION", "rev-falsa")
+    nli.start_api("skynet-ts", "run1", "red1")
+    assert "NLI_REVISION=rev-falsa" in " ".join(llamadas[-1])
+    monkeypatch.delenv("RAGMUR_NLI_MODEL", raising=False)
+    nli.start_api("skynet-ts", "run1", "red1")
+    assert "NLI_REVISION" not in " ".join(llamadas[-1])

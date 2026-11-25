@@ -156,7 +156,7 @@ scripts/phase1-agent.sh full
 |-------|-------|--------|
 | C07 | Ejecución completa e informe base | Done (salida 3, espera U01 para calidad) |
 | N01 | Elegir candidatos de modelo NLI | Done |
-| N02 | Instrumento: modelo NLI por variable de entorno | Pending (tras N01) |
+| N02 | Instrumento: modelo NLI por variable de entorno | Done |
 | N03 | Medición comparada de modelos NLI en práctica | Pending (tras N02) |
 | N04 | Adoptar el modelo ganador | Pending (condicional, decisión del usuario tras N03) |
 | S01 | Búsqueda sobre documentos reales | Pending (bloqueada: faltan preguntas del usuario) |
@@ -303,15 +303,18 @@ scripts/phase1-agent.sh full
 
 - Objetivo: medir otro modelo sin cambiar el valor por defecto del servicio.
 - Tareas:
-  - [ ] Hacer que la etapa `nli` pase `NLI_MODEL` y `NLI_REVISION` al contenedor cuando la variable `RAGMUR_NLI_MODEL` esté definida (los ajustes de `config.py` ya leen esas variables).
-  - [ ] Registrar el modelo y la revisión usados en `nli.json` y en el resumen.
-  - [ ] Comprobar que el mapa de etiquetas del modelo no está fijado en el código; si lo está, hacerlo configurable con una prueba.
-  - [ ] Dividir los pares en dos mitades por hash del id (selección y confirmación) y publicar las cifras de las dos.
+  - [x] Hacer que la etapa `nli` pase `NLI_MODEL` y `NLI_REVISION` al contenedor cuando la variable `RAGMUR_NLI_MODEL` esté definida (los ajustes de `config.py` ya leen esas variables).
+  - [x] Registrar el modelo y la revisión usados en `nli.json` y en el resumen.
+  - [x] Comprobar que el mapa de etiquetas del modelo no está fijado en el código; si lo está, hacerlo configurable con una prueba.
+  - [x] Dividir los pares en dos mitades por hash del id (selección y confirmación) y publicar las cifras de las dos.
 - Dependencias: N01.
 - Criterios: sin la variable, la medida sale igual que hoy (respaldo falso 0,0472, recall 0,5048). Con ella, el resumen nombra el modelo.
 - Pruebas: tests unitarios con el modelo simulado (regla de ML en tests unitarios); `--only static nli` en Skynet sin variable debe reproducir las cifras actuales.
 - Riesgo: que la etapa copie el árbol de trabajo (no editar ficheros rastreados con una ejecución en curso).
-- Status: Pending
+- Outcome (2026-11-25, codigo sobre `81b9b54`): `nli_container_env()` reenvía `NLI_MODEL`/`NLI_REVISION` solo con modelo definido; `nli.json` y el resumen registran modelo+revisión reales; mitades `selection`/`confirmation` por SHA-256 del id con `refs` de ambas publicadas; mapa de etiquetas ya se leía de `config.id2label` en `src/` (sin tocar `src/`), con test en los dos órdenes. Skynet `20261125T001906-658a4510` sin variable: salida 0, 0,0472/0,5048 reproducidos; mitades selection 1.503 pares 0,0484/0,5134, confirmation 1.621 pares 0,0460/0,4972. Limpieza: 0 `ragmur-p1-*`, despliegue intacto.
+- Verification (orquestador): ruff+mypy+leak OK; pytest local 475 passed, 4 skipped (base 471 + 4 nuevos). `revision` VERDICT: OK — comportamiento por defecto reproducido, sin violaciones (2 menores documentados: revisión sola se ignora; mitades solo sobre `v`).
+- Commit: `test: N02 configurable NLI model in measurement stage`.
+- Status: Done. Sigue N03 (requiere aprobación del usuario para descargar modelos).
 
 #### N03: medición comparada
 
@@ -395,7 +398,7 @@ scripts/phase1-agent.sh full
 ## 9. Recommended next action
 
 - Estado: sesión nocturna del 2026-11-24 cerrada. D1-D8 resueltos y `full` `20261124T065825-26e084ad` sobre `7bb7fdd` con salida 0. Resumen en `eval/results/phase1-2026-11-24-full.md`. Todo commiteado en local, sin push.
-- Siguiente fase: N02 (modelo NLI configurable en la etapa de medida). N01 cerrada con 3 candidatos MIT (C1/C3 con orden de etiquetas invertido).
+- Siguiente fase: N03 (medición comparada; REQUIERE aprobación del usuario para descargar los 3 candidatos). N02 cerrada con instrumento verificado.
 - Necesita al usuario: aprobar la descarga de modelos antes de N03; decidir el origen de las preguntas de S01; decidir N04 tras ver N03; ordenar U03.
 - Estado del despliegue: `ragmur_deploy-api-1` PARADA a propósito (regla de stop de VRAM; Postgres y Qdrant siguen encendidos). Las etapas del runner usan contenedores desechables y no la necesitan.
 - Reanudar una ejecución: mismo commit y mismo `--only`. Las etapas copian el árbol de trabajo, no el commit: no editar ficheros rastreados mientras queden etapas.
