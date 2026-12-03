@@ -438,7 +438,7 @@ Puntos que se aclararon durante el diseño y que conviene no volver a confundir:
 |---|---|
 | "Entrenar los embeddings" | Los modelos de embeddings **no se entrenan**. Se usa un modelo preentrenado (bge-m3) para convertir texto en vectores. |
 | "La búsqueda vectorial busca palabras literales" | La búsqueda densa opera por **significado**; BM25 es la que opera por coincidencia literal. La búsqueda híbrida combina ambas porque cubren fallos distintos. |
-| "La fase 1 no usa IA" | La búsqueda de la fase 1 no usa **LLM**. Sí usa modelos: embeddings, cross-encoder de reranking y NLI de verificación. Ninguno requiere GPU; todos funcionan en CPU. Desde el 2026-11-25 el verificador puede usar un LLM (§3.41). |
+| "La fase 1 no usa IA" | La búsqueda de la fase 1 no usa **LLM**. Sí usa modelos: embeddings, cross-encoder de reranking y NLI de verificación. Ninguno requiere GPU; todos funcionan en CPU. Un LLM como verificador se midió en `eval/` (§3.41) y no se adopta en la fase 1. |
 | "La fase 3 hace falta para subir PDFs" | Ingerir PDF con capa de texto es extracción programática y pertenece a la fase 1. La fase 3 solo resuelve documentos **escaneados o fotografiados**, que carecen de texto extraíble. |
 | "Cliente" en la documentación | Significa **aplicación cliente** (la que consume la API), no cliente de pago. |
 | "La redacción la hace el cliente" | Cierto **solo en fase 1**. En el estado final, `/answer` redacta dentro de Ragmur. |
@@ -538,17 +538,15 @@ Los 125 falsos apoyos de práctica son errores seguros del modelo (respaldo alto
 
 **Límite:** el barrido usa solo datos de práctica y el corpus de noticias de XQuAD y SQAC. No predice el comportamiento sobre otros corpus. La medida con los 88 PDF reales queda fuera de este ciclo.
 
-### 3.41 El verificador puede usar un LLM (decisión del usuario, 2026-11-25)
+### 3.41 Un LLM como verificador se mide en `eval/`, no se adopta en la fase 1 (corregida el 2026-12-03)
 
-**Decidido:** se retira la prohibición de usar un LLM como verificador en la fase 1. `/search` sigue sin LLM.
+**Corrección del usuario (2026-12-03):** el 2026-11-25 esta entrada decía que el LLM podía ser el verificador de la fase 1 «si ganaba». Esa no era la intención. El usuario quería usar la IA como ayudante en pruebas largas con respuesta conocida, para afinar el margen del NLI o elegir el mejor NLI. La fase 1 sigue siendo cómputo sin LLM. La regla 2 de `AGENTS.md` vuelve a prohibir el LLM en `/verify` durante la fase 1.
 
-**Motivo:** el verificador NLI actual queda en respaldo falso 0,0472 con recall de apoyo 0,5048 y ya no tiene margen de umbral (§3.35). En el examen ciego de 150 pares del prototipo del 2026-11-22, dos LLM acertaron más que el verificador (73,3 % y 77,3 % frente a 56,0 %). El usuario quiere medir un LLM como verificador y usarlo si gana.
+**Qué se conserva:** el experimento. En `eval/`, un LLM puede actuar como candidato a verificador, como sistema bajo prueba. Ningún LLM crea etiquetas de referencia ni decide una aceptación: la nota la calcula un programa. Las cifras con LLM se publican aparte de las cifras de fase 1. Toda llamada a un LLM pasa por `llm/provider.py` (regla 7).
 
-**Se mantiene:** toda llamada pasa por `llm/provider.py` (regla 7). Ningún LLM crea etiquetas de referencia, corrige la nota ni decide una aceptación: la nota la calcula un programa contra las etiquetas del conjunto. Las cifras con LLM se publican aparte.
+**Motivo original de la medición:** el NLI queda en respaldo falso 0,0472 con recall de apoyo 0,5048 y sin margen de umbral (§3.35). En el examen ciego de 150 pares del prototipo del 2026-11-22, dos LLM acertaron más que el NLI (73,3 % y 77,3 % frente a 56,0 %).
 
-**Consecuencias:** un verificador LLM añade latencia (cientos de milisegundos por frase frente a unos pocos), memoria de GPU y un servicio más del que depende `/verify`. Medirlo no lo adopta: la adopción exige una decisión aparte con esos costes medidos.
-
-**Sustituye:** la frase de la regla 2 «si una solución de fase 1 requiere un LLM, la solución es incorrecta», solo para el verificador.
+**Consecuencias:** un verificador LLM añade latencia (unos 0,5 s por frase frente a unos pocos ms), memoria de GPU y un servicio más del que depende `/verify`. Esos costes se discuten en la fase 2, donde el roadmap ya prevé el modo `verifier=nli|llm` (tarea 2.3).
 
 ### 3.42 Veredicto del ciclo vigilante (2026-11-26)
 
@@ -558,7 +556,9 @@ Los 125 falsos apoyos de práctica son errores seguros del modelo (respaldo alto
 
 **Bloqueadas con motivo:** L2 (`gpt-oss:20b`) sin cifras: pide 15 GB libres de VRAM y solo había 13,2 GB con el despliegue parado (12,9 GB tras dos esperas de 15 min, regla G4). C1, C3 y C4 solos, AND(base,C1) y AND(base,C4): no cumplen R1. C4 solo, además, no es elegible por diseño: es binario y nunca contradice. Detalle en `eval/results/vigilante-2026-11-26.md`; cifras en `nli-candidates-2026-11-26.md/.json` y `llm-verifier-2026-11-26.md/.json`.
 
-**No se adopta nada:** la adopción es N04 y exige orden del usuario (dos modelos en `/verify`, cascada con Ollama, VRAM conjunta, latencia suma de ~0,5 s por frase).
+**No se adopta nada:** la adopción era N04 y exigía orden del usuario (dos modelos en `/verify`, cascada con Ollama, VRAM conjunta, latencia suma de ~0,5 s por frase).
+
+**Cierre (2026-12-03):** N04 se cierra sin adoptar. Con la corrección de §3.41, el LLM no entra en la fase 1. El NLI actual (umbral 0,90) sigue siendo el verificador. Entre los candidatos sin LLM, AND(base, C3) mejora poco (confirmación 0,0350/0,5226) y sus márgenes de error se solapan con los del NLI actual: queda como mejora posible, sin adoptar. AND(base, L1) es el punto de partida de la fase 2.
 
 ## 8. Trabajo posterior contemplado
 

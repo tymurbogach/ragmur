@@ -175,7 +175,7 @@ scripts/phase1-agent.sh full
 | V06 | Medir L1 y L2 | Done |
 | V07 | Veredicto e informe de la mañana | Done |
 | Z01 | Confirmación final | Blocked |
-| N04 | Adoptar el ganador | Pending (usuario, tras V07) |
+| N04 | Adoptar el ganador | Done (cerrada sin adoptar, 2026-12-03) |
 | S01 | Búsqueda sobre documentos reales | Pending (bloqueada: faltan preguntas del usuario) |
 | U03 | Examen final con los sellados | Not scheduled (solo con orden expresa del usuario) |
 | G05 | Escalado del lector de fase 2 | Not scheduled (usuario) |
@@ -445,7 +445,7 @@ Dependencias (para la regla de salto de §9):
 - C4 o una combinación: `/verify` con dos modelos. Necesita diseño aparte (VRAM, latencia y regla de veredicto).
 - LLM: necesita diseño aparte (latencia, qué pasa si Ollama cae, `/verify` en cascada tras el NLI).
 - Pruebas: puerta compartida y Skynet `static suite nli service`.
-- Status: Pending (usuario)
+- Status: Done (cerrada el 2026-12-03 sin adoptar: el LLM no entra en la fase 1, el NLI actual se mantiene; ver `DECISIONS.md` §3.41 y §3.42)
 
 #### S01: búsqueda sobre documentos reales
 

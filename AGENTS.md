@@ -2,7 +2,7 @@
 
 ## Contexto
 
-Ragmur es un servicio RAG expuesto como API HTTP: ingiere documentos, los indexa y responde consultas citando la fuente. Multi-tenant. El LLM se ejecuta dentro del servicio a partir de la fase 2. Desde el 2026-11-25 el verificador también puede usar un LLM (regla 2).
+Ragmur es un servicio RAG expuesto como API HTTP: ingiere documentos, los indexa y responde consultas citando la fuente. Multi-tenant. El LLM se ejecuta dentro del servicio a partir de la fase 2.
 
 Antes de escribir código: leer `ARCHITECTURE.md` (contratos y modelo de datos) y `ROADMAP.md` (tarea actual). `DECISIONS.md` guarda el porqué de cada decisión y las alternativas ya descartadas: consultarlo antes de proponer un cambio de diseño, para no reabrir discusiones cerradas.
 
@@ -15,7 +15,7 @@ Idioma: español en conversación y documentación. Código, identificadores y m
 No se modifican sin acordarlo previamente:
 
 1. **Fases secuenciales.** No implementar nada de la fase 2 o 3 mientras la fase 1 no esté cerrada. Si algo de una fase posterior desbloquea la actual, indicarlo y esperar confirmación.
-2. **LLM bajo reglas.** `/search` funciona sin ningún LLM. El verificador (`/verify`) puede usar un LLM: el usuario retiró esa prohibición de la fase 1 el 2026-11-25 (`DECISIONS.md` §3.41). En `eval/`, un LLM solo actúa como sistema bajo prueba, como lector o como verificador. La respuesta correcta sale del dataset o de la construcción del caso, nunca de un LLM. Ningún LLM crea etiquetas de referencia ni juzga la aceptación: la nota la calcula un programa. Las cifras con LLM se publican aparte de las cifras sin LLM. Decisión del usuario del 2026-11-21: la fase 1 está cerrada y la fase 2 queda abierta. La fase 2 integra el LLM dentro del servicio y `/answer` pasa a ser el endpoint principal. Fuera del verificador, una solución de fase 1 que requiera un LLM sigue siendo incorrecta para esa fase.
+2. **La fase 1 no usa LLM; la fase 2 sí, bajo reglas.** `/search` y `/verify` funcionan sin ningún LLM. En `eval/`, un LLM solo actúa como sistema bajo prueba, como lector o como candidato a verificador, y esa medida no adopta nada en la fase 1 (`DECISIONS.md` §3.41). La respuesta correcta sale del dataset o de la construcción del caso, nunca de un LLM. Ningún LLM crea etiquetas de referencia ni juzga la aceptación: la nota la calcula un programa. Las cifras con LLM se publican aparte de las cifras de fase 1. Decisión del usuario del 2026-11-21: la fase 1 está cerrada y la fase 2 queda abierta. La fase 2 integra el LLM dentro del servicio y `/answer` pasa a ser el endpoint principal. Si una solución de fase 1 requiere un LLM, la solución es incorrecta para esa fase.
 3. **`tenant_id` en toda consulta a Qdrant.** Todo test de recuperación incluye comprobación de aislamiento entre tenants, y entre `owner_id` dentro de un mismo tenant.
 4. **El tenant se deriva de la API key**, nunca del cuerpo de la petición. El `owner_id` sí llega en la petición: subdivide el espacio del tenant por usuario final, y autenticarlo es responsabilidad de la aplicación cliente.
 5. **Dirección de dependencias:** `api/` importa de `ingestion/`, `retrieval/`, `verification/` y `llm/`; nunca al revés. La lógica de dominio no conoce FastAPI.
