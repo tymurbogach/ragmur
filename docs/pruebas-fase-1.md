@@ -402,6 +402,51 @@ del NLI dice que se entrenó con MultiNLI, Fever-NLI, ANLI, LingNLI y WANLI
 traducidos, más el `dev` de XNLI; para AttributionBench y LLM-AggreFact no
 consta que los viera. Cada resumen lo repite.
 
+## Verificador de principio a fin (etapa `verify_e2e`, R08)
+
+La etapa `verify_e2e` mide `/v1/verify` como lo usa el servicio, con varios
+fragmentos por caso y por la API real, no por pares sueltos. La respuesta
+correcta sale de la etiqueta humana de InferES (práctica, temas 1-5) y de
+cómo se construyó cada caso. Ningún LLM interviene en nada.
+
+```sh
+export DOCKER_HOST=unix:///nonexistent RAGMUR_TEST_SSH_HOST=skynet-ts
+uv run python -m eval.phase1 start --only static verify_e2e
+```
+
+Qué hace, en este orden:
+
+- El portátil construye los casos con `eval/phase1/verify_cases.py`
+  (semilla fija `20261204`): K1 es una frase verdadera (`ent`) con su
+  premisa y 2 distractoras de otros temas; K2 es la misma frase solo con 3
+  distractoras (nunca su premisa ni su tema); K3 es una frase contradicha
+  (`cnt`) con su premisa y 2 distractoras; K4 es una frase neutral con su
+  premisa y 2 distractoras. Usa todos los pares `ent` (1.343) y una muestra
+  de `cnt` y `neutral` (650 y 650), así cada clase ronda al menos 600 casos.
+- Cada caso cae en selección o en confirmación por el hash de su id. Las
+  distractoras salen de la misma mitad que el caso y la evidencia propia de
+  una mitad nunca distrae en la otra: ningún par aparece en las dos mitades
+  (las premisas sí se repiten entre pares por diseño del conjunto; el
+  informe dice cuántos textos salen en ambas mitades).
+- La etapa levanta la API desechable de Skynet, ingiere cada premisa única
+  una vez como TXT pequeño, relee sus chunks desde Qdrant y verifica cada
+  hipótesis contra sus 3 fragmentos por el túnel (punto de control cada 100
+  casos, con reenlace del túnel hasta 3 veces). Una hipótesis de varias
+  frases solo cuenta como apoyada si TODAS apoyan.
+- Calcula por programa el respaldo falso (FS: K2+K4+K3 contestados como
+  apoyo), el recall de apoyo (K1) y el recall de contradicción (K3), en
+  total y por mitad, con intervalo de Wilson, más la tabla contra la medida
+  por pares de la etapa `nli` sobre las mismas parejas.
+- Termina con sondas de aislamiento: con la clave de otro tenant (o de otro
+  dueño) y chunks ajenos debe salir exactamente lo mismo que con ids
+  inexistentes (todo `unsupported`, sin evidencia, score 0). 0 fugas es
+  exigible.
+
+El informe versionable queda en `eval/results/verify-e2e-2026-12-04.md` y
+`.json`, con el modelo, la revisión, el hardware (RTX 5080 de Skynet), el
+commit, la nota de contaminación (mDeBERTa se entrenó con el `dev` de XNLI;
+InferES no está en su lista) y el idioma (español).
+
 ## Conjuntos externos del ciclo R
 
 Un conjunto externo es un grupo de preguntas y respuestas ya hechas por

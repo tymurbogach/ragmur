@@ -46,6 +46,7 @@ STAGES = (
     "fuzz",
     "pdf_ingest",
     "nli_ext",
+    "verify_e2e",
 )
 STAGE_TIMEOUTS = {
     "static": 600.0,
@@ -58,6 +59,7 @@ STAGE_TIMEOUTS = {
     "fuzz": 3600.0,
     "pdf_ingest": 3600.0,
     "nli_ext": 10800.0,
+    "verify_e2e": 7200.0,
 }
 HEARTBEAT_EVERY = 15.0
 DEAD_AFTER = 120.0
@@ -483,6 +485,12 @@ def run_worker(run_id: str) -> int:
                     if isinstance(config, dict) and config.get("ssh_host"):
                         nli_ext_host = str(config["ssh_host"])
                     result = stages.run_nli_ext(run_dir(run_id), nli_ext_host)
+                elif name == "verify_e2e":
+                    config = status.get("config")
+                    verify_host: str | None = None
+                    if isinstance(config, dict) and config.get("ssh_host"):
+                        verify_host = str(config["ssh_host"])
+                    result = stages.run_verify_e2e(run_dir(run_id), verify_host)
                 else:
                     result = {
                         "state": "infra_error",

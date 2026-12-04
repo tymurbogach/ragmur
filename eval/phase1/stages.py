@@ -28,6 +28,7 @@ SEARCH_TIMEOUT_FALLBACK = 10800.0
 SERVICE_TIMEOUT_FALLBACK = 10800.0
 PILOT_TIMEOUT_FALLBACK = 5400.0
 PDF_INGEST_TIMEOUT_FALLBACK = 3600.0
+VERIFY_E2E_TIMEOUT_FALLBACK = 7200.0
 
 EXPECTED_PASSED_MIN = 376
 EXPECTED_SKIPPED = 0
@@ -461,6 +462,7 @@ __all__ = [
     "run_service",
     "run_static",
     "run_suite",
+    "run_verify_e2e",
     "static_command",
     "static_env",
     "suite_acceptance",
@@ -543,3 +545,14 @@ def run_pdf_ingest(
     from eval.phase1 import pdf_ingest as pdf_ingest_stage
 
     return pdf_ingest_stage.run(directory, ssh_host, timeout)
+
+
+def run_verify_e2e(
+    directory: Path,
+    ssh_host: str | None,
+    timeout: float = VERIFY_E2E_TIMEOUT_FALLBACK,
+) -> dict[str, Any]:
+    """Ejecuta la etapa verify_e2e R08: el verificador de principio a fin."""
+    from eval.phase1 import verify_e2e as verify_e2e_stage
+
+    return verify_e2e_stage.run(directory, ssh_host, timeout)
