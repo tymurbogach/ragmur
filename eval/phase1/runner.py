@@ -35,7 +35,7 @@ RESULTS_DIR = REPO_ROOT / "eval" / "results" / "phase1"
 RUNS_DIR = RESULTS_DIR / "per_query"
 LOCK_FILE = RUNS_DIR / ".lock"
 
-STAGES = ("static", "ingest", "suite", "nli", "search", "service", "pilot", "fuzz")
+STAGES = ("static", "ingest", "suite", "nli", "search", "service", "pilot", "fuzz", "pdf_ingest")
 STAGE_TIMEOUTS = {
     "static": 600.0,
     "ingest": 1800.0,
@@ -45,6 +45,7 @@ STAGE_TIMEOUTS = {
     "service": 10800.0,
     "pilot": 5400.0,
     "fuzz": 3600.0,
+    "pdf_ingest": 3600.0,
 }
 HEARTBEAT_EVERY = 15.0
 DEAD_AFTER = 120.0
@@ -458,6 +459,12 @@ def run_worker(run_id: str) -> int:
                     if isinstance(config, dict) and config.get("ssh_host"):
                         fuzz_host = str(config["ssh_host"])
                     result = stages.run_fuzz(run_dir(run_id), fuzz_host)
+                elif name == "pdf_ingest":
+                    config = status.get("config")
+                    pdf_host: str | None = None
+                    if isinstance(config, dict) and config.get("ssh_host"):
+                        pdf_host = str(config["ssh_host"])
+                    result = stages.run_pdf_ingest(run_dir(run_id), pdf_host)
                 else:
                     result = {
                         "state": "infra_error",

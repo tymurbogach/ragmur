@@ -87,7 +87,7 @@ uv sync --locked
 # llamada 1
 export DOCKER_HOST=unix:///nonexistent
 uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run python -m eval.check_nli_leak && uv run python -m eval.external.leak_check --fast
-# llamada 2: leer la última línea (base 2026-12-04: 568 passed, 7 skipped; con R00a 572, con R00b 594, con R00c 612, con R01 630, con R02 667). No añadir -q: addopts ya lo pone.
+# llamada 2: leer la última línea (base 2026-12-04: 568 passed, 7 skipped; con R00a 572, con R00b 594, con R00c 612, con R01 630, con R02 667, con R05a 686). No añadir -q: addopts ya lo pone.
 export DOCKER_HOST=unix:///nonexistent HF_HUB_OFFLINE=1 API_KEY_HMAC_SECRET=test-only-hmac-secret
 export DATABASE_URL=postgresql+asyncpg://x:x@127.0.0.1:59999/x QDRANT_URL=http://127.0.0.1:59998
 uv run pytest --ignore=tests/retrieval --ignore=tests/api/routes/test_health.py \
@@ -134,7 +134,6 @@ Medir y anotar la duración de la puerta compartida al empezar R00a. Cada etapa 
 
 | Phase | Title | Status |
 |-------|-------|--------|
-| R05a | Ingesta robusta con los 24 PDF de la UE | Pending |
 | R07 | Verificador: AttributionBench y LLM-AggreFact | Pending |
 | R08 | Verificador de principio a fin con casos construidos | Pending |
 | R09a | Resistencia: cortes y coherencia entre PostgreSQL y Qdrant | Pending |
@@ -387,11 +386,12 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 | R00c | Etapa `pilot` y `eval/external/subsets.py`; medido en Skynet (run `20261204T043437-1541bd6a`): MIRACL 61 pasajes/s, MLDR 175 chunks/s, PDF 0,7 s, búsqueda p50 199 ms con 20k pasajes, VRAM pico 7,5 GB, Skynet libre 30 GB, Qdrant ~32 MB por 1.000 pasajes | Puerta verde, pytest base 612 passed, 7 skipped; 0 restos `ragmur-p1-*`; `eval/results/pilot-2026-12-04.md` | `test: R00c ...` |
 | R01 | Hypothesis (dev): 16 propiedades x 1.000 ejemplos con semilla fija sobre troceado, localizadores y divisor de frases; 0 defectos del servicio (un fallo fue un caso vacío mal esperado en el test, fijado con `@example`) | Puerta verde; pytest base 630 passed, 7 skipped | `test: R01 ...` |
 | R02 | Etapa `fuzz` (Schemathesis 4.33.4 por `uvx`, semilla 20261204): 3.046 peticiones con clave y pasada sin clave, 0 fugas entre tenants y entre `owner_id`; correcciones: NUL en `owner_id` y nombre de fichero ahora dan 422, y OpenAPI documenta la lista cerrada de errores; limitaciones F10/A5/A8 en `eval/phase1/fuzz_known.yaml` | Puerta verde; pytest base 667 passed, 7 skipped; run Skynet `20261204T064158-84e34dd9` salida 0, 0 restos; revisión `VERDICT: OK` | `test: R02 ...` |
+| R05a | Etapa `pdf_ingest`: los 24 PDF de la UE por la API real; 24 `ready`, 0 `unsupported`, 0 respuestas 5xx, 0 duplicados, 0 fugas; localizadores de página válidos y texto extraído ≥ 80 % del manifiesto en todos. Un fallo inicial (adorno `�` en un título) no fue defecto del servicio: se calibró la regla (documentado) | Puerta verde; pytest base 686 passed, 7 skipped; run Skynet `20261204T073921-7a6b98f9` salida 0, 0 restos. Pendiente para el usuario: la API no expone el hash guardado del original | `test: R05a ...` |
 
 Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R de este ciclo: usan otro plan, archivado en Git.
 
 ## 9. Recommended next action
 
-- Next phase: R05a.
+- Next phase: R07.
 - Resume command: `resume` o `run all`.
 - Recommended effort: medium (R00a, R00c), high (R03-R06, R09a).

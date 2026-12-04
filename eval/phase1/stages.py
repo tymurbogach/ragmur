@@ -26,6 +26,7 @@ NLI_TIMEOUT_FALLBACK = 5400.0
 SEARCH_TIMEOUT_FALLBACK = 10800.0
 SERVICE_TIMEOUT_FALLBACK = 10800.0
 PILOT_TIMEOUT_FALLBACK = 5400.0
+PDF_INGEST_TIMEOUT_FALLBACK = 3600.0
 
 EXPECTED_PASSED_MIN = 376
 EXPECTED_SKIPPED = 0
@@ -442,6 +443,7 @@ __all__ = [
     "KNOWN_SKIPPABLE",
     "KNOWN_XFAIL",
     "NLI_TIMEOUT_FALLBACK",
+    "PDF_INGEST_TIMEOUT_FALLBACK",
     "PILOT_TIMEOUT_FALLBACK",
     "ingest_command",
     "ingest_env",
@@ -450,6 +452,7 @@ __all__ = [
     "run_fuzz",
     "run_ingest",
     "run_nli",
+    "run_pdf_ingest",
     "run_pilot",
     "run_search",
     "run_service",
@@ -515,3 +518,14 @@ def run_pilot(
     from eval.phase1 import pilot as pilot_stage
 
     return pilot_stage.run(directory, ssh_host, timeout)
+
+
+def run_pdf_ingest(
+    directory: Path,
+    ssh_host: str | None,
+    timeout: float = PDF_INGEST_TIMEOUT_FALLBACK,
+) -> dict[str, Any]:
+    """Ejecuta la etapa pdf_ingest R05a: los 24 PDF por la API desechable."""
+    from eval.phase1 import pdf_ingest as pdf_ingest_stage
+
+    return pdf_ingest_stage.run(directory, ssh_host, timeout)

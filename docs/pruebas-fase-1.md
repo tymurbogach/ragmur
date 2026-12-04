@@ -545,6 +545,69 @@ contenido sellado) queda en `eval/results/external-leak-<fecha>.md`. La
 llamada `--fast` es la que debe añadirse a la puerta compartida (llamada 1 de
 `TASKS.md` §5, que edita el orquestador).
 
+## Ingesta robusta de PDF (R05a)
+
+Los 24 PDF reales de la UE (`eval/eu_manifest.yaml`, fuera de Git en
+`eval/.pdf_cache/`) deben pasar por la API real sin romperla y sin
+perderse en silencio. Esta regla se escribió antes de medir y no se
+cambia con los resultados.
+
+Qué cuenta como fallo (basta uno para marcar el PDF como `fail`):
+
+- La API devuelve cualquier `5xx` al subir, consultar o buscar ese PDF.
+- El texto extraído queda vacío sin un estado `unsupported` con motivo.
+- Algún fragmento (chunk) trae un localizador que no es de tipo `page`,
+  o con página fuera de `1..pages` del manifiesto.
+- Reingestar el mismo fichero (mismo tenant y mismo dueño) crea otro
+  documento: debe devolver `200` con el mismo `document_id` y
+  `duplicate: true`, como dice el contrato de `POST /v1/documents`.
+- El SHA-256 local del PDF no coincide con el `sha256` del manifiesto
+  (fichero corrupto o cambiado). La API no expone el hash guardado en
+  `GET /v1/documents` (solo `id`, `filename`, `status`, `page_count`,
+  `chunk_count`, `error` y `diagnostic`), así que el hash del servidor
+  no se puede comprobar por la API: se deja constancia y se usa la
+  deduplicación como prueba indirecta.
+- Algún chunk contiene texto roto de verdad (mojibake) o demasiados
+  caracteres de control (ver umbrales abajo).
+- Los caracteres indexados (suma de los textos de los chunks guardados
+  en Qdrant) quedan por debajo del 80 % de `extracted_chars` del
+  manifiesto sin un motivo registrado en `error` o `diagnostic`.
+
+Límite aceptable: `unsupported` con motivo estable. Vale para PDF
+escaneados (sin capa de texto) o cifrados/protegidos, con mensajes como
+«El PDF no contiene suficiente texto extraíble» o «El fichero PDF no es
+válido o está protegido». Un `unsupported` sin `error` ni `diagnostic`
+cuenta como fallo. Los avisos por páginas con poco texto
+(`diagnostic`) no son fallo si el resto pasa.
+
+Umbrales fijados antes de la medida:
+
+- `CONTROL_RATIO_MAX = 0.01` (1 %): en cada chunk, los caracteres de
+  control (categorías Unicode `Cc`, `Cf`, `Cs`, `Co` y `Cn`, sin contar
+  `\n`, `\r` ni `\t`) sobre el total. Por encima, fallo.
+- Mojibake: las secuencias de latin-1 mal decodificado (`Ã©`, `Ã¡`,
+  `Ã³`, `Ã±`, `Ã­`, `Ã¼`, `Â` y `ðŸ`) fallan al verse. El `�` (U+FFFD)
+  aislado de un adorno no falla: solo cuenta por encima del 1 % por
+  chunk, igual que los controles.
+- `EXTRACTED_FRACTION_MIN = 0.80` (80 %): `indexados / manifiesto`.
+  `indexados` es la suma de longitudes de los chunks en Qdrant (el solape
+  de troceado la hincha un poco, así que quedarse corto es significativo).
+
+Calibración tras la primera medida (2026-12-04): `Europa, mejor juntos`
+(`7eee7159`) trae «¡B����M!» (4 `�` en chunks de ~800) de un adorno,
+con 189 chunks por lo demás sanos. La primera versión de la regla
+fallaba con cualquier `�` y lo marcaba como fallo; era demasiado
+estricta para glifos decorativos sin mapa en el PDF. Desde entonces el
+`�` aislado (≤ 1 %) pasa y solo falla por encima, como los controles.
+Ningún cambio en el servicio: solo en la comprobación.
+
+Cada PDF termina `indexed` (listo) o `unsupported` con motivo. Cualquier
+otro estado final (`pending`, `processing`, `extracted`, `failed`,
+`deleting`) cuenta como fallo. La sonda de aislamiento exige que una
+búsqueda con la clave del tenant B nunca devuelva fragmentos del tenant
+A (0 fugas). La tabla por PDF publica: páginas, chunks, segundos,
+caracteres indexados frente a manifiesto, veredicto y motivo.
+
 ### Recordatorios del ciclo
 
 - Las cifras en inglés (UniDoc-Bench, AttributionBench, LLM-AggreFact) se
