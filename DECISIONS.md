@@ -560,6 +560,16 @@ Los 125 falsos apoyos de práctica son errores seguros del modelo (respaldo alto
 
 **Cierre (2026-12-03):** N04 se cierra sin adoptar. Con la corrección de §3.41, el LLM no entra en la fase 1. El NLI actual (umbral 0,90) sigue siendo el verificador. Entre los candidatos sin LLM, AND(base, C3) mejora poco (confirmación 0,0350/0,5226) y sus márgenes de error se solapan con los del NLI actual: queda como mejora posible, sin adoptar. AND(base, L1) es el punto de partida de la fase 2.
 
+### 3.43 Las herramientas de test no piden permiso (decisión del usuario, 2026-12-04)
+
+**Decidido:** la regla 9 de `AGENTS.md` solo exige confirmación para dependencias de ejecución. Una herramienta de test o desarrollo se añade al grupo `dev`, o se lanza con `uvx` sin tocar `pyproject.toml`, y se anota aquí el motivo.
+
+**Motivo:** el usuario escribió la regla sin conocer el coste. Pedir permiso para cada herramienta de pruebas frena el refuerzo de la fase 1 y no protege al servicio, porque esas herramientas no se instalan en la imagen de despliegue.
+
+**Herramientas previstas:** Schemathesis y Hypothesis (pruebas generadas desde el esquema OpenAPI), Locust (carga) y Toxiproxy (cortes de red, como contenedor).
+
+**Se mantiene:** una dependencia que viaje dentro del servicio sigue necesitando propuesta y confirmación.
+
 ## 8. Trabajo posterior contemplado
 
 Solo tras cerrar las tres fases: servidor MCP sobre Ragmur, ingesta incremental sin downtime, cache de embeddings de consultas frecuentes, panel de administración.

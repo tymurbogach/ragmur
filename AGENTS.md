@@ -22,7 +22,7 @@ No se modifican sin acordarlo previamente:
 6. **Sin frameworks RAG de alto nivel.** Nada de LangChain o LlamaIndex como framework. Se acepta `langchain-text-splitters` como utilidad aislada.
 7. **Toda llamada a un LLM pasa por la capa `llm/provider.py`.** Ningún módulo invoca directamente a un SDK de proveedor.
 8. **Todo acceso a Qdrant pasa por `retrieval/store.py`.** Ningún otro módulo importa `qdrant_client`. Toda función pública de `store.py` recibe `tenant_id` como primer argumento obligatorio, excepto `create_client()` y `ping()`. Estas dos funciones solo gestionan la conexión y comprueban el servidor; no pueden leer ni escribir documentos o fragmentos. El filtro por tenant se aplica en la capa de aplicación: una consulta que lo omita puede devolver datos ajenos.
-9. **Dependencias nuevas justificadas.** Proponer, explicar qué aporta frente a lo existente, esperar confirmación.
+9. **Dependencias nuevas justificadas.** Una dependencia de ejecución nueva se propone, se explica frente a lo existente y espera confirmación. Una herramienta de test o desarrollo (grupo `dev`, o `uvx` fuera de `pyproject.toml`) se puede añadir sin pedir permiso: se anota el motivo en `DECISIONS.md`.
 
 ## Convenciones
 
