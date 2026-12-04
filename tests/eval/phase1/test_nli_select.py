@@ -3,12 +3,16 @@
 Las filas sintéticas cubren bordes exactos (FS 0,037 y 0,047; recall 0,50),
 empates, mitades, AND, candidato discreto y filas que faltan. La reproducción
 con filas reales de N03 se salta si esos ficheros ya no existen (la
-reproducción pasa entonces a V03).
+reproducción pasa entonces a V03). Las filas viven fuera de /tmp, en
+`~/.local/share/ragmur/n03-rows` (o en `RAGMUR_N03_DIR`): `base-nli-out.json`
+y `c2-nli-out.json` son los `nli-rows.json` de los runs V02 `140611-d2970dbe`
+y `142729-ddf11582`.
 """
 
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -17,7 +21,12 @@ from eval.phase1.nli_select import Figures, RuleResult
 
 from eval.phase1 import nli_data, nli_select
 
-N03_DIR = Path("/tmp/opencode/taskflow/ragmur/N03-codigo")
+N03_DIR = Path(
+    os.environ.get(
+        "RAGMUR_N03_DIR",
+        str(Path.home() / ".local" / "share" / "ragmur" / "n03-rows"),
+    )
+)
 
 
 def _ids(prefix: str, count: int) -> list[str]:

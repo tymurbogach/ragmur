@@ -88,14 +88,31 @@ def wait_tcp(port: int, deadline: float, what: str) -> None:
     raise SkynetError(f"{what} no abrió su puerto a tiempo")
 
 
-def open_tunnel(host: str, remote_port: int, timeout: float = 60.0) -> tuple[Popen[bytes], int]:
-    """Abre un túnel SSH hacia un puerto remoto. Solo se usa con host."""
+TUNNEL_ATTEMPTS = 4
+TUNNEL_BACKOFF = (3.0, 10.0, 30.0)
+TUNNEL_SSH_OPTIONS = (
+    *SSH_OPTIONS,
+    "-o",
+    "ExitOnForwardFailure=yes",
+    "-o",
+    "ServerAliveInterval=15",
+    "-o",
+    "ServerAliveCountMax=4",
+)
+
+
+def _open_tunnel_once(host: str, remote_port: int, timeout: float) -> tuple[Popen[bytes], int]:
+    """Un solo intento: lanza ``ssh -L`` y espera el puerto local.
+
+    Si el proceso ``ssh`` muere antes de abrir el puerto, falla enseguida en
+    vez de esperar todo el plazo.
+    """
     local = _free_local_port()
     try:
         proc = Popen(
             [
                 "ssh",
-                *SSH_OPTIONS,
+                *TUNNEL_SSH_OPTIONS,
                 "-N",
                 "-L",
                 f"127.0.0.1:{local}:127.0.0.1:{remote_port}",
@@ -107,12 +124,43 @@ def open_tunnel(host: str, remote_port: int, timeout: float = 60.0) -> tuple[Pop
         )
     except OSError as exc:
         raise SkynetError(f"no se pudo abrir el túnel: {exc}") from exc
-    try:
-        wait_tcp(local, time.time() + timeout, f"túnel hacia {remote_port}")
-    except SkynetError:
-        proc.terminate()
-        raise
-    return proc, local
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if proc.poll() is not None:
+            raise SkynetError(f"el túnel hacia {remote_port} murió (salida {proc.returncode})")
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            sock.settimeout(2.0)
+            try:
+                sock.connect(("127.0.0.1", local))
+                return proc, local
+            except OSError:
+                time.sleep(1.0)
+    close_tunnel(proc)
+    raise SkynetError(f"túnel hacia {remote_port} no abrió su puerto a tiempo")
+
+
+def open_tunnel(
+    host: str,
+    remote_port: int,
+    timeout: float = 60.0,
+    attempts: int = TUNNEL_ATTEMPTS,
+    backoff: Sequence[float] = TUNNEL_BACKOFF,
+) -> tuple[Popen[bytes], int]:
+    """Abre un túnel SSH hacia un puerto remoto, con reintentos y espera.
+
+    Reintenta hasta ``attempts`` veces. Entre intentos espera los segundos de
+    ``backoff`` (el último valor se repite). Un fallo puntual de la red o de
+    sshd ya no aborta la etapa. Solo se usa con host.
+    """
+    last: SkynetError | None = None
+    for attempt in range(attempts):
+        try:
+            return _open_tunnel_once(host, remote_port, timeout)
+        except SkynetError as exc:
+            last = exc
+            if attempt + 1 < attempts and backoff:
+                time.sleep(backoff[min(attempt, len(backoff) - 1)])
+    raise SkynetError(f"el túnel falló tras {attempts} intentos: {last}") from last
 
 
 def close_tunnel(proc: Popen[bytes]) -> None:
