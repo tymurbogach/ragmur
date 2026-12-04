@@ -568,6 +568,8 @@ Los 125 falsos apoyos de práctica son errores seguros del modelo (respaldo alto
 
 **Herramientas del ciclo R:** Hypothesis (pruebas de propiedades), Schemathesis (pruebas generadas desde el esquema OpenAPI, por `uvx`), Locust (carga, por `uvx`) y `pyarrow` en el grupo `dev` (R00b: leer los parquet de UniDoc-Bench y LLM-AggreFact; no viaja en la imagen del servicio). Toxiproxy se descartó el 2026-12-04: exige descargar una imagen de Docker, que las reglas de Skynet prohíben; los cortes se hacen con `docker pause` y `docker stop`.
 
+**Hypothesis (R01):** pruebas de propiedades del troceado (`tests/ingestion/test_chunker_properties.py`) y del divisor de frases (`tests/verification/test_splitter_properties.py`). Motivo: los tests escritos a mano no prevén casos raros (acentos y ñ, caracteres combinantes, CRLF y CR, tabuladores, líneas en blanco, bloques de código cercados, listas, palabras sin espacios, emoji, cadenas vacías). Cada propiedad usa 1000 ejemplos con semilla fija (`derandomize=True`) y 0 fallos. No viaja en la imagen del servicio.
+
 **Se mantiene:** una dependencia que viaje dentro del servicio sigue necesitando propuesta y confirmación.
 
 ## 8. Trabajo posterior contemplado
