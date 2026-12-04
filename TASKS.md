@@ -135,7 +135,6 @@ Medir y anotar la duración de la puerta compartida al empezar R00a. Cada etapa 
 
 | Phase | Title | Status |
 |-------|-------|--------|
-| R11 | Z01 endurecida y ejecución completa con las etapas nuevas | Pending |
 | U03 | Examen final con los sellados | Not scheduled (solo con orden expresa del usuario) |
 
 Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no usa mucha GPU; los exámenes largos (R03, R04, R05b, R06) van después. `run all` se detiene tras R00c para que el usuario vea la estimación de horas y diga si sigue. Dependencias reales:
@@ -355,7 +354,7 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 - Dependencies: todas las anteriores.
 - Acceptance criteria: salida 0 de `full`; los 3 tests N03 en verde dentro del run; 0 recursos `ragmur-p1-*` y despliegue intacto.
 - Required tests: la propia ejecución completa.
-- Status: Pending
+- Status: Done (run `20261204T165722-6042cdf4`)
 
 ### U03: examen final con los sellados
 
@@ -387,11 +386,12 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 | R04 | Adaptador `search_mldr` sobre el motor (embeddings por fragmento, lotes acotados por bytes). Examen sobre un subconjunto fijado de 3.000 de los 9.551 documentos (relevantes de las 400 consultas + 2.600 de relleno, semilla 20261204) porque el intento con los 9.551 se canceló al bajar el disco libre de Skynet a 3 GB. `test` oficial tras el reordenador: hit@1 0,965 (Wilson 0,930-0,983), hit@5 0,985, hit@10 0,990; `dev`: hit@1 0,955, hit@5 0,990. 0 fugas. bge-m3 vio MLDR `train` (solo dev/test) | Puerta verde; pytest base 823 passed, 7 skipped; run Skynet `20261204T145414-82759dc8` salida 0, 0 restos; ingesta 21 min, índice 1,9 GB | `test: R04 ...` y `test: R04 MLDR-es subset exam results` |
 | R05b+R06 | Etapa `search_unidoc` sobre un subconjunto fijado (480 PDF, 60 por dominio, y 599 preguntas, hasta 40 por dominio; recortado por disco). Ingesta: 434 de 480 `ready`, 1 `unsupported`, 45 `fail` por texto roto de la fuente (controles C0/C1, `U+FFFE`). R06c: la comprobación contaba como control viñetas de uso privado, salto de página, invisibles y la `Â` francesa; 38 de 83 marcados eran falsos positivos, ya corregidos (servicio sin cambios). Búsqueda a nivel de página, global: hit@5 denso 0,776, bm25 0,726, fusión 0,770, tras reordenador 0,776 (la lista final tiene 5 fragmentos); 0 fugas, B ve 0 páginas de A. Solo inglés; sin ajustes sobre el test oficial | Puerta verde; pytest base 880 passed, 7 skipped; run Skynet `20261204T163347-4fcb6cd9` salida 0, 0 restos | `test: R05b and R06 ...`, `test: R06c ...` |
 | R10 | Barridos offline con volcados guardados (`eval/phase1/tuning.py`): el umbral 0,90 y `top_k` 5 se quedan (0 cambios de valores); candidatos del reordenador, troceado, `rrf_k` y R08 por umbral no se pueden medir sin nueva ejecución; 12 pendientes para el usuario en `eval/results/tuning-2026-12-04.md` | Puerta verde; pytest base 877 passed, 7 skipped | `6cfb7d8` |
+| R11 (Z01) | Túnel SSH con 4 intentos y esperas (3, 10, 30 s) y fallo rápido si `ssh` muere; filas de N03 fuera de `/tmp`. `full` con las 16 etapas: salida 0, sin reintentos, 3 h 26 min. 938 tests: 932 pasan, 0 fallan, 6 saltos conocidos. Los 3 tests N03 en verde dentro del run. 0 restos `ragmur-p1-*`; despliegue sin cambios (parado desde antes). Las 3 etapas `search_*` con subconjuntos pequeños por el disco de Skynet | Run Skynet `20261204T165722-6042cdf4` salida 0; `eval/results/phase1-2026-12-04-full.md` | `bf71b95`, `test: Z01 ...` |
 
 Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R de este ciclo: usan otro plan, archivado en Git.
 
 ## 9. Recommended next action
 
-- Next phase: R11.
+- Next phase: ninguna del ciclo R. Quedan decisiones del usuario (compactar el disco de Skynet, ver el informe de la mañana) y U03, que solo corre con su orden expresa.
 - Resume command: `resume` o `run all`.
 - Recommended effort: medium (R00a, R00c), high (R03-R06, R09a).
