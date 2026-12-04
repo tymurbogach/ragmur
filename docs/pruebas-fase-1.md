@@ -654,6 +654,25 @@ cuenta como acierto si sale de una página de `gt_image_paths`. El nivel de
 documento se deriva gratis del prefijo de la ruta, pero la medida oficial
 es por página.
 
+Convención de páginas: `page_0004` es la página 4 del extractor (1-based, no
+0-based). Se comprobó comparando `longdoc_image_paths` (siempre `1..N`) con
+el número real de páginas de 4 PDF de `finance` leídos con pypdfium2 (la
+librería del proyecto): coinciden. El extractor numera `start = índice + 1`,
+así que `page_0014` equivale al localizador `{"type": "page", "start": 14,
+"end": 14}` (ver `page_id` y `locator_page` en
+`eval/external/unidoc_sample.py`, con test).
+
+Muestra fija por dominio: los PDF que piden sus 200 preguntas (107–159 por
+dominio, medidos) más relleno del mismo tar hasta 200 PDF por dominio (si hay
+menos, se toman todos), con la semilla fija `20261204` (ver
+`eval/external/unidoc_sample.py`). Los tar traen por cada PDF un gemelo
+`._*.pdf` de macOS que no es un documento: se excluye del sorteo. La
+extracción solo acepta miembros regulares `.pdf` con nombre validado (sin
+rutas absolutas, sin `..`, sin enlaces) a un directorio nuevo y vacío bajo
+`eval/.datasets/external/unidoc_pdfs/` (ignorado por Git), con
+`filter="data"` de Python 3.12. Nada de dentro se ejecuta: los PDF solo los
+lee el extractor propio en el contenedor.
+
 ### Cargadores y control anti-fuga externo
 
 Un cargador (loader) lee un fichero de datos y lo convierte en casos con
@@ -668,8 +687,9 @@ Hay tres formas de caso, según lo que se mida:
 - `RetrievalCase` (búsqueda): pregunta, `relevant_ids` (documentos que la
   responden según los juicios humanos) y `dataset`. Para MIRACL-es y MLDR-es.
 - `PdfCase` (PDF reales): pregunta, respuesta, `gt_pages` (páginas de
-  evidencia, p. ej. `finance/3152577/3152577_page_0014`) y `doc_id`
-  (`dominio/documento`). Para UniDoc-Bench. Como el parquet no trae id único,
+  evidencia, p. ej. `finance/3152577/3152577_page_0014`), `doc_id`
+  (`dominio/documento`) y `question_type` (p. ej. `comparison`). Para
+  UniDoc-Bench. Como el parquet no trae id único,
   el `case_id` es el SHA-256 del dominio más la pregunta: estable entre
   ejecuciones.
 - `ClaimCase` (verificador): documento, afirmación (`claim`), si está
@@ -900,3 +920,66 @@ Opciones por entorno (sin ellas es el examen COMPLETO):
 
 Con recorte es un humo (smoke): su informe se llama
 `search-mldr-smoke-<fecha>.*`; nunca es el resultado final.
+
+## Examen UniDoc-Bench sobre PDF (etapa `search_unidoc`, R05b+R06)
+
+La etapa `search_unidoc` mide la ingesta robusta (R05b) y la búsqueda por
+página (R06) sobre los PDF reales de UniDoc-Bench, con el mismo motor de
+`search_miracl`/`search_mldr` adaptado a páginas. Las preguntas y los PDF son
+en inglés: sus cifras van aparte de las de español.
+
+```sh
+export DOCKER_HOST=unix:///nonexistent RAGMUR_TEST_SSH_HOST=skynet-ts
+uv run python -m eval.phase1 start --only static search_unidoc
+```
+
+Qué hace, en este orden:
+
+- El portátil prepara la muestra fija por dominio (los PDF de sus preguntas
+  más relleno hasta 200, semilla `20261204`) y la extrae de forma segura a un
+  directorio nuevo y vacío; el preparado (casos con páginas de evidencia) y
+  los PDF viajan al contenedor de cálculo de Skynet con el código.
+- El contenedor ingiere cada PDF por el pipeline real (mismo `extract_pdf` y
+  mismo `Indexer.index` del servicio, sin cambiar límites) y aplica por PDF
+  la regla R05a: `ready` o `unsupported` con motivo, localizadores de página
+  válidos, reingesta sin duplicados, texto indexado de al menos el 80 % del
+  extraído, y mojibake y controles como en R05a. Sin HTTP en este camino, el
+  «sin 5xx» equivale a «sin excepciones en extraer e indexar».
+- Después puntúa cada pregunta en cuatro etapas (densa, BM25, fusión RRF y
+  reordenador) a nivel de PÁGINA (el fragmento acierta si su página está en
+  la evidencia del documento correcto) y a nivel de documento (el documento
+  del mejor fragmento).
+- El aislamiento exige 0 fugas: el examen vive en el tenant A con el dueño
+  `o1`; copias marcadas de páginas de evidencia viven en el tenant B y en
+  A/`o2`; además varias preguntas corren como B y B nunca ve páginas de A.
+- Los informes versionables quedan en `eval/results/pdf-ingest-unidoc-<fecha>.*`
+  (tabla R05b por dominio con veredictos y motivos) y
+  `eval/results/search-unidoc-<fecha>.*` (métricas R06 por dominio, tipo de
+  pregunta y mitad, con hit@1/5/10/30, MRR@10 y Wilson). La etapa borra su
+  índice al terminar.
+
+Opciones por entorno (sin ellas es el examen COMPLETO):
+
+- `RAGMUR_UNIDOC_DOMAINS=finance`: solo esos dominios (coma).
+- `RAGMUR_UNIDOC_PDFS=20`: PDF por dominio.
+- `RAGMUR_UNIDOC_QUESTIONS=20`: preguntas por dominio para elegir requeridos
+  (el examen trae todas las preguntas cuyo PDF quedó en la muestra).
+- Examen completo reducido (disco justo en Skynet): 8 dominios con 60 PDF y
+  40 preguntas por dominio (`RAGMUR_UNIDOC_PDFS=60
+  RAGMUR_UNIDOC_QUESTIONS=40`): requeridos de las 40 elegidas primero y
+  relleno hasta 60.
+
+Reparación R06b: el primer humo colgó 17 min porque el tar no llevaba
+`eval/external` y el cálculo murió al importar sin dejar rastro (ni log ni
+marcador). Ahora el tar lo incluye, el portátil comprueba las importaciones
+en el contenedor antes de lanzar, y la espera falla alto: sin señales de
+vida en 60 s el cálculo nunca arrancó, y si su proceso muere la etapa cae
+en 10 s (el parcial guarda el avance para reanudar con el mismo `run_id`).
+Al terminar se paran los contenedores desechables (los PDF copiados y el
+índice mueren con ellos: van en el sistema de ficheros del contenedor, sin
+volúmenes) y se borra la red.
+
+Con recorte es un humo (smoke): sus informes se llaman
+`pdf-ingest-unidoc-smoke-<fecha>.*` y `search-unidoc-smoke-<fecha>.*`
+(ignorados por Git); nunca son el resultado final. Contaminación: UniDoc es
+de 2025, posterior a bge-m3 (2024-02): no consta que lo viera.

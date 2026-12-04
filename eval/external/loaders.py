@@ -90,6 +90,7 @@ class PdfCase:
     answer: str
     gt_pages: frozenset[str]
     doc_id: str
+    question_type: str
     half: Half
     official_test: bool
     language: str
@@ -301,6 +302,7 @@ def iter_unidoc_cases(root: Path | None = None) -> Iterator[PdfCase]:
                     answer=answer,
                     gt_pages=gt_pages,
                     doc_id=doc_id,
+                    question_type=str(row.get("question_type", "unknown")),
                     half=_half_of(case_id),
                     official_test=True,
                     language="en",

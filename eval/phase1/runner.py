@@ -51,6 +51,7 @@ STAGES = (
     "load",
     "search_miracl",
     "search_mldr",
+    "search_unidoc",
 )
 STAGE_TIMEOUTS = {
     "static": 600.0,
@@ -68,6 +69,7 @@ STAGE_TIMEOUTS = {
     "load": 5400.0,
     "search_miracl": 14400.0,
     "search_mldr": 10800.0,
+    "search_unidoc": 10800.0,
 }
 HEARTBEAT_EVERY = 15.0
 DEAD_AFTER = 120.0
@@ -523,6 +525,12 @@ def run_worker(run_id: str) -> int:
                     if isinstance(config, dict) and config.get("ssh_host"):
                         mldr_host = str(config["ssh_host"])
                     result = stages.run_search_mldr(run_dir(run_id), mldr_host)
+                elif name == "search_unidoc":
+                    config = status.get("config")
+                    unidoc_host: str | None = None
+                    if isinstance(config, dict) and config.get("ssh_host"):
+                        unidoc_host = str(config["ssh_host"])
+                    result = stages.run_search_unidoc(run_dir(run_id), unidoc_host)
                 else:
                     result = {
                         "state": "infra_error",

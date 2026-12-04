@@ -171,6 +171,7 @@ def test_unidoc_pages_doc_and_stable_id(tmp_path: Path) -> None:
     )
     assert first[0].doc_id == "finance/111"
     assert first[0].domain == "finance"
+    assert first[0].question_type == "comparison"
     assert first[0].official_test is True
     assert first[0].language == "en"
     assert loaders.unidoc_required_pdfs(first[0]) == ("finance/111.pdf",)

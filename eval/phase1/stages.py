@@ -27,6 +27,7 @@ NLI_EXT_TIMEOUT_FALLBACK = 10800.0
 LOAD_TIMEOUT_FALLBACK = 5400.0
 SEARCH_MIRACL_TIMEOUT_FALLBACK = 14400.0
 SEARCH_MLDR_TIMEOUT_FALLBACK = 10800.0
+SEARCH_UNIDOC_TIMEOUT_FALLBACK = 10800.0
 SEARCH_TIMEOUT_FALLBACK = 10800.0
 SERVICE_TIMEOUT_FALLBACK = 10800.0
 PILOT_TIMEOUT_FALLBACK = 5400.0
@@ -468,6 +469,7 @@ __all__ = [
     "run_search",
     "run_search_miracl",
     "run_search_mldr",
+    "run_search_unidoc",
     "run_service",
     "run_static",
     "run_suite",
@@ -521,6 +523,17 @@ def run_search_mldr(
     from eval.phase1 import search_mldr as search_mldr_stage
 
     return search_mldr_stage.run(directory, ssh_host, timeout)
+
+
+def run_search_unidoc(
+    directory: Path,
+    ssh_host: str | None,
+    timeout: float = SEARCH_UNIDOC_TIMEOUT_FALLBACK,
+) -> dict[str, Any]:
+    """Ejecuta la etapa search_unidoc R05b+R06: PDF de UniDoc-Bench."""
+    from eval.phase1 import search_unidoc as search_unidoc_stage
+
+    return search_unidoc_stage.run(directory, ssh_host, timeout)
 
 
 def run_service(
