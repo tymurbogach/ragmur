@@ -394,6 +394,80 @@ cuenta como acierto si sale de una página de `gt_image_paths`. El nivel de
 documento se deriva gratis del prefijo de la ruta, pero la medida oficial
 es por página.
 
+### Cargadores y control anti-fuga externo
+
+Un cargador (loader) lee un fichero de datos y lo convierte en casos con
+respuesta conocida: cada caso trae su pregunta, su respuesta anotada y su
+mitad (`selection` o `confirmation`, por el hash de su id, igual que
+`nli_data.half_of`). Todo el código vive en `eval/external/loaders.py` y solo
+abre ficheros del registro: nunca toca sellados ni particiones de
+entrenamiento (MIRACL-es solo `dev`; MLDR-es solo `dev` y `test`).
+
+Hay tres formas de caso, según lo que se mida:
+
+- `RetrievalCase` (búsqueda): pregunta, `relevant_ids` (documentos que la
+  responden según los juicios humanos) y `dataset`. Para MIRACL-es y MLDR-es.
+- `PdfCase` (PDF reales): pregunta, respuesta, `gt_pages` (páginas de
+  evidencia, p. ej. `finance/3152577/3152577_page_0014`) y `doc_id`
+  (`dominio/documento`). Para UniDoc-Bench. Como el parquet no trae id único,
+  el `case_id` es el SHA-256 del dominio más la pregunta: estable entre
+  ejecuciones.
+- `ClaimCase` (verificador): documento, afirmación (`claim`), si está
+  apoyada (`supported`) y fuente (`source`). Para AttributionBench
+  (`attributable` = apoyada) y LLM-AggreFact (etiqueta 1 = apoyada).
+
+Todo caso trae `half`, `official_test` (cierto en particiones oficiales de
+test, que no sirven para ajustar nada) e idioma (`language`). `by_half` filtra
+por mitad. Los corpus (`iter_miracl_corpus`, `iter_mldr_corpus`) se leen de uno
+en uno (streaming): el de MIRACL-es tiene más de diez millones de pasajes y
+nunca se carga entero en memoria.
+
+```python
+from eval.external import loaders
+
+for case in loaders.iter_miracl_cases():  # 648 preguntas de dev
+    ...case.query, case.relevant_ids, case.half...
+
+for case in loaders.iter_mldr_cases("test"):  # official_test=True
+    ...case.query, case.relevant_ids...
+
+for case in loaders.iter_unidoc_cases():  # 1.600 preguntas sobre PDF
+    pdf = loaders.unidoc_required_pdfs(case)  # p. ej. ("finance/3152577.pdf",)
+
+for case in loaders.iter_attributionbench_cases("test_ood"):
+    ...case.claim, case.document, case.supported...
+```
+
+Notas: 89 filas HAGRID de `test_ood` no traen citas y se saltan (se cuentan en
+el aviso). Para leer los parquet se usa `pyarrow`, añadido solo al grupo `dev`
+(no es dependencia de ejecución: los cargadores solo se usan en evaluación).
+
+El control anti-fuga (`eval/external/leak_check.py`) compara cada caso y
+pasaje externo contra lo sellado de dos formas: por identificador exacto y por
+huella SHA-256 del texto normalizado (minúsculas, NFKC —una forma que unifica
+variantes del mismo carácter—, sin puntuación, espacios colapsados). Los
+sellados revisados: `test.csv` de InferES (si está descargado), las filas de
+temas 6 y 10 de `train.csv` (reserva que nunca se usa), `eval/eu_nli_test.yaml`,
+las reservas quemadas de `eval/check_nli_leak.py` y la partición `reserve` de
+XQuAD-es. Los sellados solo se leen para calcular huellas: nunca se imprime ni
+se escribe su contenido, solo conteos e identificadores externos.
+
+Un texto normalizado de menos de 40 caracteres no cuenta como coincidencia:
+cadenas como «1» o «Charles Darwin» aparecen por azar en cualquier corpus y no
+prueban ninguna fuga. Sin ese umbral, la primera pasada marcó 4 falsos
+positivos de este tipo.
+
+```sh
+uv run python -m eval.external.leak_check --fast  # puerta: sin corpus, ~7 s
+uv run python -m eval.external.leak_check          # completa: con corpus
+```
+
+En verde imprime `anti-fuga externa en verde: N casos revisados` y sale con 0;
+con solape sale con 1 y lista los ids ofensores. El resumen con conteos (sin
+contenido sellado) queda en `eval/results/external-leak-<fecha>.md`. La
+llamada `--fast` es la que debe añadirse a la puerta compartida (llamada 1 de
+`TASKS.md` §5, que edita el orquestador).
+
 ### Recordatorios del ciclo
 
 - Las cifras en inglés (UniDoc-Bench, AttributionBench, LLM-AggreFact) se

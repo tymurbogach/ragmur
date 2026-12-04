@@ -566,7 +566,7 @@ Los 125 falsos apoyos de práctica son errores seguros del modelo (respaldo alto
 
 **Motivo:** el usuario escribió la regla sin conocer el coste. Pedir permiso para cada herramienta de pruebas frena el refuerzo de la fase 1 y no protege al servicio, porque esas herramientas no se instalan en la imagen de despliegue.
 
-**Herramientas previstas:** Schemathesis y Hypothesis (pruebas generadas desde el esquema OpenAPI), Locust (carga) y Toxiproxy (cortes de red, como contenedor).
+**Herramientas del ciclo R:** Hypothesis (pruebas de propiedades), Schemathesis (pruebas generadas desde el esquema OpenAPI, por `uvx`), Locust (carga, por `uvx`) y `pyarrow` en el grupo `dev` (R00b: leer los parquet de UniDoc-Bench y LLM-AggreFact; no viaja en la imagen del servicio). Toxiproxy se descartó el 2026-12-04: exige descargar una imagen de Docker, que las reglas de Skynet prohíben; los cortes se hacen con `docker pause` y `docker stop`.
 
 **Se mantiene:** una dependencia que viaje dentro del servicio sigue necesitando propuesta y confirmación.
 
