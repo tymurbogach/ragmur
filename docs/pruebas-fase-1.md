@@ -983,3 +983,18 @@ Con recorte es un humo (smoke): sus informes se llaman
 `pdf-ingest-unidoc-smoke-<fecha>.*` y `search-unidoc-smoke-<fecha>.*`
 (ignorados por Git); nunca son el resultado final. Contaminación: UniDoc es
 de 2025, posterior a bge-m3 (2024-02): no consta que lo viera.
+
+## Análisis de ajustes con las mitades de selección (R10)
+
+R10 no mide nada nuevo ni cambia ningún valor por defecto: relee los
+volcados que las etapas dejaron en `eval/results/phase1/per_query/` y
+calcula qué habría pasado con otros valores. La librería pura vive en
+`eval/phase1/tuning.py` (barrido de umbral 0,50–0,99 sobre la
+probabilidad máxima de apoyo por par, con FS y recall por mitad e
+intervalo de Wilson; tabla de aciertos por etapa, mitad y corte con
+listas ordenadas; las particiones oficiales de test nunca eligen, solo
+se leen) y sus pruebas con datos inventados en
+`tests/eval/phase1/test_tuning.py`. El informe versionable queda en
+`eval/results/tuning-2026-12-04.*`: veredicto por valor («se propone /
+no se propone / no se puede medir sin reingestar»), coste en GPU, disco
+y latencia, y la lista de pendientes para el usuario.
