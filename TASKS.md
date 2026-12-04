@@ -135,8 +135,6 @@ Medir y anotar la duración de la puerta compartida al empezar R00a. Cada etapa 
 
 | Phase | Title | Status |
 |-------|-------|--------|
-| R05b+R06 | Ingesta robusta y examen de búsqueda con PDF de UniDoc-Bench (una sola etapa `search_unidoc`) | Pending (código escrito, falta humo y examen) |
-| R10 | Análisis de ajustes con las mitades de selección | Pending |
 | R11 | Z01 endurecida y ejecución completa con las etapas nuevas | Pending |
 | U03 | Examen final con los sellados | Not scheduled (solo con orden expresa del usuario) |
 
@@ -387,11 +385,13 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 | R09b | Etapa `load`: Locust 2.47.0 por `uvx`, 4 tenants x 2 `owner_id`, peldaños 5/25/50 usuarios; 18.208 peticiones, 0 respuestas 500, 0 fugas; aguanta 25 usuarios con p95 147 ms; con 50 el p95 de buscar pasa de 117 a 576 ms y aparece un 2,7 % de 503 de capacidad. Concurrencia: mismo documento 10 veces da 1 id; 20 documentos 20/20 `indexed`; mismos bytes en 2 tenants dan 2 ids sin visibilidad cruzada. Ráfagas 503/429 de R05a y R08: límite documentado (puerta de subida de 8 y limitador por IP de 120/min), no defecto. Decisión para el usuario: el limitador por IP agrupa todos los tenants tras una misma IP | Puerta verde; pytest base 768 passed, 7 skipped; run Skynet `20261204T105026-669b1ef7` salida 0, 0 restos | `test: R09b ...` |
 | R03 | Motor `search_ext` y examen completo MIRACL-es `dev`: 648 consultas sobre 333.333 pasajes (330.357 distractores, semilla 20261204). Tras el reordenador: recall@5 0,9954 (Wilson 0,987-0,998), recall@10 0,9985, MRR@10 0,966, nDCG@10 0,936; solo vectores 0,983; solo BM25 0,881. Confirmación: recall@5 0,9938. 0 fugas entre tenants y entre `owner_id` (también 50 consultas como B). Latencia p50 218 ms con ese tamaño de índice. Aviso: bge-m3 vio MIRACL `train` (solo se usa `dev`) | Puerta verde; pytest base 797 passed, 7 skipped; run Skynet `20261204T113820-0aba1b57` salida 0 (ingesta 47 min), 0 restos | `test: R03 ...` y `test: R03 MIRACL-es full exam results` |
 | R04 | Adaptador `search_mldr` sobre el motor (embeddings por fragmento, lotes acotados por bytes). Examen sobre un subconjunto fijado de 3.000 de los 9.551 documentos (relevantes de las 400 consultas + 2.600 de relleno, semilla 20261204) porque el intento con los 9.551 se canceló al bajar el disco libre de Skynet a 3 GB. `test` oficial tras el reordenador: hit@1 0,965 (Wilson 0,930-0,983), hit@5 0,985, hit@10 0,990; `dev`: hit@1 0,955, hit@5 0,990. 0 fugas. bge-m3 vio MLDR `train` (solo dev/test) | Puerta verde; pytest base 823 passed, 7 skipped; run Skynet `20261204T145414-82759dc8` salida 0, 0 restos; ingesta 21 min, índice 1,9 GB | `test: R04 ...` y `test: R04 MLDR-es subset exam results` |
+| R05b+R06 | Etapa `search_unidoc` sobre un subconjunto fijado (480 PDF, 60 por dominio, y 599 preguntas, hasta 40 por dominio; recortado por disco). Ingesta: 434 de 480 `ready`, 1 `unsupported`, 45 `fail` por texto roto de la fuente (controles C0/C1, `U+FFFE`). R06c: la comprobación contaba como control viñetas de uso privado, salto de página, invisibles y la `Â` francesa; 38 de 83 marcados eran falsos positivos, ya corregidos (servicio sin cambios). Búsqueda a nivel de página, global: hit@5 denso 0,776, bm25 0,726, fusión 0,770, tras reordenador 0,776 (la lista final tiene 5 fragmentos); 0 fugas, B ve 0 páginas de A. Solo inglés; sin ajustes sobre el test oficial | Puerta verde; pytest base 880 passed, 7 skipped; run Skynet `20261204T163347-4fcb6cd9` salida 0, 0 restos | `test: R05b and R06 ...`, `test: R06c ...` |
+| R10 | Barridos offline con volcados guardados (`eval/phase1/tuning.py`): el umbral 0,90 y `top_k` 5 se quedan (0 cambios de valores); candidatos del reordenador, troceado, `rrf_k` y R08 por umbral no se pueden medir sin nueva ejecución; 12 pendientes para el usuario en `eval/results/tuning-2026-12-04.md` | Puerta verde; pytest base 877 passed, 7 skipped | `6cfb7d8` |
 
 Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R de este ciclo: usan otro plan, archivado en Git.
 
 ## 9. Recommended next action
 
-- Next phase: R05b+R06.
+- Next phase: R11.
 - Resume command: `resume` o `run all`.
 - Recommended effort: medium (R00a, R00c), high (R03-R06, R09a).
