@@ -575,6 +575,40 @@ def test_run_remoto_limpia_contenedores_y_red_si_el_calculo_falla(
     assert redes == ["red"]
 
 
+def test_run_remoto_borra_el_parcial_al_terminar_bien(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Un parcial de una etapa anterior no puede reanudar la etapa siguiente."""
+    from eval.phase1 import nli as nli_stage
+    from eval.phase1 import pilot, search_ext, skynet
+
+    parcial = tmp_path / search_ext.PARTIAL_NAME
+    parcial.write_text(json.dumps({"rows": [{"id": "mldr-es-dev:q-es-13"}]}), encoding="utf-8")
+    monkeypatch.setattr(skynet, "remote", Mock(return_value=""))
+    monkeypatch.setattr(nli_stage, "deploy_snapshot", Mock(return_value=["despliegue"]))
+    monkeypatch.setattr(nli_stage, "wait_for_gpu", Mock(return_value=None))
+    monkeypatch.setattr(skynet, "create_network", Mock(return_value="red"))
+    monkeypatch.setattr(skynet, "run_qdrant", Mock(return_value="qdrant"))
+    monkeypatch.setattr(pilot, "du_qdrant", Mock(return_value=10))
+    monkeypatch.setattr(search_ext, "start_api", Mock(return_value="api"))
+    monkeypatch.setattr(search_unidoc, "copy_code_with_pdfs", Mock(return_value=None))
+    monkeypatch.setattr(search_unidoc, "ensure_compute_imports", Mock(return_value=None))
+    monkeypatch.setattr(search_unidoc, "wait_compute", Mock(return_value={"rows": []}))
+    monkeypatch.setattr(search_ext, "send_resume", Mock(return_value=None))
+    monkeypatch.setattr(skynet, "stop_container", Mock(return_value=None))
+    monkeypatch.setattr(skynet, "remove_network", Mock(return_value=None))
+    search_unidoc.run_remote(
+        "h",
+        "corrida",
+        tmp_path,
+        lambda mensaje: None,
+        tmp_path / "run.log",
+        time.time() + 30.0,
+        pdf_root=tmp_path,
+    )
+    assert not parcial.exists()
+
+
 async def test_senuelos_suben_agrupados_por_documento(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -776,7 +776,7 @@ def wait_compute(
     launched = time.time()
     pid: int | None = None
     fetched = 0
-    partial_path = directory / "search-ext-partial.json"
+    partial_path = directory / search_ext.PARTIAL_NAME
     while time.time() < deadline:
         if search_ext.compute_done(host, api):
             payload: dict[str, Any] = json.loads(
@@ -859,7 +859,7 @@ def run_remote(
         api = search_ext.start_api(host, run_id, network, qdrant)
         copy_code_with_pdfs(host, api, log_path, pdf_root)
         ensure_compute_imports(host, api)
-        partial_path = directory / "search-ext-partial.json"
+        partial_path = directory / search_ext.PARTIAL_NAME
         resume_args: list[str] = []
         if partial_path.is_file():
             snapshot = json.loads(partial_path.read_text(encoding="utf-8"))
@@ -887,6 +887,9 @@ def run_remote(
             *resume_args,
         )
         payload = wait_compute(host, api, directory, deadline, log)
+        # El parcial es de esta etapa: si queda, la etapa siguiente de la misma
+        # ejecución lo reanudaría con filas ajenas.
+        (directory / search_ext.PARTIAL_NAME).unlink(missing_ok=True)
         try:
             container_log = skynet.remote(
                 host, "docker", "exec", api, "cat", "/tmp/search-ext-run.log"

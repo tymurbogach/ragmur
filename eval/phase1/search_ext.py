@@ -29,7 +29,7 @@ import re
 import subprocess
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 from eval.phase1 import datasets, search_ext_data, skynet
 from eval.phase1.nli import deploy_snapshot, wait_for_gpu
@@ -357,6 +357,9 @@ def container_alive(host: str, api: str) -> bool:
     return bool(out.strip())
 
 
+PARTIAL_NAME: Final[str] = "search-ext-partial.json"
+
+
 def read_progress(host: str, api: str) -> int:
     """Lee cuántas preguntas lleva puntuadas el contenedor, 0 si aún no informa."""
     try:
@@ -380,7 +383,7 @@ def wait_compute(host: str, api: str, directory: Path, deadline: float, log: Any
     salen antes, como en la etapa `pilot`.
     """
     fetched = 0
-    partial_path = directory / "search-ext-partial.json"
+    partial_path = directory / PARTIAL_NAME
     while time.time() < deadline:
         if compute_done(host, api):
             payload: dict[str, Any] = json.loads(
@@ -437,7 +440,7 @@ def run_remote(
         qdrant_empty = du_qdrant(host, qdrant)
         api = start_api(host, run_id, network, qdrant)
         copy_code(host, api, log_path)
-        partial_path = directory / "search-ext-partial.json"
+        partial_path = directory / PARTIAL_NAME
         resume_args: list[str] = []
         if partial_path.is_file():
             snapshot = json.loads(partial_path.read_text(encoding="utf-8"))
@@ -462,6 +465,9 @@ def run_remote(
             *resume_args,
         )
         payload = wait_compute(host, api, directory, deadline, log)
+        # El parcial es de esta etapa: si queda, la etapa siguiente de la misma
+        # ejecución lo reanudaría con filas ajenas.
+        (directory / PARTIAL_NAME).unlink(missing_ok=True)
         try:
             container_log = skynet.remote(
                 host, "docker", "exec", api, "cat", "/tmp/search-ext-run.log"
