@@ -282,3 +282,123 @@ nunca etiqueta ni decide la aceptación.
   el runner no depende de su éxito.
 - Los sellados (conjuntos reservados de evaluación) no se descargan ni se
   evalúan; el paquete público falla cerrado si aparece uno.
+
+## Conjuntos externos del ciclo R
+
+Un conjunto externo es un grupo de preguntas y respuestas ya hechas por
+otras personas, con la respuesta correcta anotada. Sirven para medir la
+fase 1 sin inventar casos a mano y sin usar un LLM como juez: la nota la
+calcula un programa comparando con la respuesta anotada.
+
+Los datos viven en `~/.local/share/ragmur/external-benchmarks/` (una
+carpeta por conjunto, más `_status.tsv` y `_status2.tsv` con el estado de
+cada descarga). Esa raíz es de solo lectura: ningún programa del proyecto
+escribe en ella. Las copias de trabajo van a `eval/.datasets/external/`
+(ignorado por Git). En Git solo entran manifiestos con hashes.
+
+El inventario exacto está en `eval/external/registry.py`: una entrada por
+fichero que entra en el ciclo, con su conjunto, su ruta relativa, su
+idioma, su origen y su SHA-256 (una huella del contenido: si cambia un
+solo byte, la huella cambia). `verify()` devuelve la lista de problemas
+(fichero que falta o huella distinta) y `ensure()` falla con
+`RegistryError` si hay alguno. La raíz se elige con la variable
+`RAGMUR_EXTERNAL_BENCHMARKS` o con la ruta local de arriba.
+
+### Qué entra y qué no entra
+
+Cada fila es una carpeta descargada. Ninguna queda sin fila.
+
+| Carpeta | Entra | Motivo |
+|---|---|---|
+| `miracl_es_qrels` | Sí (solo `dev`) | Preguntas y juicios en español para el examen de búsqueda R03. El `train` no se usa: bge-m3 ya lo vio al entrenarse. `test-b` no trae etiquetas públicas. |
+| `miracl_es_corpus` | Sí | Los 21 ficheros de pasajes donde hay que buscar (`docs-0` a `docs-20`). |
+| `mldr_es` | Sí (corpus, `dev` y `test`) | Documentos largos en español para el examen R04. Las preguntas de `train` no se miden: bge-m3 también las vio al entrenarse. |
+| `unidoc_bench` | Sí | Preguntas sobre PDF reales por dominio, para ingesta robusta (R05b) y búsqueda sobre PDF (R06). |
+| `attributionbench` | Sí (`merged_dev`, `merged_test`, `test_ood`) | Pares (documento, afirmación) en inglés para el verificador (R07). Los ficheros de entrenamiento no se usan: solo se evalúa. |
+| `llm_aggrefact` | Sí (`dev` y `test`) | Pares (documento, afirmación) en inglés para el verificador (R07). Su licencia solo permite evaluar, nunca entrenar. |
+| `messirve` | No | Preguntas y qrels por país en español, pero sin corpus propio descargado: cuelga de `eswiki_corpus`. No aporta nada sobre MIRACL-es. |
+| `messirve_trec` | No | Otra vista de los mismos juicios de MessIRve (formato TREC, por país). Redundante con lo anterior. |
+| `eswiki_corpus` | No | 14 millones de artículos de la Wikipedia en español. Es el corpus de MessIRve; sin sus preguntas no mide nada nuevo. |
+| `miracl_es_jina` | No | Reformato de MIRACL-es para reordenación, de una sola línea gigante. Son las mismas preguntas que ya cubre `miracl_es_qrels`. |
+| `ragquas` | No | 201 ejemplos de RAG en español con contextos ya recortados: no ejercita ni la búsqueda en un corpus grande ni la ingesta de PDF. |
+| `boe_rag_evalset` | No | 20 preguntas de oro + 1.749 generadas sobre el BOE, con el corpus en otro repositorio no descargado. Sin corpus no hay examen de búsqueda. |
+| `alce_data` | No | Evaluaciones de citas en inglés ya resueltas por otros sistemas (ficheros `*_top100*.json`). No mide nuestro buscador ni nuestro verificador. |
+| `xnli_es` | No | NLI (inferencia: decir si un texto apoya, contradice o ignora una frase) en español. Es material de un plan B de reentrenamiento, que solo se abre con orden expresa. |
+| `esxnli` | No | Lo mismo que el anterior, en formato TSV. Plan B, no este ciclo. |
+| `open_ragbench` | No | 3.045 preguntas en inglés sobre 1.000 artículos de arXiv con el texto ya extraído en JSON. No ejercita la ingesta de PDF, que ya cubre UniDoc-Bench mejor. |
+| `ir_relevance_annot` | No | 100 juicios de relevancia para anotar, no un examen con respuesta conocida. |
+
+### Formato real de cada conjunto (medido el 2026-12-04)
+
+`split` es la partición oficial (cada parte se usa para una cosa: entrenar,
+ajustar o medir al final). `qrels` son los juicios de relevancia: qué
+documento responde a cada pregunta.
+
+| Conjunto | Campos | Particiones y tamaños medidos | Idioma |
+|---|---|---|---|
+| MIRACL-es | temas: `id, pregunta`; qrels: `pregunta, _, pasaje, 1`; corpus: `docid, title, text` | `dev`: 648 preguntas (todas con al menos 1 positivo; 2.987 positivos en 6.443 juicios); corpus: 10.373.953 pasajes en 21 `docs-N.jsonl.gz` | es |
+| MLDR-es | consultas: `query_id, query, positive_passages(docid, text)`; corpus: `docid, text`; qrels: `pregunta, _, doc, 1` | `dev`: 200, `test`: 200, `train`: 2.254 preguntas; 1 positivo por pregunta; corpus: 9.551 documentos (media de 5.933 palabras por documento, muestra de 2.000 con semilla 7) | es |
+| UniDoc-Bench | `question, answer, gt_image_paths, question_type, answer_type, domain, longdoc_image_paths` | 200 preguntas por dominio × 8 dominios = 1.600 filas descargadas; 8 `*_pdfs.tar.gz` (1.242–2.196 PDF por dominio). Ojo: `dataset_info.json` dice 1.742 muestras; valen las 1.600 descargadas. | en |
+| AttributionBench | `question, claim, response, references, attribution_label, src_dataset, id` (`attribution_label`: `attributable` o `not attributable`) | `merged_dev`: 2.162, `merged_test`: 2.672, `test_ood` (fuera de dominio): 3.276; fuentes: AttributedQA, Stanford-GenSearch, ExpertQA, LFQA (+ AttrScore-GenSearch, HAGRID, BEGIN en `test_ood`) | en |
+| LLM-AggreFact | `dataset, doc, claim, label, contamination_identifier` (`label`: 1 apoyada, 0 no apoyada) | `dev`: 30.420, `test`: 29.320; 11 fuentes (RAGTruth aporta la mitad aprox.) | en |
+| MessIRve | `id, query, docid, docid_text, ...` (parquet por país) | `es`: 7.148 test + 23.476 train; `full`: 159.384 test | es |
+| MessIRve-TREC | qrels por país (`pregunta, _, doc, nota`) | `es` test: 7.509 juicios; `full` test: 160.099 | es |
+| eswiki_corpus | `docid, title, text` | 11 parquet × 1.277.069 = 14.047.759 artículos | es |
+| miracl_es_jina | `query, positive [...]` en un solo bloque sin saltos de línea | 1 fichero de 4 MB | es |
+| RAGQuAS | `topic, question, answer, variant, context_1-5, text_1-5, link_1-5` | `test`: 201 ejemplos | es |
+| BOE RAG | `example_id, question, relevant_chunk_ids, answer, category, difficulty` | `seed`: 20 de oro; `generated`: 1.749 de plata (hechas con LLM y filtradas) | es |
+| ALCE-data | `qampari/asqa/eli5_*_top100*.json` ya puntuados por otros sistemas | 8 ficheros en un tar de 431 MB | en |
+| XNLI-es | `premise, hypothesis, label` | `train`: 392.702, `validation`: 2.490, `test`: 5.010 | es |
+| esXNLI | TSV con `sentence1, sentence2` y etiquetas | `esxnli.tsv`: 4.981 filas; `esxnli.mt.tsv`: 2.491 | es |
+| Open RAGBench | `queries.json` (3.045), `qrels.json`, `answers.json`, `pdf_urls.json`, `corpus/` (1.000 JSON) | 400 documentos con pregunta + 600 de ruido; 1.793 abstractivas y 1.252 extractivas | en |
+| ir_relevance_annot | `id, fields(query, text), responses(clarity, ...), status` | `train`: 100 filas | es (conjunto de anotación) |
+
+### Contaminación: ¿vio el modelo estos datos al entrenarse?
+
+Contaminación significa que el modelo ya vio las preguntas de entrenamiento
+del examen durante su propio entrenamiento: entonces su nota no mide lo que
+aprendió a buscar, sino lo que recuerda. Si la ficha pública del modelo
+dice que usó el `train` de un conjunto, de ese conjunto solo medimos con
+`dev` o `test`, nunca con `train`. Una fila por modelo y conjunto, con su
+fuente. «No consta» significa que la fuente revisada no lo menciona (no que
+sea imposible).
+
+| Modelo | Conjunto | ¿Vio su `train`? | Fuente |
+|---|---|---|---|
+| bge-m3 | MIRACL (16 lenguas) | Sí: está en sus datos de ajuste | https://huggingface.co/datasets/Shitao/bge-m3-data |
+| bge-m3 | MLDR (13 lenguas) | Sí: «usamos el `train` de MLDR» | https://huggingface.co/BAAI/bge-m3 |
+| bge-m3 | UniDoc-Bench | No consta (el conjunto es de 2025; el modelo, de 2024-02) | https://huggingface.co/BAAI/bge-m3 y https://arxiv.org/abs/2510.03663 |
+| bge-m3 | AttributionBench | No consta (no está en su lista de datos de ajuste) | https://huggingface.co/datasets/Shitao/bge-m3-data |
+| bge-m3 | LLM-AggreFact | No consta (ídem) | https://huggingface.co/datasets/Shitao/bge-m3-data |
+| bge-reranker-v2-m3 | MIRACL / MLDR `train` | Se asume que sí: parte de bge-m3 y su ficha no publica mezcla propia | https://huggingface.co/BAAI/bge-reranker-v2-m3 |
+| bge-reranker-v2-m3 | UniDoc-Bench | No consta | https://huggingface.co/BAAI/bge-reranker-v2-m3 |
+| bge-reranker-v2-m3 | AttributionBench / LLM-AggreFact | No consta | https://huggingface.co/BAAI/bge-reranker-v2-m3 |
+| mDeBERTa NLI 2mil7 | MIRACL / MLDR / UniDoc | No aplica: es verificador de frases, no buscador | https://huggingface.co/MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7 |
+| mDeBERTa NLI 2mil7 | AttributionBench | No consta (se entrenó con MultiNLI, Fever-NLI, ANLI, LingNLI y WANLI traducidos, más el `dev` de XNLI) | https://huggingface.co/MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7 |
+| mDeBERTa NLI 2mil7 | LLM-AggreFact | No consta (ídem) | https://huggingface.co/MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7 |
+| mDeBERTa NLI 2mil7 | XNLI-es | Sí vio su `dev` (2.490 textos × 15 lenguas) | https://huggingface.co/MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7 |
+
+Aviso: XNLI-es queda fuera de este ciclo también por esto. Cada resumen de
+medida del ciclo R repite la advertencia que le toque.
+
+### Decisión: UniDoc-Bench se mide a nivel de página
+
+Cada pregunta trae `gt_image_paths`: de 1 a 9 imágenes de páginas de
+evidencia (el 77 % trae 1 o 2), con nombres como
+`images/commerce_manufacturing/0355944/0355944_page_0004.png`. El número
+de documento (`0355944`) coincide con el PDF del mismo nombre dentro del
+tar del dominio (`commerce_manufacturing/0355944.pdf`), y
+`longdoc_image_paths` lista todas las páginas del documento. La evidencia
+es, por tanto, de nivel de página, no solo de documento: un fragmento
+cuenta como acierto si sale de una página de `gt_image_paths`. El nivel de
+documento se deriva gratis del prefijo de la ruta, pero la medida oficial
+es por página.
+
+### Recordatorios del ciclo
+
+- Las cifras en inglés (UniDoc-Bench, AttributionBench, LLM-AggreFact) se
+  publican aparte de las de español. No se mezclan.
+- Las particiones oficiales de `test` (MLDR `test`, UniDoc-Bench,
+  LLM-AggreFact `test`, AttributionBench `test`) no sirven para ajustar
+  nada: ni barridos de parámetros ni elección de umbrales. Solo para la
+  medida final.

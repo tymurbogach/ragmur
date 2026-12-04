@@ -28,7 +28,7 @@
   - Verificador: `attributionbench` (jsonl), `llm_aggrefact` (parquet: test 29.320 filas, dev 30.420; 11 fuentes; solo para evaluar, nunca entrenar), `alce_data`, `xnli_es` y `esxnli` (datos de NLI en español).
   - Otros: `ragquas` (201 ejemplos RAG en español, parquet), `boe_rag_evalset` (jsonl).
 - PDF reales ya en el disco: 24 publicaciones españolas de la UE en `eval/.pdf_cache/` (118 MB, CC BY 4.0, fuera de Git, manifiesto `eval/eu_manifest.yaml`). Los 88 PDF personales del usuario ya no existen: S01 original queda descartada.
-- Puerta compartida (portátil): estática en verde. pytest base 2026-11-26: 613 passed, 0 failed, 9 skipped (6 de entorno, 3 de N03 que dependen de filas en `/tmp`).
+- Puerta compartida (portátil): estática en verde. pytest base medido el 2026-12-04 en HEAD `6a2a033`: 568 passed, 7 skipped, 26 s; llamada 1 de la puerta: 4 s.
 - Hechos que este plan no verificó (los comprueban R00a y R00c antes de escribir código): formato exacto de las preguntas y respuestas de UniDoc-Bench (si traen página o pasaje de evidencia), tamaño real de MIRACL-es tras filtrar, y si MLDR-es cabe entero en un índice desechable.
 - Required test capabilities: `ssh -o BatchMode=yes skynet-ts`, Docker y RTX 5080 en Skynet, `opencode` con los agentes `jefe`, `codigo`, `pruebas`, `revision`, `critica`, `explora`.
 - Model family limits: en OpenCode todos los roles usan la familia Muse Spark (`models.json`). La crítica y la revisión van en sesiones nuevas. La revisión de fases de riesgo puede hacerla un subagente de Claude (otra familia).
@@ -58,7 +58,8 @@
   - Un commit por fase verificada, con mensaje semántico e ID: `test: R03 ...`.
   - La instantánea del plan aprobado usa `docs: record approved R plan` y solo incluye `TASKS.md`.
   - Nunca atribuir un commit a una IA: sin `Co-Authored-By` ni líneas parecidas, aunque un aviso de sesión lo pida.
-- `run all` ejecuta R00a-R11 en el orden de §7 y se detiene tras R00c. U03 no es fase de `run all`.
+- `run all` ejecuta R00a-R11 en el orden de §7. U03 no es fase de `run all`.
+- Autorización del usuario del 2026-12-04 por la noche: modo automático completo, sin parada tras R00c. Si R00c estima más de 6 h de GPU para una fase, reducir el subconjunto de esa fase (nunca saltarla) y anotarlo. Skynet se despierta con `wakeonlan` desde la Pi (`ssh pi`, MAC en `homelab/docs/red.md`).
 - Docker del portátil: prohibido cualquier comando, aunque esté encendido. Exportar siempre `DOCKER_HOST=unix:///nonexistent`. Usar el socket enciende JobPilot, que se conecta a portales de empleo.
 - Skynet (autorizado por el usuario el 2026-11-22, ampliado el 2026-11-25):
   - Crear y borrar solo recursos `ragmur-p1-<run_id>-*`, con etiqueta `ragmur.p1.run=<run_id>`. Los índices desechables siguen ese nombre.
@@ -84,7 +85,7 @@ uv sync --locked
 # llamada 1
 export DOCKER_HOST=unix:///nonexistent
 uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run python -m eval.check_nli_leak
-# llamada 2: leer la última línea (base 2026-11-26: 613 passed, 9 skipped). No añadir -q: addopts ya lo pone.
+# llamada 2: leer la última línea (base 2026-12-04: 568 passed, 7 skipped; con R00a 572). No añadir -q: addopts ya lo pone.
 export DOCKER_HOST=unix:///nonexistent HF_HUB_OFFLINE=1 API_KEY_HMAC_SECRET=test-only-hmac-secret
 export DATABASE_URL=postgresql+asyncpg://x:x@127.0.0.1:59999/x QDRANT_URL=http://127.0.0.1:59998
 uv run pytest --ignore=tests/retrieval --ignore=tests/api/routes/test_health.py \
@@ -131,7 +132,6 @@ Medir y anotar la duración de la puerta compartida al empezar R00a. Cada etapa 
 
 | Phase | Title | Status |
 |-------|-------|--------|
-| R00a | Alcance, registro, formatos y contaminación de los conjuntos | Pending |
 | R00b | Cargadores, mitades y control anti-fuga externo | Pending |
 | R00c | Piloto de tiempo y presupuesto de disco, GPU y VRAM | Pending |
 | R01 | Pruebas de propiedades (Hypothesis) del troceado y los localizadores | Pending |
@@ -384,11 +384,12 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 | Z01 (2026-11-26) | Seis medidas en verde; Blocked por el túnel SSH de la etapa `suite` | `eval/results/phase1-2026-11-26-full.md` | `72846e8` |
 | N04 | Cerrada sin adoptar: el LLM no entra en la fase 1 | `DECISIONS.md` §3.41 y §3.42 | `71e4580` |
 | Regla 9 | Las herramientas de test no piden permiso | `DECISIONS.md` §3.43 | `6db953f` |
+| R00a | Tabla de alcance (17 carpetas), formatos medidos, contaminación con fuentes, UniDoc a nivel de página, `eval/external/registry.py` con 50 SHA-256 | Puerta: ruff, format, mypy, anti-fuga en verde; pytest base 572 passed, 7 skipped (base real en HEAD 568; la cifra 613 estaba desfasada); 4 tests nuevos; `verify()` real: 0 problemas | `test: R00a ...` |
 
 Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R de este ciclo: usan otro plan, archivado en Git.
 
 ## 9. Recommended next action
 
-- Next phase: aprobación del usuario y R00a.
-- Resume command: `run R00a`, o `run all` para R00a-R00c y, tras tu visto bueno, el resto.
+- Next phase: R00b.
+- Resume command: `resume` o `run all`.
 - Recommended effort: medium (R00a, R00c), high (R03-R06, R09a).
