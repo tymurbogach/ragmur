@@ -48,6 +48,7 @@ STAGES = (
     "nli_ext",
     "verify_e2e",
     "resilience",
+    "load",
 )
 STAGE_TIMEOUTS = {
     "static": 600.0,
@@ -62,6 +63,7 @@ STAGE_TIMEOUTS = {
     "nli_ext": 10800.0,
     "verify_e2e": 7200.0,
     "resilience": 5400.0,
+    "load": 5400.0,
 }
 HEARTBEAT_EVERY = 15.0
 DEAD_AFTER = 120.0
@@ -499,6 +501,12 @@ def run_worker(run_id: str) -> int:
                     if isinstance(config, dict) and config.get("ssh_host"):
                         resilience_host = str(config["ssh_host"])
                     result = stages.run_resilience(run_dir(run_id), resilience_host)
+                elif name == "load":
+                    config = status.get("config")
+                    load_host: str | None = None
+                    if isinstance(config, dict) and config.get("ssh_host"):
+                        load_host = str(config["ssh_host"])
+                    result = stages.run_load(run_dir(run_id), load_host)
                 else:
                     result = {
                         "state": "infra_error",

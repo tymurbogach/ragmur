@@ -24,6 +24,7 @@ from eval.phase1.runner import REPO_ROOT, STAGE_TIMEOUTS, write_json
 
 NLI_TIMEOUT_FALLBACK = 5400.0
 NLI_EXT_TIMEOUT_FALLBACK = 10800.0
+LOAD_TIMEOUT_FALLBACK = 5400.0
 SEARCH_TIMEOUT_FALLBACK = 10800.0
 SERVICE_TIMEOUT_FALLBACK = 10800.0
 PILOT_TIMEOUT_FALLBACK = 5400.0
@@ -456,6 +457,7 @@ __all__ = [
     "parse_junit",
     "run_fuzz",
     "run_ingest",
+    "run_load",
     "run_nli",
     "run_nli_ext",
     "run_pdf_ingest",
@@ -559,6 +561,17 @@ def run_verify_e2e(
     from eval.phase1 import verify_e2e as verify_e2e_stage
 
     return verify_e2e_stage.run(directory, ssh_host, timeout)
+
+
+def run_load(
+    directory: Path,
+    ssh_host: str | None,
+    timeout: float = LOAD_TIMEOUT_FALLBACK,
+) -> dict[str, Any]:
+    """Ejecuta la etapa load R09b: carga con Locust y concurrencia."""
+    from eval.phase1 import load as load_stage
+
+    return load_stage.run(directory, ssh_host, timeout)
 
 
 def run_resilience(

@@ -500,6 +500,49 @@ agotado). El informe versionable queda en
 una fila por escenario (códigos observados, tiempos y conteos de
 coherencia).
 
+## Carga y concurrencia (etapa `load`, R09b)
+
+Carga son muchas peticiones a la vez; concurrencia, varias escrituras a
+la vez sobre el mismo documento. La etapa `load` mide cuánta carga
+aguanta la API desechable de Skynet sin mezclar datos entre espacios.
+
+```sh
+export DOCKER_HOST=unix:///nonexistent RAGMUR_TEST_SSH_HOST=skynet-ts
+uv run python -m eval.phase1 start --only static load
+```
+
+Qué hace, en este orden:
+
+- Levanta PostgreSQL, Qdrant y la API aislados con el código del
+  commit, con cuatro tenants (`p1load-a`..`d`), dos dueños por tenant y
+  dos documentos pequeños por dueño, cada uno con un marcador único.
+- Pasa Locust sin cabeza por el túnel en tres peldaños (5, 25 y 50
+  usuarios, aguantando 3-4 minutos cada uno; 11 minutos en total), con
+  mezcla fija por usuario (buscar 60 %, verificar 15 %, listar/detalle
+  15 %, subir 10 %) y semilla `20261204`. Cada peldaño se reintenta con
+  un túnel nuevo hasta 3 veces ante cortes, como en `fuzz`.
+- La cuota por clave (6000/min) y por IP (60000/min) de la API desechable
+  se suben (el producto sigue en 60 y 120): sin ellas, los limitadores taparía la capacidad de
+  inferencia e ingesta y la medida solo diría «el limitador salta», que
+  ya se sabe y que `fuzz` cubre con su ráfaga. Los 429/503 con
+  `Retry-After` están permitidos y se cuentan; el 500 es fallo duro.
+- Tres escenarios concurrentes con hilos: el mismo documento 10 veces a
+  la vez (una sola fila por deduplicación, sin fragmentos duplicados);
+  20 documentos distintos a la vez entre los 4 tenants (todos
+  `indexed`); los mismos bytes en dos tenants a la vez (dos documentos
+  sin visibilidad cruzada).
+- Termina con sondas explícitas de aislamiento (buscar y leer cruzando
+  tenants) y comprueba por programa: 0 respuestas 500, 0 fugas,
+  latencias p50/p95/p99 por punto y peldaño, peticiones por segundo,
+  parte de 429/503 y el punto de ruptura (primer peldaño con más del
+  5 % de errores o p95 doble de la base).
+
+El informe versionable queda en `eval/results/load-2026-12-04.md` y
+`.json`, en español sencillo, con una tabla por peldaño, los límites
+encontrados («la API aguanta N usuarios con p95 X ms») y el veredicto
+de cada escenario concurrente. La cuota subida solo existe en la API
+desechable y queda anotada en el informe.
+
 ## Conjuntos externos del ciclo R
 
 Un conjunto externo es un grupo de preguntas y respuestas ya hechas por
