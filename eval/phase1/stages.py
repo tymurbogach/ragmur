@@ -25,6 +25,7 @@ from eval.phase1.runner import REPO_ROOT, STAGE_TIMEOUTS, write_json
 NLI_TIMEOUT_FALLBACK = 5400.0
 SEARCH_TIMEOUT_FALLBACK = 10800.0
 SERVICE_TIMEOUT_FALLBACK = 10800.0
+PILOT_TIMEOUT_FALLBACK = 5400.0
 
 EXPECTED_PASSED_MIN = 376
 EXPECTED_SKIPPED = 0
@@ -58,7 +59,8 @@ def static_command() -> list[str]:
         "bash",
         "-c",
         "uv run ruff check . && uv run ruff format --check . && uv run mypy"
-        " && uv run python -m eval.check_nli_leak",
+        " && uv run python -m eval.check_nli_leak"
+        " && uv run python -m eval.external.leak_check --fast",
     ]
 
 
@@ -440,12 +442,14 @@ __all__ = [
     "KNOWN_SKIPPABLE",
     "KNOWN_XFAIL",
     "NLI_TIMEOUT_FALLBACK",
+    "PILOT_TIMEOUT_FALLBACK",
     "ingest_command",
     "ingest_env",
     "map_ingest_summary",
     "parse_junit",
     "run_ingest",
     "run_nli",
+    "run_pilot",
     "run_search",
     "run_service",
     "run_static",
@@ -488,3 +492,14 @@ def run_nli(
     from eval.phase1 import nli as nli_stage
 
     return nli_stage.run(directory, ssh_host, timeout)
+
+
+def run_pilot(
+    directory: Path,
+    ssh_host: str | None,
+    timeout: float = PILOT_TIMEOUT_FALLBACK,
+) -> dict[str, Any]:
+    """Ejecuta la etapa pilot R00c: mide el coste de los exámenes largos."""
+    from eval.phase1 import pilot as pilot_stage
+
+    return pilot_stage.run(directory, ssh_host, timeout)

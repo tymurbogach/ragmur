@@ -283,6 +283,29 @@ nunca etiqueta ni decide la aceptación.
 - Los sellados (conjuntos reservados de evaluación) no se descargan ni se
   evalúan; el paquete público falla cerrado si aparece uno.
 
+## Piloto de coste (etapa `pilot`, R00c)
+
+El piloto mide cuánto cuesta cada examen largo antes de lanzarlo, con los
+modelos reales (bge-m3, BM25, reordenador y NLI) en contenedores
+desechables de Skynet. El portátil prepara ficheros pequeños (5.000
+pasajes y 100 consultas de MIRACL-es, 300 documentos de MLDR-es y 50 PDF
+reales de UniDoc-Bench del dominio `finance`, que viajan al contenedor
+como el resto de preparados) y el contenedor hace el trabajo (extraer,
+trocear, incrustar, guardar, buscar y verificar). La salida vuelve como
+JSON y la etapa escribe `eval/results/pilot-<fecha>.md` y `.json` con la
+tabla de medidas y los tamaños fijos propuestos para R03, R04 y R05b.
+
+```sh
+export DOCKER_HOST=unix:///nonexistent RAGMUR_TEST_SSH_HOST=skynet-ts
+uv run python -m eval.phase1 start --only static pilot
+```
+
+Mide: minutos por 1.000 pasajes y por 1.000 chunks, segundos por PDF,
+latencia p50/p95 con reordenador, tiempo de 100 pares NLI, pico de VRAM
+(`nvidia-smi` antes y durante, más el pico del proceso), disco libre en
+portátil y Skynet, y bytes de Qdrant por millar. Limpia siempre sus
+recursos (éxito, fallo o cancelación) y nunca toca `ragmur_deploy*`.
+
 ## Conjuntos externos del ciclo R
 
 Un conjunto externo es un grupo de preguntas y respuestas ya hechas por

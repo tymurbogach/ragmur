@@ -35,7 +35,7 @@ RESULTS_DIR = REPO_ROOT / "eval" / "results" / "phase1"
 RUNS_DIR = RESULTS_DIR / "per_query"
 LOCK_FILE = RUNS_DIR / ".lock"
 
-STAGES = ("static", "ingest", "suite", "nli", "search", "service")
+STAGES = ("static", "ingest", "suite", "nli", "search", "service", "pilot")
 STAGE_TIMEOUTS = {
     "static": 600.0,
     "ingest": 1800.0,
@@ -43,6 +43,7 @@ STAGE_TIMEOUTS = {
     "nli": 5400.0,
     "search": 10800.0,
     "service": 10800.0,
+    "pilot": 5400.0,
 }
 HEARTBEAT_EVERY = 15.0
 DEAD_AFTER = 120.0
@@ -444,6 +445,12 @@ def run_worker(run_id: str) -> int:
                     if isinstance(config, dict) and config.get("ssh_host"):
                         service_host = str(config["ssh_host"])
                     result = stages.run_service(run_dir(run_id), service_host)
+                elif name == "pilot":
+                    config = status.get("config")
+                    pilot_host: str | None = None
+                    if isinstance(config, dict) and config.get("ssh_host"):
+                        pilot_host = str(config["ssh_host"])
+                    result = stages.run_pilot(run_dir(run_id), pilot_host)
                 else:
                     result = {
                         "state": "infra_error",
