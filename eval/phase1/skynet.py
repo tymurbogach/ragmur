@@ -194,7 +194,15 @@ def run_qdrant(host: str | None, run_id: str, network: str | None = None) -> str
 
 
 def stop_container(host: str | None, name: str) -> None:
-    """Para un contenedor sin fallar si ya no existe."""
+    """Para un contenedor sin fallar si ya no existe.
+
+    Un contenedor pausado no se para de forma fiable: se despausa primero
+    (sin fallar si ya está en marcha o no existe) para que la limpieza de la
+    etapa `resilience` y `cancel` retiren también los cortados a mitad de
+    una pausa.
+    """
+    with contextlib.suppress(SkynetError):
+        remote(host, "docker", "unpause", name, timeout=60.0)
     with contextlib.suppress(SkynetError):
         remote(host, "docker", "stop", name, timeout=60.0)
 

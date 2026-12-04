@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-04",
+  "summary": {
+    "scenarios": [
+      {
+        "name": "base-indexed",
+        "expected": "4 documentos base terminan indexed y coherencia sin huérfanos",
+        "observed": "terminales=True estados=['indexed', 'indexed', 'indexed', 'indexed'] coherencia={'orphan_documents': 0, 'orphan_chunks': 0, 'stray_chunks': 0, 'cross_tenant_points': 0, 'duplicate_chunks': 0}",
+        "verdict": "pass",
+        "detail": {
+          "coherence": {
+            "orphan_documents": 0,
+            "orphan_chunks": 0,
+            "stray_chunks": 0,
+            "cross_tenant_points": 0,
+            "duplicate_chunks": 0
+          }
+        }
+      },
+      {
+        "name": "cut-qdrant-pause",
+        "expected": "5 documentos terminan indexed o failed/unsupported con motivo; 0 huérfanos",
+        "observed": "en_vuelo=5 terminales=True estados=['failed', 'failed', 'failed', 'failed', 'indexed'] coherencia={'orphan_documents': 0, 'orphan_chunks': 0, 'stray_chunks': 0, 'cross_tenant_points': 0, 'duplicate_chunks': 0}",
+        "verdict": "pass",
+        "detail": {
+          "coherence": {
+            "orphan_documents": 0,
+            "orphan_chunks": 0,
+            "stray_chunks": 0,
+            "cross_tenant_points": 0,
+            "duplicate_chunks": 0
+          },
+          "saw_500": false
+        }
+      },
+      {
+        "name": "paused-qdrant-503",
+        "expected": "search y verify responden 503, nunca 500 ni cuelgue",
+        "observed": "search=_ObservedCall(status=503, latency_s=5.1, saw_500=False, hung=False) verify=_ObservedCall(status=503, latency_s=5.0, saw_500=False, hung=False) documents=_ObservedCall(status=200, latency_s=0.0, saw_500=False, hung=False) colgados=[]",
+        "verdict": "pass"
+      },
+      {
+        "name": "resume-qdrant",
+        "expected": "tras reanudar Qdrant, search vuelve a 200",
+        "observed": "search=_ObservedCall(status=200, latency_s=0.4, saw_500=False, hung=False)",
+        "verdict": "pass"
+      },
+      {
+        "name": "cut-postgres-pause",
+        "expected": "tras la pausa y el reinicio, terminales documentados y 0 huérfanos",
+        "observed": "terminales=True estados=['indexed', 'indexed'] coherencia={'orphan_documents': 0, 'orphan_chunks': 0, 'stray_chunks': 0, 'cross_tenant_points': 0, 'duplicate_chunks': 0}",
+        "verdict": "pass",
+        "detail": {
+          "coherence": {
+            "orphan_documents": 0,
+            "orphan_chunks": 0,
+            "stray_chunks": 0,
+            "cross_tenant_points": 0,
+            "duplicate_chunks": 0
+          }
+        }
+      },
+      {
+        "name": "cut-qdrant-stop",
+        "expected": "parado: 503 sin 500; rearrancado con volumen: search 200 y lo indexado visible",
+        "observed": "parado=_ObservedCall(status=503, latency_s=5.8, saw_500=False, hung=False) rearrancado=_ObservedCall(status=200, latency_s=0.6, saw_500=False, hung=False)",
+        "verdict": "pass"
+      },
+      {
+        "name": "cut-postgres-stop",
+        "expected": "parado: 503 sin 500; rearrancado con volumen: search 200",
+        "observed": "parado=_ObservedCall(status=503, latency_s=2.5, saw_500=False, hung=False) rearrancado=_ObservedCall(status=200, latency_s=1.3, saw_500=False, hung=False)",
+        "verdict": "pass"
+      },
+      {
+        "name": "delete",
+        "expected": "borrado 204, detalle 404, 0 fragmentos, repetir 404",
+        "observed": "borrado=204 detalle=404 en_busqueda=False fragmentos=0 repetir=404",
+        "verdict": "pass"
+      },
+      {
+        "name": "delete-paused",
+        "expected": "pausado: 503 y deleting conservado; reanudado: 204 y luego 404",
+        "observed": "pausado=503 conservado=True reintento=204 final=404",
+        "verdict": "pass"
+      },
+      {
+        "name": "bad-files",
+        "expected": "413/415/422 o unsupported con motivo, nunca 500 ni cuelgue",
+        "observed": "aleatorio=415; truncado=subida_202_estado_failed; vacio=subida_202_estado_unsupported; enorme=413_limite_20971520; blanco=subida_202_estado_unsupported",
+        "verdict": "pass"
+      },
+      {
+        "name": "isolation",
+        "expected": "el tenant B nunca ve fragmentos del tenant A: 0 fugas",
+        "observed": "resultados_cruzados=0 detalle_cruzado=404",
+        "verdict": "pass"
+      }
+    ],
+    "n_pass": 11,
+    "n_fail": 0,
+    "leaks": [],
+    "deploy_equal": true,
+    "elapsed_s": 199.8
+  }
+}

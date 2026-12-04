@@ -29,6 +29,7 @@ SERVICE_TIMEOUT_FALLBACK = 10800.0
 PILOT_TIMEOUT_FALLBACK = 5400.0
 PDF_INGEST_TIMEOUT_FALLBACK = 3600.0
 VERIFY_E2E_TIMEOUT_FALLBACK = 7200.0
+RESILIENCE_TIMEOUT_FALLBACK = 5400.0
 
 EXPECTED_PASSED_MIN = 376
 EXPECTED_SKIPPED = 0
@@ -448,6 +449,7 @@ __all__ = [
     "NLI_TIMEOUT_FALLBACK",
     "PDF_INGEST_TIMEOUT_FALLBACK",
     "PILOT_TIMEOUT_FALLBACK",
+    "RESILIENCE_TIMEOUT_FALLBACK",
     "ingest_command",
     "ingest_env",
     "map_ingest_summary",
@@ -458,6 +460,7 @@ __all__ = [
     "run_nli_ext",
     "run_pdf_ingest",
     "run_pilot",
+    "run_resilience",
     "run_search",
     "run_service",
     "run_static",
@@ -556,3 +559,14 @@ def run_verify_e2e(
     from eval.phase1 import verify_e2e as verify_e2e_stage
 
     return verify_e2e_stage.run(directory, ssh_host, timeout)
+
+
+def run_resilience(
+    directory: Path,
+    ssh_host: str | None,
+    timeout: float = RESILIENCE_TIMEOUT_FALLBACK,
+) -> dict[str, Any]:
+    """Ejecuta la etapa resilience R09a: cortes y coherencia."""
+    from eval.phase1 import resilience as resilience_stage
+
+    return resilience_stage.run(directory, ssh_host, timeout)

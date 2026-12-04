@@ -447,6 +447,59 @@ El informe versionable queda en `eval/results/verify-e2e-2026-12-04.md` y
 commit, la nota de contaminación (mDeBERTa se entrenó con el `dev` de XNLI;
 InferES no está en su lista) y el idioma (español).
 
+## Resistencia a cortes (etapa `resilience`, R09a)
+
+La etapa `resilience` corta una dependencia (pausa o parada) en plena ingesta,
+la reabre y comprueba que cada documento termina `indexed` o en un estado
+final documentado (`failed` o `unsupported` con motivo), sin huérfanos entre
+PostgreSQL y Qdrant. *Pausar* congela el contenedor (`docker pause`); *parar*
+lo apaga (`docker stop`, la conexión se rechaza). Sin Skynet no hay
+dependencias que cortar y la etapa queda como error de infraestructura.
+
+```sh
+export DOCKER_HOST=unix:///nonexistent RAGMUR_TEST_SSH_HOST=skynet-ts
+uv run python -m eval.phase1 start --only static resilience
+```
+
+Qué hace, en este orden:
+
+- Levanta PostgreSQL y Qdrant desechables con volúmenes nombrados (para que
+  `stop` + `start` conserve los datos) y la API aislada con el código del
+  commit, con dos tenants y su clave. Solo crea recursos
+  `ragmur-p1-<run_id>-*` con la etiqueta del run y nunca toca
+  `ragmur_deploy*` (lo comprueba antes y después).
+- Ingiere una base pequeña por la API real (3 PDF de la UE de
+  `eval/.pdf_cache/` y TXT con marcador único): deben quedar `indexed`.
+- Pausa Qdrant 20 s en plena ingesta de 5 documentos y pausa PostgreSQL 20 s
+  en plena ingesta de otros 2 (más un reinicio de la API, que dispara la
+  reconciliación documentada del arranque). Después espera terminales:
+  `indexed` o `failed`/`unsupported` con motivo, nunca a medias en silencio.
+- Para y rearranca Qdrant y PostgreSQL con el volumen intacto: parado, la
+  búsqueda responde 503 (nunca 500); rearrancado, lo indexado sigue visible.
+  Durante la pausa de Qdrant, búsqueda y verificación responden 503 con su
+  latencia anotada; tras reanudar, vuelven a 200.
+- Borra un documento (204, detalle 404, 0 fragmentos en Qdrant, repetir 404) y
+  repite el borrado con Qdrant pausado (503 con `deleting` conservado, luego
+  204 y 404 tras reanudar).
+- Sube ficheros malos: bytes aleatorios con extensión PDF (415), PDF
+  truncado (202 y luego `failed` con motivo), TXT vacío (`unsupported`),
+  fichero de un byte más que `max_upload_bytes` (413) y PDF en blanco de una
+  página sin texto (`unsupported`). Ninguno da 500 ni cuelga.
+- Termina con la sonda de aislamiento: el tenant B nunca ve fragmentos del
+  tenant A (0 fugas).
+- Cruza cada documento (filas: id, tenant, estado) con sus puntos de Qdrant
+  (leídos solo por `retrieval/store.py`) en el comprobador puro de
+  `eval/phase1/coherence.py`: 0 huérfanos, 0 restos, 0 cruzados y 0
+  duplicados. Sus unitarios viven en `tests/eval/phase1/test_coherence.py`
+  con entradas falsas para cada caso.
+
+Cada escenario informa esperado frente a observado con su veredicto; la etapa
+falla ante cualquier 500, huérfano, resto, fuga o cuelgue (plazo de cliente
+agotado). El informe versionable queda en
+`eval/results/resilience-2026-12-04.md` y `.json`, en español sencillo, con
+una fila por escenario (códigos observados, tiempos y conteos de
+coherencia).
+
 ## Conjuntos externos del ciclo R
 
 Un conjunto externo es un grupo de preguntas y respuestas ya hechas por
