@@ -23,6 +23,7 @@ from eval.phase1 import skynet
 from eval.phase1.runner import REPO_ROOT, STAGE_TIMEOUTS, write_json
 
 NLI_TIMEOUT_FALLBACK = 5400.0
+NLI_EXT_TIMEOUT_FALLBACK = 10800.0
 SEARCH_TIMEOUT_FALLBACK = 10800.0
 SERVICE_TIMEOUT_FALLBACK = 10800.0
 PILOT_TIMEOUT_FALLBACK = 5400.0
@@ -442,6 +443,7 @@ __all__ = [
     "EXPECTED_SKIPPED",
     "KNOWN_SKIPPABLE",
     "KNOWN_XFAIL",
+    "NLI_EXT_TIMEOUT_FALLBACK",
     "NLI_TIMEOUT_FALLBACK",
     "PDF_INGEST_TIMEOUT_FALLBACK",
     "PILOT_TIMEOUT_FALLBACK",
@@ -452,6 +454,7 @@ __all__ = [
     "run_fuzz",
     "run_ingest",
     "run_nli",
+    "run_nli_ext",
     "run_pdf_ingest",
     "run_pilot",
     "run_search",
@@ -507,6 +510,17 @@ def run_nli(
     from eval.phase1 import nli as nli_stage
 
     return nli_stage.run(directory, ssh_host, timeout)
+
+
+def run_nli_ext(
+    directory: Path,
+    ssh_host: str | None,
+    timeout: float = NLI_EXT_TIMEOUT_FALLBACK,
+) -> dict[str, Any]:
+    """Ejecuta la etapa nli_ext R07: verificador frente a conjuntos externos."""
+    from eval.phase1 import nli_ext as nli_ext_stage
+
+    return nli_ext_stage.run(directory, ssh_host, timeout)
 
 
 def run_pilot(

@@ -360,6 +360,48 @@ las cuenta como fallos. El informe versionable queda en
 mínima, su gravedad (alta, media o baja) y su veredicto (defecto del
 servicio, defecto del esquema, límite aceptado o decisión para el usuario).
 
+## Verificador frente a conjuntos externos (etapa `nli_ext`, R07)
+
+La etapa `nli_ext` mide cómo responde el NLI actual (mismo modelo y mismo
+umbral 0,90, sin cambios) ante documentos largos y otros dominios en inglés:
+LLM-AggreFact (`test` y `dev`, este último como diagnóstico aparte) y
+AttributionBench (`merged_dev`, `merged_test` y `test_ood`). Las etiquetas
+salen de cada conjunto (`attributable` es apoyo; en LLM-AggreFact la etiqueta
+1 es apoyo). Las filas sin referencias se saltan y se cuentan. Ningún umbral
+se ajusta con estos datos y ningún LLM interviene en nada.
+
+```sh
+export DOCKER_HOST=unix:///nonexistent RAGMUR_TEST_SSH_HOST=skynet-ts
+uv run python -m eval.phase1 start --only static nli_ext
+```
+
+Qué hace, en este orden:
+
+- El portátil convierte cada grupo en un preparado compacto (documento,
+  afirmación, etiqueta, fuente y mitad) y lo envía al contenedor desechable
+  de Skynet con el código, como en la etapa `nli`. Sin Skynet no hay GPU y
+  la etapa queda como error de infraestructura.
+- El contenedor puntúa con el verificador real del servicio (con sus
+  ventanas sobre el documento largo) y escribe una salida por grupo con el
+  máximo de apoyo, la decisión a 0,90, el número de ventanas y las hipótesis
+  rechazadas por longitud (en el servicio serían un 422: se cuentan aparte).
+- La etapa recoge cada grupo al terminarlo (punto de control): si se
+  reanuda, los grupos ya recogidos no se vuelven a calcular. Si el plazo
+  corta, vale lo cubierto en el orden de prioridad: AggreFact `test`,
+  AttributionBench `test`, `test_ood` y `dev`, AggreFact `dev`.
+- El portátil une, calcula el respaldo falso (FS) y el recall de apoyo por
+  fuente, por mitad (`selection`/`confirmation`) y por cajones de ventanas
+  (1, 2-3, 4-8, 9+), con intervalo de Wilson, y escribe
+  `eval/results/nli-ext-<fecha>.md` y `.json` en español sencillo, aparte
+  de las cifras de español. Las fuentes con FS por encima del 5 % se listan
+  con su causa probable solo si los datos la sostienen.
+
+Aislamiento: no aplica a esta etapa (no usa tenants: solo mide pares
+documento-afirmación, sin Qdrant ni claves). Contaminación: la ficha pública
+del NLI dice que se entrenó con MultiNLI, Fever-NLI, ANLI, LingNLI y WANLI
+traducidos, más el `dev` de XNLI; para AttributionBench y LLM-AggreFact no
+consta que los viera. Cada resumen lo repite.
+
 ## Conjuntos externos del ciclo R
 
 Un conjunto externo es un grupo de preguntas y respuestas ya hechas por

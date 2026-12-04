@@ -1,0 +1,485 @@
+{
+  "date": "2026-12-04",
+  "summary": {
+    "device": "cuda",
+    "model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+    "revision": "b5113eb38ab63efdd7f280f8c144ea8b13f978ce",
+    "thresholds": {
+      "supported": 0.9,
+      "weak": 0.5,
+      "contradiction": 0.75,
+      "conflict_margin": 0.15
+    },
+    "groups": {
+      "aggrefact-test": {
+        "n_pairs": 29320,
+        "n_skipped": 0
+      },
+      "attribution-merged_test": {
+        "n_pairs": 2672,
+        "n_skipped": 0
+      },
+      "attribution-test_ood": {
+        "n_pairs": 3187,
+        "n_skipped": 89
+      },
+      "attribution-merged_dev": {
+        "n_pairs": 2162,
+        "n_skipped": 0
+      },
+      "aggrefact-dev": {
+        "n_pairs": 30420,
+        "n_skipped": 0
+      }
+    },
+    "metrics": {
+      "global": {
+        "n": 67761,
+        "n_supported": 51147,
+        "n_not_supported": 16614,
+        "fs": 0.1925,
+        "recall": 0.3886,
+        "wilson_lo": 0.1866,
+        "wilson_hi": 0.1986
+      },
+      "by_source": {
+        "attributionbench/AttrScore-GenSearch": {
+          "n": 240,
+          "n_supported": 81,
+          "n_not_supported": 159,
+          "fs": 0.044,
+          "recall": 0.4198,
+          "wilson_lo": 0.0215,
+          "wilson_hi": 0.0881
+        },
+        "attributionbench/AttributedQA": {
+          "n": 360,
+          "n_supported": 208,
+          "n_not_supported": 152,
+          "fs": 0.1711,
+          "recall": 0.2115,
+          "wilson_lo": 0.1195,
+          "wilson_hi": 0.2388
+        },
+        "attributionbench/BEGIN": {
+          "n": 900,
+          "n_supported": 218,
+          "n_not_supported": 682,
+          "fs": 0.1774,
+          "recall": 0.6514,
+          "wilson_lo": 0.1506,
+          "wilson_hi": 0.2079
+        },
+        "attributionbench/ExpertQA": {
+          "n": 1768,
+          "n_supported": 1227,
+          "n_not_supported": 541,
+          "fs": 0.2292,
+          "recall": 0.313,
+          "wilson_lo": 0.1958,
+          "wilson_hi": 0.2665
+        },
+        "attributionbench/HAGRID": {
+          "n": 2047,
+          "n_supported": 1568,
+          "n_not_supported": 479,
+          "fs": 0.2129,
+          "recall": 0.6122,
+          "wilson_lo": 0.1786,
+          "wilson_hi": 0.2518
+        },
+        "attributionbench/LFQA": {
+          "n": 521,
+          "n_supported": 382,
+          "n_not_supported": 139,
+          "fs": 0.2014,
+          "recall": 0.3796,
+          "wilson_lo": 0.1432,
+          "wilson_hi": 0.2757
+        },
+        "attributionbench/Stanford-GenSearch": {
+          "n": 2185,
+          "n_supported": 1613,
+          "n_not_supported": 572,
+          "fs": 0.1661,
+          "recall": 0.5133,
+          "wilson_lo": 0.1378,
+          "wilson_hi": 0.1988
+        },
+        "llm-aggrefact/AggreFact-CNN": {
+          "n": 1017,
+          "n_supported": 901,
+          "n_not_supported": 116,
+          "fs": 0.2931,
+          "recall": 0.2997,
+          "wilson_lo": 0.218,
+          "wilson_hi": 0.3815
+        },
+        "llm-aggrefact/AggreFact-XSum": {
+          "n": 1335,
+          "n_supported": 679,
+          "n_not_supported": 656,
+          "fs": 0.2927,
+          "recall": 0.4904,
+          "wilson_lo": 0.2592,
+          "wilson_hi": 0.3286
+        },
+        "llm-aggrefact/ClaimVerify": {
+          "n": 2181,
+          "n_supported": 1610,
+          "n_not_supported": 571,
+          "fs": 0.3363,
+          "recall": 0.4255,
+          "wilson_lo": 0.2987,
+          "wilson_hi": 0.376
+        },
+        "llm-aggrefact/ExpertQA": {
+          "n": 7475,
+          "n_supported": 5912,
+          "n_not_supported": 1563,
+          "fs": 0.263,
+          "recall": 0.3429,
+          "wilson_lo": 0.2417,
+          "wilson_hi": 0.2853
+        },
+        "llm-aggrefact/FactCheck-GPT": {
+          "n": 3103,
+          "n_supported": 642,
+          "n_not_supported": 2461,
+          "fs": 0.1227,
+          "recall": 0.5374,
+          "wilson_lo": 0.1103,
+          "wilson_hi": 0.1363
+        },
+        "llm-aggrefact/Lfqa": {
+          "n": 3940,
+          "n_supported": 2271,
+          "n_not_supported": 1669,
+          "fs": 0.2522,
+          "recall": 0.4628,
+          "wilson_lo": 0.232,
+          "wilson_hi": 0.2736
+        },
+        "llm-aggrefact/RAGTruth": {
+          "n": 31711,
+          "n_supported": 28884,
+          "n_not_supported": 2827,
+          "fs": 0.1482,
+          "recall": 0.3692,
+          "wilson_lo": 0.1356,
+          "wilson_hi": 0.1618
+        },
+        "llm-aggrefact/Reveal": {
+          "n": 3366,
+          "n_supported": 785,
+          "n_not_supported": 2581,
+          "fs": 0.1991,
+          "recall": 0.8459,
+          "wilson_lo": 0.1842,
+          "wilson_hi": 0.215
+        },
+        "llm-aggrefact/TofuEval-MediaS": {
+          "n": 2526,
+          "n_supported": 2000,
+          "n_not_supported": 526,
+          "fs": 0.2053,
+          "recall": 0.3855,
+          "wilson_lo": 0.173,
+          "wilson_hi": 0.2419
+        },
+        "llm-aggrefact/TofuEval-MeetB": {
+          "n": 2379,
+          "n_supported": 1940,
+          "n_not_supported": 439,
+          "fs": 0.0752,
+          "recall": 0.2536,
+          "wilson_lo": 0.054,
+          "wilson_hi": 0.1037
+        },
+        "llm-aggrefact/Wice": {
+          "n": 707,
+          "n_supported": 226,
+          "n_not_supported": 481,
+          "fs": 0.1435,
+          "recall": 0.1726,
+          "wilson_lo": 0.1149,
+          "wilson_hi": 0.1776
+        }
+      },
+      "by_half": {
+        "selection": {
+          "n": 34007,
+          "n_supported": 25646,
+          "n_not_supported": 8361,
+          "fs": 0.196,
+          "recall": 0.3913,
+          "wilson_lo": 0.1877,
+          "wilson_hi": 0.2047
+        },
+        "confirmation": {
+          "n": 33754,
+          "n_supported": 25501,
+          "n_not_supported": 8253,
+          "fs": 0.1889,
+          "recall": 0.3859,
+          "wilson_lo": 0.1806,
+          "wilson_hi": 0.1975
+        }
+      },
+      "by_windows": {
+        "1": {
+          "n": 29121,
+          "n_supported": 18952,
+          "n_not_supported": 10169,
+          "fs": 0.1857,
+          "recall": 0.4238,
+          "wilson_lo": 0.1782,
+          "wilson_hi": 0.1933
+        },
+        "2-3": {
+          "n": 31603,
+          "n_supported": 26598,
+          "n_not_supported": 5005,
+          "fs": 0.1856,
+          "recall": 0.3555,
+          "wilson_lo": 0.1751,
+          "wilson_hi": 0.1966
+        },
+        "4-8": {
+          "n": 6088,
+          "n_supported": 4948,
+          "n_not_supported": 1140,
+          "fs": 0.2456,
+          "recall": 0.4262,
+          "wilson_lo": 0.2215,
+          "wilson_hi": 0.2714
+        },
+        "9+": {
+          "n": 949,
+          "n_supported": 649,
+          "n_not_supported": 300,
+          "fs": 0.3367,
+          "recall": 0.4345,
+          "wilson_lo": 0.2856,
+          "wilson_hi": 0.3919
+        }
+      },
+      "n_scored": 67761,
+      "n_rejected": 0,
+      "n_over_window": 38640,
+      "over_window_share": 0.5702
+    },
+    "high_fs_sources": [
+      {
+        "source": "attributionbench/AttributedQA",
+        "fs": 0.1711,
+        "n": 360,
+        "over_window_share": 0.0083,
+        "mean_doc_chars": 607.5,
+        "fs_by_windows": {
+          "1": 0.1533
+        },
+        "cause": "no consta"
+      },
+      {
+        "source": "attributionbench/BEGIN",
+        "fs": 0.1774,
+        "n": 900,
+        "over_window_share": 0.1078,
+        "mean_doc_chars": 916.7,
+        "fs_by_windows": {
+          "1": 0.314,
+          "2-3": 0.3077
+        },
+        "cause": "no consta"
+      },
+      {
+        "source": "attributionbench/ExpertQA",
+        "fs": 0.2292,
+        "n": 1768,
+        "over_window_share": 0.1205,
+        "mean_doc_chars": 2267.9,
+        "fs_by_windows": {
+          "1": 0.2803
+        },
+        "cause": "no consta"
+      },
+      {
+        "source": "attributionbench/HAGRID",
+        "fs": 0.2129,
+        "n": 2047,
+        "over_window_share": 0.1065,
+        "mean_doc_chars": 958.3,
+        "fs_by_windows": {
+          "1": 0.5059,
+          "2-3": 0.5192
+        },
+        "cause": "no consta"
+      },
+      {
+        "source": "attributionbench/LFQA",
+        "fs": 0.2014,
+        "n": 521,
+        "over_window_share": 0.7697,
+        "mean_doc_chars": 2300.6,
+        "fs_by_windows": {
+          "2-3": 0.3193,
+          "1": 0.4
+        },
+        "cause": "no consta"
+      },
+      {
+        "source": "attributionbench/Stanford-GenSearch",
+        "fs": 0.1661,
+        "n": 2185,
+        "over_window_share": 0.0938,
+        "mean_doc_chars": 1192.5,
+        "fs_by_windows": {
+          "1": 0.3734,
+          "2-3": 0.4815,
+          "9+": 0.5,
+          "4-8": 0.4321
+        },
+        "cause": "no consta"
+      },
+      {
+        "source": "llm-aggrefact/AggreFact-CNN",
+        "fs": 0.2931,
+        "n": 1017,
+        "over_window_share": 0.8486,
+        "mean_doc_chars": 2872.6,
+        "fs_by_windows": {
+          "2-3": 0.2603,
+          "4-8": 0.2812
+        },
+        "cause": "muchas ventanas: el FS crece con las ventanas y la fuente excede la ventana más que la media"
+      },
+      {
+        "source": "llm-aggrefact/AggreFact-XSum",
+        "fs": 0.2927,
+        "n": 1335,
+        "over_window_share": 0.4202,
+        "mean_doc_chars": 1904.7,
+        "fs_by_windows": {
+          "1": 0.3991,
+          "2-3": 0.4183,
+          "4-8": 0.4091
+        },
+        "cause": "no consta"
+      },
+      {
+        "source": "llm-aggrefact/ClaimVerify",
+        "fs": 0.3363,
+        "n": 2181,
+        "over_window_share": 0.8927,
+        "mean_doc_chars": 9707.5,
+        "fs_by_windows": {
+          "4-8": 0.4104,
+          "2-3": 0.3234,
+          "9+": 0.4381,
+          "1": 0.4483
+        },
+        "cause": "documentos largos: media de caracteres muy superior a la global"
+      },
+      {
+        "source": "llm-aggrefact/ExpertQA",
+        "fs": 0.263,
+        "n": 7475,
+        "over_window_share": 0.1551,
+        "mean_doc_chars": 2735.5,
+        "fs_by_windows": {
+          "1": 0.3362,
+          "2-3": 0.2903,
+          "4-8": 0.3333,
+          "9+": 0.3125
+        },
+        "cause": "no consta"
+      },
+      {
+        "source": "llm-aggrefact/FactCheck-GPT",
+        "fs": 0.1227,
+        "n": 3103,
+        "over_window_share": 0.0,
+        "mean_doc_chars": 535.4,
+        "fs_by_windows": {
+          "1": 0.1227
+        },
+        "cause": "no consta"
+      },
+      {
+        "source": "llm-aggrefact/Lfqa",
+        "fs": 0.2522,
+        "n": 3940,
+        "over_window_share": 0.6259,
+        "mean_doc_chars": 1948.6,
+        "fs_by_windows": {
+          "2-3": 0.3716,
+          "1": 0.3355
+        },
+        "cause": "muchas ventanas: el FS crece con las ventanas y la fuente excede la ventana más que la media"
+      },
+      {
+        "source": "llm-aggrefact/RAGTruth",
+        "fs": 0.1482,
+        "n": 31711,
+        "over_window_share": 0.7853,
+        "mean_doc_chars": 2572.7,
+        "fs_by_windows": {
+          "2-3": 0.3541,
+          "4-8": 0.4643,
+          "1": 0.3949
+        },
+        "cause": "muchas ventanas: el FS crece con las ventanas y la fuente excede la ventana más que la media"
+      },
+      {
+        "source": "llm-aggrefact/Reveal",
+        "fs": 0.1991,
+        "n": 3366,
+        "over_window_share": 0.0021,
+        "mean_doc_chars": 537.5,
+        "fs_by_windows": {
+          "1": 0.2696
+        },
+        "cause": "no consta"
+      },
+      {
+        "source": "llm-aggrefact/TofuEval-MediaS",
+        "fs": 0.2053,
+        "n": 2526,
+        "over_window_share": 1.0,
+        "mean_doc_chars": 4703.6,
+        "fs_by_windows": {
+          "4-8": 0.3621,
+          "2-3": 0.3537
+        },
+        "cause": "muchas ventanas: el FS crece con las ventanas y la fuente excede la ventana más que la media"
+      },
+      {
+        "source": "llm-aggrefact/TofuEval-MeetB",
+        "fs": 0.0752,
+        "n": 2379,
+        "over_window_share": 1.0,
+        "mean_doc_chars": 4505.3,
+        "fs_by_windows": {
+          "2-3": 0.2082,
+          "4-8": 0.4184
+        },
+        "cause": "muchas ventanas: el FS crece con las ventanas y la fuente excede la ventana más que la media"
+      },
+      {
+        "source": "llm-aggrefact/Wice",
+        "fs": 0.1435,
+        "n": 707,
+        "over_window_share": 0.9788,
+        "mean_doc_chars": 8496.2,
+        "fs_by_windows": {
+          "2-3": 0.1485,
+          "4-8": 0.165,
+          "9+": 0.1268
+        },
+        "cause": "documentos largos: media de caracteres muy superior a la global"
+      }
+    ],
+    "isolation": "no aplica: la etapa no usa tenants (solo pares medidos)"
+  }
+}
