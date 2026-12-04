@@ -87,7 +87,7 @@ uv sync --locked
 # llamada 1
 export DOCKER_HOST=unix:///nonexistent
 uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run python -m eval.check_nli_leak && uv run python -m eval.external.leak_check --fast
-# llamada 2: leer la última línea (base 2026-12-04: 568 passed, 7 skipped; con R00a 572, con R00b 594, con R00c 612, con R01 630, con R02 667, con R05a 686, con R07 700, con R08 722, con R09a 751, con R09b 768). No añadir -q: addopts ya lo pone.
+# llamada 2: leer la última línea (base 2026-12-04: 568 passed, 7 skipped; con R00a 572, con R00b 594, con R00c 612, con R01 630, con R02 667, con R05a 686, con R07 700, con R08 722, con R09a 751, con R09b 768, con R03 797). No añadir -q: addopts ya lo pone.
 export DOCKER_HOST=unix:///nonexistent HF_HUB_OFFLINE=1 API_KEY_HMAC_SECRET=test-only-hmac-secret
 export DATABASE_URL=postgresql+asyncpg://x:x@127.0.0.1:59999/x QDRANT_URL=http://127.0.0.1:59998
 uv run pytest --ignore=tests/retrieval --ignore=tests/api/routes/test_health.py \
@@ -134,7 +134,6 @@ Medir y anotar la duración de la puerta compartida al empezar R00a. Cada etapa 
 
 | Phase | Title | Status |
 |-------|-------|--------|
-| R03 | Examen de búsqueda MIRACL-es | Pending |
 | R04 | Examen de búsqueda MLDR-es (documentos largos) | Pending |
 | R05b | Ingesta robusta con una muestra de PDF de UniDoc-Bench | Pending |
 | R06 | Examen de búsqueda UniDoc-Bench sobre PDF | Pending |
@@ -387,11 +386,12 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 | R08 | Etapa `verify_e2e`: 3.986 casos construidos (K1 apoyada, K2 sin evidencia propia, K3 contradicha, K4 neutra) por `/v1/verify` real con 3 fragmentos. FS 0,0488 (Wilson 0,041-0,058), recall 0,4907, contradicciones detectadas 0,6385; coincide con la medida por pares (selección 0,0484/0,5134, confirmación 0,0460/0,4972). 0 fugas | Puerta verde; pytest base 722 passed, 7 skipped; run Skynet `20261204T084216-2e0272bd` salida 0, 0 restos. Hallazgo para R09b: ráfaga de 503 `Upload capacity exhausted` (y 429) al subir en secuencia al arrancar la API | `test: R08 ...` |
 | R09a | Etapa `resilience`: 11 escenarios en Skynet (pausa y parada de Qdrant y PostgreSQL a mitad de ingesta, reinicio de la API, borrado con dependencia caída, ficheros malos, aislamiento). 11/11 pasan: 0 respuestas 500, 0 huérfanos, 0 restos, 0 fugas; 503 en ~5 s con dependencia caída y 200 al volver. Con Qdrant pausado 4 de 5 documentos quedan `failed` (reintento manual). Decisiones para el usuario: reintento automático tras un corte; cobertura con PDF grandes | Puerta verde; pytest base 751 passed, 7 skipped; run Skynet `20261204T094349-b504e748` salida 0, 0 restos | `test: R09a ...` |
 | R09b | Etapa `load`: Locust 2.47.0 por `uvx`, 4 tenants x 2 `owner_id`, peldaños 5/25/50 usuarios; 18.208 peticiones, 0 respuestas 500, 0 fugas; aguanta 25 usuarios con p95 147 ms; con 50 el p95 de buscar pasa de 117 a 576 ms y aparece un 2,7 % de 503 de capacidad. Concurrencia: mismo documento 10 veces da 1 id; 20 documentos 20/20 `indexed`; mismos bytes en 2 tenants dan 2 ids sin visibilidad cruzada. Ráfagas 503/429 de R05a y R08: límite documentado (puerta de subida de 8 y limitador por IP de 120/min), no defecto. Decisión para el usuario: el limitador por IP agrupa todos los tenants tras una misma IP | Puerta verde; pytest base 768 passed, 7 skipped; run Skynet `20261204T105026-669b1ef7` salida 0, 0 restos | `test: R09b ...` |
+| R03 | Motor `search_ext` y examen completo MIRACL-es `dev`: 648 consultas sobre 333.333 pasajes (330.357 distractores, semilla 20261204). Tras el reordenador: recall@5 0,9954 (Wilson 0,987-0,998), recall@10 0,9985, MRR@10 0,966, nDCG@10 0,936; solo vectores 0,983; solo BM25 0,881. Confirmación: recall@5 0,9938. 0 fugas entre tenants y entre `owner_id` (también 50 consultas como B). Latencia p50 218 ms con ese tamaño de índice. Aviso: bge-m3 vio MIRACL `train` (solo se usa `dev`) | Puerta verde; pytest base 797 passed, 7 skipped; run Skynet `20261204T113820-0aba1b57` salida 0 (ingesta 47 min), 0 restos | `test: R03 ...` y `test: R03 MIRACL-es full exam results` |
 
 Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R de este ciclo: usan otro plan, archivado en Git.
 
 ## 9. Recommended next action
 
-- Next phase: R03.
+- Next phase: R04.
 - Resume command: `resume` o `run all`.
 - Recommended effort: medium (R00a, R00c), high (R03-R06, R09a).
