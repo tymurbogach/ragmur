@@ -843,3 +843,60 @@ Opciones por entorno (sin ellas es el examen COMPLETO):
 Con recorte es un humo (smoke): su informe se llama
 `search-miracl-smoke-<fecha>.*` y Git lo ignora (ver `.gitignore`); nunca es
 el resultado final.
+
+## Examen de búsqueda MLDR-es (etapa `search_mldr`, R04)
+
+La etapa `search_mldr` mide si el buscador encuentra el DOCUMENTO correcto
+cuando los documentos son largos (MLDR-es: media de unas 5.933 palabras por
+documento). Reutiliza el motor de `search_miracl` (mismo cálculo con GPU y
+misma orquestación); lo específico de MLDR-es vive en `prepare_mldr`
+(`eval/phase1/search_mldr.py`).
+
+```sh
+export DOCKER_HOST=unix:///nonexistent RAGMUR_TEST_SSH_HOST=skynet-ts
+uv run python -m eval.phase1 start --only static search_mldr
+```
+
+Qué hace, en este orden:
+
+- El portátil prepara un fichero comprimido (consultas con sus notas de
+  relevancia + corpus): las 200 consultas de `dev` y las 200 de `test` (cada
+  una con un solo documento positivo) sobre los 9.551 documentos ENTEROS
+  (falla cerrado si falta alguno). `dev` informa por mitad (selección y
+  confirmación); `test` es la medida oficial y va aparte, sin barridos ni
+  ajustes sobre ella.
+- El contenedor desechable de Skynet ingiere cada documento entero por el
+  pipeline real (troceador de 800/120, bge-m3, BM25, Qdrant): salen unos 25
+  fragmentos por documento, y cada fragmento se incrusta desde SU propio
+  texto (denso más BM25 disperso por fragmento, como `Indexer.index`; ver
+  `chunk_and_embed`). Cada etapa (densa, BM25, fusión RRF y reordenador)
+  ordena fragmentos y el puesto del documento es el de su MEJOR fragmento
+  (agrupación por documento: se quitan duplicados conservando la primera
+  aparición; un documento ausente no puntúa).
+- Límite de subida: Qdrant rechaza el JSON por encima de 32 MiB y un
+  documento largo lo supera (cientos de fragmentos, cada uno con sus
+  vectores denso y disperso propios; un humo vio 38 MB en una petición).
+  El cálculo parte cada documento en sublotes de como mucho 100 puntos y
+  16 MiB estimados (ver `split_points_for_upsert`): con un punto por
+  documento (pasajes cortos) el lote queda intacto.
+- La métrica es hit@1/5/10/30 por documento (con un positivo por pregunta
+  equivale al recall@k), MRR@10 y nDCG@10, con n e intervalo de Wilson al
+  95 % para las proporciones.
+- El aislamiento exige 0 fugas, igual que en `search_miracl`: el examen vive
+  en el tenant A con el dueño `o1`; las copias marcadas viven en el tenant B
+  y en A/`o2`; además varias consultas corren como B y B nunca ve documentos
+  de A. En el examen completo no hay ruido exterior (todo el corpus está
+  dentro); en el humo el relleno sale del propio corpus.
+- El informe versionable queda en `eval/results/search-mldr-<fecha>.md` y
+  `.json`, con métricas por partición, etapa y mitad, aviso de contaminación
+  (bge-m3 vio el `train` de MLDR al entrenarse; el examen usa solo `dev` y
+  `test`) y coste (tiempo de ingesta y tamaño del índice). La etapa borra su
+  índice al terminar.
+
+Opciones por entorno (sin ellas es el examen COMPLETO):
+
+- `RAGMUR_SEARCH_EXT_DISTRACTORS=280`: relleno hasta unos 300 documentos.
+- `RAGMUR_SEARCH_EXT_QUERIES=10`: 10 consultas de `dev` más 10 de `test`.
+
+Con recorte es un humo (smoke): su informe se llama
+`search-mldr-smoke-<fecha>.*`; nunca es el resultado final.

@@ -64,6 +64,8 @@ EXAM_OWNER: Final[str] = "o1"
 OTHER_OWNER: Final[str] = "o2"
 
 SEARCH_MIRACL_DATE: Final[str] = "2026-12-04"
+# Fecha de los informes de la etapa `search_mldr` (R04, MLDR-es).
+SEARCH_MLDR_DATE: Final[str] = "2026-12-04"
 
 # Espacio de nombres de los identificadores deterministas: el mismo pasaje da
 # siempre el mismo UUID, así que reingerir en un Qdrant nuevo es idempotente
@@ -263,6 +265,19 @@ def dedup(ranked: list[str]) -> list[str]:
     return out
 
 
+def group_chunks_to_docs(chunk_docs: list[str]) -> list[str]:
+    """Agrupa aciertos de fragmentos por documento (regla de nivel documento).
+
+    Cada documento largo se trocea en varios fragmentos y cada fragmento
+    puntúa por separado; la lista de entrada trae un docid por fragmento en
+    orden de puntuación (mejor fragmento primero). El puesto de un documento
+    es el de su MEJOR fragmento: se quitan duplicados conservando la primera
+    aparición, igual que `dedup`. Un documento ausente de la lista no puntúa
+    (no se inventa ningún puesto).
+    """
+    return dedup(chunk_docs)
+
+
 def recall_at_k(ranked: list[str], relevant: set[str], k: int) -> float:
     """Fracción de relevantes entre los k primeros (0 si no hay relevantes)."""
     if not relevant:
@@ -327,13 +342,16 @@ def summarize_rows(
     rows: list[dict[str, Any]],
     grades_by_case: dict[str, dict[str, int]],
     halves_by_case: dict[str, str],
+    ats: tuple[int, ...] = RECALL_AT,
 ) -> dict[str, Any]:
     """Agrega filas puntuadas en métricas por etapa y por mitad.
 
     Cada fila trae listas ordenadas de ids por etapa (`dense`, `bm25`,
     `fusion`, `rerank`). Las proporciones (recall) llevan intervalo de
     Wilson; MRR y nDCG son medias sin intervalo. `halves_by_case` da
-    `selection` o `confirmation` por consulta.
+    `selection` o `confirmation` por consulta. `ats` fija los cortes del
+    recall (por defecto 5/10/30; MLDR-es añade el 1, que con un solo positivo
+    por pregunta equivale al acierto hit@1).
     """
     summary: dict[str, Any] = {"stages": {}, "n_cases": len(rows)}
     for stage in STAGES_4:
@@ -343,7 +361,7 @@ def summarize_rows(
                 row for row in rows if half == "all" or halves_by_case.get(str(row["id"])) == half
             ]
             recalls: dict[str, Any] = {}
-            for k in RECALL_AT:
+            for k in ats:
                 hits = sum(
                     1
                     for row in subset
@@ -490,6 +508,7 @@ __all__ = [
     "RECALL_AT",
     "SEARCH_EXT_SEED",
     "SEARCH_MIRACL_DATE",
+    "SEARCH_MLDR_DATE",
     "STAGES_4",
     "TOP_K",
     "ExamCase",
@@ -501,6 +520,7 @@ __all__ = [
     "dcg_at_k",
     "decoy_text",
     "dedup",
+    "group_chunks_to_docs",
     "injected_leak_check",
     "is_smoke",
     "make_case",

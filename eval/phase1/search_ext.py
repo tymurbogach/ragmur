@@ -416,7 +416,13 @@ def wait_compute(host: str, api: str, directory: Path, deadline: float, log: Any
 
 
 def run_remote(
-    host: str, run_id: str, directory: Path, log: Any, log_path: Path, deadline: float
+    host: str,
+    run_id: str,
+    directory: Path,
+    log: Any,
+    log_path: Path,
+    deadline: float,
+    prepared_name: str = PREPARED_NAME,
 ) -> dict[str, Any]:
     """Levanta Qdrant y el contenedor GPU, calcula, recoge y limpia siempre."""
     from eval.phase1.pilot import du_qdrant
@@ -448,7 +454,7 @@ def run_remote(
             "-m",
             "eval.phase1.search_ext_compute",
             "--prepared",
-            "/tmp/code/eval/.datasets/phase1/prepared/search_miracl.json.gz",
+            f"/tmp/code/eval/.datasets/phase1/prepared/{prepared_name}",
             "--out",
             "/tmp/search-ext-out.json",
             "--log",
@@ -645,7 +651,7 @@ def render_report(summary: dict[str, Any]) -> str:
         "La fase 1 medía 91,0 % de acierto (documento entre los 5 primeros tras el",
         "reordenador) sobre 15.944 preguntas y 5.226 documentos, con latencia p50 de",
         "232 ms en la misma tarjeta (RTX 5080). Tres diferencias explican por qué",
-        "la cifra del examen completo puede salir más baja que aquel 91,0 %:",
+        "esta cifra no se puede comparar uno a uno con aquel 91,0 %:",
         "",
         "1. Etiquetas humanas: MIRACL-es trae juicios de relevancia hechos por",
         "   personas sobre pasajes de Wikipedia; XQuAD y SQAC derivan la respuesta",

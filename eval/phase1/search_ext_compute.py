@@ -30,13 +30,33 @@ import time
 import traceback
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Final
+from typing import TYPE_CHECKING, Any, Final
 from uuid import UUID, uuid4
+
+if TYPE_CHECKING:
+    from ragmur.retrieval.store import VectorPoint
 
 logger = logging.getLogger(__name__)
 
 RESUME_KEYS: Final[tuple[str, ...]] = ("rows", "iso", "ingested", "b_done")
 INGEST_BATCH: Final[int] = 250
+# Tope de cada petición de subida a Qdrant: el servidor rechaza el JSON por
+# encima de 32 MiB. Un documento largo (MLDR-es) produce cientos de fragmentos
+# y cada fragmento lleva sus vectores denso y disperso propios, así que un
+# solo documento gigante supera una petición. Se parte por número de puntos Y
+# por tamaño estimado, con la mitad del tope como margen (la estimación lleva
+# su propio margen de ~2x, ver `estimate_point_bytes`).
+UPSERT_MAX_POINTS: Final[int] = 100
+UPSERT_MAX_BYTES: Final[int] = 16 * 1024 * 1024
+# Coste por pieza de un punto tal como viaja a Qdrant (medido el 2026-12-04
+# contra `PointStruct.model_dump_json`: 1024 flotantes densos ~21 KB, cada
+# entrada dispersa ~22 B; se duplica con margen para que la estimación siempre
+# quede por encima del JSON real).
+_BYTES_PER_DENSE_FLOAT: Final[int] = 32
+_BYTES_PER_SPARSE_ENTRY: Final[int] = 48
+_BYTES_PER_TEXT_BYTE: Final[int] = 4
+_BYTES_PER_POINT_FIXED: Final[int] = 2048
+_REQUEST_OVERHEAD_BYTES: Final[int] = 4096
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -81,10 +101,117 @@ def extract_resume(
 
 
 def _doc_ids(points: list[Any], uuid_to_doc: dict[str, str]) -> list[str]:
-    """Traduce puntos a docids del examen en orden, sin duplicados."""
-    from eval.phase1.search_ext_data import dedup
+    """Traduce puntos a docids del examen en orden, agrupados por documento."""
+    from eval.phase1.search_ext_data import group_chunks_to_docs
 
-    return dedup([uuid_to_doc[str(point.payload["document_id"])] for point in points])
+    uuids = [uuid_to_doc[str(point.payload["document_id"])] for point in points]
+    return group_chunks_to_docs(uuids)
+
+
+def estimate_point_bytes(point: VectorPoint) -> int:
+    """Tamaño estimado en bytes de un punto tal como viaja a Qdrant.
+
+    Cota SUPERIOR del JSON real (vectores denso y disperso, texto del
+    fragmento y claves fijas), con ~2x de margen medido. Sirve para partir
+    antes de enviar, nunca para medir nada del examen.
+    """
+    text_bytes = len(point.text.encode("utf-8"))
+    return (
+        _BYTES_PER_POINT_FIXED
+        + len(point.dense) * _BYTES_PER_DENSE_FLOAT
+        + len(point.sparse_indices) * _BYTES_PER_SPARSE_ENTRY
+        + text_bytes * _BYTES_PER_TEXT_BYTE
+    )
+
+
+def split_points_for_upsert(
+    points: list[VectorPoint],
+    max_points: int = UPSERT_MAX_POINTS,
+    max_bytes: int = UPSERT_MAX_BYTES,
+) -> list[list[VectorPoint]]:
+    """Parte los puntos de un documento en sublotes estables para Qdrant.
+
+    Cada sublote lleva como mucho `max_points` puntos y `max_bytes` estimados
+    (ver `UPSERT_MAX_BYTES`). Orden estable: todos los puntos viajan
+    exactamente una vez y en el mismo orden. Un punto solo más grande que el
+    tope viaja solo (un punto no se puede partir). Con un punto por documento
+    (pasajes MIRACL-es) devuelve el mismo lote intacto.
+    """
+    batches: list[list[VectorPoint]] = []
+    current: list[VectorPoint] = []
+    current_bytes = _REQUEST_OVERHEAD_BYTES
+    for point in points:
+        size = estimate_point_bytes(point)
+        if current and (len(current) >= max_points or current_bytes + size > max_bytes):
+            batches.append(current)
+            current = []
+            current_bytes = _REQUEST_OVERHEAD_BYTES
+        current.append(point)
+        current_bytes += size
+    if current:
+        batches.append(current)
+    return batches
+
+
+async def chunk_and_embed(
+    items: list[tuple[UUID, UUID, str | None, str, str]],
+    tenant: UUID,
+    settings: Any,
+    models: Any,
+    splitter: Callable[..., Any],
+) -> list[tuple[UUID, str | None, str, Any, list[float], Any]]:
+    """Trocea cada documento e incrusta cada fragmento desde su propio texto.
+
+    Como `Indexer.index` y el piloto: primero el troceador real por documento
+    (800/120) y luego incrustación por FRAGMENTO (denso bge-m3 más BM25
+    disperso por lote de `index_batch_size`), nunca el documento entero
+    copiado a cada fragmento. Devuelve una entrada por fragmento
+    `(document_id, owner, doc_str, chunk, denso, disperso)` en orden estable.
+    Con un solo fragmento (pasajes MIRACL-es) la incrustadora recibe el mismo
+    texto único que el camino anterior: comportamiento idéntico.
+    """
+    from ragmur.ingestion.extractors.core import ExtractionResult, Fragment
+
+    per_chunk: list[tuple[UUID, str | None, str, Any]] = []
+    for _point_id, document_id, owner, text, doc_str in items:
+        extraction = ExtractionResult(
+            [Fragment(text, {"type": "offset", "start": 0, "end": len(text)})]
+        )
+        chunks = splitter(
+            extraction,
+            document_id,
+            tenant,
+            owner,
+            size=settings.chunk_size,
+            overlap=settings.chunk_overlap,
+        ).chunks
+        if len(chunks) > 1:
+            logger.warning("pasaje largo: %d fragmentos", len(chunks))
+        for chunk in chunks:
+            per_chunk.append((document_id, owner, doc_str, chunk))
+    if not per_chunk:
+        return []
+    texts = [chunk.text for _, _, _, chunk in per_chunk]
+    embed_started = time.time()
+    dense_all: list[list[float]] = []
+    sparse_all: list[Any] = []
+    for start in range(0, len(texts), settings.index_batch_size):
+        batch = texts[start : start + settings.index_batch_size]
+        dense_all.extend(models.dense.embed(batch, settings.embedding_batch_size))
+        sparse_all.extend(models.sparse.embed(batch, settings.embedding_batch_size))
+    logger.warning(
+        "search_ext_compute: %d fragmentos incrustados en %.0f s",
+        len(texts),
+        time.time() - embed_started,
+    )
+    if len(dense_all) != len(per_chunk) or len(sparse_all) != len(per_chunk):
+        raise RuntimeError("la incrustadora devolvió otro número de vectores")
+    return [
+        (document_id, owner, doc_str, chunk, dense, sparse)
+        for (document_id, owner, doc_str, chunk), dense, sparse in zip(
+            per_chunk, dense_all, sparse_all, strict=True
+        )
+    ]
 
 
 async def main(argv: list[str] | None = None) -> int:
@@ -100,7 +227,6 @@ async def main(argv: list[str] | None = None) -> int:
     )
     from ragmur.core.config import get_settings
     from ragmur.ingestion.chunker import split_document
-    from ragmur.ingestion.extractors.core import ExtractionResult, Fragment
     from ragmur.retrieval import store
     from ragmur.retrieval.models import load_models
 
@@ -192,7 +318,12 @@ async def main(argv: list[str] | None = None) -> int:
                 filename: str,
                 point_id_for: Callable[[str, int], UUID],
             ) -> dict[str, list[str]]:
-                """Trocea, incrusta y guarda un lote (un upsert por documento).
+                """Trocea, incrusta por fragmento y guarda un lote.
+
+                Cada fragmento se incrusta desde SU propio texto (ver
+                `chunk_and_embed`, como `Indexer.index`); un documento largo
+                se sube en uno o varios upserts acotados (ver
+                `split_points_for_upsert`).
 
                 Devuelve los ids de punto REALES por documento: el troceador
                 genera sus propios ids (`uuid4` por fragmento) y son esos los
@@ -202,27 +333,15 @@ async def main(argv: list[str] | None = None) -> int:
                 written: dict[str, list[str]] = {}
                 if not items:
                     return written
-                texts = [text for _, _, _, text, _ in items]
-                dense_vectors = models.dense.embed(texts, settings.embedding_batch_size)
-                sparse_vectors = models.sparse.embed(texts, settings.embedding_batch_size)
-                for (_point_id, document_id, owner, text, doc_str), dense, sparse in zip(
-                    items, dense_vectors, sparse_vectors, strict=True
-                ):
-                    extraction = ExtractionResult(
-                        [Fragment(text, {"type": "offset", "start": 0, "end": len(text)})]
-                    )
-                    chunks = split_document(
-                        extraction,
-                        document_id,
-                        tenant,
-                        owner,
-                        size=settings.chunk_size,
-                        overlap=settings.chunk_overlap,
-                    ).chunks
-                    if not chunks:
-                        continue
-                    if len(chunks) > 1:
-                        logger.warning("pasaje largo: %d fragmentos", len(chunks))
+                embedded = await chunk_and_embed(items, tenant, settings, models, split_document)
+                grouped: dict[str, list[tuple[Any, list[float], Any]]] = {}
+                owners: dict[str, tuple[UUID, str | None, str]] = {}
+                for document_id, owner, doc_str, chunk, dense, sparse in embedded:
+                    key = str(document_id)
+                    grouped.setdefault(key, []).append((chunk, dense, sparse))
+                    owners.setdefault(key, (document_id, owner, doc_str))
+                for key, group in grouped.items():
+                    document_id, owner, doc_str = owners[key]
                     points = [
                         store.VectorPoint(
                             id=point_id_for(doc_str, chunk.ordinal),
@@ -238,9 +357,14 @@ async def main(argv: list[str] | None = None) -> int:
                             sparse_indices=sparse.indices,
                             sparse_values=sparse.values,
                         )
-                        for chunk in chunks
+                        for chunk, dense, sparse in group
                     ]
-                    await store.upsert_points(tenant, client, args.collection, points)
+                    # Un documento largo supera el tope de Qdrant (32 MiB por
+                    # petición): se sube en sublotes acotados por número y por
+                    # tamaño estimado. Mismo filtro y mismos ids por sublote,
+                    # así que el resultado es el mismo que en una petición.
+                    for sub_batch in split_points_for_upsert(points):
+                        await store.upsert_points(tenant, client, args.collection, sub_batch)
                     written[str(document_id)] = [str(point.id) for point in points]
                 return written
 

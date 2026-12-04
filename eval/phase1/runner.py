@@ -50,6 +50,7 @@ STAGES = (
     "resilience",
     "load",
     "search_miracl",
+    "search_mldr",
 )
 STAGE_TIMEOUTS = {
     "static": 600.0,
@@ -66,6 +67,7 @@ STAGE_TIMEOUTS = {
     "resilience": 5400.0,
     "load": 5400.0,
     "search_miracl": 14400.0,
+    "search_mldr": 10800.0,
 }
 HEARTBEAT_EVERY = 15.0
 DEAD_AFTER = 120.0
@@ -515,6 +517,12 @@ def run_worker(run_id: str) -> int:
                     if isinstance(config, dict) and config.get("ssh_host"):
                         miracl_host = str(config["ssh_host"])
                     result = stages.run_search_miracl(run_dir(run_id), miracl_host)
+                elif name == "search_mldr":
+                    config = status.get("config")
+                    mldr_host: str | None = None
+                    if isinstance(config, dict) and config.get("ssh_host"):
+                        mldr_host = str(config["ssh_host"])
+                    result = stages.run_search_mldr(run_dir(run_id), mldr_host)
                 else:
                     result = {
                         "state": "infra_error",
