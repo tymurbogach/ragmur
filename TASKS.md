@@ -29,6 +29,7 @@
   - Otros: `ragquas` (201 ejemplos RAG en español, parquet), `boe_rag_evalset` (jsonl).
 - PDF reales ya en el disco: 24 publicaciones españolas de la UE en `eval/.pdf_cache/` (118 MB, CC BY 4.0, fuera de Git, manifiesto `eval/eu_manifest.yaml`). Los 88 PDF personales del usuario ya no existen: S01 original queda descartada.
 - Puerta compartida (portátil): estática en verde. pytest base medido el 2026-12-04 en HEAD `6a2a033`: 568 passed, 7 skipped, 26 s; llamada 1 de la puerta: 4 s.
+- Aviso de disco (2026-12-04, 16:00): el disco C: de Skynet bajó de 30 GB a 3 GB libres durante la noche (el fichero `docker_data.vhdx` crece y no encoge: 132 GB). Las etapas siguientes deben usar subconjuntos pequeños, y el usuario debe compactar el VHDX (ver informe final).
 - Presupuesto medido por R00c (`eval/results/pilot-2026-12-04.md`, Skynet RTX 5080): ingesta MIRACL 61 pasajes/s, MLDR 175 chunks/s, PDF 0,7 s cada uno, búsqueda p50 199 ms, VRAM pico 7,5 GB. Disco libre: portátil 690 GB, Skynet 30 GB (cuello de botella: un solo índice a la vez, borrar tras cada run).
 - Tamaños fijos (semilla de distractores 20261204): R03 = 648 consultas dev, 2.976 relevantes + 330.357 distractores (333.333 pasajes, ~90 min, ~10 GB); R04 = 9.551 documentos enteros y consultas dev 200 + test 200 (~23 min); R05b/R06 = 200 PDF por dominio (los de sus 200 preguntas + relleno), 8 dominios, ~24 min. GPU total estimada R03+R04+R05b+R06: ~2,3 h. Sin recortes.
 - Hechos que este plan no verificó (los comprueban R00a y R00c antes de escribir código): formato exacto de las preguntas y respuestas de UniDoc-Bench (si traen página o pasaje de evidencia), tamaño real de MIRACL-es tras filtrar, y si MLDR-es cabe entero en un índice desechable.
@@ -87,7 +88,7 @@ uv sync --locked
 # llamada 1
 export DOCKER_HOST=unix:///nonexistent
 uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run python -m eval.check_nli_leak && uv run python -m eval.external.leak_check --fast
-# llamada 2: leer la última línea (base 2026-12-04: 568 passed, 7 skipped; con R00a 572, con R00b 594, con R00c 612, con R01 630, con R02 667, con R05a 686, con R07 700, con R08 722, con R09a 751, con R09b 768, con R03 797). No añadir -q: addopts ya lo pone.
+# llamada 2: leer la última línea (base 2026-12-04: 568 passed, 7 skipped; con R00a 572, con R00b 594, con R00c 612, con R01 630, con R02 667, con R05a 686, con R07 700, con R08 722, con R09a 751, con R09b 768, con R03 797, con R04 823). No añadir -q: addopts ya lo pone.
 export DOCKER_HOST=unix:///nonexistent HF_HUB_OFFLINE=1 API_KEY_HMAC_SECRET=test-only-hmac-secret
 export DATABASE_URL=postgresql+asyncpg://x:x@127.0.0.1:59999/x QDRANT_URL=http://127.0.0.1:59998
 uv run pytest --ignore=tests/retrieval --ignore=tests/api/routes/test_health.py \
@@ -134,9 +135,7 @@ Medir y anotar la duración de la puerta compartida al empezar R00a. Cada etapa 
 
 | Phase | Title | Status |
 |-------|-------|--------|
-| R04 | Examen de búsqueda MLDR-es (documentos largos) | Pending |
-| R05b | Ingesta robusta con una muestra de PDF de UniDoc-Bench | Pending |
-| R06 | Examen de búsqueda UniDoc-Bench sobre PDF | Pending |
+| R05b+R06 | Ingesta robusta y examen de búsqueda con PDF de UniDoc-Bench (una sola etapa `search_unidoc`) | Pending (código escrito, falta humo y examen) |
 | R10 | Análisis de ajustes con las mitades de selección | Pending |
 | R11 | Z01 endurecida y ejecución completa con las etapas nuevas | Pending |
 | U03 | Examen final con los sellados | Not scheduled (solo con orden expresa del usuario) |
@@ -387,11 +386,12 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 | R09a | Etapa `resilience`: 11 escenarios en Skynet (pausa y parada de Qdrant y PostgreSQL a mitad de ingesta, reinicio de la API, borrado con dependencia caída, ficheros malos, aislamiento). 11/11 pasan: 0 respuestas 500, 0 huérfanos, 0 restos, 0 fugas; 503 en ~5 s con dependencia caída y 200 al volver. Con Qdrant pausado 4 de 5 documentos quedan `failed` (reintento manual). Decisiones para el usuario: reintento automático tras un corte; cobertura con PDF grandes | Puerta verde; pytest base 751 passed, 7 skipped; run Skynet `20261204T094349-b504e748` salida 0, 0 restos | `test: R09a ...` |
 | R09b | Etapa `load`: Locust 2.47.0 por `uvx`, 4 tenants x 2 `owner_id`, peldaños 5/25/50 usuarios; 18.208 peticiones, 0 respuestas 500, 0 fugas; aguanta 25 usuarios con p95 147 ms; con 50 el p95 de buscar pasa de 117 a 576 ms y aparece un 2,7 % de 503 de capacidad. Concurrencia: mismo documento 10 veces da 1 id; 20 documentos 20/20 `indexed`; mismos bytes en 2 tenants dan 2 ids sin visibilidad cruzada. Ráfagas 503/429 de R05a y R08: límite documentado (puerta de subida de 8 y limitador por IP de 120/min), no defecto. Decisión para el usuario: el limitador por IP agrupa todos los tenants tras una misma IP | Puerta verde; pytest base 768 passed, 7 skipped; run Skynet `20261204T105026-669b1ef7` salida 0, 0 restos | `test: R09b ...` |
 | R03 | Motor `search_ext` y examen completo MIRACL-es `dev`: 648 consultas sobre 333.333 pasajes (330.357 distractores, semilla 20261204). Tras el reordenador: recall@5 0,9954 (Wilson 0,987-0,998), recall@10 0,9985, MRR@10 0,966, nDCG@10 0,936; solo vectores 0,983; solo BM25 0,881. Confirmación: recall@5 0,9938. 0 fugas entre tenants y entre `owner_id` (también 50 consultas como B). Latencia p50 218 ms con ese tamaño de índice. Aviso: bge-m3 vio MIRACL `train` (solo se usa `dev`) | Puerta verde; pytest base 797 passed, 7 skipped; run Skynet `20261204T113820-0aba1b57` salida 0 (ingesta 47 min), 0 restos | `test: R03 ...` y `test: R03 MIRACL-es full exam results` |
+| R04 | Adaptador `search_mldr` sobre el motor (embeddings por fragmento, lotes acotados por bytes). Examen sobre un subconjunto fijado de 3.000 de los 9.551 documentos (relevantes de las 400 consultas + 2.600 de relleno, semilla 20261204) porque el intento con los 9.551 se canceló al bajar el disco libre de Skynet a 3 GB. `test` oficial tras el reordenador: hit@1 0,965 (Wilson 0,930-0,983), hit@5 0,985, hit@10 0,990; `dev`: hit@1 0,955, hit@5 0,990. 0 fugas. bge-m3 vio MLDR `train` (solo dev/test) | Puerta verde; pytest base 823 passed, 7 skipped; run Skynet `20261204T145414-82759dc8` salida 0, 0 restos; ingesta 21 min, índice 1,9 GB | `test: R04 ...` y `test: R04 MLDR-es subset exam results` |
 
 Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R de este ciclo: usan otro plan, archivado en Git.
 
 ## 9. Recommended next action
 
-- Next phase: R04.
+- Next phase: R05b+R06.
 - Resume command: `resume` o `run all`.
 - Recommended effort: medium (R00a, R00c), high (R03-R06, R09a).
