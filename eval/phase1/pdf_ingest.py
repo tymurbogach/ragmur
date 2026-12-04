@@ -47,11 +47,23 @@ OWNER_B = "ue-publico-b"
 # Calibracion tras la primera medida (2026-12-04): el `�` aislado de
 # adornos (p. ej. "¡B����M!" en 7eee7159, 4 marcas en 800 caracteres)
 # no es mojibake de decodificacion; solo falla por encima del 1 %.
+# Calibracion tras el humo UniDoc (R06c, 2026-12-04): el salto de pagina,
+# los glifos de uso privado y los formatos invisibles legitimos no
+# cuentan como controles (37 de 83 fallos del humo eran vinetas y
+# separadores); la `Â` suelta no es marcador de mojibake (falso
+# positivo con el frances "CÂBLAGE").
 CONTROL_RATIO_MAX = 0.01
 EXTRACTED_FRACTION_MIN = 0.80
-HARD_MOJIBAKE_MARKERS: tuple[str, ...] = ("Ã©", "Ã¡", "Ã³", "Ã±", "Ã­", "Ã¼", "Â", "ðŸ")
+HARD_MOJIBAKE_MARKERS: tuple[str, ...] = ("Ã©", "Ã¡", "Ã³", "Ã±", "Ã­", "Ã¼", "ðŸ")
 REPLACEMENT_CHAR = "�"
 MOJIBAKE_MARKERS: tuple[str, ...] = (*HARD_MOJIBAKE_MARKERS, REPLACEMENT_CHAR)
+
+# Caracteres de formato invisibles pero legitimos: no indican
+# extraccion rota (guion blando, espacios de ancho cero y marca de
+# orden de bytes). El salto de pagina tampoco cuenta: los PDF lo usan
+# como separador de pagina.
+_PAGE_BREAK = "\x0c"
+_FORMAT_CHARS = frozenset({"\u00ad", "\u200b", "\u200c", "\u200d", "\ufeff"})
 
 
 @dataclass(frozen=True)
@@ -134,16 +146,35 @@ def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _is_private_use(char: str) -> bool:
+    """Dice si el caracter es de uso privado (vineta o simbolo del PDF)."""
+    code = ord(char)
+    return 0xE000 <= code <= 0xF8FF or 0xF0000 <= code <= 0xFFFFD or 0x100000 <= code <= 0x10FFFD
+
+
+def counts_as_control(char: str) -> bool:
+    """Dice si el caracter cuenta como control en la comprobacion.
+
+    No cuentan los saltos ni el tabulador, el salto de pagina (separador
+    habitual en PDF), los glifos de uso privado (vinetas y simbolos que
+    la fuente dibuja) ni los formatos invisibles legitimos (guion
+    blando, espacios de ancho cero y marca de orden). Todo otro
+    caracter de categoria C (controles C0 y C1, sustitutos sin mapa
+    como U+FFFE y demas sin asignar) si cuenta: indica codificacion
+    rota, no contenido.
+    """
+    if char in ("\n", "\r", "\t", _PAGE_BREAK):
+        return False
+    if char in _FORMAT_CHARS or _is_private_use(char):
+        return False
+    return unicodedata.category(char)[0] == "C"
+
+
 def control_ratio(text: str) -> float:
-    """Proporcion de caracteres de control, sin contar saltos ni tabulador."""
+    """Proporcion de caracteres de control, sin contar formato legitimo."""
     if not text:
         return 0.0
-    bad = 0
-    for char in text:
-        if char in ("\n", "\r", "\t"):
-            continue
-        if unicodedata.category(char)[0] == "C":
-            bad += 1
+    bad = sum(1 for char in text if counts_as_control(char))
     return bad / len(text)
 
 
@@ -157,9 +188,10 @@ def replacement_ratio(text: str) -> float:
 def has_mojibake(text: str) -> bool:
     """Dice si el texto trae decodificacion rota de verdad.
 
-    Las secuencias de latin-1 mal decodificado fallan al verse. El `�`
-    aislado de un adorno (pocas marcas en un chunk largo) no falla: solo
-    cuenta por encima del 1 %, igual que los controles.
+    Las secuencias de latin-1 mal decodificado fallan al verse. La `Â`
+    suelta no es marcador: es una letra francesa normal ("CÂBLAGE"). El
+    `�` aislado de un adorno (pocas marcas en un chunk largo) no falla:
+    solo cuenta por encima del 1 %, igual que los controles.
     """
     if any(marker in text for marker in HARD_MOJIBAKE_MARKERS):
         return True
@@ -761,6 +793,7 @@ __all__ = [
     "PdfVerdict",
     "check_pdf",
     "control_ratio",
+    "counts_as_control",
     "has_mojibake",
     "isolation_leaks",
     "load_manifest",

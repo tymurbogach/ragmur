@@ -786,10 +786,17 @@ cuenta como fallo. Los avisos por páginas con poco texto
 Umbrales fijados antes de la medida:
 
 - `CONTROL_RATIO_MAX = 0.01` (1 %): en cada chunk, los caracteres de
-  control (categorías Unicode `Cc`, `Cf`, `Cs`, `Co` y `Cn`, sin contar
-  `\n`, `\r` ni `\t`) sobre el total. Por encima, fallo.
+  control sobre el total. No cuentan el formato legítimo: `\n`, `\r`,
+  `\t`, salto de página (`U+000C`, separador habitual en PDF), glifos
+  de uso privado (viñetas y símbolos que la fuente sí dibuja, `U+E000`
+  a `U+F8FF` y planos 15–16) ni invisibles legítimos (guion blando
+  `U+00AD`, espacios de ancho cero `U+200B`–`U+200D` y marca de orden
+  `U+FEFF`). Sí cuentan los controles C0 y C1, los sustitutos sin mapa
+  (como `U+FFFE`) y demás sin asignar: indican codificación rota, no
+  contenido. Por encima, fallo.
 - Mojibake: las secuencias de latin-1 mal decodificado (`Ã©`, `Ã¡`,
-  `Ã³`, `Ã±`, `Ã­`, `Ã¼`, `Â` y `ðŸ`) fallan al verse. El `�` (U+FFFD)
+  `Ã³`, `Ã±`, `Ã­`, `Ã¼` y `ðŸ`) fallan al verse. La `Â` suelta no es
+  marcador: es una letra francesa normal («CÂBLAGE»). El `�` (U+FFFD)
   aislado de un adorno no falla: solo cuenta por encima del 1 % por
   chunk, igual que los controles.
 - `EXTRACTED_FRACTION_MIN = 0.80` (80 %): `indexados / manifiesto`.
@@ -803,6 +810,16 @@ fallaba con cualquier `�` y lo marcaba como fallo; era demasiado
 estricta para glifos decorativos sin mapa en el PDF. Desde entonces el
 `�` aislado (≤ 1 %) pasa y solo falla por encima, como los controles.
 Ningún cambio en el servicio: solo en la comprobación.
+
+Segunda calibración (R06c, humo UniDoc de 480 PDF): 37 de los 83
+fallos eran viñetas de uso privado, saltos de página e invisibles
+legítimos, y uno más era un falso positivo de la `Â` (el francés
+«CÂBLAGE»). Esos caracteres ya no cuentan y esos 38 PDF pasan; los 45
+restantes traen basura real de decodificación (regiones de controles
+C0/C1, `U+FFFE` en mitad de palabra, `�` por ligaduras sin mapa) y
+siguen fallando sin tocar el servicio. La regla solo se estrecha en lo
+legítimo: ningún PDF que pasaba deja de pasar (los 24 de la UE pasan
+igual, comprobados con el extractor real).
 
 Cada PDF termina `indexed` (listo) o `unsupported` con motivo. Cualquier
 otro estado final (`pending`, `processing`, `extracted`, `failed`,

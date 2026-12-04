@@ -176,6 +176,57 @@ def test_adorno_con_pocos_reemplazos_pasa_7eee7159() -> None:
     assert pdf_ingest.check_pdf(obs).verdict == "fail"
 
 
+def _chunk_con(base: str, extra: str, veces: int) -> str:
+    """Un chunk largo (~800) con `veces` copias de `extra` al final."""
+    return base + extra * veces
+
+
+def test_formato_legitimo_no_cuenta_como_control() -> None:
+    """Salto de pagina, vinetas privadas e invisibles no son controles."""
+    base = "El informe anual trae cifras claras. " * 20
+    assert len(base) > 700
+    legit = ["\x0c", "\u00ad", "\u200b", "\u200c", "\u200d", "\ufeff"]
+    for extra in legit:
+        assert pdf_ingest.counts_as_control(extra) is False
+    assert pdf_ingest.counts_as_control("\uf0b7") is False
+    assert pdf_ingest.counts_as_control("\ue09e") is False
+    for extra in ["\x0c", "\uf0b7 ", "\u00ad", "\u200b"]:
+        assert pdf_ingest.control_ratio(_chunk_con(base, extra, 12)) == 0.0
+    obs = _base_obs()
+    obs.texts = [_chunk_con(base, "\uf0b7 ", 12) for _ in obs.texts]
+    assert pdf_ingest.check_pdf(obs).verdict == "ready"
+    obs.texts = [_chunk_con(base, "\x0c", 12) for _ in obs.texts]
+    assert pdf_ingest.check_pdf(obs).verdict == "ready"
+
+
+def test_circunfleja_francesa_no_es_mojibake() -> None:
+    """Regresion UniDoc 0691155: la circunfleja francesa no es mojibake."""
+    assert pdf_ingest.has_mojibake("AVIS SUR LE CÂBLAGE DU BOÎTIER") is False
+    assert pdf_ingest.has_mojibake("guÃ© rota") is True
+    assert pdf_ingest.has_mojibake("guÃ¡ rota") is True
+    obs = _base_obs()
+    base = "AVIS SUR LE CÂBLAGE DU BOÎTIER. " * 25
+    obs.texts = [base for _ in obs.texts]
+    assert pdf_ingest.check_pdf(obs).verdict == "ready"
+
+
+def test_controles_reales_siguen_siendo_fallo() -> None:
+    """C0, C1 y sustitutos sin mapa (U+FFFE) siguen contando."""
+    base = "El informe anual trae cifras claras. " * 20
+    for extra in ["\x07", "\x01", "\x00", "\u0089", "\ufffe"]:
+        assert pdf_ingest.counts_as_control(extra) is True
+    for extra in ["\x07", "\x01", "\u0089", "\ufffe"]:
+        chunk = _chunk_con(base, extra, 12)
+        assert pdf_ingest.control_ratio(chunk) > pdf_ingest.CONTROL_RATIO_MAX
+        obs = _base_obs()
+        obs.texts = [chunk for _ in obs.texts]
+        assert pdf_ingest.check_pdf(obs).verdict == "fail"
+    assert pdf_ingest.has_mojibake(_chunk_con(base, "\ufffd", 12)) is True
+    obs = _base_obs()
+    obs.texts = [_chunk_con(base, "\ufffd", 12) for _ in obs.texts]
+    assert pdf_ingest.check_pdf(obs).verdict == "fail"
+
+
 def test_texto_corto_sin_motivo_es_fallo() -> None:
     """Pocos caracteres indexados sin motivo registrado es fallo."""
     obs = _base_obs()
