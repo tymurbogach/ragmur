@@ -799,3 +799,47 @@ caracteres indexados frente a manifiesto, veredicto y motivo.
   LLM-AggreFact `test`, AttributionBench `test`) no sirven para ajustar
   nada: ni barridos de parámetros ni elección de umbrales. Solo para la
   medida final.
+
+## Examen de búsqueda MIRACL-es (etapa `search_miracl`, R03)
+
+La etapa `search_miracl` mide si el buscador encuentra el pasaje correcto
+entre 333.333 candidatos, con preguntas y juicios en español hechos por
+personas (MIRACL-es `dev`: solo `dev`, porque bge-m3 ya vio el `train` al
+entrenarse). El motor (`eval/phase1/search_ext*.py`: métricas puras, cálculo
+con GPU y orquestación) es reutilizable: R04 (MLDR-es) y R06 (UniDoc-Bench)
+añadirán su adaptador sobre él, así que lo específico de MIRACL-es vive en
+`prepare_miracl`.
+
+```sh
+export DOCKER_HOST=unix:///nonexistent RAGMUR_TEST_SSH_HOST=skynet-ts
+uv run python -m eval.phase1 start --only static search_miracl
+```
+
+Qué hace, en este orden:
+
+- El portátil prepara un fichero comprimido (consultas con sus notas de
+  relevancia + subcorpus): todas las consultas de `dev` (648) y los 2.976
+  pasajes juzgados relevantes más 330.357 distractores muestreados con la
+  semilla fija `20261204` (total 333.333). Cada pasaje es un documento propio
+  con UUID determinista (sale del docid).
+- El contenedor desechable de Skynet ingiere por el pipeline real (troceador,
+  bge-m3, BM25, Qdrant) y puntúa cada consulta en cuatro etapas (densa, BM25,
+  fusión RRF y reordenador), guardando los ids ordenados por etapa.
+- El aislamiento exige 0 fugas: el examen vive en el tenant A con el dueño
+  `o1`; 200 copias marcadas más ruido viven en el tenant B y en A/`o2`. Todo
+  corre como A/`o1` y ningún resultado puede traer puntos ajenos (se comprueba
+  por tenant, dueño y marcador); además 50 consultas corren como B y B nunca
+  ve pasajes de A.
+- El informe versionable queda en `eval/results/search-miracl-<fecha>.md` y
+  `.json`, con métricas por etapa y mitad (recall@5/10/30 con Wilson, MRR@10 y
+  nDCG@10), comparación con XQuAD/SQAC, aviso de contaminación y coste. La
+  etapa borra su índice al terminar.
+
+Opciones por entorno (sin ellas es el examen COMPLETO):
+
+- `RAGMUR_SEARCH_EXT_DISTRACTORS=3000`: recorta los distractores.
+- `RAGMUR_SEARCH_EXT_QUERIES=60`: recorta a las 60 primeras consultas.
+
+Con recorte es un humo (smoke): su informe se llama
+`search-miracl-smoke-<fecha>.*` y Git lo ignora (ver `.gitignore`); nunca es
+el resultado final.
