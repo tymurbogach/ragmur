@@ -570,6 +570,8 @@ Los 125 falsos apoyos de práctica son errores seguros del modelo (respaldo alto
 
 **Hypothesis (R01):** pruebas de propiedades del troceado (`tests/ingestion/test_chunker_properties.py`) y del divisor de frases (`tests/verification/test_splitter_properties.py`). Motivo: los tests escritos a mano no prevén casos raros (acentos y ñ, caracteres combinantes, CRLF y CR, tabuladores, líneas en blanco, bloques de código cercados, listas, palabras sin espacios, emoji, cadenas vacías). Cada propiedad usa 1000 ejemplos con semilla fija (`derandomize=True`) y 0 fallos. No viaja en la imagen del servicio.
 
+**Schemathesis (R02):** pruebas generadas desde `/openapi.json` contra la API real desechable de Skynet, lanzadas con `uvx schemathesis@4.33.4` (la última estable con al menos 2 semanas el 2026-12-04: publicada el 2026-11-12; la 4.34.0 es del 2026-11-22 y aún no cumple). Motivo: ningún test escrito a mano cubre la combinatoria de entradas inválidas (cuerpos, consultas, cabeceras, ficheros) en las 8 operaciones; la etapa `fuzz` del runner la ejecuta con semilla fija (`20261204`), 200 ejemplos por operación y reenlaces del túnel ante cortes. Las desviaciones ya aceptadas (F10, A5, A8) viven en `eval/phase1/fuzz_known.yaml`. No viaja en la imagen del servicio.
+
 **Se mantiene:** una dependencia que viaje dentro del servicio sigue necesitando propuesta y confirmación.
 
 ## 8. Trabajo posterior contemplado

@@ -11,7 +11,7 @@ from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import select
 
 from ragmur.api.deps import CurrentTenant, ResourcesDep
-from ragmur.api.schemas import SearchHit, SearchRequest, SearchResponse
+from ragmur.api.schemas import SearchHit, SearchRequest, SearchResponse, error_responses
 from ragmur.core.config import get_settings
 from ragmur.db.models import Document
 from ragmur.retrieval import store
@@ -21,7 +21,11 @@ router = APIRouter(prefix="/v1", tags=["search"])
 logger = logging.getLogger(__name__)
 
 
-@router.post("/search", response_model=SearchResponse)
+@router.post(
+    "/search",
+    response_model=SearchResponse,
+    responses=error_responses(401, 413, 422, 429, 503),
+)
 async def search(
     request: SearchRequest, tenant_id: CurrentTenant, resources: ResourcesDep, http_request: Request
 ) -> SearchResponse:

@@ -306,6 +306,60 @@ latencia p50/p95 con reordenador, tiempo de 100 pares NLI, pico de VRAM
 portátil y Skynet, y bytes de Qdrant por millar. Limpia siempre sus
 recursos (éxito, fallo o cancelación) y nunca toca `ragmur_deploy*`.
 
+## Etapa fuzz (R02): Schemathesis contra la API real
+
+El fuzzing prueba con entradas raras generadas por un programa, en lugar
+de casos escritos a mano. Schemathesis lee `/openapi.json` y genera
+peticiones válidas e inválidas contra cada operación de la API desechable
+de Skynet (la misma que levanta la etapa `service`: PostgreSQL, Qdrant y
+modelos reales aislados con el código del commit).
+
+```sh
+export DOCKER_HOST=unix:///nonexistent RAGMUR_TEST_SSH_HOST=skynet-ts
+uv run python -m eval.phase1 start --only static fuzz
+```
+
+Qué hace, en este orden:
+
+- Crea dos tenants con su clave y un documento con marcador único en cada
+  uno (un texto inventado que solo vive ahí), más un segundo dueño dentro
+  del primer tenant. Si alguna respuesta ajena contiene ese texto, hay fuga.
+- Descarga `/openapi.json` por el túnel y lo fija en la ejecución: es el
+  contrato que se prueba.
+- Pasa Schemathesis con clave (semilla fija `20261204`, 200 ejemplos por
+  operación) y comprueba en cada respuesta: que el código esté en la lista
+  cerrada de `ARCHITECTURE.md` (401, 404, 409, 413, 415, 422, 429 con
+  `Retry-After`, 503, más 2xx; el 408 solo vale en la subida), que el cuerpo
+  cumpla el esquema declarado, que el tipo de contenido sea el esperado,
+  que ningún 5xx salga del contrato 503, que todo error traiga su código
+  estable (`code` + `detail`) y que el 429 traiga `Retry-After`.
+- Repite la pasada sin clave: en `/v1/*` solo vale el 401 (los límites que
+  actúan antes de la autenticación, como el 413 por cuerpo gigante, también
+  se aceptan; un 2xx sin clave sería un defecto grave).
+- Vuelve a pedir los 503 de búsqueda y verificación que salgan: si se
+  repiten con la misma entrada, hay un error enmascarado (la desviación
+  conocida A5 convierte cualquier excepción en 503).
+- Termina con sondas explícitas de aislamiento: con la clave de un tenant
+  no debe aparecer ni el texto ni el id del documento del otro, y lo mismo
+  entre dos dueños del mismo tenant. 0 fugas es exigible.
+
+El túnel es el punto débil conocido: cada pasada se reintenta con un túnel
+nuevo hasta 3 veces antes de rendirse. Schemathesis se lanza con `uvx`
+(fijado a `schemathesis@4.33.4`, la última estable con al menos 2 semanas
+el día de la medida; ver `DECISIONS.md` §3.43) para no tocar las
+dependencias del proyecto. La API desechable arranca con la cuota subida a
+1200 peticiones por minuto (el producto sigue en 60): sin ella, cada 429
+duerme un minuto entero y el run no termina en plazo; el camino 429 se
+cubre igual con una ráfaga final de lecturas baratas hasta ver tres 429,
+que comprueba `Retry-After` y el código estable. Las claves de prueba nunca
+quedan registradas: la etapa tacha la cabecera `X-API-Key` del tráfico
+guardado y del repro antes de analizarlos. Las desviaciones ya aceptadas
+(F10, A5, A8) viven en `eval/phase1/fuzz_known.yaml`: la etapa las cita pero no
+las cuenta como fallos. El informe versionable queda en
+`eval/results/fuzz-2026-12-04.md` y `.json`, con cada hallazgo, su entrada
+mínima, su gravedad (alta, media o baja) y su veredicto (defecto del
+servicio, defecto del esquema, límite aceptado o decisión para el usuario).
+
 ## Conjuntos externos del ciclo R
 
 Un conjunto externo es un grupo de preguntas y respuestas ya hechas por

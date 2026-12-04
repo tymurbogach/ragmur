@@ -1,0 +1,30 @@
+# Desviaciones conocidas y aceptadas de la etapa `fuzz`.
+#
+# Cada entrada es un hallazgo ya documentado y aceptado: la etapa lo cita en
+# el informe pero no lo cuenta como fallo. Si Schemathesis encuentra algo con
+# esta forma, el veredicto es "límite aceptado".
+#
+# Origen: plan archivado (commit dd0eda6, sección F10 y su tabla de
+# hallazgos). La fase 1 está cerrada y esos contratos no se cambian sin
+# decisión expresa del usuario (tarea R02, punto 5 del brief).
+
+- id: F10
+  title: "Los errores mantienen dos serializaciones históricas"
+  scope: "Cualquier respuesta 4xx o 5xx de la API"
+  shape: "El cuerpo siempre trae `code` y `detail`, pero los bytes varían: `json_limit` usa separadores compactos y otro orden de cabeceras que `upload_limit` e `inference_limit` (ver `src/ragmur/api/error_response.py`)."
+  decided: "Plan archivado F10 (Optional, sin programar): unificar formatos cambiaría el contrato."
+  verdict: "límite aceptado"
+
+- id: A5
+  title: "La búsqueda y la verificación convierten cualquier excepción en 503"
+  scope: "POST /v1/search y POST /v1/verify"
+  shape: "Un 503 con `code` estable (`http_503`) ante una entrada válida pero problemática, donde un error de programación daría 500 en otra API."
+  decided: "Plan archivado, sección F10 (A5, A8): Optional, sin programar. El 503 pertenece al contrato de ARCHITECTURE.md."
+  verdict: "límite aceptado"
+
+- id: A8
+  title: "La subida duplicada devuelve 200 con el estado real aunque el original aún se procesa"
+  scope: "POST /v1/documents con un fichero ya subido en este espacio"
+  shape: "Respuesta 200 con `duplicate: true` y `status` igual al estado real del original (`pending`, `processing`, `failed`, `unsupported` o `indexed`), en lugar de 409 con `Retry-After`."
+  decided: "Plan archivado, sección F10 (A5, A8): Optional, sin programar."
+  verdict: "límite aceptado"

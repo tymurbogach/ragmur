@@ -812,9 +812,13 @@ def start_service(
     db_password: str,
     hmac_secret: str,
     storage: str,
+    extra_env: dict[str, str] | None = None,
 ) -> str:
     """Levanta el contenedor de la API con GPU y modelos reales de solo lectura."""
     name = f"{skynet.prefix(run_id)}-api"
+    env_args: list[str] = []
+    for key, value in (extra_env or {}).items():
+        env_args += ["-e", f"{key}={value}"]
     skynet.remote(
         host,
         "docker",
@@ -856,6 +860,7 @@ def start_service(
         f"QDRANT_URL=http://{qdrant}:6333",
         "-e",
         "PYTHONPATH=/tmp/code/src:/tmp/code",
+        *env_args,
         API_IMAGE,
         "sleep",
         "28800",
@@ -916,6 +921,35 @@ def start_admin(
         timeout=180.0,
     )
     return name
+
+
+def launch_uvicorn(host: str, target: str) -> None:
+    """Arranca uvicorn como proceso separado dentro del contenedor.
+
+    Escucha en 0.0.0.0 *del contenedor*: Docker reenvía el puerto
+    publicado a la eth0 del contenedor, no a su loopback. Con
+    127.0.0.1 solo entrarían el chequeo interno y las sondas por
+    ``exec``. La exposición sigue acotada porque el puerto se
+    publica solo en 127.0.0.1 del anfitrión.
+    """
+    skynet.remote(
+        host,
+        "docker",
+        "exec",
+        "-d",
+        "-w",
+        "/tmp/code",
+        target,
+        "/app/.venv/bin/python",
+        "-m",
+        "uvicorn",
+        "ragmur.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        timeout=120.0,
+    )
 
 
 def copy_code(host: str, api: str, log_path: Path) -> None:
@@ -1224,37 +1258,9 @@ def run_remote(
             timeout=300.0,
         )
 
-        def launch_uvicorn(target: str) -> None:
-            """Arranca uvicorn como proceso separado dentro del contenedor.
-
-            Escucha en 0.0.0.0 *del contenedor*: Docker reenvía el puerto
-            publicado a la eth0 del contenedor, no a su loopback. Con
-            127.0.0.1 solo entrarían el chequeo interno y las sondas por
-            ``exec``. La exposición sigue acotada porque el puerto se
-            publica solo en 127.0.0.1 del anfitrión.
-            """
-            skynet.remote(
-                host,
-                "docker",
-                "exec",
-                "-d",
-                "-w",
-                "/tmp/code",
-                target,
-                "/app/.venv/bin/python",
-                "-m",
-                "uvicorn",
-                "ragmur.main:app",
-                "--host",
-                "0.0.0.0",
-                "--port",
-                "8000",
-                timeout=120.0,
-            )
-
         box["api"] = api
         box["rundir"] = directory
-        launch_uvicorn(api)
+        launch_uvicorn(host, api)
         link_api(host, box)
         ready_by = min(deadline, time.time() + READY_TIMEOUT_SECONDS)
         steady_ready(host, box, log, ready_by)
@@ -1262,7 +1268,7 @@ def run_remote(
 
         def restart_api() -> None:
             skynet.remote(host, "docker", "restart", str(box["api"]), timeout=300.0)
-            launch_uvicorn(str(box["api"]))
+            launch_uvicorn(host, str(box["api"]))
             box["client"].close()
             box["client"] = HttpxClient(str(box["base_url"]))
             steady_ready(host, box, log, min(deadline, time.time() + READY_TIMEOUT_SECONDS))
@@ -1292,7 +1298,7 @@ def run_remote(
             fresh = start_service(host, run_id, network, pg, qdrant, password, hmac_secret, storage)
             box["api"] = fresh
             copy_code(host, fresh, log_path)
-            launch_uvicorn(fresh)
+            launch_uvicorn(host, fresh)
             link_api(host, box)
             steady_ready(host, box, log, min(deadline, time.time() + READY_TIMEOUT_SECONDS))
             return count
@@ -1432,6 +1438,7 @@ __all__ = [
     "build_fixtures",
     "container_health",
     "copy_code",
+    "launch_uvicorn",
     "link_api",
     "note_tunnel_pid",
     "parse_deleted_count",

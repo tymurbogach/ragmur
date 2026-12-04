@@ -116,6 +116,14 @@ def create_app() -> FastAPI:
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
         """Entrega un código de error estable sin reflejar datos de la petición."""
+        if exc.status_code == 400 and exc.detail == "There was an error parsing the body":
+            # FastAPI convierte un cuerpo inparseable en 400 al resolverlo
+            # (multipart roto en la subida, bytes que no son JSON ni UTF-8 en
+            # búsqueda y verificación). El contrato promete 422.
+            return JSONResponse(
+                status_code=422,
+                content={"code": "invalid_request", "detail": "Invalid request"},
+            )
         return JSONResponse(
             status_code=exc.status_code,
             content={"code": f"http_{exc.status_code}", "detail": exc.detail},

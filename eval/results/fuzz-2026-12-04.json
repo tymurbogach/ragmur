@@ -1,0 +1,597 @@
+{
+  "date": "2026-12-04",
+  "schemathesis": "4.33.4",
+  "seed": 20261204,
+  "summary": {
+    "findings": [],
+    "isolation": [],
+    "stats": {
+      "auth": {
+        "n_requests": 3046,
+        "operations": {
+          "DELETE /v1/documents/%17": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "DELETE /v1/documents/%27%C2%BE%C2%9D%26%1A%29%F3%B0%BD%8F": {
+            "counts": {
+              "422": 4
+            }
+          },
+          "DELETE /v1/documents/%C2%8F": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "DELETE /v1/documents/%C3%88%13%F3%8D%8F%8C%C3%A6": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "DELETE /v1/documents/%C3%8A%C2%A1": {
+            "counts": {
+              "422": 3
+            }
+          },
+          "DELETE /v1/documents/%C3%8E%C2%A6%C2%8B%C3%A0%C2%97%C3%86%C3%A1%C2%8C": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "DELETE /v1/documents/%C3%8F%1DV%1B": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "DELETE /v1/documents/%C3%91%F3%88%AD%BBJ%C3%B3": {
+            "counts": {
+              "422": 2
+            }
+          },
+          "DELETE /v1/documents/%C3%A2%C2%97O%C2%B80%06%F3%85%8D%88%C3%9E%C3%A1%C3%9AN%C3%8B%C2%B7%F3%A7%84%80%14%19": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "DELETE /v1/documents/%C3%A5%F2%90%9A%B1%10%10%C2%BFn2": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "DELETE /v1/documents/%C3%AD_%F0%B6%AC%83o%F2%84%9B%B7%1E%03j%C3%BE%C2%AF%F2%B6%82%83t%17": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "DELETE /v1/documents/%F1%83%85%A5": {
+            "counts": {
+              "422": 3
+            }
+          },
+          "DELETE /v1/documents/%F1%A2%92%85%C3%90%F1%9D%89%BB": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "DELETE /v1/documents/%F2%81%B4%8Bl%C3%A8%C3%B4J%C3%ADfm%08%C3%90%C3%B9%F2%98%AF%85%F2%82%BE%91%C3%90%C3%96%E3%9E%AE%C3%A8%C3%A7%C3%B0": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "DELETE /v1/documents/%F3%9D%86%B5": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "DELETE /v1/documents/.exe": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "DELETE /v1/documents/J%13": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "DELETE /v1/documents/V%F1%83%83%99v%2A%F1%96%87%B9": {
+            "counts": {
+              "422": 2
+            }
+          },
+          "DELETE /v1/documents/b%5D-": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "DELETE /v1/documents/f%C3%B4%C3%B5l%F2%B5%9A%93": {
+            "counts": {
+              "422": 2
+            }
+          },
+          "DELETE /v1/documents/s%C2%99%C2%8C%C3%8B_%F2%9D%80%B3%22%7F%C3%BE0%C3%AC": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "DELETE /v1/documents/{id}": {
+            "counts": {
+              "404": 462,
+              "422": 30
+            }
+          },
+          "GET /health": {
+            "counts": {
+              "200": 3
+            }
+          },
+          "GET /ready": {
+            "counts": {
+              "200": 3
+            }
+          },
+          "GET /v1/documents": {
+            "counts": {
+              "200": 375,
+              "422": 149
+            }
+          },
+          "GET /v1/documents/%07Z": {
+            "counts": {
+              "422": 2
+            }
+          },
+          "GET /v1/documents/%1B%23%20a%C2%87%3C%1A%C2%99%3D%2B": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "GET /v1/documents/%C2%A7.%C2%88h": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "GET /v1/documents/%C2%ACP%C3%99%1E": {
+            "counts": {
+              "422": 2
+            }
+          },
+          "GET /v1/documents/%C2%B0%C3%A2%F0%AD%9D%B0R": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "GET /v1/documents/%C3%80%F4%84%AE%99%18Z%0B%C3%A6%F3%AB%87%B3%C3%8D%C3%83%25": {
+            "counts": {
+              "422": 3
+            }
+          },
+          "GET /v1/documents/%C3%8B%C3%BB%C3%AC%C3%95%C3%90": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "GET /v1/documents/%C3%9F%C2%A0%F3%B7%8E%A4": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "GET /v1/documents/%C3%9F%F1%A0%80%BC%F2%90%9E%AB%C2%84%1C%F3%83%80%88%C2%BD%3D%C3%99%E7%AA%AA%C3%AD%23%F3%86%81%AE%C3%B1%C2%9B": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "GET /v1/documents/%F2%82%9A%8D%C3%81": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "GET /v1/documents/%F3%AC%A9%9C%28%C2%9D%F1%86%AA%A6g%C3%9D%1C%0E%C2%A3%F2%88%B0%B4%5C%C2%A5%C3%B1%16": {
+            "counts": {
+              "422": 2
+            }
+          },
+          "GET /v1/documents/-script.pyw": {
+            "counts": {
+              "422": 3
+            }
+          },
+          "GET /v1/documents/1%C3%A4%F1%9D%8A%AFp": {
+            "counts": {
+              "422": 2
+            }
+          },
+          "GET /v1/documents/8z%1A": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "GET /v1/documents/H%F1%8B%88%A9%C3%9A%C2%A9%C3%BA%C3%84": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "GET /v1/documents/L%C3%91G%C3%88%C2%88%C3%B5%C2%93%0F%C2%B67%F0%96%80%A8H%F3%8B%87%88%F1%96%A3%94%C3%BC%7Ce%08%F3%AF%B4%8C%E3%88%B0%F0%A8%AA%A7%08%60%C2%86%C3%BA%F3%A3%B1%84": {
+            "counts": {
+              "422": 3
+            }
+          },
+          "GET /v1/documents/S": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "GET /v1/documents/W%C2%A1ce%C2%88%C2%AE%F0%97%B6%83%F3%93%BE%BA%C3%98%C3%90%28%05%C2%A6%14%C3%94%C3%B7%F1%91%80%80%0C%F2%B7%B4%BE": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "GET /v1/documents/__main__": {
+            "counts": {
+              "422": 3
+            }
+          },
+          "GET /v1/documents/a%C2%8B%C2%BF%C3%9C%10I%C3%B7%F0%B0%A0%83%C3%B2%C2%91%F0%BE%88%89%C3%BC": {
+            "counts": {
+              "422": 1
+            }
+          },
+          "GET /v1/documents/q%C2%97%C3%94": {
+            "counts": {
+              "422": 2
+            }
+          },
+          "GET /v1/documents/{id}": {
+            "counts": {
+              "404": 467,
+              "422": 24
+            }
+          },
+          "POST /v1/documents": {
+            "counts": {
+              "415": 161,
+              "422": 280
+            }
+          },
+          "POST /v1/search": {
+            "counts": {
+              "200": 230,
+              "422": 280
+            }
+          },
+          "POST /v1/verify": {
+            "counts": {
+              "200": 419,
+              "422": 98
+            }
+          }
+        },
+        "n_503_search_verify": 0
+      },
+      "noauth": {
+        "n_requests": 2304,
+        "operations": {
+          "DELETE /v1/documents/%1A": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/%23%C2%8C%F0%BE%8B%A8%C3%91%C3%86%C2%B4": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/%3A": {
+            "counts": {
+              "401": 2
+            }
+          },
+          "DELETE /v1/documents/%5EgV%C3%B3%C3%9B%C2%A8n%F0%B8%95%89%F1%A8%AD%AD": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/%C2%8D%C2%B1%C2%8C4%C2%8E%04": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/%C2%BA2": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/%C3%81%1C%F1%94%B4%A3%1Eb%C3%AF%F1%BF%82%9B%C2%91%C2%AA~%C2%84": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/%C3%84%C2%85%C2%BCkG": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/%C3%89%C3%B9": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/%C3%9C": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/%C3%A1%C2%A8%C2%937%1A%C2%A5%C3%B3%C3%8E%21": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/%C3%A7%F2%B8%98%91": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/%C3%A7%F2%B9%9B%B5": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/%C3%AB": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/%C3%AD": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/%C3%B5%C2%91X%C3%B1%F0%AB%98%B8%26%F1%A6%B0%84": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/%C3%BET%2A%F4%8C%81%82%0B%40%F3%8D%87%A0%C2%A0%26": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/%E6%B9%96%C2%91%0Aa%C3%AD%C3%99%C3%A6": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/%E7%B8%B9%F0%AC%8C%8C%08%05%2C%F0%A1%A2%AA%F3%9D%A6%82%F1%9C%8E%99%C2%9A%1D%C3%BA%C2%AC%C2%B4%C2%8A%F0%BF%A0%92": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/%E8%B5%92%C2%86mX%C2%89%F2%8B%8F%AB%F0%B8%B4%AA%C2%9E%1D%C2%A2": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/%F0%9E%A1%A1%C3%A6%C3%8F%C2%B9": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/%F0%A4%BE%9B%C2%BE%F4%8A%80%88": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/%F2%83%A0%9Eg%F2%86%88%9E%C3%BC%C3%80%F1%AE%AA%AE": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/%F4%84%99%9Fd%C2%AC%F2%8E%A0%B6": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/.R%24%C3%95%F3%83%BC%96": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/0..0": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/nil": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "DELETE /v1/documents/{id}": {
+            "counts": {
+              "401": 354
+            }
+          },
+          "GET /v1/documents": {
+            "counts": {
+              "401": 386
+            }
+          },
+          "GET /v1/documents/%1A%F4%89%A5%A6%F4%8E%96%BF%C3%B2%C2%94X%F2%8F%BE%80%11%5B%C3%9D%27%F4%85%84%97": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/%1D": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/%C2%82B": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/%C2%90%F3%93%8F%A3%C2%83%C3%BF": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/%C2%98%F0%A3%B9%92%F1%A6%8B%86A%C2%96": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/%C2%9CiG": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/%C2%A3%F3%B6%B9%8B": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/%C3%98w%C2%A6F%C3%BD%F1%87%AB%9A%C3%A1%C3%86": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/%C3%A6": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/%C3%B2%7C%F2%86%A0%BC": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/%C3%B7%C2%B1%C3%9DR%C3%AA": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/%C3%BE%24%E9%AF%89x": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/%F0%A8%96%86": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/%F1%AC%BD%B1%F1%A6%A3%89%C2%89%F2%91%AA%93%F3%BA%BF%AC": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/%F1%BE%9B%A7%C2%B2%C2%B5%C3%9C": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/%F2%83%AE%B5%F2%96%B5%88%C3%BF%C2%AB%C3%94%C2%95%C2%9C%C2%A3V%C3%9B%F0%A6%9B%BD%F3%A6%9F%99": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/%F2%8F%B5%89%F1%99%AF%B3%14%C3%82%C3%B6%60": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/%F4%82%83%BE%C2%9F%60t": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/3%C2%B8%C2%8Ad%F2%81%B5%A2": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/J%F3%B8%9D%84%07": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/N%14%C3%9C%C2%98%C3%BD%F1%84%84%AA_%1E%F2%BA%B5%85%18": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/Z%C2%A3l%C3%9C%F1%A5%A2%9A%F0%9E%81%90l-%C2%984%C2%81%C3%83%40": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/__main__": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/h%C2%B3%C3%A5": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/u%11%1B%15%F3%91%A1%BA%C2%A9-%C2%87": {
+            "counts": {
+              "401": 1
+            }
+          },
+          "GET /v1/documents/{id}": {
+            "counts": {
+              "401": 358
+            }
+          },
+          "POST /v1/documents": {
+            "counts": {
+              "401": 368,
+              "422": 5
+            }
+          },
+          "POST /v1/search": {
+            "counts": {
+              "401": 263,
+              "422": 104
+            }
+          },
+          "POST /v1/verify": {
+            "counts": {
+              "401": 285,
+              "422": 96
+            }
+          }
+        }
+      },
+      "burst": {
+        "sent": 3,
+        "codes": {
+          "429": 3
+        },
+        "seen_429": 3
+      },
+      "probes": {
+        "n_leaks": 0,
+        "verify_with_evidence": true
+      },
+      "attempts": {
+        "auth": 1,
+        "noauth": 1
+      },
+      "schemathesis": "4.33.4",
+      "seed": 20261204,
+      "rate_limit_requests": 1200,
+      "max_examples": {
+        "auth": 200,
+        "noauth": 25
+      }
+    },
+    "deploy_equal": true,
+    "elapsed_s": 2448.8
+  },
+  "findings": [],
+  "isolation": []
+}

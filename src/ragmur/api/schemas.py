@@ -1,7 +1,7 @@
 """Modelos de entrada y salida de la API."""
 
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -24,6 +24,37 @@ class HealthResponse(BaseModel):
 
     status: Literal["ok", "degraded"]
     dependencies: dict[str, DependencyHealth]
+
+
+class ErrorResponse(BaseModel):
+    """Error estable de la API: código fijo y mensaje sin datos privados."""
+
+    code: str
+    detail: str
+
+
+ERROR_DESCRIPTIONS: dict[int, str] = {
+    401: "Clave ausente, inválida o revocada",
+    404: "Recurso inexistente o fuera del alcance",
+    408: "Plazo de subida agotado",
+    409: "Operación incompatible con el estado actual",
+    413: "Subida demasiado grande",
+    415: "Formato de fichero no admitido",
+    422: "Campo o combinación de campos inválidos",
+    429: "Cuota de peticiones agotada",
+    503: "Dependencia caída o capacidad agotada",
+}
+
+
+def error_responses(*codes: int) -> dict[int | str, dict[str, Any]]:
+    """Declara errores del contrato en OpenAPI, sin cambiar el comportamiento.
+
+    Solo documenta lo que ARCHITECTURE.md ya promete; la etapa `fuzz`
+    comprueba contra esta lista que ningún código sale sin declarar.
+    """
+    return {
+        code: {"model": ErrorResponse, "description": ERROR_DESCRIPTIONS[code]} for code in codes
+    }
 
 
 class DocumentAccepted(BaseModel):
@@ -78,6 +109,8 @@ class SearchRequest(BaseModel):
             raise ValueError("query must not be blank")
         if self.owner_id is not None and not self.owner_id.strip():
             raise ValueError("owner_id must not be blank")
+        if self.owner_id is not None and "\x00" in self.owner_id:
+            raise ValueError("owner_id must not contain NUL")
         if self.top_k > self.candidates:
             raise ValueError("top_k must not exceed candidates")
         return self
@@ -122,6 +155,8 @@ class VerifyRequest(BaseModel):
             raise ValueError("answer must not be blank")
         if self.owner_id is not None and not self.owner_id.strip():
             raise ValueError("owner_id must not be blank")
+        if self.owner_id is not None and "\x00" in self.owner_id:
+            raise ValueError("owner_id must not contain NUL")
         return self
 
 

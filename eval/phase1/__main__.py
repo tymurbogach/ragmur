@@ -171,6 +171,10 @@ def _acceptance(status: dict[str, Any], expected: list[str], code: int) -> dict[
     service_summary: dict[str, Any] = {}
     if isinstance(service, dict) and isinstance(service.get("summary"), dict):
         service_summary = service["summary"]
+    fuzz = stages.get("fuzz")
+    fuzz_summary: dict[str, Any] = {}
+    if isinstance(fuzz, dict) and isinstance(fuzz.get("summary"), dict):
+        fuzz_summary = fuzz["summary"]
     return {
         "static_passed": (static or {}).get("state") == "passed"
         if "static" in expected
@@ -203,6 +207,15 @@ def _acceptance(status: dict[str, Any], expected: list[str], code: int) -> dict[
         else "unverified",
         "service_deploy_equal": service_summary.get("deploy_equal", "unverified")
         if service_summary
+        else "unverified",
+        "fuzz_passed": (fuzz or {}).get("state") == "passed"
+        if "fuzz" in expected
+        else "not_applicable",
+        "fuzz_findings": fuzz_summary.get("findings", "unverified")
+        if fuzz_summary
+        else "unverified",
+        "fuzz_isolation": fuzz_summary.get("isolation", "unverified")
+        if fuzz_summary
         else "unverified",
         "no_missing_stage": all(
             isinstance(stages.get(n), dict) and stages[n].get("state") != "pending"

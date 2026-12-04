@@ -58,7 +58,8 @@ target-version = "py312"
 src = ["src", "tests", "eval"]
 # Utillaje de las skills de Claude Code, no código del servicio: sus scripts de
 # línea de órdenes escriben por stdout y no deben cumplir las reglas de la API.
-extend-exclude = [".claude"]
+# `per_query` guarda artefactos generados (repros de Schemathesis): no se auditan.
+extend-exclude = [".claude", "eval/results/phase1/per_query"]
 
 [tool.ruff.lint]
 select = [
@@ -84,6 +85,8 @@ strict = true
 # `eval` se añade en la tarea 1.7, cuando exista `eval/run.py`: mypy falla si se le
 # apunta a un directorio sin ficheros Python.
 files = ["src", "tests", "eval"]
+# `per_query` guarda artefactos generados (repros de Schemathesis): no se auditan.
+exclude = ["eval/results/phase1/per_query/"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]

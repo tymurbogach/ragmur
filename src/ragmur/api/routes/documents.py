@@ -25,7 +25,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.sql.elements import ColumnElement
 
 from ragmur.api.deps import CurrentTenant, ResourcesDep
-from ragmur.api.schemas import DocumentAccepted, DocumentList, DocumentView
+from ragmur.api.schemas import DocumentAccepted, DocumentList, DocumentView, error_responses
 from ragmur.core.config import get_settings
 from ragmur.db.models import OWNER_ID_MAX_LENGTH, Document
 from ragmur.ingestion.storage import UploadTooLargeError, store_original
@@ -43,12 +43,20 @@ def owner_filter(owner_id: str | None) -> ColumnElement[bool]:
     """Filtra el usuario solicitado cuando está presente."""
     if owner_id is None:
         return true()
-    if not owner_id.strip() or len(owner_id) > OWNER_ID_MAX_LENGTH:
+    if not owner_id.strip() or len(owner_id) > OWNER_ID_MAX_LENGTH or "\x00" in owner_id:
         raise HTTPException(422, detail="Invalid owner_id")
     return Document.owner_id == owner_id
 
 
-@router.post("", response_model=DocumentAccepted, status_code=202)
+@router.post(
+    "",
+    response_model=DocumentAccepted,
+    status_code=202,
+    responses={
+        200: {"model": DocumentAccepted, "description": "El fichero ya existe en este espacio"},
+        **error_responses(401, 408, 409, 413, 415, 422, 429, 503),
+    },
+)
 async def upload(
     response: Response,
     background: BackgroundTasks,
@@ -71,6 +79,8 @@ async def upload(
     ):
         raise HTTPException(422, detail="Invalid owner_id")
     settings = get_settings()
+    if "\x00" in (file.filename or ""):
+        raise HTTPException(422, detail="Invalid filename")
     name = Path(file.filename or "").name
     mime = MIME_TYPES.get(Path(name).suffix.lower())
     if not name or mime is None:
@@ -145,7 +155,11 @@ async def upload(
                     raise HTTPException(503, detail="Storage unavailable") from None
 
 
-@router.get("", response_model=DocumentList)
+@router.get(
+    "",
+    response_model=DocumentList,
+    responses=error_responses(401, 422, 429, 503),
+)
 async def list_documents(
     tenant_id: CurrentTenant,
     resources: ResourcesDep,
@@ -192,7 +206,11 @@ async def list_documents(
         )
 
 
-@router.get("/{document_id}", response_model=DocumentView)
+@router.get(
+    "/{document_id}",
+    response_model=DocumentView,
+    responses=error_responses(401, 404, 422, 429, 503),
+)
 async def document_detail(
     document_id: uuid.UUID,
     tenant_id: CurrentTenant,
@@ -211,7 +229,14 @@ async def document_detail(
         return DocumentView.model_validate(doc)
 
 
-@router.delete("/{document_id}", status_code=204)
+@router.delete(
+    "/{document_id}",
+    status_code=204,
+    responses={
+        204: {"description": "Documento borrado sin reaparición"},
+        **error_responses(401, 404, 409, 422, 429, 503),
+    },
+)
 async def delete_document(
     document_id: uuid.UUID,
     tenant_id: CurrentTenant,

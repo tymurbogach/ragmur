@@ -447,6 +447,7 @@ __all__ = [
     "ingest_env",
     "map_ingest_summary",
     "parse_junit",
+    "run_fuzz",
     "run_ingest",
     "run_nli",
     "run_pilot",
@@ -459,6 +460,17 @@ __all__ = [
     "suite_acceptance",
     "suite_env",
 ]
+
+
+def run_fuzz(
+    directory: Path,
+    ssh_host: str | None,
+    timeout: float = STAGE_TIMEOUTS["fuzz"],
+) -> dict[str, Any]:
+    """Ejecuta la etapa fuzz R02: Schemathesis contra la API real desechable."""
+    from eval.phase1 import fuzz as fuzz_stage
+
+    return fuzz_stage.run(directory, ssh_host, timeout)
 
 
 def run_search(

@@ -9,7 +9,13 @@ from fastapi import APIRouter, HTTPException
 from sqlalchemy import select
 
 from ragmur.api.deps import CurrentTenant, ResourcesDep
-from ragmur.api.schemas import VerifyClaim, VerifyRequest, VerifyResponse, VerifySummary
+from ragmur.api.schemas import (
+    VerifyClaim,
+    VerifyRequest,
+    VerifyResponse,
+    VerifySummary,
+    error_responses,
+)
 from ragmur.core.config import get_settings
 from ragmur.db.models import Document
 from ragmur.retrieval import store
@@ -21,7 +27,11 @@ router = APIRouter(prefix="/v1", tags=["verify"])
 Verdict = Literal["supported", "weak", "unsupported", "contradicted"]
 
 
-@router.post("/verify", response_model=VerifyResponse)
+@router.post(
+    "/verify",
+    response_model=VerifyResponse,
+    responses=error_responses(401, 413, 422, 429, 503),
+)
 async def verify(
     request: VerifyRequest, tenant_id: CurrentTenant, resources: ResourcesDep
 ) -> VerifyResponse:
