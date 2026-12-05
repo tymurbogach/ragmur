@@ -590,6 +590,18 @@ Los 125 falsos apoyos de práctica son errores seguros del modelo (respaldo alto
 
 **Alternativa descartada 2:** un límite nuevo por tenant. El límite por clave ya acota a cada cliente y no hay evidencia de que haga falta otro.
 
+### 3.45 Ciclo S: inglés, PDF en español y candidatos (decisión del orquestador, 2026-12-05)
+
+**E01 antes que U03.** U03 gasta los sellados una sola vez y debe medir el verificador ya congelado. Mientras el verificador en inglés siga abierto, U03 espera. El español no cambia en ningún caso del ciclo S.
+
+**E01, hallazgo:** el 19 % de falso apoyo en inglés no se arregla con el umbral. Con el modelo actual, FS 0,05 exige umbral 0,996 y deja el recall en 0,11 (AUC 0,67). MiniCheck-RoBERTa-Large (MIT, `lytang/MiniCheck-RoBERTa-Large`) separa mucho mejor (AUC 0,83): umbral 0,957 elegido en selección, FS 0,049 y recall 0,356 en `test` (el actual: FS 0,043 y recall 0,125). Detalle en `eval/results/nli-en-2026-12-05.md`.
+
+**E01, decisión:** no se adopta en el servicio esta noche. Adoptarlo exige un segundo modelo en memoria, detectar el idioma y decidir qué significan `weak` y `contradicted` en inglés (MiniCheck solo da apoyo). Eso cambia el contrato de `/verify` y pide la confirmación del usuario (regla 9). El código de medida queda en `eval/phase1/nli_en_compute.py` y `nli_en_select.py`.
+
+**S02:** sustituye a S01 (los 88 PDF personales ya no existen). 201 preguntas humanas de RAGQuAS sobre PDF generados desde sus páginas web (`reportlab==5.1.0`, herramienta de desarrollo, §3.43) y las 20 preguntas de oro de BOE sobre PDF reales de boe.es. La parte `generated` de BOE queda fuera porque la hizo un LLM. Resultado en `eval/results/search-es-pdf-2026-12-05.md`.
+
+**C01:** con 50 y 100 candidatos la ganancia en confirmación es 0,000 en hit@5 y MRR@10. Se mantienen 30 (§3.40).
+
 ## 8. Trabajo posterior contemplado
 
 Solo tras cerrar las tres fases: servidor MCP sobre Ragmur, ingesta incremental sin downtime, cache de embeddings de consultas frecuentes, panel de administración.

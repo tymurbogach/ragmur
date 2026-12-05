@@ -367,24 +367,28 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 - Hallazgo (CPU, `nli-ext-rows.json` de Z01): el modelo actual casi no separa apoyado de no apoyado en estos datos. Con umbral 0,995 el FS baja a 0,05 pero el recall cae a 0,13. Subir el umbral no sirve.
 - Tasks: puntuar candidatos MiniCheck (MIT) sobre los pares `dev`; elegir en selección y confirmar en confirmación; medir `test` solo con el elegido; decidir cómo entra (enrutado por idioma sin dependencia nueva, o propuesta al usuario).
 - Acceptance: tabla por fuente y por mitad; decisión y límites documentados; el español no cambia.
-- Status: In progress
+- Resultado: MiniCheck-RoBERTa-Large elegido en selección. `test`: FS 0,049 y recall 0,356 (actual: FS 0,043 y recall 0,125). `eval/results/nli-en-2026-12-05.md`. No se adopta sin confirmación del usuario (`DECISIONS.md` §3.45).
+- Status: Done (medición); adopción pendiente de decisión
 
 ### S02: búsqueda sobre PDF en español con preguntas humanas
 
 - Objective: sustituir S01. PDF públicos en español con preguntas escritas por personas.
 - Fuentes: RAGQuAS (201 preguntas humanas, páginas web convertidas a PDF) y las 20 preguntas de oro de BOE (PDF reales de boe.es). La parte `generated` de BOE queda fuera (la hizo un LLM).
 - Acceptance: hit@k por página y por documento, por mitad, con Wilson y 0 fugas; contaminación anotada.
-- Status: Pending
+- Resultado: 233 de 233 PDF listos, 221 preguntas, hit@5 por página 0,996 y por documento 1,000, 0 fugas. `eval/results/search-es-pdf-2026-12-05.md`.
+- Status: Done
 
 ### C01: candidatos del reordenador (30, 50, 100)
 
 - Objective: medir si más candidatos mejoran. Se elige en selección y se confirma en confirmación; nunca en MLDR `test`. §3.40 mantiene 30 salvo ganancia en confirmación.
-- Status: Pending
+- Resultado: 50 y 100 candidatos no ganan nada en confirmación (hit@5 +0,000, MRR@10 +0,000). Se mantienen 30. `eval/results/candidates-2026-12-05.md`.
+- Status: Done
 
 ### D01: reconstruir y reiniciar el despliegue con `af94031` y posteriores
 
 - Acceptance: `/health` ok y una búsqueda autenticada.
-- Status: Pending
+- Resultado: imagen reconstruida con CUDA, contenedores sanos, `/health` ok y búsqueda autenticada con clave temporal (revocada).
+- Status: Done
 
 ### U03: examen final con los sellados
 
@@ -422,6 +426,6 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-- Next phase: ciclo S (E01, S02, C01, D01). Quedan decisiones del usuario (compactar el disco de Skynet, ver el informe de la mañana) y U03, que solo corre con su orden expresa.
+- Next phase: ninguna del ciclo S. Quedan decisiones del usuario (adoptar o no un verificador en inglés, capacidad, hash del original) y U03, que solo corre con su orden expresa. Quedan decisiones del usuario (compactar el disco de Skynet, ver el informe de la mañana) y U03, que solo corre con su orden expresa.
 - Resume command: `resume` o `run all`.
 - Recommended effort: medium (R00a, R00c), high (R03-R06, R09a).
