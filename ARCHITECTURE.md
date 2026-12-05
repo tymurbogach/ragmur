@@ -621,6 +621,12 @@ Un timeout sobre una espera asíncrona no detiene por sí solo una función nati
 | `unsupported` | Contenido que esta fase no puede procesar, con motivo explícito |
 | `deleting` | Borrado iniciado; fila conservada hasta completar la limpieza externa |
 
+Si el indexado falla, el servicio lo repite hasta `INGESTION_INDEX_RETRIES` veces (3), con espera doble desde `INGESTION_RETRY_BACKOFF_SECONDS` (10 s). Solo después el documento pasa a `failed`.
+Un documento sin texto indexable no se repite.
+
+El límite por IP de autenticación (`AUTH_RATE_LIMIT_*`, 120 por minuto) cuenta solo los intentos con clave inválida.
+Cada clave válida tiene además su propio límite (`RATE_LIMIT_*`, 60 por minuto).
+
 PostgreSQL determina qué documentos pueden exponerse. No existe una transacción conjunta entre PostgreSQL, Qdrant y el disco.
 El estado `indexed` solo se publica tras confirmar todos los lotes; búsqueda y verificación excluyen los demás estados.
 Un fallo parcial puede reducir temporalmente el número de resultados, pero no convierte una ingesta incompleta en un documento disponible.

@@ -62,11 +62,12 @@ async def get_current_tenant(
     if not api_key:
         raise HTTPException(status_code=401, detail="Invalid API key")
     settings = get_settings()
-    retry_after = await auth_limiter.check(
-        request.client.host if request.client else "unknown",
-        settings.auth_rate_limit_requests,
-        settings.auth_rate_limit_window_seconds,
-        settings.rate_limit_max_keys,
+    # El límite por IP frena el adivinado de claves: solo cuentan los intentos fallidos.
+    # Así los tenants legítimos que salen por la misma IP no se quitan cuota entre sí;
+    # cada clave válida ya tiene su propio límite más abajo.
+    client_ip = request.client.host if request.client else "unknown"
+    retry_after = await auth_limiter.peek(
+        client_ip, settings.auth_rate_limit_requests, settings.auth_rate_limit_window_seconds
     )
     if retry_after is not None:
         raise HTTPException(
@@ -79,6 +80,12 @@ async def get_current_tenant(
             session, api_key, settings.api_key_hmac_secret.get_secret_value()
         )
     if tenant_id is None:
+        await auth_limiter.check(
+            client_ip,
+            settings.auth_rate_limit_requests,
+            settings.auth_rate_limit_window_seconds,
+            settings.rate_limit_max_keys,
+        )
         raise HTTPException(status_code=401, detail="Invalid API key")
     key_id = api_key.split("_", 2)[1]
     retry_after = await limiter.check(

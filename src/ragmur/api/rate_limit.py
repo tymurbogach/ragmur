@@ -42,6 +42,22 @@ class RateLimiter:
             queue.append(now)
             return None
 
+    async def peek(self, key: str, limit: int, window_seconds: float) -> float | None:
+        """Como `check`, pero sin contar la petición: solo mira si el límite ya se superó."""
+        now = time.monotonic()
+        async with self._lock:
+            queue = self._hits.get(key)
+            if queue is None:
+                return None
+            while queue and queue[0] <= now - window_seconds:
+                queue.popleft()
+            if not queue:
+                del self._hits[key]
+                return None
+            if len(queue) >= limit:
+                return max(0.0, queue[0] + window_seconds - now)
+            return None
+
     async def reset(self) -> None:
         """Vacía el estado; solo para tests."""
         async with self._lock:

@@ -32,6 +32,7 @@ class IngestionCoordinator:
         self.indexer = indexer
         self.accepted: set[UUID] = set()
         self.semaphore = asyncio.Semaphore(settings.ingestion_max_active)
+        self.sleep = asyncio.sleep
 
     def reserve(self, document_id: UUID) -> bool:
         """Reserva capacidad antes de aceptar una subida."""
@@ -45,6 +46,39 @@ class IngestionCoordinator:
     def release(self, document_id: UUID) -> None:
         """Libera una reserva tras finalizar o fallar."""
         self.accepted.discard(document_id)
+
+    async def index_with_retry(
+        self,
+        tenant_id: UUID,
+        document_id: UUID,
+        owner_id: str | None,
+        filename: str,
+        extraction: ExtractionResult,
+    ) -> int:
+        """Indexa y repite el intento si falla por un corte pasajero de Qdrant.
+
+        Cada intento limpia los puntos parciales antes de escribir, así que repetir
+        es seguro. Un documento sin texto indexable (`ValueError`) no se repite.
+        """
+        assert self.indexer is not None
+        retries = self.settings.ingestion_index_retries
+        for attempt in range(retries + 1):
+            try:
+                return await self.indexer.index(
+                    tenant_id, document_id, owner_id, filename, extraction
+                )
+            except ValueError:
+                raise
+            except Exception:
+                if attempt >= retries:
+                    raise
+                delay = self.settings.ingestion_retry_backoff_seconds * 2**attempt
+                logger.warning(
+                    "indexado fallido, se repite",
+                    extra={"document_id": str(document_id), "attempt": attempt + 1, "delay": delay},
+                )
+                await self.sleep(delay)
+        raise AssertionError("unreachable")
 
     async def run(self, tenant_id: UUID, document_id: UUID) -> None:
         """Extrae un documento con una sesión propia."""
@@ -87,7 +121,7 @@ class IngestionCoordinator:
                                 page_count=extracted["page_count"],
                                 warnings=extracted["warnings"],
                             )
-                            doc.chunk_count = await self.indexer.index(
+                            doc.chunk_count = await self.index_with_retry(
                                 tenant_id, document_id, doc.owner_id, doc.filename, extraction
                             )
                             doc.status = "indexed"

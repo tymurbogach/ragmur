@@ -44,6 +44,8 @@ class Settings(BaseSettings):
     extraction_timeout_seconds: float = Field(default=120, gt=0, allow_inf_nan=False)
     ingestion_max_jobs: int = Field(default=8, gt=0)
     ingestion_max_active: int = Field(default=2, gt=0)
+    ingestion_index_retries: int = Field(default=3, ge=0, le=10)
+    ingestion_retry_backoff_seconds: float = Field(default=10.0, gt=0, allow_inf_nan=False)
     orphan_min_age_seconds: int = Field(default=3600, gt=0)
     document_list_max_limit: int = Field(default=100, gt=0)
     chunk_size: int = Field(default=800, gt=0)

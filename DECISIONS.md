@@ -576,6 +576,20 @@ Los 125 falsos apoyos de práctica son errores seguros del modelo (respaldo alto
 
 **Se mantiene:** una dependencia que viaje dentro del servicio sigue necesitando propuesta y confirmación.
 
+### 3.44 Reintento automático del indexado y límite por IP solo para fallos (decisión del ciclo R, 2026-12-05)
+
+**Decidido 1:** si el indexado falla, el servicio repite el intento hasta `INGESTION_INDEX_RETRIES` veces (3) con espera doble cada vez desde `INGESTION_RETRY_BACKOFF_SECONDS` (10 s: 10, 20 y 40 s). Solo después marca el documento `failed`. Un documento sin texto indexable (`ValueError`) no se repite.
+
+**Motivo 1:** R09a mostró que una pausa de Qdrant de 20 s dejaba 4 de 5 documentos en `failed` y pedía reintento manual. Cada intento limpia los puntos parciales antes de escribir, así que repetir es seguro. Total de espera 70 s: cubre cortes cortos sin ocupar la cola con cortes largos.
+
+**Alternativa descartada 1:** una cola durable con reintentos tras reinicio. Pide una dependencia nueva y la fase 1 usa una sola instancia.
+
+**Decidido 2:** el límite por IP (`AUTH_RATE_LIMIT_*`) cuenta solo las autenticaciones fallidas. Las peticiones con clave válida no gastan ese cupo; ya tienen el límite por clave (60 por minuto).
+
+**Motivo 2:** R09b midió que todo el tráfico de un túnel sale con una IP y que el límite por IP frenaba a todos los tenants juntos. El fin del límite por IP es frenar el adivinado de claves, y eso solo exige contar los fallos.
+
+**Alternativa descartada 2:** un límite nuevo por tenant. El límite por clave ya acota a cada cliente y no hay evidencia de que haga falta otro.
+
 ## 8. Trabajo posterior contemplado
 
 Solo tras cerrar las tres fases: servidor MCP sobre Ragmur, ingesta incremental sin downtime, cache de embeddings de consultas frecuentes, panel de administración.
