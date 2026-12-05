@@ -645,3 +645,9 @@ El usuario pide servir español e inglés y no dejar nada para después. Se adop
 - El extractor de PDF quita controles C0/C1, no caracteres y U+FFFD, que las fuentes sin mapa de texto dejan en la salida. Si superan el 2 % del texto, `diagnostic` avisa. No se rechaza el documento: el resto del texto es válido.
 - `content_sha256` se expone en `DocumentView`. Era el hash que ya se guardaba para detectar duplicados.
 
+### 3.48 La puerta de inferencia pasa de 16 a 32 (decisión del orquestador, T07, 2026-12-05)
+
+R09b con 50 usuarios y puerta 16: 2,7 % de 503, p95 552 ms. Misma prueba con puerta 32 (`eval/results/load-gate32-2026-12-05.json`): 0 respuestas 503, 0 errores, 0 fugas, p95 482 ms y 46,7 peticiones por segundo (antes 45,0). La puerta 16 rechazaba peticiones que la GPU habría atendido a tiempo; con 32 la cola sigue acotada (el peor caso es esperar unos 32 turnos de una búsqueda) y el exceso sigue recibiendo `503` con `Retry-After`.
+
+Límite medido de una instancia (RTX 5080): sin saturar hasta 25 usuarios (p95 158 ms); con 50 usuarios, p95 de búsqueda 547 ms. Más capacidad exige más GPU o más instancias; el servicio hoy corre una sola instancia por cierre de escritura (candado de instancia).
+

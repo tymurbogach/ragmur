@@ -677,6 +677,12 @@ def run_remote(
             extra_env={
                 "RATE_LIMIT_REQUESTS": str(LOAD_RATE_LIMIT_REQUESTS),
                 "AUTH_RATE_LIMIT_REQUESTS": str(LOAD_AUTH_LIMIT_REQUESTS),
+                # Para comparar puertas de inferencia (T07); sin variable, el valor del producto.
+                **(
+                    {"INFERENCE_MAX_REQUESTS": os.environ["RAGMUR_LOAD_INFERENCE_MAX"]}
+                    if os.environ.get("RAGMUR_LOAD_INFERENCE_MAX")
+                    else {}
+                ),
             },
         )
         log_path = directory / "load-copy.log"

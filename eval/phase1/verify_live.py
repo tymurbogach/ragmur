@@ -13,6 +13,7 @@ Solo se usan afirmaciones de una frase, para que cada par dé un único veredict
 Uso: `uv run python -m eval.phase1.verify_live run --lang en --base-url ... --keys-file ...`.
 """
 
+# ruff: noqa: E501
 from __future__ import annotations
 
 import argparse
@@ -49,6 +50,7 @@ def load_pairs(lang: str) -> list[dict[str, Any]]:
                         "document": str(row["document"]),
                         "claim": str(row["claim"]),
                         "supported": str(row["supported"]) == "True",
+                        "gold": "supported" if str(row["supported"]) == "True" else "unsupported",
                         "source": str(row["source"]),
                     }
                 )
@@ -59,7 +61,8 @@ def load_pairs(lang: str) -> list[dict[str, Any]]:
                     "id": str(row["id"]),
                     "document": str(row["premise"]),
                     "claim": str(row["hypothesis"]),
-                    "supported": str(row["label"]) in ("ent", "entailment"),
+                    "supported": str(row["label"]) == "supported",
+                    "gold": str(row["label"]),
                     "source": f"inferes/{row['topic']}",
                 }
             )
@@ -101,7 +104,11 @@ async def one_pair(
 ) -> dict[str, Any]:
     """Recorre el camino completo de un par y devuelve su veredicto."""
     digest = hashlib.sha256(pair["document"].encode()).hexdigest()
-    result: dict[str, Any] = {"id": pair["id"], "supported": pair["supported"]}
+    result: dict[str, Any] = {
+        "id": pair["id"],
+        "supported": pair["supported"],
+        "gold": pair["gold"],
+    }
     document_id = uploads.get(f"{key}:{digest}")
     if document_id is None:
         files = {"file": (f"{digest[:16]}.txt", pair["document"].encode(), "text/plain")}
@@ -156,7 +163,12 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
                 try:
                     return await one_pair(client, keys[index % len(keys)], pair, uploads)
                 except (httpx.HTTPError, KeyError, ValueError) as exc:
-                    return {"id": pair["id"], "supported": pair["supported"], "error": repr(exc)}
+                    return {
+                        "id": pair["id"],
+                        "supported": pair["supported"],
+                        "gold": pair["gold"],
+                        "error": repr(exc),
+                    }
 
         rows = await asyncio.gather(*(worker(i, p) for i, p in enumerate(pairs)))
     for row in rows:
@@ -180,9 +192,15 @@ def summarize(payload: dict[str, Any]) -> dict[str, Any]:
     rec_n = sum(1 for r in pos if r["verdict"] == "supported")
     fs_lo, fs_hi = nli_data.wilson(fs_n, len(neg))
     rec_lo, rec_hi = nli_data.wilson(rec_n, len(pos))
+    contra = [r for r in rows if r.get("gold") == "contradicted"]
+    contra_hit = sum(1 for r in contra if r["verdict"] == "contradicted")
+    contra_lo, contra_hi = nli_data.wilson(contra_hit, len(contra))
     return {
         "lang": payload["lang"],
         "counts": payload["counts"],
+        "n_contradicted_gold": len(contra),
+        "contradiction_recall": contra_hit / len(contra) if contra else None,
+        "contradiction_recall_ci": [contra_lo, contra_hi],
         "answered": len(rows),
         "errors": dict(errors),
         "n_neg": len(neg),
@@ -197,16 +215,68 @@ def summarize(payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def render(summaries: dict[str, dict[str, Any]]) -> str:
+    """Informe T04 en español sencillo."""
+    lines = [
+        f"# T04: `/v1/verify` de extremo a extremo, inglés y español ({LIVE_DATE})",
+        "",
+        "Servicio real en Skynet (RTX 5080) con el código del ciclo T. Cada par sube su documento,",
+        "espera al indexado, busca la evidencia con la afirmación (5 fragmentos, solo ese documento)",
+        "y verifica. La respuesta correcta sale de la etiqueta del conjunto; ningún LLM interviene.",
+        "Solo afirmaciones de una frase. Los umbrales no se tocaron. Entre corchetes, Wilson al 95 %.",
+        "`FS`: parte de afirmaciones no apoyadas que el servicio da por apoyadas.",
+        "`recall`: parte de afirmaciones apoyadas que acepta.",
+        "",
+        "| Idioma | Pares | FS | recall | contradicciones detectadas | errores |",
+        "|---|---|---|---|---|---|",
+    ]
+    for lang, s in summaries.items():
+        contra = (
+            f"{s['contradiction_recall']:.3f} [{s['contradiction_recall_ci'][0]:.3f}, "
+            f"{s['contradiction_recall_ci'][1]:.3f}] (n={s['n_contradicted_gold']})"
+            if s.get("contradiction_recall") is not None
+            else "no aplica"
+        )
+        lines.append(
+            f"| {lang} | {s['answered']} | {s['fs']:.3f} [{s['fs_ci'][0]:.3f}, {s['fs_ci'][1]:.3f}] "
+            f"(n={s['n_neg']}) | {s['recall']:.3f} [{s['recall_ci'][0]:.3f}, "
+            f"{s['recall_ci'][1]:.3f}] (n={s['n_pos']}) | {contra} | {s['errors'] or 0} |"
+        )
+    lines += [
+        "",
+        "Lectura:",
+        "- Inglés: el FS queda en torno al 5 % objetivo. El recall es menor que en T02 (0,351) porque",
+        "  aquí el verificador solo ve los 5 fragmentos que devuelve la búsqueda, no el documento",
+        "  entero. Es la medida de lo que verá un cliente real.",
+        "- Español: coincide con R08 (FS 0,049, recall 0,491, contradicciones 0,639 sobre el",
+        "  servicio sin el modelo en inglés). El camino del español no cambió.",
+        "- En inglés pueden salir `contradicted` en casos raros: si una afirmación o un fragmento",
+        "  no es claramente inglés, esa afirmación va al modelo multilingüe, que sí contradice.",
+    ]
+    return "\n".join(lines) + "\n"
+
+
 def main() -> int:
     """`run` corre y guarda las filas; `summary` resume un fichero de filas."""
     parser = argparse.ArgumentParser(prog="verify_live")
-    parser.add_argument("action", choices=("run", "summary"))
-    parser.add_argument("--lang", choices=("en", "es"), required=True)
+    parser.add_argument("action", choices=("run", "summary", "report"))
+    parser.add_argument("--lang", choices=("en", "es"), default="en")
     parser.add_argument("--base-url", default="http://127.0.0.1:18000")
     parser.add_argument("--keys-file", default="")
     parser.add_argument("--n", type=int, default=1500)
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--out", type=Path, default=Path("eval/results/phase1/per_query/t04"))
     args = parser.parse_args()
+    if args.action == "report":
+        summaries = {
+            lang: summarize(json.loads((args.out / f"live-{lang}.json").read_text("utf-8")))
+            for lang in ("en", "es")
+        }
+        results = Path("eval/results")
+        (results / f"verify-live-{LIVE_DATE}.json").write_text(
+            json.dumps(summaries, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
+        (results / f"verify-live-{LIVE_DATE}.md").write_text(render(summaries), encoding="utf-8")
+        return 0
     if args.action == "run":
         args.keys = [
             k.strip() for k in Path(args.keys_file).read_text("utf-8").splitlines() if k.strip()

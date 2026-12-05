@@ -414,8 +414,8 @@ Petición del usuario: servicio en español y en inglés, nada para «futuras me
 
 ### T04: examen de extremo a extremo en inglés por la API real
 
-- Mismas pruebas que R08 en inglés con pares de LLM-AggreFact por `/v1/verify`, más regresión del español.
-- Status: Pending
+- Servicio real en Skynet, camino completo del cliente (subir, indexar, buscar 5 fragmentos, verificar). Inglés: 1.500 pares, FS 0,045 (Wilson 0,028-0,072), recall 0,213. Español: 1.500 pares, FS 0,035, recall 0,528, contradicciones detectadas 0,562 (R08 daba 0,049, 0,491, 0,639). `eval/results/verify-live-2026-12-05.md`.
+- Status: Done
 
 ### T05: PDF con texto roto (9,3 % de UniDoc)
 
@@ -429,8 +429,8 @@ Petición del usuario: servicio en español y en inglés, nada para «futuras me
 
 ### T07: capacidad con 50 usuarios
 
-- Medir el cuello de botella (p95 576 ms y 2,7 % de 503 con 50 usuarios) y corregir o documentar el límite.
-- Status: Pending
+- Medido: con la puerta de inferencia en 32, 50 usuarios dan 0 respuestas 503 y p95 482 ms (puerta 16: 2,7 % de 503 y p95 552 ms). Por defecto pasa a 32 (`DECISIONS.md` §3.48). Run `20261205T155242-6f85441c`.
+- Status: Done
 
 ### T08: Z01 completo, despliegue y documentación del ciclo T
 
