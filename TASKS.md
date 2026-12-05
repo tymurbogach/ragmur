@@ -356,6 +356,36 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 - Required tests: la propia ejecución completa.
 - Status: Done (run `20261204T165722-6042cdf4`)
 
+### Ciclo S (2026-12-05, noche): decisiones del usuario "adelante con todo"
+
+- Decisión del usuario del 2026-12-05: S01 original (88 PDF personales) queda descartada; el orquestador busca PDF públicos con respuesta conocida y decide el orden. Reglas que siguen: ningún LLM crea etiquetas; selección y confirmación por `nli_data.half_of`; sellados intactos; las cifras en inglés van aparte.
+- Orden decidido: E01 antes que U03. U03 gasta los sellados una sola vez y debe medir el verificador ya congelado.
+
+### E01: verificador en inglés (FS 0,19)
+
+- Objective: bajar el falso apoyo del inglés sin cambiar el español.
+- Hallazgo (CPU, `nli-ext-rows.json` de Z01): el modelo actual casi no separa apoyado de no apoyado en estos datos. Con umbral 0,995 el FS baja a 0,05 pero el recall cae a 0,13. Subir el umbral no sirve.
+- Tasks: puntuar candidatos MiniCheck (MIT) sobre los pares `dev`; elegir en selección y confirmar en confirmación; medir `test` solo con el elegido; decidir cómo entra (enrutado por idioma sin dependencia nueva, o propuesta al usuario).
+- Acceptance: tabla por fuente y por mitad; decisión y límites documentados; el español no cambia.
+- Status: In progress
+
+### S02: búsqueda sobre PDF en español con preguntas humanas
+
+- Objective: sustituir S01. PDF públicos en español con preguntas escritas por personas.
+- Fuentes: RAGQuAS (201 preguntas humanas, páginas web convertidas a PDF) y las 20 preguntas de oro de BOE (PDF reales de boe.es). La parte `generated` de BOE queda fuera (la hizo un LLM).
+- Acceptance: hit@k por página y por documento, por mitad, con Wilson y 0 fugas; contaminación anotada.
+- Status: Pending
+
+### C01: candidatos del reordenador (30, 50, 100)
+
+- Objective: medir si más candidatos mejoran. Se elige en selección y se confirma en confirmación; nunca en MLDR `test`. §3.40 mantiene 30 salvo ganancia en confirmación.
+- Status: Pending
+
+### D01: reconstruir y reiniciar el despliegue con `af94031` y posteriores
+
+- Acceptance: `/health` ok y una búsqueda autenticada.
+- Status: Pending
+
 ### U03: examen final con los sellados
 
 - Código, umbrales y criterio congelados antes de abrir los sellados. Nunca dentro de `run all`. Solo con orden expresa del usuario.
@@ -392,6 +422,6 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-- Next phase: ninguna del ciclo R. Quedan decisiones del usuario (compactar el disco de Skynet, ver el informe de la mañana) y U03, que solo corre con su orden expresa.
+- Next phase: ciclo S (E01, S02, C01, D01). Quedan decisiones del usuario (compactar el disco de Skynet, ver el informe de la mañana) y U03, que solo corre con su orden expresa.
 - Resume command: `resume` o `run all`.
 - Recommended effort: medium (R00a, R00c), high (R03-R06, R09a).
