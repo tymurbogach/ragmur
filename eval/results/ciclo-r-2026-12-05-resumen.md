@@ -40,8 +40,8 @@ Términos. `hit@5`: parte de preguntas cuya respuesta sale entre los 5 primeros 
 ## Hallazgos que necesitan tu decisión
 
 1. **Inglés con el verificador actual.** FS 0,1925 y recall de apoyo 0,3886. El umbral 0,90 se calibró en español.
-2. **Reintento tras un corte.** Con Qdrant pausado, 4 de 5 documentos quedan `failed` y piden reintento manual. Decide si quieres un reintento automático.
-3. **Limitador por IP.** Agrupa todos los tenants que salen por la misma IP (120 por minuto). Decide si hace falta un límite por tenant.
+2. **Reintento tras un corte. Resuelto el 2026-12-05.** Con Qdrant pausado 20 s, 4 de 5 documentos quedaban `failed`. Ahora el indexado se repite hasta 3 veces (10, 20 y 40 s) y los 5 terminan `indexed` (`resilience-2026-12-05.md`).
+3. **Limitador por IP. Resuelto el 2026-12-05.** El límite por IP cuenta solo las claves inválidas. Las válidas usan su límite por clave (60 por minuto), así que los tenants de una misma IP ya no se frenan entre sí.
 4. **Hash del original.** La API no expone el hash guardado del original. Un cliente no puede comprobar que su fichero llegó intacto.
 5. **PDF con texto roto.** El 9,3 % de los PDF de UniDoc trae controles o glifos sin mapa que `pypdfium2` no recupera. Quitar los controles C0 en `normalize_extraction` limpiaría parte, pero cambia el texto indexado.
 6. **Capacidad.** Con 50 usuarios a la vez el p95 de buscar se multiplica por cinco y aparece un 2,7 % de 503. Hasta 25 usuarios aguanta bien.
@@ -53,13 +53,14 @@ Términos. `hit@5`: parte de preguntas cuya respuesta sale entre los 5 primeros 
 - UniDoc-Bench es de 2025, posterior a bge-m3. No consta que el modelo lo viera.
 - UniDoc va en inglés y a nivel de página. Las cifras no se mezclan con las de español.
 - El InferES `test.csv` sellado no existe en el portátil, así que la anti-fuga no lo compara aquí.
+- El contenedor `-api` de las pruebas sale `unhealthy` por diseño: ejecuta `sleep` y no el servidor, y la comprobación de salud busca el puerto 8000. No es un fallo.
 - Las etapas de búsqueda de Z01 corrieron con subconjuntos pequeños. Las cifras de arriba salen de los exámenes completos.
 
 ## Estado de Skynet
 
 - 0 recursos `ragmur-p1-*` tras cada ejecución.
-- El despliegue privado sigue parado desde el 3 de diciembre a las 23:02 UTC. Un reinicio de Docker o de la máquina lo paró, no las pruebas.
-- Copia de seguridad de los 6 volúmenes de Docker en `D:\backup-docker-20261204` (unos 52 GB).
+- El despliegue privado estuvo parado desde el 3 de diciembre a las 23:02 UTC (un reinicio de Docker o de la máquina, no las pruebas). Se arrancó de nuevo el 2026-12-05.
+- La copia de los volúmenes en `D:` se borró el 2026-12-05 por orden del usuario; los volúmenes originales siguen en Skynet.
 - C: tiene unos 273 GB libres. No hace falta compactar el disco.
 
 ## Pendiente
