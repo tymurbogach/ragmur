@@ -59,6 +59,27 @@ _BYTES_PER_POINT_FIXED: Final[int] = 2048
 _REQUEST_OVERHEAD_BYTES: Final[int] = 4096
 
 
+SWEEP_ENV = "RAGMUR_SEARCH_SWEEP"
+
+
+def sweep_candidates() -> tuple[int, ...]:
+    """Candidatos extra del reordenador (C01), p. ej. `RAGMUR_SEARCH_SWEEP=50,100`.
+
+    Sin la variable no se calcula nada extra y la etapa queda como siempre.
+    """
+    from eval.phase1.search_ext_data import CANDIDATES
+
+    raw = os.environ.get(SWEEP_ENV, "").strip()
+    if not raw:
+        return ()
+    values = tuple(sorted({int(part) for part in raw.split(",") if part.strip()}))
+    if any(value <= CANDIDATES or value > 100 for value in values):
+        raise ValueError(
+            f"{SWEEP_ENV} admite valores por encima de los candidatos base y hasta 100"
+        )
+    return values
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Define la línea de órdenes del cálculo."""
     parser = argparse.ArgumentParser(prog="python -m eval.phase1.search_ext_compute")
@@ -567,6 +588,35 @@ async def main(argv: list[str] | None = None) -> int:
                     "rerank": reranked,
                     "ms": round((time.perf_counter() - question_started) * 1000, 1),
                 }
+                for extra in sweep_candidates():
+                    wide = await store.hybrid_search(
+                        tenant_main,
+                        client,
+                        args.collection,
+                        dense_query,
+                        sparse_query.indices,
+                        sparse_query.values,
+                        owner_id=own,
+                        document_ids=None,
+                        candidates=extra,
+                        rrf_k=settings.rrf_k,
+                    )
+                    wide_ranked: list[str] = []
+                    if wide:
+                        wide_scores = models.reranker.score(
+                            str(case["query"]),
+                            [str(point.payload["text"]) for point in wide],
+                            settings.reranker_batch_size,
+                        )
+                        wide_ordered = sorted(
+                            zip(wide, wide_scores, strict=True),
+                            key=lambda pair: pair[1],
+                            reverse=True,
+                        )
+                        wide_ranked = _doc_ids(
+                            [point for point, _ in wide_ordered[:TOP_K]], uuid_to_doc
+                        )
+                    row[f"rerank_c{extra}"] = wide_ranked
                 rows.append(row)
                 other = await store.branch_search(
                     tenant_main,

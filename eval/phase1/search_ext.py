@@ -25,6 +25,7 @@ import base64
 import binascii
 import gzip
 import json
+import os
 import re
 import subprocess
 import time
@@ -418,6 +419,12 @@ def wait_compute(host: str, api: str, directory: Path, deadline: float, log: Any
     raise skynet.SkynetError("plazo del cálculo agotado")
 
 
+def sweep_env_args() -> list[str]:
+    """Pasa `RAGMUR_SEARCH_SWEEP` (candidatos extra de C01) al cálculo, si está puesta."""
+    value = os.environ.get("RAGMUR_SEARCH_SWEEP", "").strip()
+    return ["-e", f"RAGMUR_SEARCH_SWEEP={value}"] if value else []
+
+
 def run_remote(
     host: str,
     run_id: str,
@@ -452,6 +459,7 @@ def run_remote(
             "docker",
             "exec",
             "-d",
+            *sweep_env_args(),
             api,
             "/app/.venv/bin/python",
             "-m",
