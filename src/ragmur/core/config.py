@@ -86,6 +86,11 @@ class Settings(BaseSettings):
     # `eval/phase1/candidates.py`. Si se da uno, se exige el otro.
     nli_tokenizer: str | None = None
     nli_tokenizer_revision: str | None = None
+    # Verificador de hechos en inglés (MiniCheck, MIT). Con `None` se desactiva y
+    # todo se verifica con el modelo multilingüe. La revisión está fijada.
+    nli_en_model: str | None = "lytang/MiniCheck-RoBERTa-Large"
+    nli_en_revision: str = "74c8919647e61ed0f71bc177d94f10930f090068"
+    nli_en_chunk_tokens: int = Field(default=400, ge=64, le=448)
     nli_batch_size: int = Field(default=8, gt=0)
     verify_max_answer_chars: int = Field(default=4096, gt=0)
     verify_max_claims: int = Field(default=20, gt=0)
@@ -97,6 +102,9 @@ class Settings(BaseSettings):
     verify_contradiction_threshold: float = Field(default=0.75, ge=0, le=1)
     # D7: apoyo que supera su umbral y aventaja a la contradicción en este margen.
     verify_conflict_margin: float = Field(default=0.15, ge=0, le=1)
+    # Umbrales del verificador en inglés (T02: FS 0,05 y 0,25 en selección; no contradice).
+    verify_en_supported_threshold: float = Field(default=0.9582, ge=0, le=1)
+    verify_en_weak_threshold: float = Field(default=0.3076, ge=0, le=1)
 
     # Puerta única al LLM (fase 2, regla 7): ningún valor de proveedor
     # hardcodeado; el modelo y la clave llegan por entorno.
@@ -175,6 +183,8 @@ class Settings(BaseSettings):
             raise ValueError("Invalid verification thresholds")
         if not 0 <= self.verify_conflict_margin <= 1:
             raise ValueError("Invalid verification conflict margin")
+        if not 0 <= self.verify_en_weak_threshold < self.verify_en_supported_threshold <= 1:
+            raise ValueError("Invalid English verification thresholds")
         return self
 
 

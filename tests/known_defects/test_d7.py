@@ -69,6 +69,7 @@ async def test_d7_support_beats_single_contradiction(monkeypatch: pytest.MonkeyP
         sessions=_SessionFactory([document_id]),
         models=SimpleNamespace(lock=asyncio.Lock()),
         verifier=SimpleNamespace(check_hypothesis=lambda claim: None, score_pairs=object()),
+        verifier_en=None,
     )
     request = VerifyRequest(
         answer="El plazo de entrega es de 48 horas.",

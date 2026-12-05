@@ -1,7 +1,9 @@
 """Verificación de afirmaciones contra fragmentos autorizados."""
 
 import asyncio
+import math
 from collections import Counter
+from dataclasses import dataclass
 from typing import Literal
 from uuid import UUID
 
@@ -20,11 +22,34 @@ from ragmur.core.config import get_settings
 from ragmur.db.models import Document
 from ragmur.retrieval import store
 from ragmur.retrieval.models import run_inference
+from ragmur.verification.language import detect_language
 from ragmur.verification.splitter import split_claims
 
 router = APIRouter(prefix="/v1", tags=["verify"])
 
 Verdict = Literal["supported", "weak", "unsupported", "contradicted"]
+
+
+@dataclass(frozen=True, slots=True)
+class Thresholds:
+    """Umbrales de veredicto de un verificador."""
+
+    supported: float
+    weak: float
+    contradiction: float
+    margin: float
+
+
+def english_route(claim: str, premises: list[str]) -> bool:
+    """Dice si una afirmación se verifica con el modelo en inglés.
+
+    Exige que ningún fragmento esté en español y que al menos uno esté en inglés.
+    La afirmación no puede estar en español. Si hay duda, se usa el modelo multilingüe.
+    """
+    if detect_language(claim) == "es":
+        return False
+    languages = {detect_language(premise) for premise in premises}
+    return "es" not in languages and "en" in languages
 
 
 @router.post(
@@ -95,48 +120,77 @@ async def verify(
             pair_premises.append(premise)
             pair_hypotheses.append(claim)
             pair_index.append((claim_idx, chunk_idx))
-    try:
-        async with resources.models.lock:
-            scores = await run_inference(
-                resources.verifier.score_pairs,
-                pair_premises,
-                pair_hypotheses,
-                settings.nli_batch_size,
-            )
-    except ValueError as exc:
-        raise HTTPException(422, detail="Verification input exceeds model limits") from exc
-    except Exception as exc:
-        raise HTTPException(503, detail="Verification unavailable") from exc
+    use_english = [
+        resources.verifier_en is not None and english_route(claim, premises) for claim in claims
+    ]
+    groups: list[tuple[bool, list[int]]] = [
+        (english, [i for i, flag in enumerate(use_english) if flag is english])
+        for english in (False, True)
+    ]
     max_ent = [0.0] * len(claims)
     max_contra = [0.0] * len(claims)
     best_ent: list[UUID | None] = [None] * len(claims)
     best_contra: list[UUID | None] = [None] * len(claims)
-    for (claim_idx, chunk_idx), (ent, contra) in zip(pair_index, scores, strict=True):
-        if ent > max_ent[claim_idx]:
-            max_ent[claim_idx] = ent
-            best_ent[claim_idx] = available[chunk_idx].id
-        if contra > max_contra[claim_idx]:
-            max_contra[claim_idx] = contra
-            best_contra[claim_idx] = available[chunk_idx].id
+    try:
+        async with resources.models.lock:
+            for english, members in groups:
+                if not members:
+                    continue
+                verifier = resources.verifier_en if english else resources.verifier
+                if verifier is None:
+                    raise RuntimeError("Verifier not loaded")
+                wanted = set(members)
+                subset = [
+                    (position, pair)
+                    for position, pair in enumerate(pair_index)
+                    if pair[0] in wanted
+                ]
+                scores = await run_inference(
+                    verifier.score_pairs,
+                    [pair_premises[position] for position, _ in subset],
+                    [pair_hypotheses[position] for position, _ in subset],
+                    settings.nli_batch_size,
+                )
+                for (_, (claim_idx, chunk_idx)), (ent, contra) in zip(subset, scores, strict=True):
+                    if ent > max_ent[claim_idx]:
+                        max_ent[claim_idx] = ent
+                        best_ent[claim_idx] = available[chunk_idx].id
+                    if contra > max_contra[claim_idx]:
+                        max_contra[claim_idx] = contra
+                        best_contra[claim_idx] = available[chunk_idx].id
+    except ValueError as exc:
+        raise HTTPException(422, detail="Verification input exceeds model limits") from exc
+    except Exception as exc:
+        raise HTTPException(503, detail="Verification unavailable") from exc
+    multilingual = Thresholds(
+        settings.verify_supported_threshold,
+        settings.verify_weak_threshold,
+        settings.verify_contradiction_threshold,
+        settings.verify_conflict_margin,
+    )
+    english_thresholds = Thresholds(
+        settings.verify_en_supported_threshold,
+        settings.verify_en_weak_threshold,
+        math.inf,
+        settings.verify_conflict_margin,
+    )
     results: list[VerifyClaim] = []
     for idx, claim in enumerate(claims):
+        limits = english_thresholds if use_english[idx] else multilingual
         ent, contra = max_ent[idx], max_contra[idx]
         # D7: el apoyo que supera su umbral y aventaja a la contradicción en el
         # margen gana a una contradicción aislada (DECISIONS.md §3.36). El redondeo
         # evita que el ruido de coma flotante decida el empate exacto.
-        support_wins = (
-            ent >= settings.verify_supported_threshold
-            and round(ent - contra, 9) >= settings.verify_conflict_margin
-        )
-        if contra >= settings.verify_contradiction_threshold and not support_wins:
+        support_wins = ent >= limits.supported and round(ent - contra, 9) >= limits.margin
+        if contra >= limits.contradiction and not support_wins:
             verdict: Verdict = "contradicted"
             score = contra
             best = best_contra[idx]
-        elif ent >= settings.verify_supported_threshold:
+        elif ent >= limits.supported:
             verdict = "supported"
             score = ent
             best = best_ent[idx]
-        elif ent >= settings.verify_weak_threshold:
+        elif ent >= limits.weak:
             verdict = "weak"
             score = ent
             best = best_ent[idx]

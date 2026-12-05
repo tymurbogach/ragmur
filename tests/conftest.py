@@ -44,6 +44,7 @@ def modelos_simulados(monkeypatch: pytest.MonkeyPatch) -> None:
     verifier.score_pairs.return_value = []
     monkeypatch.setattr("ragmur.main.load_models", Mock(return_value=model))
     monkeypatch.setattr("ragmur.main.load_verifier", Mock(return_value=verifier))
+    monkeypatch.setattr("ragmur.main.load_english_verifier", Mock(return_value=None))
     monkeypatch.setattr("ragmur.main.first_tenant", AsyncMock(return_value=None))
 
 

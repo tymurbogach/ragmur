@@ -1,0 +1,412 @@
+{
+  "date": "2026-12-05",
+  "auc": {
+    "selection": 0.8270667827751976,
+    "confirmation": 0.8240471670350206,
+    "test": 0.8316624773497312
+  },
+  "rejected": {
+    "dev": 0,
+    "test": 0
+  },
+  "thresholds": {
+    "supported": 0.95824,
+    "weak": 0.30765
+  },
+  "bands": {
+    "supported": {
+      "threshold": 0.95824,
+      "selection": {
+        "threshold": 0.95824,
+        "fs": 0.05,
+        "fs_lo": 0.04366702950240695,
+        "fs_hi": 0.057196501162742226,
+        "recall": 0.3479181944104946,
+        "n_pos": 12273,
+        "n_neg": 4000
+      },
+      "confirmation": {
+        "threshold": 0.95824,
+        "fs": 0.05273681579605099,
+        "fs_lo": 0.04623018171662734,
+        "fs_hi": 0.06010151439839503,
+        "recall": 0.3453038674033149,
+        "n_pos": 12308,
+        "n_neg": 4001
+      },
+      "test": {
+        "threshold": 0.95824,
+        "fs": 0.04748635783118542,
+        "fs_lo": 0.04319299416739252,
+        "fs_hi": 0.05218320492625219,
+        "recall": 0.3512007829556576,
+        "n_pos": 26566,
+        "n_neg": 8613
+      }
+    },
+    "weak": {
+      "threshold": 0.30765,
+      "selection": {
+        "threshold": 0.30765,
+        "fs": 0.25,
+        "fs_lo": 0.23682496152869922,
+        "fs_hi": 0.2636547777297169,
+        "recall": 0.7575979793041636,
+        "n_pos": 12273,
+        "n_neg": 4000
+      },
+      "confirmation": {
+        "threshold": 0.30765,
+        "fs": 0.2524368907773057,
+        "fs_lo": 0.23921788578815278,
+        "fs_hi": 0.26613084011401517,
+        "recall": 0.7561748456288593,
+        "n_pos": 12308,
+        "n_neg": 4001
+      },
+      "test": {
+        "threshold": 0.30765,
+        "fs": 0.23998606757227448,
+        "fs_lo": 0.23108375024556355,
+        "fs_hi": 0.24912022611626256,
+        "recall": 0.7679741022359406,
+        "n_pos": 26566,
+        "n_neg": 8613
+      }
+    }
+  },
+  "by_source_test": [
+    {
+      "source": "attributionbench/AttrScore-GenSearch",
+      "threshold": 0.95824,
+      "fs": 0.006289308176100629,
+      "fs_lo": 0.001111052809391902,
+      "fs_hi": 0.03476184453379313,
+      "recall": 0.2345679012345679,
+      "n_pos": 81,
+      "n_neg": 159
+    },
+    {
+      "source": "attributionbench/AttributedQA",
+      "threshold": 0.95824,
+      "fs": 0.3739130434782609,
+      "fs_lo": 0.2909023945991878,
+      "fs_hi": 0.4650753101775907,
+      "recall": 0.7,
+      "n_pos": 130,
+      "n_neg": 115
+    },
+    {
+      "source": "attributionbench/BEGIN",
+      "threshold": 0.95824,
+      "fs": 0.024926686217008796,
+      "fs_lo": 0.01562015381277426,
+      "fs_hi": 0.03955526861712792,
+      "recall": 0.4954128440366973,
+      "n_pos": 218,
+      "n_neg": 682
+    },
+    {
+      "source": "attributionbench/ExpertQA",
+      "threshold": 0.95824,
+      "fs": 0.03594771241830065,
+      "fs_lo": 0.020188916325546744,
+      "fs_hi": 0.063213699720846,
+      "recall": 0.07647907647907648,
+      "n_pos": 693,
+      "n_neg": 306
+    },
+    {
+      "source": "attributionbench/HAGRID",
+      "threshold": 0.95824,
+      "fs": 0.08768267223382047,
+      "fs_lo": 0.06552272762886524,
+      "fs_hi": 0.11640360183404766,
+      "recall": 0.3903061224489796,
+      "n_pos": 1568,
+      "n_neg": 479
+    },
+    {
+      "source": "attributionbench/LFQA",
+      "threshold": 0.95824,
+      "fs": 0.011904761904761904,
+      "fs_lo": 0.0021045289015878786,
+      "fs_hi": 0.06439699201788535,
+      "recall": 0.308300395256917,
+      "n_pos": 253,
+      "n_neg": 84
+    },
+    {
+      "source": "attributionbench/Stanford-GenSearch",
+      "threshold": 0.95824,
+      "fs": 0.03666666666666667,
+      "fs_lo": 0.020595091468180674,
+      "fs_hi": 0.06445448699638771,
+      "recall": 0.1997471554993679,
+      "n_pos": 791,
+      "n_neg": 300
+    },
+    {
+      "source": "llm-aggrefact/AggreFact-CNN",
+      "threshold": 0.95824,
+      "fs": 0.05263157894736842,
+      "fs_lo": 0.018059968096281007,
+      "fs_hi": 0.14369777660471306,
+      "recall": 0.23353293413173654,
+      "n_pos": 501,
+      "n_neg": 57
+    },
+    {
+      "source": "llm-aggrefact/AggreFact-XSum",
+      "threshold": 0.95824,
+      "fs": 0.05860805860805861,
+      "fs_lo": 0.03639354618640879,
+      "fs_hi": 0.09307254561482341,
+      "recall": 0.2912280701754386,
+      "n_pos": 285,
+      "n_neg": 273
+    },
+    {
+      "source": "llm-aggrefact/ClaimVerify",
+      "threshold": 0.95824,
+      "fs": 0.09698996655518395,
+      "fs_lo": 0.06838071309090064,
+      "fs_hi": 0.1358237290993401,
+      "recall": 0.5487959442332065,
+      "n_pos": 789,
+      "n_neg": 299
+    },
+    {
+      "source": "llm-aggrefact/ExpertQA",
+      "threshold": 0.95824,
+      "fs": 0.03419972640218878,
+      "fs_lo": 0.02327054155666017,
+      "fs_hi": 0.04999912635544497,
+      "recall": 0.07977112083473578,
+      "n_pos": 2971,
+      "n_neg": 731
+    },
+    {
+      "source": "llm-aggrefact/FactCheck-GPT",
+      "threshold": 0.95824,
+      "fs": 0.024369747899159664,
+      "fs_lo": 0.017020526789104748,
+      "fs_hi": 0.034779980078808045,
+      "recall": 0.3058510638297872,
+      "n_pos": 376,
+      "n_neg": 1190
+    },
+    {
+      "source": "llm-aggrefact/Lfqa",
+      "threshold": 0.95824,
+      "fs": 0.007594936708860759,
+      "fs_lo": 0.0034852938508032113,
+      "fs_hi": 0.01647032449925554,
+      "recall": 0.4272970561998216,
+      "n_pos": 1121,
+      "n_neg": 790
+    },
+    {
+      "source": "llm-aggrefact/RAGTruth",
+      "threshold": 0.95824,
+      "fs": 0.03309692671394799,
+      "fs_lo": 0.024577833510762537,
+      "fs_hi": 0.04443436722183451,
+      "recall": 0.3854456363395577,
+      "n_pos": 15102,
+      "n_neg": 1269
+    },
+    {
+      "source": "llm-aggrefact/Reveal",
+      "threshold": 0.95824,
+      "fs": 0.06641221374045801,
+      "fs_lo": 0.05415607283586659,
+      "fs_hi": 0.08120392794352721,
+      "recall": 0.725,
+      "n_pos": 400,
+      "n_neg": 1310
+    },
+    {
+      "source": "llm-aggrefact/TofuEval-MediaS",
+      "threshold": 0.95824,
+      "fs": 0.12790697674418605,
+      "fs_lo": 0.08600570373233449,
+      "fs_hi": 0.1860664339188243,
+      "recall": 0.4963898916967509,
+      "n_pos": 554,
+      "n_neg": 172
+    },
+    {
+      "source": "llm-aggrefact/TofuEval-MeetB",
+      "threshold": 0.95824,
+      "fs": 0.13333333333333333,
+      "fs_lo": 0.08799732892586415,
+      "fs_hi": 0.19698150644766288,
+      "recall": 0.5514469453376206,
+      "n_pos": 622,
+      "n_neg": 150
+    },
+    {
+      "source": "llm-aggrefact/Wice",
+      "threshold": 0.95824,
+      "fs": 0.016194331983805668,
+      "fs_lo": 0.006315114434499659,
+      "fs_hi": 0.04089236630234781,
+      "recall": 0.16216216216216217,
+      "n_pos": 111,
+      "n_neg": 247
+    }
+  ],
+  "by_source_confirmation": [
+    {
+      "source": "attributionbench/AttributedQA",
+      "threshold": 0.95824,
+      "fs": 0.5333333333333333,
+      "fs_lo": 0.3011663015105079,
+      "fs_hi": 0.7519077474025355,
+      "recall": 0.7948717948717948,
+      "n_pos": 39,
+      "n_neg": 15
+    },
+    {
+      "source": "attributionbench/ExpertQA",
+      "threshold": 0.95824,
+      "fs": 0.029411764705882353,
+      "fs_lo": 0.011495676995744351,
+      "fs_hi": 0.07318298800808856,
+      "recall": 0.0888030888030888,
+      "n_pos": 259,
+      "n_neg": 136
+    },
+    {
+      "source": "attributionbench/LFQA",
+      "threshold": 0.95824,
+      "fs": 0.0,
+      "fs_lo": 0.0,
+      "fs_hi": 0.13798057582897533,
+      "recall": 0.32432432432432434,
+      "n_pos": 74,
+      "n_neg": 24
+    },
+    {
+      "source": "attributionbench/Stanford-GenSearch",
+      "threshold": 0.95824,
+      "fs": 0.04,
+      "fs_lo": 0.017204355344098615,
+      "fs_hi": 0.09022678490873898,
+      "recall": 0.22443890274314215,
+      "n_pos": 401,
+      "n_neg": 125
+    },
+    {
+      "source": "llm-aggrefact/AggreFact-CNN",
+      "threshold": 0.95824,
+      "fs": 0.034482758620689655,
+      "fs_lo": 0.006113056614032247,
+      "fs_hi": 0.17175891064700252,
+      "recall": 0.28169014084507044,
+      "n_pos": 213,
+      "n_neg": 29
+    },
+    {
+      "source": "llm-aggrefact/AggreFact-XSum",
+      "threshold": 0.95824,
+      "fs": 0.06111111111111111,
+      "fs_lo": 0.03446235687613603,
+      "fs_hi": 0.10610212907263727,
+      "recall": 0.23857868020304568,
+      "n_pos": 197,
+      "n_neg": 180
+    },
+    {
+      "source": "llm-aggrefact/ClaimVerify",
+      "threshold": 0.95824,
+      "fs": 0.1015625,
+      "fs_lo": 0.060318074551540965,
+      "fs_hi": 0.16602626592976388,
+      "recall": 0.5888324873096447,
+      "n_pos": 394,
+      "n_neg": 128
+    },
+    {
+      "source": "llm-aggrefact/ExpertQA",
+      "threshold": 0.95824,
+      "fs": 0.029213483146067417,
+      "fs_lo": 0.017150432945783285,
+      "fs_hi": 0.04933538298571683,
+      "recall": 0.07277628032345014,
+      "n_pos": 1484,
+      "n_neg": 445
+    },
+    {
+      "source": "llm-aggrefact/FactCheck-GPT",
+      "threshold": 0.95824,
+      "fs": 0.024193548387096774,
+      "fs_lo": 0.014715340250127008,
+      "fs_hi": 0.03953176350185106,
+      "recall": 0.35294117647058826,
+      "n_pos": 119,
+      "n_neg": 620
+    },
+    {
+      "source": "llm-aggrefact/Lfqa",
+      "threshold": 0.95824,
+      "fs": 0.009153318077803204,
+      "fs_lo": 0.003565083164498342,
+      "fs_hi": 0.023296265673723823,
+      "recall": 0.39429530201342283,
+      "n_pos": 596,
+      "n_neg": 437
+    },
+    {
+      "source": "llm-aggrefact/RAGTruth",
+      "threshold": 0.95824,
+      "fs": 0.036616161616161616,
+      "fs_lo": 0.025613587647933034,
+      "fs_hi": 0.052092327700045765,
+      "recall": 0.3721235071366152,
+      "n_pos": 6866,
+      "n_neg": 792
+    },
+    {
+      "source": "llm-aggrefact/Reveal",
+      "threshold": 0.95824,
+      "fs": 0.05750798722044728,
+      "fs_lo": 0.04182559683569302,
+      "fs_hi": 0.0785881706893482,
+      "recall": 0.679144385026738,
+      "n_pos": 187,
+      "n_neg": 626
+    },
+    {
+      "source": "llm-aggrefact/TofuEval-MediaS",
+      "threshold": 0.95824,
+      "fs": 0.23295454545454544,
+      "fs_lo": 0.17661480782529598,
+      "fs_hi": 0.3007030096318441,
+      "recall": 0.4644808743169399,
+      "n_pos": 732,
+      "n_neg": 176
+    },
+    {
+      "source": "llm-aggrefact/TofuEval-MeetB",
+      "threshold": 0.95824,
+      "fs": 0.1949685534591195,
+      "fs_lo": 0.1408903310668876,
+      "fs_hi": 0.2634387838521503,
+      "recall": 0.4752186588921283,
+      "n_pos": 686,
+      "n_neg": 159
+    },
+    {
+      "source": "llm-aggrefact/Wice",
+      "threshold": 0.95824,
+      "fs": 0.0,
+      "fs_lo": 0.0,
+      "fs_hi": 0.03404418228738337,
+      "recall": 0.16393442622950818,
+      "n_pos": 61,
+      "n_neg": 109
+    }
+  ]
+}

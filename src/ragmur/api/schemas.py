@@ -74,6 +74,7 @@ class DocumentView(BaseModel):
     owner_id: str | None
     filename: str
     mime_type: str
+    content_sha256: str
     status: str
     page_count: int | None
     chunk_count: int | None

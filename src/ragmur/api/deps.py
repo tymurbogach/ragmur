@@ -16,6 +16,7 @@ from ragmur.retrieval.models import EmbeddingModels
 # Importado de `store` y no de `qdrant_client`: la regla es que solo `store.py` toca
 # la biblioteca de Qdrant, y una anotación de tipo no es motivo para romperla.
 from ragmur.retrieval.store import AsyncQdrantClient
+from ragmur.verification.minicheck import MiniCheckVerifier
 from ragmur.verification.nli import NliVerifier
 
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
@@ -36,6 +37,7 @@ class Resources:
     ingestion: IngestionCoordinator
     models: EmbeddingModels
     verifier: NliVerifier
+    verifier_en: MiniCheckVerifier | None = None
 
 
 def get_resources(request: Request) -> Resources:

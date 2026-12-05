@@ -390,6 +390,52 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 - Resultado: imagen reconstruida con CUDA, contenedores sanos, `/health` ok y búsqueda autenticada con clave temporal (revocada).
 - Status: Done
 
+## Ciclo T: cerrar la fase 1 sin dejar nada pendiente (2026-12-05)
+
+Petición del usuario: servicio en español y en inglés, nada para «futuras mejoras», y el examen final (U03) solo cuando todo esto esté cerrado. Autoriza el segundo modelo de verificación (visto bueno de la regla 9, 2026-12-05).
+
+### T01: verificador en inglés dentro del servicio
+
+- Objective: `/v1/verify` usa MiniCheck-RoBERTa-Large (MIT, revisión fijada) para afirmaciones en inglés sobre fragmentos en inglés; el resto sigue con mDeBERTa y el umbral 0,90. El español no cambia.
+- Cambios: `verification/minicheck.py` (trozos de 400 tokens por frases, máximo de apoyo, la afirmación nunca se trunca), `verification/language.py` (detector sin dependencias), enrutado por afirmación en `api/routes/verify.py`, ajustes `nli_en_*` y `verify_en_*`.
+- MiniCheck no contradice: en inglés `contradicted` no se emite (documentado).
+- Status: Done (código y tests; medición en T02)
+
+### T02: medir el camino del servicio y fijar los umbrales en inglés
+
+- Se mide la clase real del servicio sobre los 67.761 pares de E01. Umbral `supported` a FS 0,05 y `weak` a FS 0,25, elegidos en selección y confirmados; `test` solo se informa.
+- Resultado: `supported` 0,9582 (test FS 0,047, recall 0,351, AUC 0,832); `weak` 0,3076 (test FS 0,240, recall 0,768). Son los valores por defecto `verify_en_*`. `eval/results/nli-en-service-2026-12-05.md`.
+- Status: Done
+
+### T03: precisión del detector de idioma
+
+- Resultado: peor error de idioma 0,015 % sobre 140.000 textos; el resto de dudas cae en el modelo multilingüe. `eval/results/language-2026-12-05.md`.
+- Status: Done
+
+### T04: examen de extremo a extremo en inglés por la API real
+
+- Mismas pruebas que R08 en inglés con pares de LLM-AggreFact por `/v1/verify`, más regresión del español.
+- Status: Pending
+
+### T05: PDF con texto roto (9,3 % de UniDoc)
+
+- Resultado: el extractor quita los caracteres sin correspondencia de texto (controles y no caracteres que devuelven las fuentes sin mapa) y avisa en `diagnostic` si superan el 2 %. Probado con 3 PDF de UniDoc que antes marcaba la comprobación. Se mide de nuevo en T08 con el examen completo.
+- Status: Done
+
+### T06: hash del original en la API
+
+- Resultado: `content_sha256` en el detalle y en el listado (`DocumentView`), con test. Campo añadido, sin migración.
+- Status: Done
+
+### T07: capacidad con 50 usuarios
+
+- Medir el cuello de botella (p95 576 ms y 2,7 % de 503 con 50 usuarios) y corregir o documentar el límite.
+- Status: Pending
+
+### T08: Z01 completo, despliegue y documentación del ciclo T
+
+- Status: Pending
+
 ### U03: examen final con los sellados
 
 - Código, umbrales y criterio congelados antes de abrir los sellados. Nunca dentro de `run all`. Solo con orden expresa del usuario.

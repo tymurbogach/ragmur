@@ -37,6 +37,19 @@ class ExtractionResult:
     warnings: list[str] = field(default_factory=list)
 
 
+# Caracteres que un PDF devuelve cuando una fuente no tiene correspondencia de texto
+# (ligaduras, símbolos matemáticos): controles C0 y C1, no caracteres y reemplazo.
+# Se conservan el salto de línea, el retorno de carro y el tabulador.
+_UNMAPPED = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ufdd0-\ufdef\ufffd-\uffff]")
+UNMAPPED_WARNING_RATIO = 0.02
+
+
+def strip_unmapped(text: str) -> tuple[str, int]:
+    """Quita los caracteres sin correspondencia de texto y dice cuántos quitó."""
+    cleaned, removed = _UNMAPPED.subn("", text)
+    return cleaned, removed
+
+
 def _fenced_code_ranges(text: str) -> list[tuple[int, int]]:
     """Devuelve los rangos de texto que ocupan los bloques de código cercados.
 
@@ -243,6 +256,7 @@ def extract_pdf(path: Path, max_chars: int, max_pages: int, min_chars: int) -> E
                 raise ExtractionError("El PDF supera el límite de páginas")
             fragments = []
             total = 0
+            unmapped = 0
             for index in range(count):
                 page = document[index]
                 try:
@@ -256,6 +270,8 @@ def extract_pdf(path: Path, max_chars: int, max_pages: int, min_chars: int) -> E
                 total += len(text)
                 if total > max_chars:
                     raise ExtractionError("El texto extraído supera el límite")
+                text, removed = strip_unmapped(text)
+                unmapped += removed
                 fragments.append(
                     Fragment(text, {"type": "page", "start": index + 1, "end": index + 1})
                 )
@@ -269,4 +285,9 @@ def extract_pdf(path: Path, max_chars: int, max_pages: int, min_chars: int) -> E
     warnings = []
     if weak_pages:
         warnings.append(f"{weak_pages} páginas contienen poco o ningún texto")
+    if total and unmapped / total > UNMAPPED_WARNING_RATIO:
+        warnings.append(
+            f"{unmapped} caracteres sin correspondencia de texto eliminados "
+            f"({unmapped / total:.1%}): algunas palabras pueden estar incompletas"
+        )
     return ExtractionResult(fragments, count, warnings)

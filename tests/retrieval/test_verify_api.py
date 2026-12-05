@@ -77,6 +77,10 @@ async def test_verify_verdicts_and_isolation(
         verifier.score_pairs.side_effect = lambda premises, hyps, _b: [(0.9, 0.1)] * len(hyps)
         monkeypatch.setattr("ragmur.main.load_models", lambda _: models)
         monkeypatch.setattr("ragmur.main.load_verifier", lambda _: verifier)
+        verifier_en = __import__("unittest.mock", fromlist=["Mock"]).Mock()
+        verifier_en.check_hypothesis.return_value = None
+        verifier_en.score_pairs.side_effect = lambda premises, hyps, _b: [(0.97, 0.0)] * len(hyps)
+        monkeypatch.setattr("ragmur.main.load_english_verifier", lambda _: verifier_en)
         from ragmur.main import create_app
 
         app = create_app()
@@ -135,6 +139,35 @@ async def test_verify_verdicts_and_isolation(
                 "unsupported": 0,
                 "contradicted": 0,
             }
+            # Idioma: una afirmación en inglés sobre un fragmento en inglés usa el
+            # modelo en inglés (umbrales propios, sin contradicción); la española no.
+            await upload(headers_a, b"The delivery deadline is 48 hours for all orders.", "carol")
+            en_hits = await _wait_search(
+                client, headers_a, {"query": "deadline", "owner_id": "carol", "rerank": False}
+            )
+            en_chunk = str(UUID(en_hits[0]["chunk_id"]))
+            verifier_en.score_pairs.reset_mock()
+            status, body = await verify(
+                headers_a,
+                {
+                    "answer": "The deadline is 48 hours.",
+                    "chunk_ids": [en_chunk],
+                    "owner_id": "carol",
+                },
+            )
+            assert status == 200 and body["claims"][0]["verdict"] == "supported"
+            assert body["claims"][0]["score"] == 0.97
+            assert verifier_en.score_pairs.call_count == 1
+            verifier_en.score_pairs.reset_mock()
+            status, body = await verify(
+                headers_a,
+                {
+                    "answer": "El plazo es de 48 horas para todos los pedidos.",
+                    "chunk_ids": [en_chunk],
+                    "owner_id": "carol",
+                },
+            )
+            assert status == 200 and verifier_en.score_pairs.call_count == 0
             verifier.score_pairs.side_effect = lambda p, h, _b: [(0.9, 0.8)] * len(h)
             status, body = await verify(
                 headers_a, {"answer": "El plazo es 48 horas.", "chunk_ids": [str(chunk_id)]}

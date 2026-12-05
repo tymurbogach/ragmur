@@ -321,3 +321,22 @@ async def test_active_document_cannot_be_deleted_or_disclosed(
         assert foreign.status_code == 404
     finally:
         app.state.resources.ingestion.accepted.discard(UUID(document_id))
+
+
+async def test_detail_exposes_the_sha256_of_the_original(
+    document_client: tuple[AsyncClient, str, str],
+) -> None:
+    import hashlib
+
+    client, first, _ = document_client
+    headers = {"X-API-Key": first}
+    content = b"contenido original para comprobar la integridad"
+    upload = await client.post(
+        "/v1/documents", headers=headers, files={"file": ("h.txt", content, "text/plain")}
+    )
+    document_id = upload.json()["document_id"]
+    detail = await client.get(f"/v1/documents/{document_id}", headers=headers)
+    assert detail.status_code == 200
+    assert detail.json()["content_sha256"] == hashlib.sha256(content).hexdigest()
+    listing = await client.get("/v1/documents", headers=headers)
+    assert listing.json()["items"][0]["content_sha256"] == hashlib.sha256(content).hexdigest()

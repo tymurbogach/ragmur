@@ -344,7 +344,7 @@ Dos subidas concurrentes se resuelven mediante la restricción de unicidad; la p
 
 Las tres rutas aceptan `owner_id` como filtro. El listado usa un cursor opaco y un `limit` acotado por configuración.
 El orden es estable por `(created_at, id)`; la respuesta contiene `items` y `next_cursor`.
-El detalle devuelve estado, contadores y error seguro, sin `storage_path`.
+El detalle devuelve estado, contadores, `content_sha256` (SHA-256 de los bytes subidos, para que el cliente compruebe la integridad del original) y error seguro, sin `storage_path`.
 
 El borrado devuelve `204` solo cuando desaparecen los puntos, el fichero y la fila.
 Si hay una ingesta activa, devuelve `409`; si falla una dependencia, devuelve `503` y conserva `deleting` para reintentar.
@@ -445,6 +445,15 @@ Cuatro veredictos, según umbrales configurables:
 | `contradicted` | Alguna fuente afirma lo contrario (contradiction) |
 
 `contradicted` se separa de `unsupported` a propósito: son fallos de gravedad muy distinta, y el modelo NLI ya distingue las tres clases. Colapsarlos tiraría la señal más valiosa del verificador.
+
+**Dos verificadores, uno por idioma (ciclo T).** El servicio carga dos modelos al arrancar:
+
+| Caso | Modelo | Veredictos posibles |
+|---|---|---|
+| Afirmación en inglés y fragmentos en inglés | `lytang/MiniCheck-RoBERTa-Large` (MIT, revisión fijada) con umbrales propios `verify_en_*` | `supported`, `weak`, `unsupported` (no contradice) |
+| Cualquier otro caso (español, mezcla o duda) | mDeBERTa multilingüe, umbral 0,90 | los cuatro |
+
+El idioma se decide por afirmación con un detector de palabras funcionales (`verification/language.py`, sin dependencia nueva). Exige que ningún fragmento esté en español y que al menos uno esté en inglés. Si hay duda, usa el modelo multilingüe. MiniCheck solo dice si el texto apoya la afirmación, así que en inglés no se emite `contradicted`. Con `NLI_EN_MODEL` vacío todo va al modelo multilingüe. Medidas: `eval/results/nli-en-service-2026-12-05.md` y `eval/results/language-2026-12-05.md`.
 
 La decisión se calcula por frase sobre todas las parejas válidas de chunk y ventana:
 

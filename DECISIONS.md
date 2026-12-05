@@ -628,3 +628,20 @@ Solo tras cerrar las tres fases: servidor MCP sobre Ragmur, ingesta incremental 
 - **MRR** — Mean Reciprocal Rank. Media del inverso de la posición del primer resultado correcto. Sensible al orden, no solo a la presencia.
 - **nDCG@k** — Normalized Discounted Cumulative Gain. Mide la calidad del orden de los k primeros resultados. Es la métrica adecuada para el reranking, que reordena sin añadir.
 - **Golden set** — Conjunto versionado de consultas con su fuente esperada, usado para medir la recuperación de forma reproducible.
+
+### 3.46 Segundo verificador para el inglés (decisión del usuario, 2026-12-05)
+
+El usuario pide servir español e inglés y no dejar nada para después. Se adopta `lytang/MiniCheck-RoBERTa-Large` (MIT, revisión fijada) como segunda dependencia de ejecución (regla 9: propuesta en E01, confirmada por el usuario).
+
+- Enrutado por afirmación: inglés solo si la afirmación no está en español y los fragmentos no están en español y alguno está en inglés. Cualquier duda va al modelo multilingüe, con su umbral 0,90 sin cambios.
+- Detector sin dependencia nueva (palabras funcionales). Peor error de idioma 0,015 % (`eval/results/language-2026-12-05.md`).
+- MiniCheck no contradice: en inglés no se emite `contradicted`. Un modelo NLI en inglés sí lo haría; se descarta por ahora porque no hay medida que lo justifique y el coste es un tercer modelo.
+- Umbrales (T02, selección y confirmación, `test` solo informado): `supported` 0,9582 (FS 0,047 en `test`), `weak` 0,3076 (FS 0,24).
+- Alternativas descartadas: subir el umbral del modelo actual (recall 0,11 con FS 0,05); un LLM como verificador (§3.41).
+- Límite conocido: en AttributionBench/AttributedQA el FS es 0,37, y el recall en ExpertQA es 0,08. Son conjuntos de resúmenes y respuestas de LLM, no documentos de usuario.
+
+### 3.47 Texto roto de PDF y hash del original (decisión del orquestador, 2026-12-05)
+
+- El extractor de PDF quita controles C0/C1, no caracteres y U+FFFD, que las fuentes sin mapa de texto dejan en la salida. Si superan el 2 % del texto, `diagnostic` avisa. No se rechaza el documento: el resto del texto es válido.
+- `content_sha256` se expone en `DocumentView`. Era el hash que ya se guardaba para detectar duplicados.
+

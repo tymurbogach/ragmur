@@ -365,3 +365,15 @@ def test_worker_returns_docx_warnings(tmp_path: Path) -> None:
 
     assert response["status"] == "ok"
     assert len(response["result"]["warnings"]) == 1
+
+
+def test_strip_unmapped_removes_only_unmapped_characters() -> None:
+    from ragmur.ingestion.extractors.core import strip_unmapped
+
+    cleaned, removed = strip_unmapped("e\x01cient\r\nlínea\t2 ￾� año \x7f fin")
+    assert cleaned == "ecient\r\nlínea\t2  año  fin"
+    assert removed == 4
+    assert strip_unmapped("Texto normal con ñ, tildes y 100 %.") == (
+        "Texto normal con ñ, tildes y 100 %.",
+        0,
+    )

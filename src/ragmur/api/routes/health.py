@@ -75,7 +75,7 @@ async def ready(response: Response, resources: ResourcesDep) -> HealthResponse:
         dimension = resources.models.dense.dimension
         if dimension != EXPECTED_DENSE_DIMENSION or resources.verifier is None:
             raise RuntimeError("Models not loaded")
-        return f"dense-{dimension}+nli"
+        return f"dense-{dimension}+nli" + ("+en" if resources.verifier_en is not None else "")
 
     postgres, qdrant, modelos = await asyncio.gather(
         _comprobar("postgres", db_health.ping(resources.engine), timeout),
