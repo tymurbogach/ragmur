@@ -180,7 +180,7 @@ def render(summary: dict[str, Any], notes: dict[str, Any]) -> str:
         lines += [
             f"## {title}",
             "",
-            "| Fuente | Mitad | n | hit@1 | hit@3 | hit@5 | MRR@10 |",
+            "| Fuente | Mitad | n | hit@1 | hit@5 | hit@10 | MRR@10 |",
             "|---|---|---|---|---|---|---|",
         ]
         for domain in ("overall", "ragquas", "boe"):
@@ -190,7 +190,7 @@ def render(summary: dict[str, Any], notes: dict[str, Any]) -> str:
             cell_all = block["all_types"]["rerank"]
             for half in ("all", "selection", "confirmation"):
                 cell = cell_all[half]
-                cells = [domain, half, str(cell["n"]), _fmt(cell, 1), _fmt(cell, 3), _fmt(cell, 5)]
+                cells = [domain, half, str(cell["n"]), _fmt(cell, 1), _fmt(cell, 5), _fmt(cell, 10)]
                 lines.append("| " + " | ".join([*cells, f"{cell['mrr10']:.3f}"]) + " |")
         lines.append("")
     verdicts: dict[str, int] = {}
@@ -202,6 +202,10 @@ def render(summary: dict[str, Any], notes: dict[str, Any]) -> str:
         f"Veredictos: {json.dumps(verdicts, ensure_ascii=False)}.",
         f"Aislamiento: {json.dumps(summary['iso'], ensure_ascii=False)[:300]}.",
         "",
+        "Límite: el corpus es pequeño (233 PDF), así que el examen es más fácil que MIRACL o MLDR;",
+        "`boe` tiene solo 20 preguntas y su intervalo es ancho. Sirve para detectar roturas, no para",  # noqa: E501
+        "comparar con otros exámenes.",
+        "",
         "Etapa medida: tras el reordenador (`rerank`), 30 candidatos. Hardware: RTX 5080 (Skynet).",
     ]
     return "\n".join(lines) + "\n"
@@ -210,8 +214,19 @@ def render(summary: dict[str, Any], notes: dict[str, Any]) -> str:
 def main() -> int:
     """Punto de entrada: `prepare` o `run`."""
     parser = argparse.ArgumentParser(prog="python -m eval.phase1.search_es_pdf")
-    parser.add_argument("action", choices=("prepare", "run"))
+    parser.add_argument("action", choices=("prepare", "run", "render"))
     args = parser.parse_args()
+    if args.action == "render":
+        stored = json.loads(
+            (RESULTS / f"search-es-pdf-{S02_DATE}.json").read_text(encoding="utf-8")
+        )
+        notes = json.loads(
+            (datasets.PREPARED_DIR / "search_es_pdf.notes.json").read_text(encoding="utf-8")
+        )
+        (RESULTS / f"search-es-pdf-{S02_DATE}.md").write_text(
+            render(stored["summary"], notes), encoding="utf-8"
+        )
+        return 0
     if args.action == "prepare":
         notes = prepare()
         (datasets.PREPARED_DIR / "search_es_pdf.notes.json").write_text(
