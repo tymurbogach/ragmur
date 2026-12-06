@@ -662,3 +662,23 @@ El usuario ordenó el examen final cuando el ciclo T cerrase (2026-12-06). Se co
 
 **Resultado (2026-12-06, commit `c557444`):** InferES test: FS 4/120 = 0,033, recall de apoyo 19/60 = 0,317 (Wilson 0,213 a 0,442), `FAIL` por el recall. EU test (segunda lectura): FS 1/45 = 0,022, recall 19/25 = 0,760, `PASS`. Se publican sin ajustar ningún umbral. `eval/results/final-exam-2026-12-06/resumen.md`.
 
+### 3.50 Dos servicios en un repositorio: `core` y `answer` (decisión del usuario, 2026-12-07)
+
+**Decidido (opción 1 de dos presentadas):** la fase 1 pasa a `services/core` y la fase 2 vive en `services/answer`. Cada servicio tiene su Dockerfile, su `pyproject.toml` y sus tests; el repositorio es un espacio de trabajo de `uv` con un solo `uv.lock`. `eval/`, `training/` y `deploy/` quedan en la raíz.
+
+**Motivo:** el usuario quiere mejorar cada fase sin romper la otra. Con un solo servicio un fallo del LLM puede tumbar la búsqueda y el verificador, y cualquier cambio reconstruye todo. Con dos, `core` queda congelado, probado con Z01, y se versiona con etiqueta de imagen para volver atrás.
+
+**Cómo se mantiene la separación:**
+- `answer` solo usa el contrato público de `core` (`/v1/search`, `/v1/verify`). No toca PostgreSQL ni Qdrant. La API key del cliente viaja hasta `core`, que deriva el tenant (regla 4 intacta).
+- Tests de imports en los dos sentidos: `answer` no importa `ragmur`; `core` no importa ningún SDK de LLM. La instalación de `answer` no trae torch.
+- Un endpoint nuevo en `core` es un cambio de contrato y exige Z01.
+
+**Descartado:**
+- *Un solo servicio con carpetas separadas (opción 2).* Más simple, pero un fallo de la fase 2 puede tumbar la 1 y no hay vuelta atrás independiente.
+- *LLM dentro de `core`.* Es lo que decía la regla 2 anterior; se sustituye porque rompe la independencia que busca el usuario.
+
+**Límites aceptados:**
+- Cada `/answer` cuesta como mínimo dos llamadas a `core` (búsqueda y verificación); con el router, más. El límite de 60 peticiones por minuto y clave de `core` se reparte entre ellas.
+- La configuración del LLM es global y con lista permitida al empezar. La configuración por tenant exige un endpoint de identidad en `core` (cambio de contrato) y queda como tarea propia.
+- La mudanza va en dos pasos para poder atribuir fallos: primero la estructura (W02), después el movimiento de `llm/` y `litellm` a `answer` (W05).
+

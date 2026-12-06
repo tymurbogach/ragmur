@@ -7,6 +7,24 @@ La [revisión previa](REVIEW.md) registra las comprobaciones y los puntos pendie
 
 ## Estructura del repositorio
 
+**Decisión del 2026-12-07 (`DECISIONS.md` §3.50): dos servicios en un repositorio.** Destino de la mudanza W02 y W05; hasta que termine, el árbol de más abajo describe el estado actual.
+
+```
+ragmur/
+├── services/
+│   ├── core/            # FASE 1: ingesta, búsqueda, verificación. Sin LLM. Importación `ragmur`
+│   │   ├── src/ragmur/  ·  tests/  ·  Dockerfile  ·  pyproject.toml  ·  alembic.ini
+│   └── answer/          # FASE 2: LLM, reformulación, /v1/answer. Importación `ragmur_answer`
+│       ├── src/ragmur_answer/{llm,client,generation,api}  ·  tests/  ·  Dockerfile  ·  pyproject.toml
+├── eval/                # exámenes y medidas de las dos fases
+├── training/            # reentrenamiento del verificador (solo produce un modelo)
+├── deploy/              # compose y recetas de despliegue
+├── pyproject.toml       # espacio de trabajo de uv (un uv.lock)
+└── docs/
+```
+
+`answer` habla con `core` solo por HTTP con el contrato público. No toca PostgreSQL ni Qdrant.
+
 Lo siguiente existe en la fase 1. Al final del apartado se lista, por separado, lo previsto para la fase 2 (no implementado).
 
 ```

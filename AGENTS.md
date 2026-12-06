@@ -2,7 +2,7 @@
 
 ## Contexto
 
-Ragmur es un servicio RAG expuesto como API HTTP: ingiere documentos, los indexa y responde consultas citando la fuente. Multi-tenant. El LLM se ejecuta dentro del servicio a partir de la fase 2.
+Ragmur es un servicio RAG expuesto como API HTTP: ingiere documentos, los indexa y responde consultas citando la fuente. Multi-tenant. Son dos servicios en un solo repositorio (decisión del usuario del 2026-12-07, `DECISIONS.md` §3.50): `services/core` (fase 1, sin LLM: ingesta, búsqueda, verificación) y `services/answer` (fase 2, con LLM). `answer` solo habla con `core` por HTTP.
 
 Antes de escribir código: leer `ARCHITECTURE.md` (contratos y modelo de datos) y `ROADMAP.md` (tarea actual). `DECISIONS.md` guarda el porqué de cada decisión y las alternativas ya descartadas: consultarlo antes de proponer un cambio de diseño, para no reabrir discusiones cerradas.
 
@@ -15,14 +15,16 @@ Idioma: español en conversación y documentación. Código, identificadores y m
 No se modifican sin acordarlo previamente:
 
 1. **Fases secuenciales.** No implementar nada de la fase 2 o 3 mientras la fase 1 no esté cerrada. Si algo de una fase posterior desbloquea la actual, indicarlo y esperar confirmación.
-2. **La fase 1 no usa LLM; la fase 2 sí, bajo reglas.** `/search` y `/verify` funcionan sin ningún LLM. En `eval/`, un LLM solo actúa como sistema bajo prueba, como lector o como candidato a verificador, y esa medida no adopta nada en la fase 1 (`DECISIONS.md` §3.41). La respuesta correcta sale del dataset o de la construcción del caso, nunca de un LLM. Ningún LLM crea etiquetas de referencia ni juzga la aceptación: la nota la calcula un programa. Las cifras con LLM se publican aparte de las cifras de fase 1. Decisión del usuario del 2026-11-21: la fase 1 está cerrada y la fase 2 queda abierta. La fase 2 integra el LLM dentro del servicio y `/answer` pasa a ser el endpoint principal. Si una solución de fase 1 requiere un LLM, la solución es incorrecta para esa fase.
+2. **La fase 1 no usa LLM; la fase 2 sí, bajo reglas.** `/search` y `/verify` funcionan sin ningún LLM. En `eval/`, un LLM solo actúa como sistema bajo prueba, como lector o como candidato a verificador, y esa medida no adopta nada en la fase 1 (`DECISIONS.md` §3.41). La respuesta correcta sale del dataset o de la construcción del caso, nunca de un LLM. Ningún LLM crea etiquetas de referencia ni juzga la aceptación: la nota la calcula un programa. Las cifras con LLM se publican aparte de las cifras de fase 1. Decisión del usuario del 2026-11-21: la fase 1 está cerrada y la fase 2 queda abierta. Orden del usuario del 2026-12-07: se construye `services/answer` mientras se mejora la fase 1 (reentrenamiento del verificador en español, plan en `training/PLAN.md`). La fase 2 vive en el servicio `answer` y `/answer` pasa a ser el endpoint principal. Si una solución de fase 1 requiere un LLM, la solución es incorrecta para esa fase.
 3. **`tenant_id` en toda consulta a Qdrant.** Todo test de recuperación incluye comprobación de aislamiento entre tenants, y entre `owner_id` dentro de un mismo tenant.
 4. **El tenant se deriva de la API key**, nunca del cuerpo de la petición. El `owner_id` sí llega en la petición: subdivide el espacio del tenant por usuario final, y autenticarlo es responsabilidad de la aplicación cliente.
-5. **Dirección de dependencias:** `api/` importa de `ingestion/`, `retrieval/`, `verification/` y `llm/`; nunca al revés. La lógica de dominio no conoce FastAPI.
+5. **Dirección de dependencias:** en `core`, `api/` importa de `ingestion/`, `retrieval/` y `verification/`; nunca al revés. En `answer`, `api/` importa de `llm/`, `client/` y `generation/`. La lógica de dominio no conoce FastAPI. `answer` no importa nada del paquete `ragmur` (`core`) y `core` no importa nada de `ragmur_answer`: lo verifican tests de imports.
 6. **Sin frameworks RAG de alto nivel.** Nada de LangChain o LlamaIndex como framework. Se acepta `langchain-text-splitters` como utilidad aislada.
-7. **Toda llamada a un LLM pasa por la capa `llm/provider.py`.** Ningún módulo invoca directamente a un SDK de proveedor.
-8. **Todo acceso a Qdrant pasa por `retrieval/store.py`.** Ningún otro módulo importa `qdrant_client`. Toda función pública de `store.py` recibe `tenant_id` como primer argumento obligatorio, excepto `create_client()` y `ping()`. Estas dos funciones solo gestionan la conexión y comprueban el servidor; no pueden leer ni escribir documentos o fragmentos. El filtro por tenant se aplica en la capa de aplicación: una consulta que lo omita puede devolver datos ajenos.
+7. **Toda llamada a un LLM pasa por la capa `services/answer/src/ragmur_answer/llm/provider.py`.** Ningún módulo invoca directamente a un SDK de proveedor y `core` no importa ningún SDK de LLM.
+8. **Todo acceso a Qdrant pasa por `services/core/src/ragmur/retrieval/store.py`.** Ningún otro módulo importa `qdrant_client`. Toda función pública de `store.py` recibe `tenant_id` como primer argumento obligatorio, excepto `create_client()` y `ping()`. Estas dos funciones solo gestionan la conexión y comprueban el servidor; no pueden leer ni escribir documentos o fragmentos. El filtro por tenant se aplica en la capa de aplicación: una consulta que lo omita puede devolver datos ajenos.
 9. **Dependencias nuevas justificadas.** Una dependencia de ejecución nueva se propone, se explica frente a lo existente y espera confirmación. Una herramienta de test o desarrollo (grupo `dev`, o `uvx` fuera de `pyproject.toml`) se puede añadir sin pedir permiso: se anota el motivo en `DECISIONS.md`.
+
+10. **Dos servicios, un contrato.** `answer` solo usa el contrato público de `core` (`/v1/search`, `/v1/verify`). No toca PostgreSQL ni Qdrant de `core`. Un endpoint nuevo en `core` es un cambio de contrato: se anota en `ARCHITECTURE.md` y exige repetir Z01. Cada servicio tiene su Dockerfile, su `pyproject.toml` y sus tests, y el repositorio es un espacio de trabajo de `uv` con un solo `uv.lock`.
 
 ## Convenciones
 
@@ -48,7 +50,8 @@ No se modifican sin acordarlo previamente:
 ```bash
 uv sync
 docker compose up -d
-uv run uvicorn ragmur.main:app --reload
+uv run uvicorn ragmur.main:app --reload          # core (fase 1)
+uv run uvicorn ragmur_answer.main:app --reload   # answer (fase 2)
 uv run pytest
 uv run ruff check --fix . && uv run ruff format .
 uv run mypy

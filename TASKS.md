@@ -5,7 +5,7 @@
 ## 1. Objective
 
 - Project purpose: servicio RAG multi-tenant que ingiere documentos, los indexa y responde con citas. Fase 1: buscador y verificador, sin LLM en el servicio.
-- Current cycle (R, «refuerzo»): dejar la fase 1 lo más sólida posible con pruebas automáticas públicas con respuesta conocida, antes de repetir la comprobación completa (Z01) y abrir los sellados (U03). Petición del usuario del 2026-12-03.
+- Current cycle (W, 2026-12-07): dos servicios (`core` y `answer`), plan del reentrenamiento y fase 2 hasta donde se pueda. Antes: ciclo R («refuerzo»): dejar la fase 1 lo más sólida posible con pruebas automáticas públicas con respuesta conocida, antes de repetir la comprobación completa (Z01) y abrir los sellados (U03). Petición del usuario del 2026-12-03.
 - Qué pide el usuario: nada manual. No escribe preguntas ni lee PDF. Quiere pruebas largas, automáticas y con respuesta conocida, y usar la IA como ayudante donde haga falta.
 - Papel de la IA en este ciclo:
   - Los trabajadores de OpenCode escriben el código de las pruebas y explican los resultados.
@@ -436,6 +436,55 @@ Petición del usuario: servicio en español y en inglés, nada para «futuras me
 
 - Resultado: 16 etapas en verde en tres runs del mismo commit (`20261205T161615-7180273f`, `20261205T173858-c3ee3852`, `20261205T222658-1ff540cd`), 0 fugas, 0 respuestas 500, 0 restos. Despliegue reconstruido y en marcha. `eval/results/ciclo-t-2026-12-06-resumen.md` y `eval/results/z01-2026-12-06/`.
 - Status: Done
+
+## Ciclo W: dos servicios, plan de reentrenamiento y fase 2 (2026-12-07)
+
+Orden del usuario del 2026-12-07 («adelante con todo»): opción 1 de estructura (dos servicios en un repositorio), opción A (reentrenar el verificador en español) y construir la fase 2 hasta donde se pueda. Decisión en `DECISIONS.md` §3.50. Línea base antes de tocar nada: 987 tests recogidos en 118 ficheros, puerta 925 passed y 4 skipped, exportaciones `uv export` (dev, sin dev, cuda) en el commit `14c8e81`.
+
+### W01: reglas y estructura por escrito
+
+- Tasks: [x] `AGENTS.md` (reglas 1, 2, 5, 7, 8, 10 y comandos); [x] `DECISIONS.md` §3.50; [x] `ARCHITECTURE.md` con el árbol por servicios; [x] este ciclo.
+- Acceptance criteria: ninguna regla contradice la estructura nueva; las rutas nuevas aparecen en las reglas 7 y 8.
+- Status: Done
+
+### W02: mover la fase 1 a `services/core` (solo mecánico)
+
+- Tasks:
+  - [ ] `git mv` de `src`, `tests` de core, `Dockerfile`, `alembic.ini` y `pyproject.toml` de core; raíz como espacio de trabajo de `uv` (un `uv.lock`); el nombre de importación sigue siendo `ragmur`.
+  - [ ] Comprobar con Context7 las reglas de `uv` (conflictos, fuentes de torch, `--package`, grupos) antes de escribir el `pyproject.toml`.
+  - [ ] Rutas construidas en código (`copy_code` de `eval/phase1`, `skynet.py`), lista `--ignore` de la puerta, configuración de ruff, mypy, pytest, hatch y alembic, compose y `build.cmd` de Skynet.
+  - [ ] `llm/` y `litellm` NO se mueven aquí (se mueven en W05).
+- Acceptance criteria: `uv export` en sus tres variantes igual a la línea base salvo las entradas de los miembros; 987 tests recogidos; puerta verde igual (925 passed, 4 skipped); las dos variantes de torch (CPU y CUDA) no se cruzan.
+- Status: Pending
+
+### W03: comprobar la mudanza en Skynet
+
+- Tasks: [ ] etapas `static ingest suite service verify_e2e` en Skynet con la imagen nueva.
+- Acceptance criteria: todas en verde; mismas cifras que Z01 del 2026-12-06 salvo ruido de la cuarta cifra decimal.
+- Status: Pending
+
+### W04: plan del reentrenamiento (opción A)
+
+- Tasks: [ ] `training/PLAN.md`: qué vio ya el modelo base, licencias de cada conjunto, datos de entrenamiento y de examen, examen nuevo preinscrito (temas 6 y 10 de `train.csv` de InferES), comparación con McNemar y líneas de no regresión.
+- Acceptance criteria: ningún sellado se usa para entrenar; cada licencia anotada; el plan decide si merece la pena entrenar o no antes de gastar GPU.
+- Status: Pending
+
+### W05: servicio `answer` (fase 2)
+
+- Tasks: [ ] `services/answer` con `pyproject.toml` propio; [ ] mover `llm/provider.py` y `litellm` aquí (importación `ragmur_answer`); [ ] cliente HTTP de `core`; [ ] generador de respuestas; [ ] `POST /v1/answer`; [ ] `PUT /v1/config/llm` global con lista permitida y cambio en caliente; [ ] tests con LLM simulado y `core` simulado; [ ] tests de límites en los dos sentidos.
+- Acceptance criteria: `answer` no importa nada de `ragmur`; `core` no importa ningún SDK de LLM; la instalación bloqueada de `answer` no trae torch; `answer` solo usa `/v1/search` y `/v1/verify` tal como están.
+- Status: Pending
+
+### W06: despliegue de los dos servicios
+
+- Tasks: [ ] carpeta nueva en Skynet, compose con `core` (GPU) y `answer`; [ ] el despliegue viejo queda parado y listo para volver atrás.
+- Acceptance criteria: `/ready` de `core`, humo de `answer` con LLM simulado y comprobación de que `core` no se enteró.
+- Status: Pending
+
+### W07: Z01 completo y cierre del ciclo W
+
+- Acceptance criteria: 16 etapas en verde con la estructura nueva; resumen del ciclo en `eval/results/`.
+- Status: Pending
 
 ### U03: examen final con los sellados
 
