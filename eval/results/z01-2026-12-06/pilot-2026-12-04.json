@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-04",
+  "summary": {
+    "miracl": {
+      "n_passages": 5000,
+      "seconds": 85.5,
+      "passages_per_s": 58.5,
+      "min_per_1k_passages": 0.28,
+      "min_per_100k": 28.5,
+      "min_per_1M": 284.9
+    },
+    "mldr": {
+      "n_docs": 300,
+      "n_chunks": 7553,
+      "seconds": 45.8,
+      "chunks_per_s": 164.82,
+      "min_per_1k_chunks": 0.1
+    },
+    "pdf": {
+      "domain": "finance",
+      "n_pdfs": 50,
+      "n_ok": 50,
+      "seconds_total": 35.6,
+      "s_per_pdf": 0.7,
+      "mean_pages": 14.6,
+      "mean_chunks": 62.7,
+      "min_per_100_pdfs": 1.2
+    },
+    "latency": {
+      "n_queries": 100,
+      "p50_ms": 207.8,
+      "p95_ms": 231.7,
+      "n_nli_pairs": 100,
+      "nli_seconds": 0.6,
+      "nli_ms_per_pair": 5.9
+    },
+    "vram": {
+      "host_before_mib": 3090,
+      "host_peak_mib": 10665,
+      "torch_peak_mb": 5895.7,
+      "gpu": "NVIDIA GeForce RTX 5080"
+    },
+    "disk": {
+      "laptop_free_gb": 680.7,
+      "skynet_free_gb": 291.5,
+      "skynet_method": "Get-PSDrive",
+      "qdrant_bytes_delta": 922022952,
+      "qdrant_bytes_per_1k_passages": 46055093,
+      "qdrant_gb_per_100k": 4.61,
+      "qdrant_gb_per_1M": 46.06
+    },
+    "index": {
+      "collection": "p1pilot",
+      "points_count": 34734
+    },
+    "chunk": {
+      "size": 800,
+      "overlap": 120
+    },
+    "models": {
+      "dense": [
+        "BAAI/bge-m3",
+        "5617a9f61b028005a4858fdac845db406aefb181"
+      ],
+      "sparse": [
+        "Qdrant/bm25",
+        "22b8d2af71a76161e18dd432d2cee0eefa66e412"
+      ],
+      "reranker": [
+        "BAAI/bge-reranker-v2-m3",
+        "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+      ],
+      "nli": [
+        "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+        "b5113eb38ab63efdd7f280f8c144ea8b13f978ce"
+      ]
+    },
+    "iso": {
+      "tenant_results": 3000,
+      "tenant_leaks": 0,
+      "owner_results": 3000,
+      "owner_leaks": 0,
+      "cross_tenant_reads": 100,
+      "cross_tenant_read_leaks": 0,
+      "cross_owner_reads": 100,
+      "cross_owner_read_leaks": 0,
+      "control_read": 5
+    },
+    "meta": {
+      "n_miracl_dev_queries": 648,
+      "n_miracl_relevant": 2976,
+      "pdf": {
+        "domain": "finance",
+        "n_questions": 200,
+        "n_referenced": 114,
+        "n_filler": 0,
+        "n_missing_in_tar": 0
+      },
+      "seed": 20261204
+    }
+  },
+  "proposal": {
+    "r03": {
+      "queries": 648,
+      "n_relevant": 2976,
+      "n_distractors": 318452,
+      "seed": 20261204,
+      "corpus": 321428,
+      "ingest_minutes": 90.0
+    },
+    "r04": {
+      "docs": 9551,
+      "full": true,
+      "queries_dev": 200,
+      "queries_test": 200,
+      "ingest_minutes": 24.3
+    },
+    "r05b_r06": {
+      "domains": 8,
+      "questions_per_domain": 200,
+      "pdfs_per_domain": 200,
+      "ingest_minutes_total": 24,
+      "ingest_minutes_per_domain": 3
+    },
+    "gpu_hours_total": 2.3,
+    "chunks_per_mldr_doc": 25.2,
+    "ms_per_query_p50": 207.8
+  }
+}

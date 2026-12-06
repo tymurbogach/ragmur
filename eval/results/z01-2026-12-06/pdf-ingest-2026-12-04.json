@@ -1,0 +1,280 @@
+{
+  "date": "2026-12-04",
+  "summary": {
+    "rows": [
+      {
+        "document_id": "736395fe-fbf9-11f0-8da5-01aa75ed71a1",
+        "title": "Breve guía de la UE",
+        "pages": 36,
+        "chunks": 61,
+        "seconds": 16.0,
+        "indexed_chars": 47121,
+        "manifest_chars": 41268,
+        "verdict": "ready",
+        "reason": ""
+      },
+      {
+        "document_id": "a43004fd-12ef-11f1-8870-01aa75ed71a1",
+        "title": "La UE en 2025",
+        "pages": 119,
+        "chunks": 411,
+        "seconds": 4.7,
+        "indexed_chars": 318686,
+        "manifest_chars": 277091,
+        "verdict": "ready",
+        "reason": ""
+      },
+      {
+        "document_id": "9cf1c742-2448-11ee-94cb-01aa75ed71a1",
+        "title": "Comprender la unión económica y monetaria",
+        "pages": 28,
+        "chunks": 55,
+        "seconds": 4.0,
+        "indexed_chars": 42237,
+        "manifest_chars": 36589,
+        "verdict": "ready",
+        "reason": ""
+      },
+      {
+        "document_id": "a0d2cd8c-1cf9-11f1-8c3a-01aa75ed71a1",
+        "title": "La estrategia Global Gateway",
+        "pages": 20,
+        "chunks": 51,
+        "seconds": 3.4,
+        "indexed_chars": 38982,
+        "manifest_chars": 34311,
+        "verdict": "ready",
+        "reason": ""
+      },
+      {
+        "document_id": "3b55834e-bf89-11f0-a612-01aa75ed71a1",
+        "title": "Monitor de la Educación y la Formación de 2025",
+        "pages": 20,
+        "chunks": 78,
+        "seconds": 3.7,
+        "indexed_chars": 59492,
+        "manifest_chars": 51330,
+        "verdict": "ready",
+        "reason": ""
+      },
+      {
+        "document_id": "aaf2a1b7-466e-11f0-b9f2-01aa75ed71a1",
+        "title": "La etiqueta ecológica de la UE",
+        "pages": 20,
+        "chunks": 58,
+        "seconds": 3.9,
+        "indexed_chars": 44435,
+        "manifest_chars": 38435,
+        "verdict": "ready",
+        "reason": ""
+      },
+      {
+        "document_id": "1fa0183b-dbbe-11f0-8da2-01aa75ed71a1",
+        "title": "Opciones de contenido educativo digital",
+        "pages": 56,
+        "chunks": 201,
+        "seconds": 4.3,
+        "indexed_chars": 153723,
+        "manifest_chars": 132397,
+        "verdict": "ready",
+        "reason": ""
+      },
+      {
+        "document_id": "f692aa0b-17a7-11f1-8870-01aa75ed71a1",
+        "title": "IA ética en la enseñanza",
+        "pages": 50,
+        "chunks": 260,
+        "seconds": 4.0,
+        "indexed_chars": 199564,
+        "manifest_chars": 172399,
+        "verdict": "ready",
+        "reason": ""
+      },
+      {
+        "document_id": "7eee7159-da2b-11f0-8da2-01aa75ed71a1",
+        "title": "Europa, mejor juntos",
+        "pages": 63,
+        "chunks": 188,
+        "seconds": 4.6,
+        "indexed_chars": 145960,
+        "manifest_chars": 127632,
+        "verdict": "ready",
+        "reason": ""
+      },
+      {
+        "document_id": "bc11dbbe-8cda-11ee-8aa6-01aa75ed71a1",
+        "title": "Monitor de la educación y la formación de 2023",
+        "pages": 24,
+        "chunks": 72,
+        "seconds": 3.3,
+        "indexed_chars": 54936,
+        "manifest_chars": 47684,
+        "verdict": "ready",
+        "reason": ""
+      },
+      {
+        "document_id": "e733191f-5c65-11eb-b487-01aa75ed71a1",
+        "title": "El estado de la naturaleza en la UE",
+        "pages": 8,
+        "chunks": 30,
+        "seconds": 3.4,
+        "indexed_chars": 23113,
+        "manifest_chars": 20252,
+        "verdict": "ready",
+        "reason": ""
+      },
+      {
+        "document_id": "2acad822-fe54-11f0-8da5-01aa75ed71a1",
+        "title": "El presupuesto de Europa",
+        "pages": 8,
+        "chunks": 23,
+        "seconds": 9.4,
+        "indexed_chars": 17882,
+        "manifest_chars": 15676,
+        "verdict": "ready",
+        "reason": ""
+      },
+      {
+        "document_id": "9af3bbaf-5559-11f0-a9d0-01aa75ed71a1",
+        "title": "Ficha informativa sanitaria",
+        "pages": 5,
+        "chunks": 42,
+        "seconds": 12.3,
+        "indexed_chars": 31878,
+        "manifest_chars": 27539,
+        "verdict": "ready",
+        "reason": ""
+      },
+      {
+        "document_id": "b4e46873-7528-11e9-9f05-01aa75ed71a1",
+        "title": "Energía limpia para todos los europeos",
+        "pages": 26,
+        "chunks": 95,
+        "seconds": 3.3,
+        "indexed_chars": 73045,
+        "manifest_chars": 63177,
+        "verdict": "ready",
+        "reason": ""
+      },
+      {
+        "document_id": "a18b60ce-d888-11eb-895a-01aa75ed71a1",
+        "title": "Premios a la inspiración rural 2021",
+        "pages": 32,
+        "chunks": 188,
+        "seconds": 4.9,
+        "indexed_chars": 144215,
+        "manifest_chars": 125308,
+        "verdict": "ready",
+        "reason": ""
+      },
+      {
+        "document_id": "6e83d2c4-e503-11ef-bc1c-01aa75ed71a1",
+        "title": "Breve guía de la UE, edición 2024",
+        "pages": 36,
+        "chunks": 61,
+        "seconds": 3.9,
+        "indexed_chars": 47130,
+        "manifest_chars": 41282,
+        "verdict": "ready",
+        "reason": ""
+      },
+      {
+        "document_id": "543ccb41-26d3-11ef-a195-01aa75ed71a1",
+        "title": "Cómo detectar y combatir la desinformación",
+        "pages": 19,
+        "chunks": 41,
+        "seconds": 3.6,
+        "indexed_chars": 31395,
+        "manifest_chars": 27194,
+        "verdict": "ready",
+        "reason": ""
+      },
+      {
+        "document_id": "33740183-a581-11f0-a7c5-01aa75ed71a1",
+        "title": "El Reglamento de Servicios Digitales explicado",
+        "pages": 24,
+        "chunks": 47,
+        "seconds": 4.4,
+        "indexed_chars": 35899,
+        "manifest_chars": 31187,
+        "verdict": "ready",
+        "reason": ""
+      },
+      {
+        "document_id": "f12b6c43-a8ce-11f1-b9e5-01aa75ed71a1",
+        "title": "Panel europeo de ciudadanos sobre equidad intergeneracional",
+        "pages": 52,
+        "chunks": 228,
+        "seconds": 4.0,
+        "indexed_chars": 176134,
+        "manifest_chars": 152867,
+        "verdict": "ready",
+        "reason": ""
+      },
+      {
+        "document_id": "43a17056-ebf1-11e9-9c4e-01aa75ed71a1",
+        "title": "Una Unión que se esfuerza por lograr más resultados",
+        "pages": 28,
+        "chunks": 95,
+        "seconds": 3.2,
+        "indexed_chars": 73823,
+        "manifest_chars": 64207,
+        "verdict": "ready",
+        "reason": ""
+      },
+      {
+        "document_id": "186d5adb-d5d7-11f0-8da2-01aa75ed71a1",
+        "title": "El presupuesto europeo",
+        "pages": 2,
+        "chunks": 9,
+        "seconds": 4.2,
+        "indexed_chars": 6311,
+        "manifest_chars": 5452,
+        "verdict": "ready",
+        "reason": ""
+      },
+      {
+        "document_id": "06d73220-b88a-11f1-81de-01aa75ed71a1",
+        "title": "El rape en la UE",
+        "pages": 13,
+        "chunks": 44,
+        "seconds": 3.2,
+        "indexed_chars": 32399,
+        "manifest_chars": 28012,
+        "verdict": "ready",
+        "reason": ""
+      },
+      {
+        "document_id": "06b9b2a8-5ba5-11f0-a9d0-01aa75ed71a1",
+        "title": "Misión de la UE: restaurar nuestro océano y nuestras aguas",
+        "pages": 3,
+        "chunks": 10,
+        "seconds": 4.2,
+        "indexed_chars": 7526,
+        "manifest_chars": 6581,
+        "verdict": "ready",
+        "reason": ""
+      },
+      {
+        "document_id": "110f1996-8159-11f0-9af8-01aa75ed71a1",
+        "title": "El presupuesto de Europa para investigación",
+        "pages": 2,
+        "chunks": 7,
+        "seconds": 6.1,
+        "indexed_chars": 5176,
+        "manifest_chars": 4619,
+        "verdict": "ready",
+        "reason": ""
+      }
+    ],
+    "n_ready": 24,
+    "n_unsupported": 0,
+    "n_fail": 0,
+    "n_total": 24,
+    "leaks": [],
+    "limited_429_503": 20,
+    "deploy_equal": true,
+    "elapsed_s": 163.0
+  },
+  "note": ""
+}

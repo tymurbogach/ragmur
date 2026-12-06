@@ -1,0 +1,457 @@
+{
+  "date": "2026-12-04",
+  "summary": {
+    "steps": [
+      {
+        "n": 988,
+        "rps": 5.49,
+        "codes": {
+          "200": 984,
+          "202": 4
+        },
+        "n_500": 0,
+        "n_429_503": 0,
+        "share_429_503": 0.0,
+        "n_errors": 0,
+        "error_share": 0.0,
+        "p50_ms": 41.0,
+        "p95_ms": 96.7,
+        "p99_ms": 155.3,
+        "endpoints": {
+          "GET /v1/documents": {
+            "n": 150,
+            "p50_ms": 11.1,
+            "p95_ms": 31.3,
+            "p99_ms": 68.1
+          },
+          "GET /v1/documents/{id}": {
+            "n": 150,
+            "p50_ms": 8.0,
+            "p95_ms": 25.2,
+            "p99_ms": 35.6
+          },
+          "POST /v1/documents": {
+            "n": 68,
+            "p50_ms": 18.6,
+            "p95_ms": 47.5,
+            "p99_ms": 135.7
+          },
+          "POST /v1/search": {
+            "n": 504,
+            "p50_ms": 45.6,
+            "p95_ms": 109.2,
+            "p99_ms": 157.2
+          },
+          "POST /v1/verify": {
+            "n": 116,
+            "p50_ms": 24.6,
+            "p95_ms": 47.0,
+            "p99_ms": 4272.4
+          }
+        },
+        "users": 5,
+        "attempts": 1,
+        "locust_csv": {
+          "/v1/documents?owner_id=p1load-b-duena-dos&limit=5": {
+            "requests": 27,
+            "failures": 0,
+            "median_ms": 10.0,
+            "p95_ms": 27.0,
+            "p99_ms": 28.0,
+            "rps": 0.15077309285262241
+          },
+          "/v1/documents?owner_id=p1load-b-duena-uno&limit=5": {
+            "requests": 31,
+            "failures": 0,
+            "median_ms": 10.0,
+            "p95_ms": 28.0,
+            "p99_ms": 32.0,
+            "rps": 0.17310984734930723
+          },
+          "/v1/documents?owner_id=p1load-c-duena-uno&limit=5": {
+            "requests": 58,
+            "failures": 0,
+            "median_ms": 11.0,
+            "p95_ms": 51.0,
+            "p99_ms": 70.0,
+            "rps": 0.32388294020192965
+          },
+          "/v1/documents?owner_id=p1load-d-duena-uno&limit=5": {
+            "requests": 33,
+            "failures": 0,
+            "median_ms": 11.0,
+            "p95_ms": 44.0,
+            "p99_ms": 87.0,
+            "rps": 0.18427822459764961
+          },
+          "/v1/search": {
+            "requests": 503,
+            "failures": 0,
+            "median_ms": 46.0,
+            "p95_ms": 110.0,
+            "p99_ms": 160.0,
+            "rps": 2.808846877958114
+          },
+          "/v1/verify": {
+            "requests": 116,
+            "failures": 0,
+            "median_ms": 25.0,
+            "p95_ms": 57.0,
+            "p99_ms": 5000.0,
+            "rps": 0.6477658804038593
+          },
+          "GET /v1/documents/{id}": {
+            "requests": 149,
+            "failures": 0,
+            "median_ms": 8.0,
+            "p95_ms": 26.0,
+            "p99_ms": 38.0,
+            "rps": 0.8320441050015089
+          },
+          "POST /v1/documents": {
+            "requests": 68,
+            "failures": 0,
+            "median_ms": 19.0,
+            "p95_ms": 50.0,
+            "p99_ms": 140.0,
+            "rps": 0.37972482644364164
+          }
+        }
+      },
+      {
+        "n": 6446,
+        "rps": 26.86,
+        "codes": {
+          "200": 6442,
+          "202": 4
+        },
+        "n_500": 0,
+        "n_429_503": 0,
+        "share_429_503": 0.0,
+        "n_errors": 0,
+        "error_share": 0.0,
+        "p50_ms": 43.8,
+        "p95_ms": 146.1,
+        "p99_ms": 199.7,
+        "endpoints": {
+          "GET /v1/documents": {
+            "n": 874,
+            "p50_ms": 10.0,
+            "p95_ms": 24.3,
+            "p99_ms": 39.9
+          },
+          "GET /v1/documents/{id}": {
+            "n": 874,
+            "p50_ms": 8.5,
+            "p95_ms": 20.7,
+            "p99_ms": 32.0
+          },
+          "POST /v1/documents": {
+            "n": 542,
+            "p50_ms": 20.1,
+            "p95_ms": 36.5,
+            "p99_ms": 58.3
+          },
+          "POST /v1/search": {
+            "n": 3357,
+            "p50_ms": 80.6,
+            "p95_ms": 168.4,
+            "p99_ms": 216.1
+          },
+          "POST /v1/verify": {
+            "n": 799,
+            "p50_ms": 34.4,
+            "p95_ms": 76.4,
+            "p99_ms": 103.0
+          }
+        },
+        "users": 25,
+        "attempts": 1,
+        "locust_csv": {
+          "/v1/documents?owner_id=p1load-a-duena-dos&limit=5": {
+            "requests": 74,
+            "failures": 0,
+            "median_ms": 11.0,
+            "p95_ms": 24.0,
+            "p99_ms": 46.0,
+            "rps": 0.30928898904000585
+          },
+          "/v1/documents?owner_id=p1load-a-duena-uno&limit=5": {
+            "requests": 143,
+            "failures": 0,
+            "median_ms": 10.0,
+            "p95_ms": 24.0,
+            "p99_ms": 35.0,
+            "rps": 0.5976800734151465
+          },
+          "/v1/documents?owner_id=p1load-b-duena-dos&limit=5": {
+            "requests": 215,
+            "failures": 0,
+            "median_ms": 10.0,
+            "p95_ms": 23.0,
+            "p99_ms": 36.0,
+            "rps": 0.8986099005892062
+          },
+          "/v1/documents?owner_id=p1load-b-duena-uno&limit=5": {
+            "requests": 31,
+            "failures": 0,
+            "median_ms": 9.0,
+            "p95_ms": 24.0,
+            "p99_ms": 25.0,
+            "rps": 0.12956700892216463
+          },
+          "/v1/documents?owner_id=p1load-c-duena-dos&limit=5": {
+            "requests": 22,
+            "failures": 0,
+            "median_ms": 12.0,
+            "p95_ms": 41.0,
+            "p99_ms": 50.0,
+            "rps": 0.09195078052540716
+          },
+          "/v1/documents?owner_id=p1load-c-duena-uno&limit=5": {
+            "requests": 103,
+            "failures": 0,
+            "median_ms": 10.0,
+            "p95_ms": 25.0,
+            "p99_ms": 40.0,
+            "rps": 0.4304968360962244
+          },
+          "/v1/documents?owner_id=p1load-d-duena-dos&limit=5": {
+            "requests": 188,
+            "failures": 0,
+            "median_ms": 10.0,
+            "p95_ms": 23.0,
+            "p99_ms": 30.0,
+            "rps": 0.7857612153989338
+          },
+          "/v1/documents?owner_id=p1load-d-duena-uno&limit=5": {
+            "requests": 97,
+            "failures": 0,
+            "median_ms": 10.0,
+            "p95_ms": 25.0,
+            "p99_ms": 73.0,
+            "rps": 0.40541935049838607
+          },
+          "/v1/search": {
+            "requests": 3347,
+            "failures": 0,
+            "median_ms": 81.0,
+            "p95_ms": 170.0,
+            "p99_ms": 220.0,
+            "rps": 13.989057382660807
+          },
+          "/v1/verify": {
+            "requests": 797,
+            "failures": 0,
+            "median_ms": 34.0,
+            "p95_ms": 77.0,
+            "p99_ms": 110.0,
+            "rps": 3.3311260035795227
+          },
+          "GET /v1/documents/{id}": {
+            "requests": 873,
+            "failures": 0,
+            "median_ms": 9.0,
+            "p95_ms": 21.0,
+            "p99_ms": 33.0,
+            "rps": 3.6487741544854746
+          },
+          "POST /v1/documents": {
+            "requests": 542,
+            "failures": 0,
+            "median_ms": 20.0,
+            "p95_ms": 36.0,
+            "p99_ms": 58.0,
+            "rps": 2.2653328656713945
+          }
+        }
+      },
+      {
+        "n": 10588,
+        "rps": 44.12,
+        "codes": {
+          "200": 10588
+        },
+        "n_500": 0,
+        "n_429_503": 0,
+        "share_429_503": 0.0,
+        "n_errors": 0,
+        "error_share": 0.0,
+        "p50_ms": 245.4,
+        "p95_ms": 639.2,
+        "p99_ms": 818.1,
+        "endpoints": {
+          "GET /v1/documents": {
+            "n": 1434,
+            "p50_ms": 11.6,
+            "p95_ms": 27.6,
+            "p99_ms": 113.0
+          },
+          "GET /v1/documents/{id}": {
+            "n": 1434,
+            "p50_ms": 9.7,
+            "p95_ms": 22.0,
+            "p99_ms": 39.1
+          },
+          "POST /v1/documents": {
+            "n": 900,
+            "p50_ms": 24.2,
+            "p95_ms": 38.6,
+            "p99_ms": 111.9
+          },
+          "POST /v1/search": {
+            "n": 5429,
+            "p50_ms": 433.5,
+            "p95_ms": 704.8,
+            "p99_ms": 914.1
+          },
+          "POST /v1/verify": {
+            "n": 1391,
+            "p50_ms": 213.0,
+            "p95_ms": 354.7,
+            "p99_ms": 476.2
+          }
+        },
+        "users": 50,
+        "attempts": 1,
+        "locust_csv": {
+          "/v1/documents?owner_id=p1load-a-duena-dos&limit=5": {
+            "requests": 182,
+            "failures": 0,
+            "median_ms": 12.0,
+            "p95_ms": 24.0,
+            "p99_ms": 97.0,
+            "rps": 0.760613421448364
+          },
+          "/v1/documents?owner_id=p1load-a-duena-uno&limit=5": {
+            "requests": 181,
+            "failures": 0,
+            "median_ms": 11.0,
+            "p95_ms": 28.0,
+            "p99_ms": 110.0,
+            "rps": 0.7564342268250214
+          },
+          "/v1/documents?owner_id=p1load-b-duena-dos&limit=5": {
+            "requests": 131,
+            "failures": 0,
+            "median_ms": 12.0,
+            "p95_ms": 28.0,
+            "p99_ms": 81.0,
+            "rps": 0.5474744956578884
+          },
+          "/v1/documents?owner_id=p1load-b-duena-uno&limit=5": {
+            "requests": 179,
+            "failures": 0,
+            "median_ms": 12.0,
+            "p95_ms": 42.0,
+            "p99_ms": 220.0,
+            "rps": 0.7480758375783361
+          },
+          "/v1/documents?owner_id=p1load-c-duena-dos&limit=5": {
+            "requests": 114,
+            "failures": 0,
+            "median_ms": 11.0,
+            "p95_ms": 47.0,
+            "p99_ms": 210.0,
+            "rps": 0.47642818706106316
+          },
+          "/v1/documents?owner_id=p1load-c-duena-uno&limit=5": {
+            "requests": 303,
+            "failures": 0,
+            "median_ms": 11.0,
+            "p95_ms": 27.0,
+            "p99_ms": 130.0,
+            "rps": 1.2662959708728259
+          },
+          "/v1/documents?owner_id=p1load-d-duena-dos&limit=5": {
+            "requests": 171,
+            "failures": 0,
+            "median_ms": 12.0,
+            "p95_ms": 23.0,
+            "p99_ms": 89.0,
+            "rps": 0.7146422805915947
+          },
+          "/v1/documents?owner_id=p1load-d-duena-uno&limit=5": {
+            "requests": 169,
+            "failures": 0,
+            "median_ms": 11.0,
+            "p95_ms": 31.0,
+            "p99_ms": 110.0,
+            "rps": 0.7062838913449094
+          },
+          "/v1/search": {
+            "requests": 5413,
+            "failures": 0,
+            "median_ms": 430.0,
+            "p95_ms": 710.0,
+            "p99_ms": 920.0,
+            "rps": 22.621980496153814
+          },
+          "/v1/verify": {
+            "requests": 1389,
+            "failures": 0,
+            "median_ms": 210.0,
+            "p95_ms": 360.0,
+            "p99_ms": 480.0,
+            "rps": 5.804901331822954
+          },
+          "GET /v1/documents/{id}": {
+            "requests": 1430,
+            "failures": 0,
+            "median_ms": 10.0,
+            "p95_ms": 22.0,
+            "p99_ms": 39.0,
+            "rps": 5.976248311380003
+          },
+          "POST /v1/documents": {
+            "requests": 899,
+            "failures": 0,
+            "median_ms": 24.0,
+            "p95_ms": 39.0,
+            "p99_ms": 120.0,
+            "rps": 3.7570959663850507
+          }
+        }
+      }
+    ],
+    "breakpoint": {
+      "index": 2,
+      "reason": "p95 de buscar 705 ms duplica la base 109 ms"
+    },
+    "n_500": 0,
+    "leaks": [],
+    "concurrency": [
+      {
+        "name": "mismo-doc-10x",
+        "verdict": "pass",
+        "detail": "un solo id bff9f1c7… con 1 fragmentos (0 limitados por la puerta)"
+      },
+      {
+        "name": "20-docs-distintos",
+        "verdict": "pass",
+        "detail": "20/20 indexed"
+      },
+      {
+        "name": "mismo-bytes-dos-tenants",
+        "verdict": "pass",
+        "detail": "dos ids sin visibilidad cruzada"
+      }
+    ],
+    "deploy_equal": true,
+    "elapsed_s": 732.8,
+    "hardware": {
+      "gpu": "NVIDIA GeForce RTX 5080, 16303 MiB",
+      "api_memory": "10737418240",
+      "api_cpus": "0"
+    },
+    "saturation": {
+      "limited_total": 0,
+      "limited_share": 0.0,
+      "dominant_code": "ninguno",
+      "reading": "la capacidad (503) o ningun freno domino"
+    },
+    "markers_note": "8 marcadores unicos; cuotas 6000/min por clave y 60000/min por IP solo en la API desechable",
+    "locust_pin": "2.47.0",
+    "seed": 20261204
+  }
+}

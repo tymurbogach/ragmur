@@ -419,7 +419,7 @@ Petición del usuario: servicio en español y en inglés, nada para «futuras me
 
 ### T05: PDF con texto roto (9,3 % de UniDoc)
 
-- Resultado: el extractor quita los caracteres sin correspondencia de texto (controles y no caracteres que devuelven las fuentes sin mapa) y avisa en `diagnostic` si superan el 2 %. Probado con 3 PDF de UniDoc que antes marcaba la comprobación. Se mide de nuevo en T08 con el examen completo.
+- Resultado: el extractor quita los caracteres sin correspondencia de texto (controles y no caracteres que devuelven las fuentes sin mapa) y avisa en `diagnostic` si superan el 2 %. Probado con 3 PDF de UniDoc que antes marcaba la comprobación. Medido en el Z01: PDF con fallo en UniDoc de 149 (9,3 %) a 7 (0,4 %).
 - Status: Done
 
 ### T06: hash del original en la API
@@ -434,7 +434,8 @@ Petición del usuario: servicio en español y en inglés, nada para «futuras me
 
 ### T08: Z01 completo, despliegue y documentación del ciclo T
 
-- Status: Pending
+- Resultado: 16 etapas en verde en tres runs del mismo commit (`20261205T161615-7180273f`, `20261205T173858-c3ee3852`, `20261205T222658-1ff540cd`), 0 fugas, 0 respuestas 500, 0 restos. Despliegue reconstruido y en marcha. `eval/results/ciclo-t-2026-12-06-resumen.md` y `eval/results/z01-2026-12-06/`.
+- Status: Done
 
 ### U03: examen final con los sellados
 
@@ -472,6 +473,6 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-- Next phase: ninguna del ciclo S. Quedan decisiones del usuario (adoptar o no un verificador en inglés, capacidad, hash del original) y U03, que solo corre con su orden expresa. Quedan decisiones del usuario (compactar el disco de Skynet, ver el informe de la mañana) y U03, que solo corre con su orden expresa.
+- Next phase: ninguna del ciclo T. Solo queda U03, que corre con orden expresa del usuario y tras decidir dónde se lee el `test.csv` sellado de InferES.
 - Resume command: `resume` o `run all`.
 - Recommended effort: medium (R00a, R00c), high (R03-R06, R09a).

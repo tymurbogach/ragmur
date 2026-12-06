@@ -1,0 +1,194 @@
+{
+  "date": "2026-12-04",
+  "summary": {
+    "metrics": {
+      "total": {
+        "n": 3986,
+        "n_k1": 1343,
+        "n_k3": 650,
+        "n_not_supported": 2643,
+        "false_support": {
+          "n": 2643.0,
+          "rate": 0.0488,
+          "wilson_lo": 0.0412,
+          "wilson_hi": 0.0577
+        },
+        "recall_support": {
+          "n": 1343.0,
+          "rate": 0.4907,
+          "wilson_lo": 0.464,
+          "wilson_hi": 0.5174
+        },
+        "recall_contradicted": {
+          "n": 650.0,
+          "rate": 0.6385,
+          "wilson_lo": 0.6008,
+          "wilson_hi": 0.6745
+        },
+        "k3_not_supported": {
+          "n": 650.0,
+          "rate": 0.9569,
+          "wilson_lo": 0.9384,
+          "wilson_hi": 0.97
+        },
+        "verdict_counts": {
+          "supported": 788,
+          "unsupported": 1942,
+          "contradicted": 796,
+          "weak": 460
+        }
+      },
+      "by_half": {
+        "selection": {
+          "n": 1975,
+          "n_k1": 667,
+          "n_k3": 314,
+          "n_not_supported": 1308,
+          "false_support": {
+            "n": 1308.0,
+            "rate": 0.0474,
+            "wilson_lo": 0.0372,
+            "wilson_hi": 0.0603
+          },
+          "recall_support": {
+            "n": 667.0,
+            "rate": 0.5112,
+            "wilson_lo": 0.4734,
+            "wilson_hi": 0.549
+          },
+          "recall_contradicted": {
+            "n": 314.0,
+            "rate": 0.6656,
+            "wilson_lo": 0.6117,
+            "wilson_hi": 0.7155
+          },
+          "k3_not_supported": {
+            "n": 314.0,
+            "rate": 0.9586,
+            "wilson_lo": 0.9305,
+            "wilson_hi": 0.9756
+          },
+          "verdict_counts": {
+            "supported": 403,
+            "unsupported": 974,
+            "contradicted": 381,
+            "weak": 217
+          }
+        },
+        "confirmation": {
+          "n": 2011,
+          "n_k1": 676,
+          "n_k3": 336,
+          "n_not_supported": 1335,
+          "false_support": {
+            "n": 1335.0,
+            "rate": 0.0502,
+            "wilson_lo": 0.0397,
+            "wilson_hi": 0.0632
+          },
+          "recall_support": {
+            "n": 676.0,
+            "rate": 0.4704,
+            "wilson_lo": 0.4331,
+            "wilson_hi": 0.5081
+          },
+          "recall_contradicted": {
+            "n": 336.0,
+            "rate": 0.6131,
+            "wilson_lo": 0.56,
+            "wilson_hi": 0.6636
+          },
+          "k3_not_supported": {
+            "n": 336.0,
+            "rate": 0.9554,
+            "wilson_lo": 0.9277,
+            "wilson_hi": 0.9728
+          },
+          "verdict_counts": {
+            "supported": 385,
+            "unsupported": 968,
+            "contradicted": 415,
+            "weak": 243
+          }
+        }
+      },
+      "counts": {
+        "K1": {
+          "selection": 667,
+          "confirmation": 676
+        },
+        "K2": {
+          "selection": 680,
+          "confirmation": 663
+        },
+        "K3": {
+          "selection": 314,
+          "confirmation": 336
+        },
+        "K4": {
+          "selection": 314,
+          "confirmation": 336
+        }
+      },
+      "n_cases": 3986,
+      "n_scored": 3986,
+      "n_missing": 0
+    },
+    "leaks": [],
+    "limited_429_503": 186,
+    "pairwise": {
+      "device": "cuda",
+      "model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+      "revision": "b5113eb38ab63efdd7f280f8c144ea8b13f978ce",
+      "tokenizer_revision": "b5113eb38ab63efdd7f280f8c144ea8b13f978ce",
+      "thresholds": [
+        0.9,
+        0.5,
+        0.75,
+        0.15
+      ],
+      "counts": {
+        "total": 4602,
+        "principal": 3124
+      },
+      "selection_refs": {
+        "false_support": 0.04838709677419355,
+        "false_support_wilson_hi": 0.06475937920941328,
+        "recall_support": 0.5133858267716536
+      },
+      "confirmation_refs": {
+        "false_support": 0.04600219058050383,
+        "false_support_wilson_hi": 0.06159761435850061,
+        "recall_support": 0.4971751412429379
+      },
+      "frozen_reference": {
+        "false_support": 0.046,
+        "recall_support": 0.4972
+      },
+      "false_support_limit": 0.05,
+      "elapsed_s": 55.0
+    },
+    "expected_labels": {
+      "K1": "supported",
+      "K2": "not-supported",
+      "K3": "contradicted",
+      "K4": "not-supported"
+    },
+    "seed": 20261204,
+    "rejected": {},
+    "k2_supported": {
+      "n": 1343.0,
+      "rate": 0.0521,
+      "wilson_lo": 0.0415,
+      "wilson_hi": 0.0653
+    },
+    "device": "NVIDIA GeForce RTX 5080",
+    "model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+    "revision": "b5113eb38ab63efdd7f280f8c144ea8b13f978ce",
+    "commit": "83678f46be33cb22709c6bf75bf529730b9e6880",
+    "n_premises": 1042,
+    "mean_claims": 1.004,
+    "text_overlap": 540,
+    "elapsed_s": 649.0
+  }
+}
