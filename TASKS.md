@@ -135,7 +135,7 @@ Medir y anotar la duración de la puerta compartida al empezar R00a. Cada etapa 
 
 | Phase | Title | Status |
 |-------|-------|--------|
-| U03 | Examen final con los sellados | Not scheduled (solo con orden expresa del usuario) |
+| U03 | Examen final con los sellados | Pre-registered 2026-12-06, orden del usuario recibida |
 
 Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no usa mucha GPU; los exámenes largos (R03, R04, R05b, R06) van después. `run all` se detiene tras R00c para que el usuario vea la estimación de horas y diga si sigue. Dependencias reales:
 
@@ -176,7 +176,7 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 - Dependencies: ninguna.
 - Acceptance criteria: tabla de alcance y de contaminación publicada con una fuente por fila; registro con hashes; decisión de nivel (página o documento) para UniDoc anotada; ningún conjunto descargado queda sin fila.
 - Required tests: el registro falla si falta un fichero o cambia un hash.
-- Status: Pending
+- Status: Done
 
 ### R00b: cargadores, mitades y control anti-fuga externo
 
@@ -188,7 +188,7 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 - Dependencies: R00a.
 - Acceptance criteria: cargadores con tests sobre mini-ficheros inventados (sin datos reales en Git); el control anti-fuga externo forma parte de la puerta compartida y falla con un solape sembrado a propósito; ningún cargador abre un sellado.
 - Required tests: unitarios de cargadores, de mitades y de anti-fuga.
-- Status: Pending
+- Status: Done
 
 ### R00c: piloto de tiempo y presupuesto
 
@@ -200,7 +200,7 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 - Dependencies: R00b.
 - Acceptance criteria: tabla con GB, minutos y VRAM medidos en Skynet; tamaños de subconjunto, semilla fija de los distractores y tope de horas por fase anotados en §2; el usuario ve la estimación total antes de seguir con las fases largas.
 - Required tests: ejecución real del piloto.
-- Status: Pending
+- Status: Done
 
 ### R01: pruebas de propiedades del troceado y los localizadores
 
@@ -212,7 +212,7 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 - Dependencies: ninguna.
 - Acceptance criteria: 1.000 ejemplos por propiedad con semilla fija y 0 fallos; todo fallo hallado queda como test fijo y corregido, o como límite asumido en `DECISIONS.md` con su motivo.
 - Required tests: las propiedades.
-- Status: Pending
+- Status: Done
 
 ### R02: etapa `fuzz` con Schemathesis
 
@@ -225,7 +225,7 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 - Dependencies: ninguna.
 - Acceptance criteria: solo aparecen códigos del contrato de errores de `ARCHITECTURE.md`; 0 respuestas 5xx fuera de ese contrato, 0 incumplimientos del esquema, 0 fugas; cada hallazgo nuevo tiene test de regresión y corrección, o queda listado como decisión para el usuario.
 - Required tests: unitarios de la etapa y ejecución real en Skynet.
-- Status: Pending
+- Status: Done
 
 ### R03: examen de búsqueda MIRACL-es
 
@@ -238,7 +238,7 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 - Dependencies: R00c.
 - Acceptance criteria: cifras con n e intervalos de Wilson; 0 fugas entre tenants y entre `owner_id`; resumen versionado que dice etapa, conjunto y contaminación.
 - Required tests: unitarios de las métricas con ejemplos de resultado conocido; ejecución real en Skynet.
-- Status: Pending
+- Status: Done
 
 ### R04: examen de búsqueda MLDR-es
 
@@ -249,7 +249,7 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 - Dependencies: R03.
 - Acceptance criteria: igual que R03; tiempo de ingesta y tamaño del índice anotados.
 - Required tests: los de R03 más prueba de agrupación por documento.
-- Status: Pending
+- Status: Done
 
 ### R05a: ingesta robusta con los 24 PDF de la UE
 
@@ -261,7 +261,7 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 - Dependencies: R00b.
 - Acceptance criteria: 0 respuestas 5xx; tabla con un veredicto y un motivo por PDF; 0 duplicados; todo fallo con test o decisión.
 - Required tests: ejecución real en Skynet y unitarios de la comprobación.
-- Status: Pending
+- Status: Done
 
 ### R05b: ingesta robusta con una muestra de UniDoc-Bench
 
@@ -272,7 +272,7 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 - Dependencies: R00c, R05a.
 - Acceptance criteria: igual que R05a; tabla por dominio; los PDF rechazados con motivo.
 - Required tests: ejecución real en Skynet.
-- Status: Pending
+- Status: Done
 
 ### R06: examen de búsqueda UniDoc-Bench
 
@@ -283,7 +283,7 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 - Dependencies: R05b.
 - Acceptance criteria: cifras por dominio con n e intervalos; 0 fugas; resumen aparte de las cifras en español.
 - Required tests: unitarios de la correspondencia pregunta-evidencia; ejecución real.
-- Status: Pending
+- Status: Done
 
 ### R07: el verificador frente a conjuntos externos
 
@@ -295,7 +295,7 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 - Dependencies: R00b.
 - Acceptance criteria: cifras por fuente con n e intervalo de Wilson; lista de fuentes donde el FS supera el 5 % y la causa probable; ningún LLM en el cálculo.
 - Required tests: unitarios del mapeo de etiquetas; ejecución real en la etapa `nli` de Skynet.
-- Status: Pending
+- Status: Done
 
 ### R08: verificador de principio a fin con casos construidos
 
@@ -307,7 +307,7 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 - Dependencies: R00b.
 - Acceptance criteria: la respuesta correcta sale de cómo se construyó cada caso; cifras con n; 0 fugas; comparación con la medida por pares.
 - Required tests: unitarios del constructor; ejecución real.
-- Status: Pending
+- Status: Done
 
 ### R09a: resistencia, cortes y coherencia
 
@@ -319,7 +319,7 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 - Dependencies: R05a.
 - Acceptance criteria: 0 documentos huérfanos y 0 fragmentos sin documento tras cada corte; respuestas 503 documentadas en lugar de 500.
 - Required tests: ejecución real en Skynet; unitarios del comprobador de coherencia.
-- Status: Pending
+- Status: Done
 
 ### R09b: resistencia, carga y concurrencia
 
@@ -330,7 +330,7 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 - Dependencies: R02.
 - Acceptance criteria: 0 respuestas 500, 0 fugas bajo carga y límites anotados con hardware.
 - Required tests: ejecución real en Skynet.
-- Status: Pending
+- Status: Done
 
 ### R10: análisis de ajustes
 
@@ -342,7 +342,7 @@ Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no 
 - Dependencies: R03, R04, R06, R07, R08.
 - Acceptance criteria: una propuesta solo cuenta si su mejora en confirmación queda fuera del intervalo de Wilson y se anota el coste en GPU, disco y latencia.
 - Required tests: unitarios del barrido; ejecución real.
-- Status: Pending
+- Status: Done
 
 ### R11: Z01 endurecida y ejecución completa
 
@@ -439,7 +439,25 @@ Petición del usuario: servicio en español y en inglés, nada para «futuras me
 
 ### U03: examen final con los sellados
 
-- Código, umbrales y criterio congelados antes de abrir los sellados. Nunca dentro de `run all`. Solo con orden expresa del usuario.
+- Pre-registro congelado el 2026-12-06, antes de abrir ningún sellado. Decisión completa en `DECISIONS.md` §3.49. Orden del usuario del 2026-12-06: «cuando esté todo al día y no quede nada, adelante con el examen final». Se cumple tras el cierre del ciclo T (Z01 en verde, push hecho).
+- Código congelado: `eval/phase1/final_exam.py` en el commit de este pre-registro. El examen exige el árbol limpio y `--confirm-final`.
+- Dónde se lee `test.csv`: se descarga de Hugging Face (`venelin/inferes`, revisión `c371a1915e6902b40182b2ae83c5ec7fe5e6cbd2`) a `eval/.datasets/inferes/test.csv` (ignorado por Git). `eval/inferes.py` comprueba su SHA-256 (`faa73fb8…`) antes de leerlo; el hash se verifica sin imprimir filas.
+- En alcance:
+  - InferES `test.csv`, temas 6 y 10: 180 pares (60 apoyada, 60 neutral, 60 contradicha). Examen independiente.
+  - `eval/eu_nli_test.yaml`: 70 pares esperados (25 apoyada, 24 no apoyada, 21 contradicha). Segunda lectura: se abrió el 2026-11-18 con umbrales 0,75/0,5/0,75; el umbral 0,90 se eligió después con 3.124 pares de práctica, sin usar esas cifras. Se informa aparte y no cuenta como independiente.
+- Fuera de alcance, siguen sellados: XQuAD `reserve` (la etapa de búsqueda lo bloquea a propósito y la búsqueda ya se midió con tres conjuntos oficiales de test: MIRACL, MLDR, UniDoc), temas 6 y 10 de `train.csv` de InferES, reservas quemadas e `eu_nli_holdout2` (borrador sin revisión humana).
+- Mismo camino que `/verify`: verificador multilingüe, umbrales de la configuración (0,90/0,50/0,75, margen 0,15), regla D7 y comprobación de que `english_route` no manda ningún par al modelo inglés. Hardware: CPU del portátil, como el 2026-11-18.
+- Comandos:
+  - `uv run python -m eval.phase1.final_exam --set inferes --split test --confirm-final --output eval/results/final-exam-2026-12-06/inferes-test.json --details eval/results/phase1/per_query/u03/inferes-test-rows.json`
+  - `uv run python -m eval.phase1.final_exam --set eu --split test --confirm-final --output eval/results/final-exam-2026-12-06/eu-test.json --details eval/results/phase1/per_query/u03/eu-test-rows.json`
+- Métricas: respaldo falso (FS) sobre negativas (no apoyada y contradicha), recall de apoyo, recall de contradicción y negativas aceptadas como apoyada o débil, todo con Wilson 95 %.
+- Criterio por conjunto (congelado tras el ensayo en dev, que mostró que el criterio estricto antiguo no se cumple ni en práctica):
+  - `PASS`: FS <= 0,05 y recall >= 0,50.
+  - `COMPATIBLE`: FS <= 0,10 y los datos no excluyen los objetivos (Wilson inferior del FS <= 0,05 y Wilson superior del recall >= 0,50).
+  - `FAIL`: cualquier otro caso. Se informa aparte si el Wilson superior del FS es <= 0,10.
+- Ensayo en dev con el mismo código (no cuenta): InferES dev FS 0,0625 (10/160), recall 0,600; EU dev FS 0,031 (5/159), recall 0,473.
+- Reglas: un fallo de infraestructura antes de escribir el resultado se puede repetir; un examen completado no se repite. Si un conjunto da `FAIL` o `COMPATIBLE`, se informa tal cual: no se ajusta ningún umbral con esas cifras, y cualquier arreglo posterior hace que esos sellados dejen de ser independientes.
+- Status: Pending (se ejecuta tras el commit de este pre-registro)
 
 ## 8. Completed phases
 

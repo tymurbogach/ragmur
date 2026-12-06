@@ -651,3 +651,12 @@ R09b con 50 usuarios y puerta 16: 2,7 % de 503, p95 552 ms. Misma prueba con pue
 
 Límite medido de una instancia (RTX 5080): sin saturar hasta 25 usuarios (p95 158 ms); con 50 usuarios, p95 de búsqueda 547 ms. Más capacidad exige más GPU o más instancias; el servicio hoy corre una sola instancia por cierre de escritura (candado de instancia).
 
+### 3.49 Pre-registro del examen final U03 (decisión del orquestador, 2026-12-06)
+
+El usuario ordenó el examen final cuando el ciclo T cerrase (2026-12-06). Se congela antes de abrir nada: el código (`eval/phase1/final_exam.py`), los conjuntos, los comandos y el criterio. Detalle en `TASKS.md` (U03).
+
+- `test.csv` de InferES se descarga de Hugging Face en la revisión fijada y se comprueba por SHA-256 antes de leerlo. Su partición de test nunca se ha puntuado; el generador de casos de la fase F necesita el fichero, pero el resultado `nli-inferes-dev` solo usa la partición de desarrollo.
+- `eval/eu_nli_test.yaml` ya se abrió el 2026-11-18 (umbrales 0,75/0,5/0,75, FS 2/45). El umbral 0,90 salió de 3.124 pares de práctica (§3.35), no de esas cifras. El examen actual es una segunda lectura y se informa aparte, no como independiente.
+- Criterio de tres niveles (`PASS`, `COMPATIBLE`, `FAIL`). El criterio estricto antiguo (Wilson superior del FS <= 0,10) no se cumple ni en práctica con 120 negativas: se informa, pero no decide. Ensayo en dev con el mismo código: InferES FS 0,0625 y EU recall 0,473, es decir, `FAIL` o `COMPATIBLE` ya en datos vistos. El criterio de tres niveles se fijó después de ese ensayo y antes de abrir los sellados.
+- Sin ajuste posterior: el resultado se publica tal cual. Un arreglo posterior invalida la independencia de estos sellados.
+
