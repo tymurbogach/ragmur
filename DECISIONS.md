@@ -660,3 +660,5 @@ El usuario ordenó el examen final cuando el ciclo T cerrase (2026-12-06). Se co
 - Criterio de tres niveles (`PASS`, `COMPATIBLE`, `FAIL`). El criterio estricto antiguo (Wilson superior del FS <= 0,10) no se cumple ni en práctica con 120 negativas: se informa, pero no decide. Ensayo en dev con el mismo código: InferES FS 0,0625 y EU recall 0,473, es decir, `FAIL` o `COMPATIBLE` ya en datos vistos. El criterio de tres niveles se fijó después de ese ensayo y antes de abrir los sellados.
 - Sin ajuste posterior: el resultado se publica tal cual. Un arreglo posterior invalida la independencia de estos sellados.
 
+**Resultado (2026-12-06, commit `c557444`):** InferES test: FS 4/120 = 0,033, recall de apoyo 19/60 = 0,317 (Wilson 0,213 a 0,442), `FAIL` por el recall. EU test (segunda lectura): FS 1/45 = 0,022, recall 19/25 = 0,760, `PASS`. Se publican sin ajustar ningún umbral. `eval/results/final-exam-2026-12-06/resumen.md`.
+

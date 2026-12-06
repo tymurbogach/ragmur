@@ -135,7 +135,7 @@ Medir y anotar la duración de la puerta compartida al empezar R00a. Cada etapa 
 
 | Phase | Title | Status |
 |-------|-------|--------|
-| U03 | Examen final con los sellados | Pre-registered 2026-12-06, orden del usuario recibida |
+| U03 | Examen final con los sellados | Done 2026-12-06 (InferES FAIL por recall, EU PASS) |
 
 Orden de ejecución de `run all`: el de la tabla. Primero lo barato y lo que no usa mucha GPU; los exámenes largos (R03, R04, R05b, R06) van después. `run all` se detiene tras R00c para que el usuario vea la estimación de horas y diga si sigue. Dependencias reales:
 
@@ -457,7 +457,8 @@ Petición del usuario: servicio en español y en inglés, nada para «futuras me
   - `FAIL`: cualquier otro caso. Se informa aparte si el Wilson superior del FS es <= 0,10.
 - Ensayo en dev con el mismo código (no cuenta): InferES dev FS 0,0625 (10/160), recall 0,600; EU dev FS 0,031 (5/159), recall 0,473.
 - Reglas: un fallo de infraestructura antes de escribir el resultado se puede repetir; un examen completado no se repite. Si un conjunto da `FAIL` o `COMPATIBLE`, se informa tal cual: no se ajusta ningún umbral con esas cifras, y cualquier arreglo posterior hace que esos sellados dejen de ser independientes.
-- Status: Pending (se ejecuta tras el commit de este pre-registro)
+- Resultado (2026-12-06, commit `c557444`, `eval/results/final-exam-2026-12-06/`): InferES test FAIL (FS 4/120 = 0,033; recall 19/60 = 0,317, Wilson [0,213, 0,442]); EU test PASS como segunda lectura (FS 1/45 = 0,022; recall 19/25 = 0,760). Sin ajustes.
+- Status: Done
 
 ## 8. Completed phases
 
@@ -491,6 +492,6 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-- Next phase: ninguna del ciclo T. Solo queda U03, que corre con orden expresa del usuario y tras decidir dónde se lee el `test.csv` sellado de InferES.
+- Next phase: ninguna. U03 ejecutado el 2026-12-06; la decisión sobre el recall de InferES (0,317) es del usuario.
 - Resume command: `resume` o `run all`.
 - Recommended effort: medium (R00a, R00c), high (R03-R06, R09a).
