@@ -1,0 +1,58 @@
+{
+  "label": "gemma4-e4b",
+  "model": "ollama_chat/gemma4:e4b",
+  "think": "off",
+  "max_tokens": 1024,
+  "hardware": "RTX 5080 16 GB (Skynet), core en marcha",
+  "cache_sha256": "4bd94c93bcc9ff43763f694dbb3143b09f876621e7e9f7295fedc90b6f301781",
+  "prompt_sha256": "d3635bde23f0d6cd851d0bb5916a1c475cf077b33cebd9a5117d5a7fc7fed6bc",
+  "seed": 20261207,
+  "planned_cases": 199,
+  "aborted": false,
+  "empty_outputs": 0,
+  "errors": 0,
+  "answerable": {
+    "correct": {
+      "successes": 83,
+      "total": 99,
+      "rate": 0.8383838383838383,
+      "wilson_95": [
+        0.7534877137077101,
+        0.8980005165090128
+      ]
+    },
+    "cited_right": {
+      "successes": 91,
+      "total": 99,
+      "rate": 0.9191919191919192,
+      "wilson_95": [
+        0.8485819115773596,
+        0.9584855974970883
+      ]
+    },
+    "abstained": {
+      "successes": 3,
+      "total": 99,
+      "rate": 0.030303030303030304,
+      "wilson_95": [
+        0.010358639578454044,
+        0.08533680206102018
+      ]
+    }
+  },
+  "missing": {
+    "abstained": {
+      "successes": 84,
+      "total": 100,
+      "rate": 0.84,
+      "wilson_95": [
+        0.7557973061072976,
+        0.8990471151119521
+      ]
+    }
+  },
+  "latency_ms": {
+    "p50": 257.9993569961516,
+    "p95": 390.43030299944803
+  }
+}

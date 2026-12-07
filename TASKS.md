@@ -498,6 +498,7 @@ Orden del usuario del 2026-12-07 («adelante con todo»): opción 1 de estructur
 - Push: hecho hasta `20e7af0`. La CI mantiene 2 fallos anteriores (pruebas que necesitan datos descargados).
 - Reentrenamiento: Done verified. No pasa la puerta (EU dev FS 13,21 %). Candidato borrado. `eval/results/w-2026-12-07/p3b-training.md`.
 - Muse Spark: Blocked. Falta la clave de API de Go y activar el permiso de entrenamiento en la consola (`DECISIONS.md` §3.53). Script: `deploy/connect_llm.py`.
+- Comparación de modelos para `answer`: Done verified (`eval/results/answer-compare-2026-12-07.md`, §3.54). Falta la decisión del usuario.
 
 ### U03: examen final con los sellados
 
@@ -554,8 +555,9 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-- Next phase: W08, conectar el LLM cuando el usuario dé la clave (`uv run python deploy/connect_llm.py`).
-- Decide el usuario: push de los commits locales posteriores a `20e7af0`; arreglar los 2 fallos de la CI; qué proveedor estable usar para `answer`.
+- Next phase: W08, conectar a `answer` el modelo que elija el usuario (recomendado `qwen3.5:4b`).
+- Decide el usuario: qué modelo; push de los commits locales posteriores a `20e7af0`; arreglar los 2 fallos de la CI.
+- `deploy/connect_llm.py` no se ha probado contra Skynet y está pensado para un proveedor con clave.
 - Trabajo de fase 2 sin construir: evaluación de calidad de `/v1/answer` con un LLM real, router `/v1/query` y configuración del LLM por tenant.
 - Resume command: `resume`.
 - Recommended effort: medium.

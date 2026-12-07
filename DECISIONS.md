@@ -718,3 +718,14 @@ El usuario ordenó el examen final cuando el ciclo T cerrase (2026-12-06). Se co
 **Límite de uso:** OpenCode Go está pensado para agentes de programación y vigila el tráfico. Un servicio RAG no es ese tráfico. Sirve para humo puntual, como ya fijaba la decisión de `litellm`, y no como proveedor estable del producto. El cupo se comparte con los agentes del usuario.
 
 **Requisitos que solo cumple el usuario:** una clave de API de Go y activar "Allow paid endpoints that train on request data" en la consola.
+
+### 3.54 Comparación de modelos para `answer`: medida, sin adoptar (2026-12-07)
+
+**Orden del usuario:** comparar las opciones y decidir después. Informe: `eval/results/answer-compare-2026-12-07.md`.
+
+**Resultado:** los tres modelos locales caben junto a `core` y ninguno queda por detrás de `gemini-2.5-flash` de forma clara en esta prueba. `qwen3.5:4b` es el que más acierta y el que menos memoria usa. `qwen3.5:9b` es el que más se abstiene cuando falta la respuesta, y también cuando no falta.
+
+**Recomendado, pendiente del usuario:** `ollama_chat/qwen3.5:4b` con `LLM_THINK=false`. El coste es que contesta en cerca de 1 de cada 5 casos sin respuesta.
+
+**Se añadió** `LLM_THINK` a `answer`: los modelos locales que razonan necesitan apagarlo.
+

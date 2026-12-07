@@ -1,0 +1,58 @@
+{
+  "label": "gemini-2.5-flash",
+  "model": "gemini/gemini-2.5-flash",
+  "think": "default",
+  "max_tokens": 1024,
+  "hardware": "API de Google (red incluida)",
+  "cache_sha256": "4bd94c93bcc9ff43763f694dbb3143b09f876621e7e9f7295fedc90b6f301781",
+  "prompt_sha256": "d3635bde23f0d6cd851d0bb5916a1c475cf077b33cebd9a5117d5a7fc7fed6bc",
+  "seed": 20261207,
+  "planned_cases": 199,
+  "aborted": false,
+  "empty_outputs": 0,
+  "errors": 0,
+  "answerable": {
+    "correct": {
+      "successes": 82,
+      "total": 99,
+      "rate": 0.8282828282828283,
+      "wilson_95": [
+        0.7421074301408758,
+        0.8899333902186316
+      ]
+    },
+    "cited_right": {
+      "successes": 85,
+      "total": 99,
+      "rate": 0.8585858585858586,
+      "wilson_95": [
+        0.7765279060056491,
+        0.9138551439255049
+      ]
+    },
+    "abstained": {
+      "successes": 8,
+      "total": 99,
+      "rate": 0.08080808080808081,
+      "wilson_95": [
+        0.041514402502911794,
+        0.15141808842264048
+      ]
+    }
+  },
+  "missing": {
+    "abstained": {
+      "successes": 93,
+      "total": 100,
+      "rate": 0.93,
+      "wilson_95": [
+        0.8625048526092651,
+        0.9656807389327273
+      ]
+    }
+  },
+  "latency_ms": {
+    "p50": 869.0552890038816,
+    "p95": 9021.752474989626
+  }
+}
