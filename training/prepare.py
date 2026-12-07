@@ -23,8 +23,9 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Final
 
-from eval import inferes
 from eval.phase1.nli_data import half_of
+
+from eval import inferes
 
 TRAIN_TOPICS: Final[frozenset[str]] = frozenset({"1", "2", "3", "4", "5"})
 EXAM_TOPICS: Final[frozenset[str]] = frozenset({"6", "10"})
