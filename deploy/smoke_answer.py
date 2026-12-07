@@ -4,15 +4,17 @@ Qué hace (todo desde el portátil, por SSH):
 
 1. Crea un tenant y una clave de prueba con la CLI de `core`.
 2. Sube un documento pequeño y espera a que quede indexado.
-3. Llama a `answer` (con el LLM de mentira de `deploy/stub_llm.py`) y comprueba la
-   respuesta: citas, veredicto de `core` y que la clave de otro tenant no ve nada.
+3. Llama a `answer` (con el LLM de mentira de `deploy/stub_llm.py` o con el LLM
+   configurado en `SMOKE_MODEL`) y comprueba la respuesta: citas, veredicto de `core` y que
+   la clave de otro tenant no ve nada.
 4. Comprueba la configuración en caliente y borra los tenants (y con ellos, los documentos).
    Para borrar, para la API de `core` unos segundos, porque `delete-tenant` lo exige.
 
 Requisitos: el despliegue en marcha, `answer` configurado con `LLM_MODEL=openai/stub-model`,
 `LLM_API_BASE=http://stub:9000/v1` y `ADMIN_TOKEN`, y el contenedor `stub` en la red.
 Variables: `SMOKE_HOST` (por defecto `skynet-ts`), `SMOKE_DEPLOY_DIR` (carpeta del compose
-en Skynet) y `SMOKE_ADMIN_TOKEN` (obligatoria).
+en Skynet), `SMOKE_ADMIN_TOKEN` (obligatoria) y `SMOKE_MODEL` (modelo activo esperado,
+por defecto `openai/stub-model`).
 Sin dependencias nuevas: solo biblioteca estándar.
 """
 
@@ -28,6 +30,7 @@ import uuid
 
 HOST = os.environ.get("SMOKE_HOST", "skynet-ts")
 ADMIN_TOKEN = os.environ.get("SMOKE_ADMIN_TOKEN", "")
+MODEL = os.environ.get("SMOKE_MODEL", "openai/stub-model")
 CORE = "http://127.0.0.1:18000"
 ANSWER = "http://127.0.0.1:18100"
 API_CONTAINER = os.environ.get("SMOKE_API_CONTAINER", "ragmur_deploy-api-1")
@@ -160,6 +163,7 @@ def main() -> None:
         question = {"query": "¿Cuál es el plazo de entrega?", "top_k": 3}
         status, body = call("POST", f"{ANSWER}/v1/answer", question, headers)
         check(status == 200, f"/v1/answer responde 200 (fue {status})")
+        sys.stdout.write(f"respuesta: {body.get('answer')!r}\n")
         check(bool(body.get("answer")) and not body.get("abstained"), "hay respuesta redactada")
         check(len(body.get("citations", [])) >= 1, "la respuesta trae al menos una cita")  # type: ignore[arg-type]
         check(body.get("verification_status") == "ok", "core verificó la respuesta")
@@ -178,7 +182,7 @@ def main() -> None:
 
         admin = {"Authorization": f"Bearer {ADMIN_TOKEN}"}
         status, config = call("GET", f"{ANSWER}/v1/config/llm", headers=admin)
-        check(status == 200 and config.get("model") == "openai/stub-model", "config activa")
+        check(status == 200 and config.get("model") == MODEL, "config activa")
         status, _ = call("PUT", f"{ANSWER}/v1/config/llm", {"model": "evil/model"}, admin)
         check(status == 422, "un modelo fuera de la lista da 422")
         sys.stdout.write("Humo de answer completo.\n")

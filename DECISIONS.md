@@ -704,3 +704,15 @@ El usuario ordenó el examen final cuando el ciclo T cerrase (2026-12-06). Se co
 
 **Opción que decide el usuario:** repetir el entrenamiento ponderando la clase neutral (el remedio anotado en P2). Cuesta menos de una hora. Sería la segunda mirada a EU dev como puerta, así que su resultado pesa menos y habría que declararlo; el examen nuevo seguiría siendo independiente.
 
+
+### 3.53 Muse Spark 1.3 Contributor como LLM de `answer`: solo para pruebas (2026-12-07)
+
+**Orden del usuario:** conectar `opencode-go/muse-spark-1.3-contributor` a `answer`.
+
+**Configuración:** `openai/muse-spark-1.3-contributor`, `https://opencode.ai/inference/go/openai/v1`, cabecera `x-opencode-session` y `User-Agent` propio. La documentación recomienda la API *responses*; usamos *chat completions*, que OpenCode traduce. No hace falta código nuevo en `answer`: `deploy/connect_llm.py` escribe los ajustes en `.env.answer`.
+
+**Límite de privacidad:** el modelo no tiene retención cero y Meta puede entrenar con preguntas y respuestas. `answer` envía fragmentos de documentos, así que con este modelo solo se usan documentos de prueba o públicos. Nunca documentos de un cliente. Tampoco ningún conjunto de evaluación (EU dev y test, InferES, sellados): quedaría dentro de un modelo futuro.
+
+**Límite de uso:** OpenCode Go está pensado para agentes de programación y vigila el tráfico. Un servicio RAG no es ese tráfico. Sirve para humo puntual, como ya fijaba la decisión de `litellm`, y no como proveedor estable del producto. El cupo se comparte con los agentes del usuario.
+
+**Requisitos que solo cumple el usuario:** una clave de API de Go y activar "Allow paid endpoints that train on request data" en la consola.
