@@ -460,15 +460,17 @@ Orden del usuario del 2026-12-07 («adelante con todo»): opción 1 de estructur
 
 ### W03: comprobar la mudanza en Skynet
 
-- Tasks: [ ] etapas `static ingest suite service verify_e2e` en Skynet con la imagen nueva.
+- Tasks: [x] imágenes `api` y `answer` construidas en Skynet (`api` sin `litellm` ni `ragmur_answer`; `answer` sin `torch` ni `ragmur`); [x] etapas `static ingest suite service verify_e2e` con el código final (commit `54ea777`, ejecución `20261207T002534-f33247ab`).
 - Acceptance criteria: todas en verde; mismas cifras que Z01 del 2026-12-06 salvo ruido de la cuarta cifra decimal.
-- Status: Pending
+- Resultado: las cinco etapas pasan. `static` 14,9 s; `ingest` 100.000 documentos y 1.054.330 fragmentos sin fallos; `suite` 1030 pasados, 0 fallos y 6 saltos conocidos (1036 pruebas); `service` 10 pasos y despliegue igual; `verify_e2e` 3.986 casos con FS 0,0488, recall 0,4907, 0 fugas. Las cifras de calidad de `verify_e2e` son idénticas a las de Z01. Solo cambian dos datos que dependen del reloj: los limitados por cuota (200 a 164) y la duración (685 s a 1.020 s). Copia en `eval/results/w-2026-12-07/w03-verify-e2e.*`. La API vieja queda parada hasta W06.
+- Status: Done
 
 ### W04: plan del reentrenamiento (opción A)
 
-- Tasks: [ ] `training/PLAN.md`: qué vio ya el modelo base, licencias de cada conjunto, datos de entrenamiento y de examen, examen nuevo preinscrito (temas 6 y 10 de `train.csv` de InferES), comparación con McNemar y líneas de no regresión.
+- Tasks: [x] `training/PLAN.md`: qué vio ya el modelo base, licencias de cada conjunto, datos de entrenamiento y de examen, examen nuevo preinscrito (temas 6 y 10 de `train.csv` de InferES), comparación con McNemar y líneas de no regresión; [x] P1 reparto de datos con control de solapes (`training/prepare.py`); [x] P2 `training/finetune.py` con prueba de humo en CPU.
 - Acceptance criteria: ningún sellado se usa para entrenar; cada licencia anotada; el plan decide si merece la pena entrenar o no antes de gastar GPU.
-- Status: Pending
+- Resultado: plan escrito con puerta de decisión antes del examen nuevo. P1: 1.571 pares de entrenamiento, 1.553 de validación y 1.568 del examen nuevo, con 0 premisas compartidas. P2: el script entrena en `float32` (el punto de control base es `float16`) y elige la época por el recall con falso apoyo <= 0,05 en validación. Pendiente: P3 (entrenar en Skynet), P4 (puerta) y P5 (examen nuevo, solo con orden expresa del usuario).
+- Status: Done
 
 ### W05: servicio `answer` (fase 2)
 
