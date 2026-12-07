@@ -682,3 +682,15 @@ El usuario ordenó el examen final cuando el ciclo T cerrase (2026-12-06). Se co
 - La configuración del LLM es global y con lista permitida al empezar. La configuración por tenant exige un endpoint de identidad en `core` (cambio de contrato) y queda como tarea propia.
 - La mudanza va en dos pasos para poder atribuir fallos: primero la estructura (W02), después el movimiento de `llm/` y `litellm` a `answer` (W05).
 
+### 3.51 `answer` quita los marcadores `[n]` antes de verificar (decisión del orquestador, W06, 2026-12-07)
+
+**Hallazgo:** el humo de `answer` contra el `core` real dio `weak` a una frase copiada tal cual del documento («El plazo de entrega estándar es de 48 horas [1].»). Con el verificador local, la misma frase puntúa apoyo 0,997 sin marcador y 0,826 con él, por debajo del umbral 0,90. `core` conserva la cita con su frase a propósito (§3.39), pero la deja dentro del texto que puntúa el NLI.
+
+**Decidido:** `answer` manda a `/v1/verify` el texto sin marcadores (`strip_citations`). El usuario recibe la respuesta con sus citas. Si el texto queda vacío, no se verifica.
+
+**Motivo:** el arreglo vive en la fase 2 y no toca la fase 1, que está cerrada y medida. No hay cambio de contrato.
+
+**Descartado:** quitar los marcadores dentro de `core`. Beneficiaría a todo cliente de `/v1/verify`, pero cambia la fase 1 después del examen final y exige Z01 completo y una medida con respuestas reales.
+
+**Límite aceptado:** un cliente que llame a `/v1/verify` con marcadores pegados verá veredictos más débiles. Queda anotado en `ARCHITECTURE.md`. Si el usuario quiere el arreglo en `core`, es una tarea propia.
+

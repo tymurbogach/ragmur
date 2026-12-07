@@ -44,6 +44,28 @@ async def test_api_key_is_forwarded_to_core_and_nothing_else(
     assert core.bodies("/v1/verify")[0]["chunk_ids"] == [CHUNK_A]
 
 
+async def test_citation_markers_are_not_sent_to_core_for_verification(
+    client: AsyncClient, core: FakeCore, llm: FakeLLM
+) -> None:
+    llm.text = "El plazo de entrega es de 48 horas [1]. El transporte no va incluido [1, 2]."
+    data = (await client.post("/v1/answer", json=BODY, headers=KEY)).json()
+    # El usuario recibe el texto con sus citas; el verificador recibe el texto limpio.
+    assert data["answer"] == llm.text
+    assert core.bodies("/v1/verify")[0]["answer"] == (
+        "El plazo de entrega es de 48 horas. El transporte no va incluido."
+    )
+
+
+async def test_answer_made_only_of_markers_skips_verification(
+    client: AsyncClient, core: FakeCore, llm: FakeLLM
+) -> None:
+    llm.text = "[1]"
+    data = (await client.post("/v1/answer", json=BODY, headers=KEY)).json()
+    assert data["answer"] == "[1]"
+    assert data["verification_status"] == "skipped" and data["verification"] is None
+    assert core.bodies("/v1/verify") == []
+
+
 async def test_missing_api_key_is_401_and_calls_nothing(
     client: AsyncClient, core: FakeCore
 ) -> None:

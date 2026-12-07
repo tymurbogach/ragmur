@@ -6,11 +6,13 @@ Qué hace (todo desde el portátil, por SSH):
 2. Sube un documento pequeño y espera a que quede indexado.
 3. Llama a `answer` (con el LLM de mentira de `deploy/stub_llm.py`) y comprueba la
    respuesta: citas, veredicto de `core` y que la clave de otro tenant no ve nada.
-4. Comprueba la configuración en caliente y borra el tenant (y con él, el documento).
+4. Comprueba la configuración en caliente y borra los tenants (y con ellos, los documentos).
+   Para borrar, para la API de `core` unos segundos, porque `delete-tenant` lo exige.
 
 Requisitos: el despliegue en marcha, `answer` configurado con `LLM_MODEL=openai/stub-model`,
 `LLM_API_BASE=http://stub:9000/v1` y `ADMIN_TOKEN`, y el contenedor `stub` en la red.
-Variables: `SMOKE_HOST` (por defecto `skynet-ts`) y `SMOKE_ADMIN_TOKEN` (obligatoria).
+Variables: `SMOKE_HOST` (por defecto `skynet-ts`), `SMOKE_DEPLOY_DIR` (carpeta del compose
+en Skynet) y `SMOKE_ADMIN_TOKEN` (obligatoria).
 Sin dependencias nuevas: solo biblioteca estándar.
 """
 
@@ -29,6 +31,8 @@ ADMIN_TOKEN = os.environ.get("SMOKE_ADMIN_TOKEN", "")
 CORE = "http://127.0.0.1:18000"
 ANSWER = "http://127.0.0.1:18100"
 API_CONTAINER = os.environ.get("SMOKE_API_CONTAINER", "ragmur_deploy-api-1")
+DEPLOY_DIR = os.environ.get("SMOKE_DEPLOY_DIR", r"C:\Users\Timur\ragmur-deploy-20261207")
+COMPOSE = "docker compose -p ragmur_deploy -f docker-compose.deploy.yml -f docker-compose.cuda.yml"
 DOCUMENT = (
     "Condiciones de entrega. El plazo de entrega estándar es de 48 horas. "
     "El transporte no está incluido en el precio."
@@ -52,6 +56,33 @@ def cli(*args: str) -> str:
     return remote(
         f"docker exec {API_CONTAINER} /app/.venv/bin/python -m ragmur.cli {' '.join(args)}"
     )
+
+
+def delete_tenants(tenant_ids: list[str]) -> None:
+    """Borra los tenants de prueba. `delete-tenant` exige la API de `core` parada.
+
+    Para la API, borra con un contenedor de un solo uso del mismo servicio y la arranca
+    otra vez. Espera hasta 3 minutos a que vuelva a estar sana.
+    """
+    remote(f"docker stop {API_CONTAINER}")
+    try:
+        for tenant_id in tenant_ids:
+            try:
+                remote(
+                    f"cd /d {DEPLOY_DIR} & {COMPOSE} run --rm --no-deps -T "
+                    "--entrypoint /app/.venv/bin/python api -m ragmur.cli "
+                    f"delete-tenant {tenant_id}"
+                )
+            except subprocess.SubprocessError:
+                sys.stdout.write(f"Aviso: no se pudo borrar el tenant {tenant_id}\n")
+    finally:
+        remote(f"docker start {API_CONTAINER}")
+        deadline = time.time() + 180
+        health = ""
+        while time.time() < deadline and health != "healthy":
+            time.sleep(5)
+            health = remote(f"docker inspect --format {{{{.State.Health.Status}}}} {API_CONTAINER}")
+        sys.stdout.write(f"core tras la limpieza: {health}\n")
 
 
 def call(
@@ -81,7 +112,7 @@ def upload(key: str) -> str:
     request.add_header("content-type", f"multipart/form-data; boundary={boundary}")
     request.add_header("X-API-Key", key)
     with urllib.request.urlopen(request, timeout=120) as response:
-        return str(json.loads(response.read())["id"])
+        return str(json.loads(response.read())["document_id"])
 
 
 def wait_indexed(key: str, document_id: str) -> None:
@@ -152,11 +183,8 @@ def main() -> None:
         check(status == 422, "un modelo fuera de la lista da 422")
         sys.stdout.write("Humo de answer completo.\n")
     finally:
-        for tenant_id in tenant_ids:
-            try:
-                cli("delete-tenant", tenant_id)
-            except subprocess.SubprocessError:
-                sys.stdout.write(f"Aviso: no se pudo borrar el tenant {tenant_id}\n")
+        if tenant_ids:
+            delete_tenants(tenant_ids)
         tunnel.terminate()
 
 

@@ -1,7 +1,7 @@
 """Prompt, ajuste de contexto y extracción de citas."""
 
 from ragmur_answer.client.core import Chunk
-from ragmur_answer.generation.generator import cited_numbers
+from ragmur_answer.generation.generator import cited_numbers, strip_citations
 from ragmur_answer.generation.prompt import SYSTEM_PROMPT, build_messages, fit_chunks
 
 
@@ -35,3 +35,18 @@ def test_instructions_inside_a_fragment_stay_inside_the_fence() -> None:
 def test_cited_numbers_in_order_without_repeats_and_in_range() -> None:
     assert cited_numbers("a [2] b [1] c [2] d [9] e [0]", 3) == [2, 1]
     assert cited_numbers("sin citas", 3) == []
+
+
+def test_strip_citations_removes_markers_and_their_leading_space() -> None:
+    assert strip_citations("El plazo es de 48 horas [1].") == "El plazo es de 48 horas."
+    assert strip_citations("Va incluido [1][2] y es gratis.") == "Va incluido y es gratis."
+    assert (
+        strip_citations("Dos fuentes [1, 2] lo dicen. Otra [3-4].") == "Dos fuentes lo dicen. Otra."
+    )
+    assert strip_citations("Sin citas.") == "Sin citas."
+    assert strip_citations("Ya limpio.[1] Sigue.") == "Ya limpio. Sigue."
+
+
+def test_strip_citations_can_leave_nothing() -> None:
+    assert strip_citations("[1]") == ""
+    assert strip_citations(" [1] [2] ") == ""

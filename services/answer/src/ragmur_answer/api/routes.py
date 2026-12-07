@@ -19,7 +19,7 @@ from ragmur_answer.api.schemas import (
     VerificationOut,
 )
 from ragmur_answer.client.core import CoreError, CoreRejectedError, CoreUnavailableError
-from ragmur_answer.generation.generator import generate
+from ragmur_answer.generation.generator import generate, strip_citations
 from ragmur_answer.llm.provider import (
     LLMAuthError,
     LLMConfigError,
@@ -132,11 +132,12 @@ async def answer(
     ]
     status: str = "skipped"
     verification: VerificationOut | None = None
-    if generated.text is not None and body.verify:
+    verifiable = strip_citations(generated.text) if generated.text is not None else ""
+    if verifiable and body.verify:
         step = time.monotonic()
         try:
             result = await resources.core.verify(
-                api_key, generated.text, [chunk.chunk_id for chunk in generated.used], body.owner_id
+                api_key, verifiable, [chunk.chunk_id for chunk in generated.used], body.owner_id
             )
             verification = VerificationOut(
                 summary=result.summary,

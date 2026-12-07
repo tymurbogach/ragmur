@@ -11,6 +11,8 @@ from ragmur_answer.generation.prompt import NO_INFO, build_messages, fit_chunks
 from ragmur_answer.llm.provider import Completion, complete
 
 _CITATION = re.compile(r"\[(\d{1,3})\]")
+# Marcador de cita con su espacio previo: `[1]`, `[1, 2]`, `[3-4]`, `[1][2]`.
+_MARKER = re.compile(r"\s*\[\d{1,3}(?:\s*[,\u2013-]\s*\d{1,3})*\]")
 
 
 @dataclass(frozen=True)
@@ -32,6 +34,16 @@ def cited_numbers(text: str, limit: int) -> list[int]:
         if 1 <= number <= limit and number not in seen:
             seen.append(number)
     return seen
+
+
+def strip_citations(text: str) -> str:
+    """Quita los marcadores `[n]` del texto que se manda a verificar.
+
+    Con el marcador pegado, el verificador puntúa peor una frase idéntica a la del
+    documento (en una prueba, apoyo 0,997 sin marcador y 0,826 con él). El usuario
+    sigue recibiendo la respuesta con sus citas.
+    """
+    return _MARKER.sub("", text).strip()
 
 
 async def generate(

@@ -535,6 +535,7 @@ Cabecera `X-API-Key` del cliente: `answer` la reenvía a `core` y no la valida. 
 
 - Sin fragmentos, o si el modelo responde `NO_INFO`, devuelve `answer: null` y `abstained: true`, sin verificar.
 - `citations` solo trae los `[n]` que el texto cita y que existen; un número inventado se descarta.
+- `answer` conserva los marcadores `[n]` en el texto que devuelve, pero manda a `/v1/verify` el texto sin ellos. Con el marcador pegado, el verificador puntúa peor una frase idéntica a la del documento (apoyo 0,826 frente a 0,997 en una prueba) y la baja de `supported` a `weak`. Por eso `claims[].text` no lleva marcadores. Un cliente que llame a `/v1/verify` directamente debe quitarlos antes de enviar el texto.
 - La verificación usa todos los fragmentos que viajaron al LLM. Si `core` no puede verificar, la respuesta sale igual con `verification_status` en `unavailable` o `rejected`: no se pierde una generación ya pagada.
 - Errores: los 4xx de `core` (401, 429 con `Retry-After`...) pasan tal cual; `core` caído da `502 core_unavailable`; sin modelo `503 llm_not_configured`; plazo `504 llm_timeout`; cuota `429 llm_rate_limited`; resto `502 llm_unavailable` sin detalle del proveedor.
 - Coste de cuota: cada llamada consume al menos dos peticiones de `core` (búsqueda y verificación) del límite por clave.
