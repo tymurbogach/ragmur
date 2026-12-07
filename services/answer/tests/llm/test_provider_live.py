@@ -9,8 +9,8 @@ import os
 
 import pytest
 
-from ragmur.core.config import Settings
-from ragmur.llm.provider import ChatMessage, complete
+from ragmur_answer.core.config import Settings
+from ragmur_answer.llm.provider import ChatMessage, complete
 
 pytestmark = pytest.mark.llm_live
 

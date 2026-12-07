@@ -1,6 +1,6 @@
 """Lector extractivo del banco: plantillas congeladas y llamada al LLM.
 
-Toda llamada al modelo pasa por `ragmur.llm.provider.complete` (regla 7):
+Toda llamada al modelo pasa por `ragmur_answer.llm.provider.complete` (regla 7):
 este módulo no importa ningún SDK de proveedor.
 """
 
@@ -11,8 +11,8 @@ import logging
 from dataclasses import dataclass
 from pathlib import Path
 
-from ragmur.core.config import Settings
-from ragmur.llm.provider import ChatMessage, Completion, complete
+from eval.settings import EvalSettings as Settings
+from ragmur_answer.llm.provider import ChatMessage, Completion, complete
 
 logger = logging.getLogger(__name__)
 

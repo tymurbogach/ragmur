@@ -22,34 +22,14 @@ def _base_settings(**overrides: Any) -> Settings:
 
 def test_env_example_loads() -> None:
     """`.env.example` debe arrancar `Settings` sin error de JSON (B1)."""
-    env_example = Path(__file__).resolve().parents[1] / ".env.example"
+    env_example = Path(__file__).resolve().parents[3] / ".env.example"
+    assert env_example.is_file()
     settings = Settings(
         _env_file=env_example,
         database_url="postgresql+asyncpg://localhost/db",
         api_key_hmac_secret="test-only-hmac-secret",
     )
-    assert settings.llm_model is None
-    assert settings.llm_extra_headers == {}
-
-
-def test_extra_headers_hidden_from_repr_and_str() -> None:
-    session_secret = "session-secret-that-must-not-leak"
-    settings = _base_settings(llm_extra_headers={"x-opencode-session": session_secret})
-    assert session_secret not in repr(settings)
-    assert session_secret not in str(settings)
-
-
-def test_empty_llm_strings_become_none() -> None:
-    settings = _base_settings(llm_model="", llm_api_key="", llm_api_base="")
-    assert settings.llm_model is None
-    assert settings.llm_api_key is None
-    assert settings.llm_api_base is None
-
-
-def test_llm_max_retries_capped_at_five() -> None:
-    with pytest.raises(ValidationError):
-        _base_settings(llm_max_retries=6)
-    assert _base_settings(llm_max_retries=5).llm_max_retries == 5
+    assert settings.nli_batch_size > 0
 
 
 @pytest.mark.parametrize("value", [0, -1, float("inf"), float("nan")])

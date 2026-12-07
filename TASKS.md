@@ -474,7 +474,8 @@ Orden del usuario del 2026-12-07 («adelante con todo»): opción 1 de estructur
 
 - Tasks: [ ] `services/answer` con `pyproject.toml` propio; [ ] mover `llm/provider.py` y `litellm` aquí (importación `ragmur_answer`); [ ] cliente HTTP de `core`; [ ] generador de respuestas; [ ] `POST /v1/answer`; [ ] `PUT /v1/config/llm` global con lista permitida y cambio en caliente; [ ] tests con LLM simulado y `core` simulado; [ ] tests de límites en los dos sentidos.
 - Acceptance criteria: `answer` no importa nada de `ragmur`; `core` no importa ningún SDK de LLM; la instalación bloqueada de `answer` no trae torch; `answer` solo usa `/v1/search` y `/v1/verify` tal como están.
-- Status: Pending
+- Resultado: `services/answer` construido: cliente de `core`, generador con citas y NO_INFO, `POST /v1/answer`, `GET/PUT /v1/config/llm` con lista permitida y token de administración; 38 tests propios con `core` y LLM simulados; `llm/` y `litellm` movidos desde `core`; `EvalSettings` para que `eval/` siga midiendo lectores; tests de límites en los dos sentidos (`tests/test_boundaries.py`). Las dependencias de `core` bajan 30 paquetes (sin litellm); `answer` tiene 70 y ninguno es torch. Puerta: 974 passed y 4 skipped. Pendiente de la fase 2: router `/v1/query` y configuración por tenant.
+- Status: Done (local)
 
 ### W06: despliegue de los dos servicios
 

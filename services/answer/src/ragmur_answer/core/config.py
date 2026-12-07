@@ -1,0 +1,75 @@
+"""Configuración del servicio `answer` (pydantic-settings, variables de entorno)."""
+
+from functools import lru_cache
+
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class LLMSettings(BaseSettings):
+    """Valores que necesita la puerta única al LLM (`llm/provider.py`).
+
+    Ningún valor de proveedor está escrito en el código: el modelo y la clave
+    llegan por entorno. `eval/` reutiliza esta clase para medir lectores.
+    """
+
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    llm_model: str | None = None
+    llm_api_key: SecretStr | None = None
+    llm_api_base: str | None = None
+    # Cabeceras extra por petición (p. ej. sesión de OpenCode Go).
+    # En entorno llega como JSON: LLM_EXTRA_HEADERS='{"X":"y"}'.
+    # Los valores pueden ser secretos: nunca se registran ni van en errores.
+    # `repr=False` los oculta también de `repr()` y `str()`.
+    llm_extra_headers: dict[str, str] = Field(default_factory=dict, repr=False)
+    llm_timeout_seconds: float = Field(default=60, gt=0, allow_inf_nan=False)
+    llm_max_tokens: int = Field(default=512, gt=0)
+    # `le=5` acota el peor caso: 6 intentos de como mucho
+    # (`timeout` + 10 s) cada uno (ver `ARCHITECTURE.md`).
+    llm_max_retries: int = Field(default=2, ge=0, le=5)
+
+    @field_validator("llm_model", "llm_api_key", "llm_api_base", mode="before")
+    @classmethod
+    def empty_llm_string_is_none(cls, value: object) -> object:
+        """Convierte `""` en `None` para las opciones del LLM.
+
+        En un fichero de entorno una variable sin valor (`LLM_MODEL=`) llega
+        como cadena vacía, no como ausencia; sin este validador el servicio
+        intentaría usar `""` como modelo, clave o URL base.
+        """
+        return None if value == "" else value
+
+
+class Settings(LLMSettings):
+    """Configuración completa de `answer`."""
+
+    # Dirección de `core` dentro de la red de contenedores. Es el único
+    # camino a los datos: `answer` no conoce PostgreSQL ni Qdrant.
+    core_url: str = "http://core:8000"
+    core_timeout_seconds: float = Field(default=30, gt=0, allow_inf_nan=False)
+    # Modelos que `PUT /v1/config/llm` puede activar, además del de `LLM_MODEL`.
+    # En entorno llega como JSON: LLM_ALLOWED_MODELS='["ollama/qwen3:8b"]'.
+    llm_allowed_models: list[str] = Field(default_factory=list)
+    # Dirección base por modelo permitido. Un modelo sin entrada usa `LLM_API_BASE`
+    # solo si es el de `LLM_MODEL`; si no, no lleva dirección base. La dirección no
+    # se puede cambiar por la API: decide a dónde viajan los textos de los usuarios.
+    llm_model_bases: dict[str, str] = Field(default_factory=dict)
+    # Sin token de administración, `PUT /v1/config/llm` queda desactivado (403).
+    admin_token: SecretStr | None = None
+    answer_top_k: int = Field(default=5, ge=1, le=20)
+    # Tope de texto de fragmentos que viaja al LLM, en caracteres.
+    answer_context_chars: int = Field(default=12000, ge=500)
+    log_level: str = "INFO"
+
+    @field_validator("admin_token", mode="before")
+    @classmethod
+    def empty_admin_token_is_none(cls, value: object) -> object:
+        """Una variable vacía desactiva el token de administración."""
+        return None if value == "" else value
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Configuración cacheada del proceso."""
+    return Settings()

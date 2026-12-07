@@ -17,10 +17,10 @@ from eval.reader.reader import (
     render_without_context,
     split_template,
 )
+from eval.settings import EvalSettings as Settings
 
 from eval.reader import reader
-from ragmur.core.config import Settings
-from ragmur.llm.provider import Completion
+from ragmur_answer.llm.provider import Completion
 
 WITH_SHA_PINNED = "c949c3e371a7c3d5dc80fdd55dea6441dd22f940cbf69a1ac3c0a28eea41dfd5"
 WITHOUT_SHA_PINNED = "18f6a3962b0b3a475d24e7c52a3a846a9376e8b173a5827615477f2f0b625a7a"

@@ -110,8 +110,8 @@ def test_suite_en_skynet_no_toca_docker_local(
 
 def test_parse_junit_y_criterio() -> None:
     conocidos = [
-        "tests.llm.test_provider_live::test_live_completion_returns_text_and_usage",
-        "tests.verification.test_nli::test_long_hypothesis_with_cached_tokenizer",
+        "services.answer.tests.llm.test_provider_live::test_live_completion_returns_text_and_usage",
+        "services.core.tests.verification.test_nli::test_long_hypothesis_with_cached_tokenizer",
     ]
     base = {"failed": 0, "passed": 398, "skipped": 2, "skipped_ids": conocidos}
     assert stages.suite_acceptance(base)[0] == "passed"

@@ -19,6 +19,7 @@ conflicts = [[
 [manifest]
 members = [
     "ragmur",
+    "ragmur-answer",
     "ragmur-workspace",
 ]
 
@@ -1693,7 +1694,6 @@ dependencies = [
     { name = "fastapi" },
     { name = "fastembed" },
     { name = "huggingface-hub" },
-    { name = "litellm" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
     { name = "pypdfium2" },
@@ -1724,7 +1724,6 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.115" },
     { name = "fastembed", specifier = "==0.9.1" },
     { name = "huggingface-hub", specifier = ">=1.33.0" },
-    { name = "litellm", specifier = "==1.108.2" },
     { name = "pydantic", specifier = ">=2.9" },
     { name = "pydantic-settings", specifier = ">=2.6" },
     { name = "pypdfium2", specifier = ">=5.15.2" },
@@ -1743,12 +1742,36 @@ provides-extras = ["cuda"]
 cpu = [{ name = "torch", specifier = "==2.12.0", index = "https://download.pytorch.org/whl/cpu", conflict = { package = "ragmur", group = "cpu" } }]
 
 [[package]]
+name = "ragmur-answer"
+version = "0.1.0"
+source = { editable = "services/answer" }
+dependencies = [
+    { name = "fastapi" },
+    { name = "httpx" },
+    { name = "litellm" },
+    { name = "pydantic" },
+    { name = "pydantic-settings" },
+    { name = "uvicorn", extra = ["standard"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "fastapi", specifier = ">=0.115" },
+    { name = "httpx", specifier = ">=0.28" },
+    { name = "litellm", specifier = "==1.108.2" },
+    { name = "pydantic", specifier = ">=2.9" },
+    { name = "pydantic-settings", specifier = ">=2.6" },
+    { name = "uvicorn", extras = ["standard"], specifier = ">=0.32" },
+]
+
+[[package]]
 name = "ragmur-workspace"
 version = "0.0.0"
 source = { virtual = "." }
 default-groups = ["cpu", "dev"]
 dependencies = [
     { name = "ragmur" },
+    { name = "ragmur-answer" },
 ]
 
 [package.dev-dependencies]
@@ -1768,7 +1791,10 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "ragmur", editable = "services/core" }]
+requires-dist = [
+    { name = "ragmur", editable = "services/core" },
+    { name = "ragmur-answer", editable = "services/answer" },
+]
 
 [package.metadata.requires-dev]
 cpu = [{ name = "torch", specifier = "==2.12.0", index = "https://download.pytorch.org/whl/cpu", conflict = { package = "ragmur-workspace", group = "cpu" } }]

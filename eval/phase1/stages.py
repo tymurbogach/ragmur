@@ -50,12 +50,12 @@ KNOWN_XFAIL: frozenset[str] = frozenset()
 KNOWN_SKIPPABLE = frozenset(
     {
         "tests.eval.phase1.test_explainer_live::test_explicador_real_con_paquete_pequeno",
-        "tests.llm.test_provider_live::test_live_completion_returns_text_and_usage",
-        "tests.verification.test_real_nli::test_real_nli_supports_contradicts_and_marks_unknown",
-        "tests.verification.test_real_nli::test_real_nli_coreference_without_mitigation",
-        "tests.verification.test_nli::test_long_hypothesis_with_cached_tokenizer",
-        "tests.retrieval.test_benchmark_cpu::test_search_p95_with_real_cpu_models",
-        "tests.retrieval.test_real_models::"
+        "services.answer.tests.llm.test_provider_live::test_live_completion_returns_text_and_usage",
+        "services.core.tests.verification.test_real_nli::test_real_nli_supports_contradicts_and_marks_unknown",
+        "services.core.tests.verification.test_real_nli::test_real_nli_coreference_without_mitigation",
+        "services.core.tests.verification.test_nli::test_long_hypothesis_with_cached_tokenizer",
+        "services.core.tests.retrieval.test_benchmark_cpu::test_search_p95_with_real_cpu_models",
+        "services.core.tests.retrieval.test_real_models::"
         "test_real_models_find_semantic_and_rare_terms_with_isolation",
     }
 )

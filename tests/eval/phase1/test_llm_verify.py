@@ -13,9 +13,10 @@ import json
 from pathlib import Path
 from typing import Any
 
+from eval.settings import EvalSettings as Settings
+
 from eval.phase1 import llm_verify, nli_data, nli_select
-from ragmur.core.config import Settings
-from ragmur.llm.provider import ChatMessage, Completion
+from ragmur_answer.llm.provider import ChatMessage, Completion
 
 ROOT = Path(__file__).resolve().parents[3]
 PROMPT = ROOT / "eval" / "phase1" / "prompts" / "verify_llm_v1.md"

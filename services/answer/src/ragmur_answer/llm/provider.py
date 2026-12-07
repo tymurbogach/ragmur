@@ -25,7 +25,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from ragmur.core.config import Settings
+from ragmur_answer.core.config import LLMSettings
 
 # El mapa local de costes debe fijarse antes de importar litellm, o el import
 # descarga el mapa remoto (ver DECISIONS.md 3.34). Sin `noqa E402`: ruff 0.16.2
@@ -157,7 +157,7 @@ def _status_code(exc: BaseException) -> int | None:
 async def complete(
     messages: Sequence[ChatMessage],
     *,
-    settings: Settings,
+    settings: LLMSettings,
     temperature: float = 0.0,
     seed: int | None = None,
     max_tokens: int | None = None,

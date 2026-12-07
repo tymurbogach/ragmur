@@ -76,9 +76,10 @@ from eval.reader.xquad import (
     load_dataset,
 )
 from eval.run import hardware_info, read_commit
-from ragmur.core.config import Settings, get_settings
+from eval.settings import EvalSettings as Settings
+from eval.settings import get_settings
 from ragmur.core.logging import configure_logging
-from ragmur.llm.provider import (
+from ragmur_answer.llm.provider import (
     Completion,
     LLMAuthError,
     LLMError,

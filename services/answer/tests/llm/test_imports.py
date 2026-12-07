@@ -6,7 +6,7 @@ from pathlib import Path
 _SDK_PREFIXES = ("litellm", "openai", "anthropic")
 
 # `sys.modules["litellm"]` (acceso por subíndice, sin importar) queda
-# permitido: `tests/llm/test_provider.py` lo usa para simular `acompletion`
+# permitido: `services/answer/tests/llm/test_provider.py` lo usa para simular `acompletion`
 # sin traer `litellm` al espacio del test, lo que rompería este confinamiento.
 
 
@@ -34,8 +34,8 @@ def _check_dynamic_import(node: ast.Call, path: Path) -> None:
 
 
 def test_llm_sdk_imports_are_confined_to_provider() -> None:
-    root = Path(__file__).resolve().parents[2]
-    allowed = root / "services" / "core" / "src" / "ragmur" / "llm" / "provider.py"
+    root = Path(__file__).resolve().parents[4]
+    allowed = root / "services" / "answer" / "src" / "ragmur_answer" / "llm" / "provider.py"
     assert allowed.is_file()
     scanned = 0
     for base in ("services", "eval", "tests", "benchmarks"):

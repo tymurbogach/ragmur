@@ -21,10 +21,10 @@ from eval.reader.run import (
     run_bench,
 )
 from eval.reader.xquad import ReaderCase
+from eval.settings import EvalSettings as Settings
 
 from eval.reader import run as reader_run
-from ragmur.core.config import Settings
-from ragmur.llm.provider import Completion, LLMAuthError, LLMQuotaExceeded, LLMRateLimited
+from ragmur_answer.llm.provider import Completion, LLMAuthError, LLMQuotaExceeded, LLMRateLimited
 
 CACHE_KEY = "abc123abc123abcd"
 

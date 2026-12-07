@@ -7,7 +7,7 @@ La [revisión previa](REVIEW.md) registra las comprobaciones y los puntos pendie
 
 ## Estructura del repositorio
 
-**Decisión del 2026-12-07 (`DECISIONS.md` §3.50): dos servicios en un repositorio.** La mudanza W02 ya está hecha. El árbol de más abajo es el de `services/core/` (las rutas `src/ragmur/...` son relativas a esa carpeta). `llm/` pasa a `answer` en W05.
+**Decisión del 2026-12-07 (`DECISIONS.md` §3.50): dos servicios en un repositorio.** Las mudanzas W02 y W05 están hechas. El árbol de más abajo es el de `services/core/` (las rutas `src/ragmur/...` son relativas a esa carpeta). `llm/` vive ya en `services/answer`.
 
 ```
 ragmur/
@@ -73,32 +73,35 @@ ragmur/
 └── pyproject.toml
 ```
 
-Previsto en la fase 2 (no existe en este árbol):
+Servicio `answer` (fase 2), en `services/answer/src/ragmur_answer/`:
 
 ```
-├── src/ragmur/api/routes/query.py    # recuperación agéntica
-├── src/ragmur/api/routes/answer.py   # endpoint principal con LLM
-├── src/ragmur/retrieval/router.py    # reescritura y reintento
-├── src/ragmur/llm/generator.py       # redacción sobre fragmentos (provider.py ya existe, ver abajo)
-└── columna llm_configs en PostgreSQL # configuración del proveedor por tenant
+├── main.py                 # aplicación FastAPI, límite de cuerpo, formato de error de core
+├── core/config.py          # Settings y LLMSettings (todo por entorno)
+├── api/{routes,deps,schemas}.py
+├── client/core.py          # cliente HTTP de core: /v1/search y /v1/verify
+├── generation/{prompt,generator}.py   # fragmentos numerados, citas [n], NO_INFO
+└── llm/{provider,runtime}.py          # puerta única al LLM y cambio de modelo en caliente
 ```
 
-Dirección de dependencias: `api/` importa de `ingestion/`, `retrieval/`, `verification/` y `llm/`. Nunca al revés. La lógica de dominio no conoce FastAPI.
+Pendiente de la fase 2 (no existe): `POST /v1/query` y el router de reformulación (2.2), y la configuración del LLM por tenant (exige un endpoint de identidad en `core`).
+
+Dirección de dependencias: en `core`, `api/` importa de `ingestion/`, `retrieval/` y `verification/`; en `answer`, `api/` importa de `client/`, `generation/` y `llm/`. Nunca al revés. La lógica de dominio no conoce FastAPI. `answer` no importa `ragmur` y `core` no importa `ragmur_answer` ni SDK de LLM (`tests/test_boundaries.py`).
 
 Dos puntos de estrangulamiento obligatorios, ambos verificables con un test de imports:
 
 - **Qdrant** solo se toca desde `retrieval/store.py`. Ningún otro módulo importa `qdrant_client`.
-- **LLM** solo se invoca desde `llm/provider.py`. Ningún módulo importa un SDK de proveedor.
+- **LLM** solo se invoca desde `services/answer/src/ragmur_answer/llm/provider.py`. Ningún módulo importa un SDK de proveedor.
 
 Toda función pública de `store.py` recibe `tenant_id` como primer argumento obligatorio, excepto `create_client()` y `ping()`.
 Estas dos funciones solo gestionan la conexión y comprueban el servidor; no pueden leer ni escribir documentos o fragmentos.
 Las operaciones de búsqueda, indexado, lectura y borrado conservan el tenant obligatorio, según la regla 8 de [`AGENTS.md`](AGENTS.md).
 
-### `llm/` — puerta única al LLM (fase 2)
+### `llm/` — puerta única al LLM (fase 2, servicio `answer`)
 
-`src/ragmur/llm/provider.py` es la única puerta a cualquier LLM (regla 7):
+`services/answer/src/ragmur_answer/llm/provider.py` es la única puerta a cualquier LLM (regla 7):
 ningún otro módulo importa `litellm`, `openai` ni `anthropic`, lo que verifica
-`tests/llm/test_imports.py` recorriendo `src/`, `eval/`, `tests/` y
+`services/answer/tests/llm/test_imports.py` recorriendo `services/`, `eval/`, `tests/` y
 `benchmarks/` (incluye `importlib.import_module` y `__import__` dinámicos).
 Interfaz real:
 
@@ -121,7 +124,7 @@ Interfaz real:
   La clave viaja explícita desde `llm_api_key` y nunca aparece en logs ni en
   mensajes de error; tampoco el contenido de los mensajes.
 
-Configuración (`Settings`, prefijo `LLM_`): `llm_model`, `llm_api_key`
+Configuración (`LLMSettings` en `ragmur_answer.core.config`, prefijo `LLM_`; `core` ya no la lleva): `llm_model`, `llm_api_key`
 (`SecretStr`), `llm_api_base`, `llm_extra_headers` (`dict[str, str]`, en
 entorno como JSON `LLM_EXTRA_HEADERS`; viaja como `extra_headers` a
 LiteLLM y sus valores nunca se registran, con `repr=False` también fuera de
@@ -495,7 +498,7 @@ El mapa de etiquetas se lee de la configuración del modelo, no de un orden de l
 Los veredictos son estimaciones del modelo. NLI puede fallar, y concatenar la frase anterior puede alterar el significado evaluado.
 La mitigación de correferencia se compara con la frase aislada en 1.8 antes de activarla.
 
-### `POST /v1/query` — fase 2
+### `POST /v1/query` — fase 2 (pendiente, no construido)
 
 Igual que `/search` pero con router agéntico. Añade a la respuesta:
 
@@ -506,44 +509,47 @@ Igual que `/search` pero con router agéntico. Añade a la respuesta:
 }
 ```
 
-### `POST /v1/answer` — fase 2
+### `POST /v1/answer` — fase 2 (servicio `answer`, construido)
 
-Endpoint principal del servicio.
+Cabecera `X-API-Key` del cliente: `answer` la reenvía a `core` y no la valida. Solo usa `POST /v1/search` y `POST /v1/verify`.
 
 ```json
-{
-  "query": "¿Cuál es el plazo de entrega?",
-  "verifier": "nli",
-  "top_k": 5,
-  "owner_id": "u_4471"
-}
+{ "query": "¿Cuál es el plazo de entrega?", "top_k": 5, "owner_id": "u_4471", "document_ids": ["uuid"], "verify": true }
 ```
 
 ```json
 {
-  "answer": "El plazo de entrega estándar es de 48 horas.",
+  "answer": "El plazo de entrega estándar es de 48 horas [1].",
+  "abstained": false,
   "citations": [
-    {
-      "chunk_id": "uuid-1",
-      "document_id": "uuid",
-      "filename": "contrato.pdf",
-      "locator": { "type": "page", "start": 4, "end": 4 }
-    }
+    { "number": 1, "chunk_id": "uuid-1", "document_id": "uuid", "filename": "contrato.pdf",
+      "locator": { "type": "page", "start": 4, "end": 4 } }
   ],
-  "verification": { "supported": 1, "weak": 0, "unsupported": 0, "contradicted": 0 },
-  "rewritten_queries": [],
+  "verification_status": "ok",
+  "verification": { "summary": { "supported": 1, "weak": 0, "unsupported": 0, "contradicted": 0 },
+                    "claims": [ { "text": "...", "verdict": "supported", "score": 0.94, "best_chunk_id": "uuid-1" } ] },
   "provider": "ollama/qwen3:8b",
-  "timings_ms": { "retrieval": "...", "generation": "...", "verification": "..." }
+  "timings_ms": { "retrieval": 40.1, "generation": 900.3, "verification": 120.0, "total": 1065.2 }
 }
 ```
 
-### `PUT /v1/config/llm` — fase 2
+- Sin fragmentos, o si el modelo responde `NO_INFO`, devuelve `answer: null` y `abstained: true`, sin verificar.
+- `citations` solo trae los `[n]` que el texto cita y que existen; un número inventado se descarta.
+- La verificación usa todos los fragmentos que viajaron al LLM. Si `core` no puede verificar, la respuesta sale igual con `verification_status` en `unavailable` o `rejected`: no se pierde una generación ya pagada.
+- Errores: los 4xx de `core` (401, 429 con `Retry-After`...) pasan tal cual; `core` caído da `502 core_unavailable`; sin modelo `503 llm_not_configured`; plazo `504 llm_timeout`; cuota `429 llm_rate_limited`; resto `502 llm_unavailable` sin detalle del proveedor.
+- Coste de cuota: cada llamada consume al menos dos peticiones de `core` (búsqueda y verificación) del límite por clave.
+- El contenido de los fragmentos viaja entre `<fragmento>` y se declara dato, no instrucciones (defensa básica contra inyección desde documentos).
+- Cuerpo máximo 64 KiB por `Content-Length` (413).
+
+### `GET` y `PUT /v1/config/llm` — fase 2 (construido)
+
+Cabecera `Authorization: Bearer <ADMIN_TOKEN>`. Sin `ADMIN_TOKEN` configurado, ambas rutas responden 403.
 
 ```json
-{ "provider": "ollama", "model": "qwen3:8b", "fallback": null }
+{ "model": "ollama/qwen3:8b" }
 ```
 
-Aplica en la siguiente petición, sin reinicio del servicio. `provider` y `model` se validan contra una lista permitida: llegan desde la API y determinan a quién se factura.
+Solo activa un modelo de la lista permitida (`LLM_MODEL` más `LLM_ALLOWED_MODELS`); otro da 422. La dirección base sale de `LLM_MODEL_BASES` y la clave del entorno: ninguna llega por la API, porque deciden a dónde viajan los textos y a quién se factura. Vale desde la siguiente petición, sin reinicio. La configuración es global; por tenant queda pendiente.
 
 ## Decisiones técnicas
 

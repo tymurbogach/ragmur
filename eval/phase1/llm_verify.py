@@ -20,7 +20,7 @@ Vocabulario mínimo para quien lee esto por primera vez:
   conserva lo medido para reanudar después.
 
 La orden corre en el portátil y llama al Ollama de Skynet por la red, siempre
-por `ragmur.llm.provider` (regla 7). No descarga modelos ni toca sellados:
+por `ragmur_answer.llm.provider` (regla 7). No descarga modelos ni toca sellados:
 solo lee los preparados del portátil (`nli.json` y `eu_dev.json`) y añade
 filas a `llm-rows.jsonl`, una por par, con el veredicto ya traducido a
 `supported` / `contradicted` / `unsupported` para que `nli_select` las puntúe,
@@ -45,8 +45,8 @@ from pathlib import Path
 from typing import Any
 
 from eval.phase1 import nli_data
-from ragmur.core.config import Settings
-from ragmur.llm.provider import ChatMessage, Completion, LLMError, complete
+from eval.settings import EvalSettings as Settings
+from ragmur_answer.llm.provider import ChatMessage, Completion, LLMError, complete
 
 logger = logging.getLogger(__name__)
 

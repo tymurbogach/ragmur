@@ -18,6 +18,8 @@ services:
     restart: unless-stopped
     volumes:
       - qdrant_data:/qdrant/storage
+  # `api` es el servicio `core` (fase 1). Conserva su nombre por compatibilidad con
+  # los volúmenes y las etapas de `eval/phase1`.
   api:
     build:
       context: .
@@ -40,6 +42,26 @@ services:
     volumes:
       - model_data:/app/models
       - original_data:/app/storage
+  # Servicio `answer` (fase 2). Solo habla con `core` por HTTP: no ve PostgreSQL ni Qdrant.
+  answer:
+    build:
+      context: .
+      dockerfile: services/answer/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    # Ajustes del LLM y token de administración: ver `.env.example` (bloque `answer`).
+    # Fichero opcional: sin él, `/v1/answer` responde 503 `llm_not_configured`.
+    env_file:
+      - path: .env.answer
+        required: false
+    environment:
+      CORE_URL: http://api:8000
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    ports:
+      - '127.0.0.1:8100:8000'
 volumes:
   postgres_data:
   qdrant_data:

@@ -8,8 +8,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from ragmur.core.config import Settings
-from ragmur.llm.provider import (
+from ragmur_answer.core.config import Settings
+from ragmur_answer.llm.provider import (
     ChatMessage,
     LLMAuthError,
     LLMConfigError,
@@ -29,8 +29,6 @@ _litellm: Any = sys.modules["litellm"]
 def _settings(**overrides: Any) -> Settings:
     values: dict[str, Any] = {
         "_env_file": None,
-        "database_url": "postgresql+asyncpg://localhost/db",
-        "api_key_hmac_secret": "test-secret",
         "llm_model": "test-provider/test-model",
         "llm_timeout_seconds": 5,
         "llm_max_tokens": 16,
@@ -69,7 +67,7 @@ def _messages() -> list[ChatMessage]:
 async def test_success_returns_completion_with_usage(monkeypatch: pytest.MonkeyPatch) -> None:
     calls: dict[str, Any] = {"count": 0, "kwargs": {}}
     monkeypatch.setattr(
-        "ragmur.llm.provider.litellm.acompletion", _fake_success(calls, text="hola")
+        "ragmur_answer.llm.provider.litellm.acompletion", _fake_success(calls, text="hola")
     )
     settings = _settings(llm_api_key="live-key", llm_api_base="http://localhost:11434")
 
@@ -103,7 +101,7 @@ async def test_timeout_retries_then_raises(monkeypatch: pytest.MonkeyPatch) -> N
         raise _litellm.Timeout("timed out", "test-model", "test-provider")
 
     monkeypatch.setattr(asyncio, "sleep", _sleep)
-    monkeypatch.setattr("ragmur.llm.provider.litellm.acompletion", _call)
+    monkeypatch.setattr("ragmur_answer.llm.provider.litellm.acompletion", _call)
 
     with pytest.raises(LLMTimeout):
         await complete(_messages(), settings=_settings())
@@ -122,7 +120,7 @@ async def test_rate_limited_retry_then_succeeds(monkeypatch: pytest.MonkeyPatch)
             )
         return _response(text="al segundo intento")
 
-    monkeypatch.setattr("ragmur.llm.provider.litellm.acompletion", _call)
+    monkeypatch.setattr("ragmur_answer.llm.provider.litellm.acompletion", _call)
 
     result = await complete(_messages(), settings=_settings())
     assert result.text == "al segundo intento"
@@ -145,7 +143,7 @@ async def test_rate_limited_exhausted_carries_retry_after(
         )
 
     monkeypatch.setattr(asyncio, "sleep", _sleep)
-    monkeypatch.setattr("ragmur.llm.provider.litellm.acompletion", _call)
+    monkeypatch.setattr("ragmur_answer.llm.provider.litellm.acompletion", _call)
 
     with pytest.raises(LLMRateLimited) as excinfo:
         await complete(_messages(), settings=_settings())
@@ -161,7 +159,7 @@ async def test_auth_error_does_not_retry(monkeypatch: pytest.MonkeyPatch) -> Non
         calls["count"] += 1
         raise _litellm.AuthenticationError("denied", "test-provider", "test-model")
 
-    monkeypatch.setattr("ragmur.llm.provider.litellm.acompletion", _call)
+    monkeypatch.setattr("ragmur_answer.llm.provider.litellm.acompletion", _call)
 
     with pytest.raises(LLMAuthError):
         await complete(_messages(), settings=_settings())
@@ -175,7 +173,7 @@ async def test_quota_error_does_not_retry(monkeypatch: pytest.MonkeyPatch) -> No
         calls["count"] += 1
         raise _litellm.PaymentRequiredError("quota", "test-model", "test-provider")
 
-    monkeypatch.setattr("ragmur.llm.provider.litellm.acompletion", _call)
+    monkeypatch.setattr("ragmur_answer.llm.provider.litellm.acompletion", _call)
 
     with pytest.raises(LLMQuotaExceeded):
         await complete(_messages(), settings=_settings())
@@ -184,7 +182,7 @@ async def test_quota_error_does_not_retry(monkeypatch: pytest.MonkeyPatch) -> No
 
 async def test_missing_model_raises_config_error(monkeypatch: pytest.MonkeyPatch) -> None:
     called = AsyncMock(side_effect=AssertionError("no debe llamar a la red"))
-    monkeypatch.setattr("ragmur.llm.provider.litellm.acompletion", called)
+    monkeypatch.setattr("ragmur_answer.llm.provider.litellm.acompletion", called)
 
     with pytest.raises(LLMConfigError):
         await complete(_messages(), settings=_settings(llm_model=None))
@@ -199,7 +197,7 @@ async def test_secret_never_leaks(
     async def _call(**kwargs: Any) -> Any:
         raise _litellm.Timeout("timed out", "test-model", "test-provider")
 
-    monkeypatch.setattr("ragmur.llm.provider.litellm.acompletion", _call)
+    monkeypatch.setattr("ragmur_answer.llm.provider.litellm.acompletion", _call)
     settings = _settings(llm_api_key=secret, llm_max_retries=0)
 
     with caplog.at_level("INFO"), pytest.raises(LLMTimeout) as excinfo:
@@ -216,7 +214,7 @@ async def test_extra_headers_passed_through_and_never_logged(
     session_secret = "session-secret-that-must-not-leak"
     calls: dict[str, Any] = {"count": 0, "kwargs": {}}
     monkeypatch.setattr(
-        "ragmur.llm.provider.litellm.acompletion", _fake_success(calls, text="hola")
+        "ragmur_answer.llm.provider.litellm.acompletion", _fake_success(calls, text="hola")
     )
     settings = _settings(
         llm_extra_headers={"x-opencode-session": session_secret, "User-Agent": "ragmur/0.1"}
@@ -238,7 +236,7 @@ async def test_extra_headers_passed_through_and_never_logged(
 async def test_no_extra_headers_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
     calls: dict[str, Any] = {"count": 0, "kwargs": {}}
     monkeypatch.setattr(
-        "ragmur.llm.provider.litellm.acompletion", _fake_success(calls, text="hola")
+        "ragmur_answer.llm.provider.litellm.acompletion", _fake_success(calls, text="hola")
     )
 
     await complete(_messages(), settings=_settings())
@@ -251,7 +249,7 @@ async def test_success_reports_single_attempt(
 ) -> None:
     calls: dict[str, Any] = {"count": 0, "kwargs": {}}
     monkeypatch.setattr(
-        "ragmur.llm.provider.litellm.acompletion", _fake_success(calls, text="hola")
+        "ragmur_answer.llm.provider.litellm.acompletion", _fake_success(calls, text="hola")
     )
 
     result = await complete(_messages(), settings=_settings())
@@ -272,7 +270,7 @@ async def test_retry_then_success_reports_attempts(
         return _response(text="al segundo intento")
 
     monkeypatch.setattr(asyncio, "sleep", AsyncMock())
-    monkeypatch.setattr("ragmur.llm.provider.litellm.acompletion", _call)
+    monkeypatch.setattr("ragmur_answer.llm.provider.litellm.acompletion", _call)
 
     result = await complete(_messages(), settings=_settings())
 
@@ -295,7 +293,7 @@ async def test_retry_after_is_capped(monkeypatch: pytest.MonkeyPatch) -> None:
         )
 
     monkeypatch.setattr(asyncio, "sleep", _sleep)
-    monkeypatch.setattr("ragmur.llm.provider.litellm.acompletion", _call)
+    monkeypatch.setattr("ragmur_answer.llm.provider.litellm.acompletion", _call)
 
     with pytest.raises(LLMRateLimited):
         await complete(_messages(), settings=_settings())
@@ -315,7 +313,7 @@ async def test_403_does_not_retry(monkeypatch: pytest.MonkeyPatch) -> None:
             model="test-model",
         )
 
-    monkeypatch.setattr("ragmur.llm.provider.litellm.acompletion", _call)
+    monkeypatch.setattr("ragmur_answer.llm.provider.litellm.acompletion", _call)
 
     with pytest.raises(LLMAuthError):
         await complete(_messages(), settings=_settings())
@@ -337,7 +335,7 @@ async def test_generic_5xx_is_retried(monkeypatch: pytest.MonkeyPatch) -> None:
         return _response(text="recuperado")
 
     monkeypatch.setattr(asyncio, "sleep", AsyncMock())
-    monkeypatch.setattr("ragmur.llm.provider.litellm.acompletion", _call)
+    monkeypatch.setattr("ragmur_answer.llm.provider.litellm.acompletion", _call)
 
     result = await complete(_messages(), settings=_settings())
 
@@ -356,7 +354,7 @@ async def test_connection_error_is_retried(monkeypatch: pytest.MonkeyPatch) -> N
         return _response(text="recuperado")
 
     monkeypatch.setattr(asyncio, "sleep", AsyncMock())
-    monkeypatch.setattr("ragmur.llm.provider.litellm.acompletion", _call)
+    monkeypatch.setattr("ragmur_answer.llm.provider.litellm.acompletion", _call)
 
     result = await complete(_messages(), settings=_settings())
 
@@ -376,7 +374,7 @@ async def test_generic_4xx_is_not_retried(monkeypatch: pytest.MonkeyPatch) -> No
             model="test-model",
         )
 
-    monkeypatch.setattr("ragmur.llm.provider.litellm.acompletion", _call)
+    monkeypatch.setattr("ragmur_answer.llm.provider.litellm.acompletion", _call)
 
     with pytest.raises(LLMError):
         await complete(_messages(), settings=_settings())
@@ -392,7 +390,7 @@ async def test_not_found_error_is_wrapped(monkeypatch: pytest.MonkeyPatch) -> No
             message="no such model", model="test-model", llm_provider="test-provider"
         )
 
-    monkeypatch.setattr("ragmur.llm.provider.litellm.acompletion", _call)
+    monkeypatch.setattr("ragmur_answer.llm.provider.litellm.acompletion", _call)
 
     with pytest.raises(LLMError):
         await complete(_messages(), settings=_settings())
@@ -408,7 +406,7 @@ async def test_bad_request_error_is_wrapped(monkeypatch: pytest.MonkeyPatch) -> 
             message="bad request", model="test-model", llm_provider="test-provider"
         )
 
-    monkeypatch.setattr("ragmur.llm.provider.litellm.acompletion", _call)
+    monkeypatch.setattr("ragmur_answer.llm.provider.litellm.acompletion", _call)
 
     with pytest.raises(LLMError):
         await complete(_messages(), settings=_settings())
@@ -425,7 +423,7 @@ async def test_unmapped_exception_is_wrapped_without_secret(
         calls["count"] += 1
         raise ValueError("unexpected boom")
 
-    monkeypatch.setattr("ragmur.llm.provider.litellm.acompletion", _call)
+    monkeypatch.setattr("ragmur_answer.llm.provider.litellm.acompletion", _call)
     settings = _settings(llm_api_key=secret)
 
     with pytest.raises(LLMError) as excinfo:
@@ -442,7 +440,7 @@ async def test_lm_studio_without_api_key_sends_no_api_key(
     ya sustituye `fake-api-key` (verificado en el paquete instalado)."""
     calls: dict[str, Any] = {"count": 0, "kwargs": {}}
     monkeypatch.setattr(
-        "ragmur.llm.provider.litellm.acompletion", _fake_success(calls, text="hola")
+        "ragmur_answer.llm.provider.litellm.acompletion", _fake_success(calls, text="hola")
     )
     settings = _settings(
         llm_model="lm_studio/test-model",
@@ -461,7 +459,7 @@ async def test_think_not_sent_by_default(monkeypatch: pytest.MonkeyPatch) -> Non
     """Sin `think` no viaja nada: el comportamiento por defecto no cambia."""
     calls: dict[str, Any] = {"count": 0, "kwargs": {}}
     monkeypatch.setattr(
-        "ragmur.llm.provider.litellm.acompletion", _fake_success(calls, text="hola")
+        "ragmur_answer.llm.provider.litellm.acompletion", _fake_success(calls, text="hola")
     )
 
     await complete(_messages(), settings=_settings())
@@ -473,7 +471,7 @@ async def test_think_false_reaches_litellm(monkeypatch: pytest.MonkeyPatch) -> N
     """Con `think=False` el parámetro llega a LiteLLM tal cual."""
     calls: dict[str, Any] = {"count": 0, "kwargs": {}}
     monkeypatch.setattr(
-        "ragmur.llm.provider.litellm.acompletion", _fake_success(calls, text="hola")
+        "ragmur_answer.llm.provider.litellm.acompletion", _fake_success(calls, text="hola")
     )
 
     await complete(_messages(), settings=_settings(), think=False)
