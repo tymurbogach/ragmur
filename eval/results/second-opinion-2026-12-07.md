@@ -46,8 +46,8 @@ Se aplicó el mismo programa a las filas del 2026-11-26. No estaba fijado antes 
 | `either` | 6,7 % / 77,8 % | 6,9 % / 100 % | no |
 | `llm` | 3,6 % / 71,5 % | 3,1 % / 100 % | sí |
 
-Con otro modelo el resultado cambia, sin que esta medida diga por qué. `gemma4:12b` no se ha medido junto a `core` y el modelo que redacta.
+Como segunda opinión (`either`), `gemma4:12b` **tampoco pasa**. Solo cumpliría usado en lugar del verificador, que es otro diseño y no estaba fijado. No se ha medido junto a `core` y el modelo que redacta.
 
 ## Cómo repetirlo
 
-`eval.phase1.llm_verify` abre una conexión por par y no la cierra. Por un túnel SSH falla hacia el par 250 y anota los fallos como `unsupported`. Hay que conectar directo por la red privada y descartar cualquier fichero con filas que tengan `error`. La primera ejecución de este día falló así y se descartó entera.
+Por un túnel SSH, `eval.phase1.llm_verify` falla hacia el par 250 y anota los fallos como `unsupported`. Causa probable, sin comprobar: abre una conexión por par y no la cierra. Hay que conectar directo por la red privada y descartar cualquier fichero con filas que tengan `error`. La primera ejecución de este día falló así y se descartó entera.

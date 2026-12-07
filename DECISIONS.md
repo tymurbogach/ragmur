@@ -749,5 +749,5 @@ El usuario ordenó el examen final cuando el ciclo T cerrase (2026-12-06). Se co
 
 **Decidido:** no se adopta nada. `/v1/verify` y `answer` no cambian.
 
-**Abierto, decide el usuario:** repetir la medida con otro modelo local. Con las filas antiguas, `gemma4:12b` solo habría cumplido la regla. Cada modelo extra probado sobre los mismos datos resta peso al resultado.
+**Referencia con las filas antiguas:** `gemma4:12b` como segunda opinión tampoco pasa (falso apoyo 6,7 % y 6,9 %). Solo cumpliría si sustituyera al verificador. Eso es otro diseño, no estaba fijado antes y la fase 1 no admite un LLM (§3.41).
 
