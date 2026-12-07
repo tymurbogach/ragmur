@@ -731,3 +731,15 @@ El usuario ordenó el examen final cuando el ciclo T cerrase (2026-12-06). Se co
 
 **Se añadió** `LLM_THINK` a `answer`: los modelos locales que razonan necesitan apagarlo.
 
+### 3.55 `answer` usa `qwen3.5:4b` en local (decisión del usuario, 2026-12-07)
+
+**Decisión:** conectar `ollama_chat/qwen3.5:4b` con `LLM_THINK=false` y `LLM_MAX_TOKENS=1024`. Sigue en pie el coste anotado en §3.54: contesta en cerca de 1 de cada 5 casos sin respuesta.
+
+**Cómo:** overlay `docker-compose.llm.yml` con Ollama sin puertos publicados y los ajustes medidos (contexto 8.192, una petición a la vez). En Skynet reutiliza el volumen de la medición, así los pesos son los mismos.
+
+**Comprobado en Skynet:** el modelo va entero en la GPU; el razonamiento está apagado (8 tokens en la llamada de prueba); el humo de punta a punta pasa con la respuesta citada y apoyada según `core`.
+
+**Medido al conectar, con un videojuego usando la misma GPU:** la primera carga tardó 59 s y la siguiente 3,5 s. Por eso `LLM_TIMEOUT_SECONDS=120`. Memoria: 11,1 GB sin el modelo cargado y 14,9 con él, de 16,3.
+
+**Límite:** la GPU de Skynet se comparte con el uso diario del PC. Para jugar se para el proyecto; `ollama-general` con `gpt-oss:20b` no cabe a la vez que Ragmur.
+

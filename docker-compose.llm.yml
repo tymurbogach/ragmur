@@ -1,0 +1,28 @@
+# Overlay opcional: modelo local (Ollama) para `answer`. Requiere una GPU NVIDIA.
+# Uso: añadir `-f docker-compose.llm.yml` al despliegue (ver README).
+#
+# Los valores de `OLLAMA_*` son los de la medición de
+# `eval/results/answer-compare-2026-12-07.md`. Si cambian, sus cifras de memoria y
+# latencia dejan de valer.
+#
+# El servidor no publica puertos: solo `answer` llega a él, por la red del proyecto,
+# en `http://ollama:11434`. El volumen es externo y guarda los pesos descargados.
+services:
+  ollama:
+    image: ollama/ollama:0.40.14
+    restart: unless-stopped
+    gpus: all
+    environment:
+      OLLAMA_CONTEXT_LENGTH: '8192'
+      OLLAMA_NUM_PARALLEL: '1'
+      OLLAMA_MAX_LOADED_MODELS: '1'
+      # Tiempo en memoria tras la última petición. Al descargarse libera la GPU;
+      # la siguiente petición espera a que el modelo vuelva a cargarse.
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-5m}
+    volumes:
+      - ollama_models:/root/.ollama
+
+volumes:
+  ollama_models:
+    external: true
+    name: ${OLLAMA_VOLUME:-ragmur_ollama}

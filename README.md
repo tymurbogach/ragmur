@@ -84,6 +84,22 @@ docker compose -f docker-compose.deploy.yml -f docker-compose.cuda.yml up -d --b
 ```
 
 Ambas variantes conservan los mismos volúmenes dentro del mismo proyecto Compose.
+
+Para que `answer` redacte con un modelo local, añade `docker-compose.llm.yml` (requiere GPU NVIDIA).
+Ollama es el programa que ejecuta el modelo; sus pesos viven en un volumen externo:
+
+```bash
+docker volume create ragmur_ollama
+C="docker compose -f docker-compose.deploy.yml -f docker-compose.cuda.yml -f docker-compose.llm.yml"
+$C up -d ollama
+$C exec ollama ollama pull qwen3.5:4b
+```
+
+Copia en `.env.answer` los valores del ejemplo (c) de `.env.example` y ejecuta `$C up -d answer`.
+Para usar otro volumen, define `OLLAMA_VOLUME` en `.env`.
+`/ready` solo comprueba que hay un modelo configurado, no que Ollama responda.
+Tras 5 minutos sin peticiones el modelo libera la GPU; la siguiente espera a que vuelva a cargar.
+Para parar todo sin borrar datos usa `$C stop`, y `$C start` para volver.
 El servicio publica la API solo en la interfaz local; configura los secretos antes de arrancar.
 Elimina un original con `DELETE /v1/documents/{id}`. Todas estas rutas requieren `X-API-Key`.
 La aplicación usa una sola instancia escritora para cada base de datos y directorio de almacenamiento.

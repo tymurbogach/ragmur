@@ -97,6 +97,10 @@ Toda función pública de `store.py` recibe `tenant_id` como primer argumento ob
 Estas dos funciones solo gestionan la conexión y comprueban el servidor; no pueden leer ni escribir documentos o fragmentos.
 Las operaciones de búsqueda, indexado, lectura y borrado conservan el tenant obligatorio, según la regla 8 de [`AGENTS.md`](AGENTS.md).
 
+### Modelo local del despliegue
+
+El overlay `docker-compose.llm.yml` añade el servicio `ollama` (modelo `qwen3.5:4b`, `DECISIONS.md` §3.55). Solo `answer` lo usa, por la red del proyecto (`http://ollama:11434`); no publica puertos. `core` no lo conoce y funciona sin él.
+
 ### `llm/` — puerta única al LLM (fase 2, servicio `answer`)
 
 `services/answer/src/ragmur_answer/llm/provider.py` es la única puerta a cualquier LLM (regla 7):

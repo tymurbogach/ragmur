@@ -499,6 +499,8 @@ Orden del usuario del 2026-12-07 («adelante con todo»): opción 1 de estructur
 - Reentrenamiento: Done verified. No pasa la puerta (EU dev FS 13,21 %). Candidato borrado. `eval/results/w-2026-12-07/p3b-training.md`.
 - Muse Spark: Blocked. Falta la clave de API de Go y activar el permiso de entrenamiento en la consola (`DECISIONS.md` §3.53). Script: `deploy/connect_llm.py`.
 - Comparación de modelos para `answer`: Done verified (`eval/results/answer-compare-2026-12-07.md`, §3.54). Falta la decisión del usuario.
+- Conexión de `qwen3.5:4b` (orden del usuario: «4b y sube»): Done verified. Overlay `docker-compose.llm.yml`, humo de `answer` en verde (`DECISIONS.md` §3.55). Push de los 7 commits hecho hasta `59f6b20`.
+- Estado de Skynet: los cinco contenedores de `ragmur_deploy` parados a petición del usuario (va a usar la GPU). Arrancar solo cuando avise: `docker start ragmur_deploy-postgres-1 ragmur_deploy-qdrant-1 ragmur_deploy-api-1 ragmur_deploy-ollama-1 ragmur_deploy-answer-1`.
 
 ### U03: examen final con los sellados
 
@@ -555,9 +557,9 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-- Next phase: W08, conectar a `answer` el modelo que elija el usuario (recomendado `qwen3.5:4b`).
-- Decide el usuario: qué modelo; push de los commits locales posteriores a `20e7af0`; arreglar los 2 fallos de la CI.
-- `deploy/connect_llm.py` no se ha probado contra Skynet y está pensado para un proveedor con clave.
+- Next phase: opciones para mejorar el español, pendiente de que el usuario elija.
+- Skynet: proyecto parado a petición del usuario. No arrancar nada hasta que avise (orden en W08).
 - Trabajo de fase 2 sin construir: evaluación de calidad de `/v1/answer` con un LLM real, router `/v1/query` y configuración del LLM por tenant.
+- `deploy/connect_llm.py` sigue sin probar contra Skynet; solo sirve para un proveedor con clave.
 - Resume command: `resume`.
 - Recommended effort: medium.
