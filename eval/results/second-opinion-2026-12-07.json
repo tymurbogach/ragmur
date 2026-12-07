@@ -1,0 +1,113 @@
+{
+  "base_model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+  "base_threshold": 0.9,
+  "figures": {
+    "selection": {
+      "base": {
+        "fs": 0.0484,
+        "recall": 0.5134,
+        "n": 1503,
+        "n_supported": 635,
+        "fs_wilson_lo": 0.036,
+        "fs_wilson_hi": 0.0648
+      },
+      "llm": {
+        "fs": 0.0772,
+        "recall": 0.7339,
+        "n": 1503,
+        "n_supported": 635,
+        "fs_wilson_lo": 0.0612,
+        "fs_wilson_hi": 0.0969
+      },
+      "either": {
+        "fs": 0.106,
+        "recall": 0.7874,
+        "n": 1503,
+        "n_supported": 635,
+        "fs_wilson_lo": 0.0872,
+        "fs_wilson_hi": 0.1282
+      },
+      "both": {
+        "fs": 0.0196,
+        "recall": 0.4598,
+        "n": 1503,
+        "n_supported": 635,
+        "fs_wilson_lo": 0.0123,
+        "fs_wilson_hi": 0.0311
+      }
+    },
+    "confirmation": {
+      "base": {
+        "fs": 0.046,
+        "recall": 0.4972,
+        "n": 1621,
+        "n_supported": 708,
+        "fs_wilson_lo": 0.0342,
+        "fs_wilson_hi": 0.0616
+      },
+      "llm": {
+        "fs": 0.069,
+        "recall": 0.7444,
+        "n": 1621,
+        "n_supported": 708,
+        "fs_wilson_lo": 0.0543,
+        "fs_wilson_hi": 0.0873
+      },
+      "either": {
+        "fs": 0.0964,
+        "recall": 0.7994,
+        "n": 1621,
+        "n_supported": 708,
+        "fs_wilson_lo": 0.0789,
+        "fs_wilson_hi": 0.1173
+      },
+      "both": {
+        "fs": 0.0186,
+        "recall": 0.4421,
+        "n": 1621,
+        "n_supported": 708,
+        "fs_wilson_lo": 0.0117,
+        "fs_wilson_hi": 0.0296
+      }
+    },
+    "eu": {
+      "base": {
+        "fs": 0.0377,
+        "recall": 0.473,
+        "n": 233,
+        "n_supported": 74,
+        "fs_wilson_lo": 0.0174,
+        "fs_wilson_hi": 0.0799
+      },
+      "llm": {
+        "fs": 0.0692,
+        "recall": 0.9865,
+        "n": 233,
+        "n_supported": 74,
+        "fs_wilson_lo": 0.0391,
+        "fs_wilson_hi": 0.1196
+      },
+      "either": {
+        "fs": 0.0943,
+        "recall": 0.9865,
+        "n": 233,
+        "n_supported": 74,
+        "fs_wilson_lo": 0.058,
+        "fs_wilson_hi": 0.1498
+      },
+      "both": {
+        "fs": 0.0126,
+        "recall": 0.473,
+        "n": 233,
+        "n_supported": 74,
+        "fs_wilson_lo": 0.0035,
+        "fs_wilson_hi": 0.0447
+      }
+    }
+  },
+  "passes": {
+    "llm": false,
+    "either": false,
+    "both": false
+  }
+}

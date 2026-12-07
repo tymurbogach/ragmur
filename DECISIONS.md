@@ -743,3 +743,11 @@ El usuario ordenó el examen final cuando el ciclo T cerrase (2026-12-06). Se co
 
 **Límite:** la GPU de Skynet se comparte con el uso diario del PC. Para jugar se para el proyecto; `ollama-general` con `gpt-oss:20b` no cabe a la vez que Ragmur.
 
+### 3.56 La segunda opinión con `qwen3.5:4b` no pasa (2026-12-07)
+
+**Medido:** con reglas fijadas antes (`eval/results/second-opinion-2026-12-07.md`), sumar el apoyo de `4b` al del verificador sube el recall de confirmación de 49,7 % a 79,9 %, pero el falso apoyo pasa de 4,6 % a 9,6 %. El máximo era 5 %.
+
+**Decidido:** no se adopta nada. `/v1/verify` y `answer` no cambian.
+
+**Abierto, decide el usuario:** repetir la medida con otro modelo local. Con las filas antiguas, `gemma4:12b` solo habría cumplido la regla. Cada modelo extra probado sobre los mismos datos resta peso al resultado.
+

@@ -502,7 +502,8 @@ Orden del usuario del 2026-12-07 («adelante con todo»): opción 1 de estructur
 - Conexión de `qwen3.5:4b` (orden del usuario: «4b y sube»): Done verified. Overlay `docker-compose.llm.yml`, humo de `answer` en verde (`DECISIONS.md` §3.55). Push de los 7 commits hecho hasta `59f6b20`.
 - Estado de Skynet: los cinco contenedores de `ragmur_deploy` parados a petición del usuario (va a usar la GPU). Arrancar solo cuando avise: `docker start ragmur_deploy-postgres-1 ragmur_deploy-qdrant-1 ragmur_deploy-api-1 ragmur_deploy-ollama-1 ragmur_deploy-answer-1`.
 
-- CI: arreglados en local los 2 fallos fijos (datos no descargados) y 1 intermitente (empates en `test_search_api`). El intermitente solo se verifica en CI tras el push, pendiente del usuario.
+- CI: Done verified. Subidos los arreglos de 2 fallos fijos y 1 intermitente; run `47934822903` en verde sobre `1bd61a3`.
+- Segunda opinión con `qwen3.5:4b`: medida, no pasa (`DECISIONS.md` §3.56).
 
 ### U03: examen final con los sellados
 
@@ -559,7 +560,7 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-- Next phase: opciones para mejorar el español, pendiente de que el usuario elija.
+- Next phase: decide el usuario si se repite la segunda opinión con otro modelo local o se cierra esa vía (§3.56).
 - Skynet: proyecto parado a petición del usuario. No arrancar nada hasta que avise (orden en W08).
 - Trabajo de fase 2 sin construir: evaluación de calidad de `/v1/answer` con un LLM real, router `/v1/query` y configuración del LLM por tenant.
 - `deploy/connect_llm.py` sigue sin probar contra Skynet; solo sirve para un proveedor con clave.

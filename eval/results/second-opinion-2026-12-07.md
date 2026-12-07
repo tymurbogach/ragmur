@@ -20,3 +20,34 @@
 
 - EU dev ya se usó en el ciclo V y como puerta en dos reentrenamientos: su resultado pesa menos.
 - Las frases las escribió una persona o salen de EU dev. No son respuestas de `4b`, así que no se mide si repite sus propios errores al revisarse.
+
+## Resultado
+
+**No pasa.** Ninguna política cumple la regla con `qwen3.5:4b`. 3.357 de 3.357 pares, 0 errores, 0 respuestas ilegibles, 146 ms de mediana (RTX 5080, Skynet, GPU libre). Cifras completas en `second-opinion-2026-12-07.json`.
+
+FS = frases no apoyadas que se dan por buenas. Recall = frases ciertas que se reconocen.
+
+| Política | Confirmación FS / recall (1.621) | EU dev FS / recall (233) | Pasa |
+|---|---|---|---|
+| base (hoy) | 4,6 % / 49,7 % | 3,8 % / 47,3 % | referencia |
+| `either` (principal) | 9,6 % / 79,9 % | 9,4 % / 98,7 % | no |
+| `llm` | 6,9 % / 74,4 % | 6,9 % / 98,7 % | no |
+| `both` | 1,9 % / 44,2 % | 1,3 % / 47,3 % | no (baja el recall) |
+
+- El LLM reconoce muchas más frases ciertas, pero también acepta más falsas. En InferES, 98 de sus 130 falsos apoyos son frases que el texto **contradice**.
+- `both` reduce el falso apoyo a menos de la mitad y pierde unos 5 puntos de recall en confirmación. Sirve para otro objetivo (ser más estricto), no para el de esta medida.
+
+## Referencia posterior: `gemma4:12b`
+
+Se aplicó el mismo programa a las filas del 2026-11-26. No estaba fijado antes de medir: es solo orientación.
+
+| Política | Confirmación FS / recall | EU dev FS / recall | Cumpliría la regla |
+|---|---|---|---|
+| `either` | 6,7 % / 77,8 % | 6,9 % / 100 % | no |
+| `llm` | 3,6 % / 71,5 % | 3,1 % / 100 % | sí |
+
+Con otro modelo el resultado cambia, sin que esta medida diga por qué. `gemma4:12b` no se ha medido junto a `core` y el modelo que redacta.
+
+## Cómo repetirlo
+
+`eval.phase1.llm_verify` abre una conexión por par y no la cierra. Por un túnel SSH falla hacia el par 250 y anota los fallos como `unsupported`. Hay que conectar directo por la red privada y descartar cualquier fichero con filas que tengan `error`. La primera ejecución de este día falló así y se descartó entera.
