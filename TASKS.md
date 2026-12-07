@@ -91,11 +91,11 @@ uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pyt
 # llamada 2: leer la última línea (base 2026-12-04: 568 passed, 7 skipped; con R00a 572, con R00b 594, con R00c 612, con R01 630, con R02 667, con R05a 686, con R07 700, con R08 722, con R09a 751, con R09b 768, con R03 797, con R04 823). No añadir -q: addopts ya lo pone.
 export DOCKER_HOST=unix:///nonexistent HF_HUB_OFFLINE=1 API_KEY_HMAC_SECRET=test-only-hmac-secret
 export DATABASE_URL=postgresql+asyncpg://x:x@127.0.0.1:59999/x QDRANT_URL=http://127.0.0.1:59998
-uv run pytest --ignore=tests/retrieval --ignore=tests/api/routes/test_health.py \
-  --ignore=tests/api/routes/test_documents.py --ignore=tests/api/test_rate_limit.py \
-  --ignore=tests/test_auth.py --ignore=tests/eval/reader/test_isolation.py \
-  --ignore=tests/ingestion/test_recovery.py --ignore=tests/ingestion/test_document_model.py \
-  --ignore=tests/ingestion/test_instance_lock.py
+uv run pytest --ignore=services/core/tests/retrieval --ignore=services/core/tests/api/routes/test_health.py \
+  --ignore=services/core/tests/api/routes/test_documents.py --ignore=services/core/tests/api/test_rate_limit.py \
+  --ignore=services/core/tests/test_auth.py --ignore=tests/eval/reader/test_isolation.py \
+  --ignore=services/core/tests/ingestion/test_recovery.py --ignore=services/core/tests/ingestion/test_document_model.py \
+  --ignore=services/core/tests/ingestion/test_instance_lock.py
 
 # etapas en Skynet (el id lo imprime start; consultar cada 60-110 s)
 export DOCKER_HOST=unix:///nonexistent RAGMUR_TEST_SSH_HOST=skynet-ts
@@ -450,12 +450,13 @@ Orden del usuario del 2026-12-07 («adelante con todo»): opción 1 de estructur
 ### W02: mover la fase 1 a `services/core` (solo mecánico)
 
 - Tasks:
-  - [ ] `git mv` de `src`, `tests` de core, `Dockerfile`, `alembic.ini` y `pyproject.toml` de core; raíz como espacio de trabajo de `uv` (un `uv.lock`); el nombre de importación sigue siendo `ragmur`.
-  - [ ] Comprobar con Context7 las reglas de `uv` (conflictos, fuentes de torch, `--package`, grupos) antes de escribir el `pyproject.toml`.
-  - [ ] Rutas construidas en código (`copy_code` de `eval/phase1`, `skynet.py`), lista `--ignore` de la puerta, configuración de ruff, mypy, pytest, hatch y alembic, compose y `build.cmd` de Skynet.
-  - [ ] `llm/` y `litellm` NO se mueven aquí (se mueven en W05).
+  - [x] `git mv` de `src`, `tests` de core, `Dockerfile`, `alembic.ini` y `pyproject.toml` de core; raíz como espacio de trabajo de `uv` (un `uv.lock`); el nombre de importación sigue siendo `ragmur`.
+  - [x] Comprobar con Context7 las reglas de `uv` (conflictos, fuentes de torch, `--package`, grupos) antes de escribir el `pyproject.toml`.
+  - [x] Rutas construidas en código (`copy_code` de `eval/phase1`, `skynet.py`), lista `--ignore` de la puerta, configuración de ruff, mypy, pytest, hatch y alembic, compose y `build.cmd` de Skynet.
+  - [x] `llm/` y `litellm` NO se mueven aquí (se mueven en W05).
 - Acceptance criteria: `uv export` en sus tres variantes igual a la línea base salvo las entradas de los miembros; 987 tests recogidos; puerta verde igual (925 passed, 4 skipped); las dos variantes de torch (CPU y CUDA) no se cruzan.
-- Status: Pending
+- Resultado: `uv export` idéntico a la línea base en las tres variantes (dev, sin dev, CUDA) y en la variante CPU de `core`; 987 tests recogidos en 118 ficheros; puerta 933 passed y 4 skipped (925 + 8 del examen U03); ruff y mypy en verde. Dos cambios de apoyo: `eval/pytest_fixtures.py` (fixtures compartidas) y `eval/qdrant_docker.py`. La imagen de Docker se comprueba en Skynet en W03.
+- Status: Done (local)
 
 ### W03: comprobar la mudanza en Skynet
 

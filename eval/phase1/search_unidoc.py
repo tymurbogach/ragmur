@@ -32,7 +32,7 @@ from typing import Any, Final
 from eval.external import loaders, unidoc_sample
 from eval.external.registry import ensure
 from eval.phase1 import datasets, search_ext, search_ext_data, skynet
-from eval.phase1.runner import REPO_ROOT, read_commit, write_json
+from eval.phase1.runner import REPO_ROOT, code_tar_argv, read_commit, write_json
 from eval.phase1.search_ext_data import N_B_PROBES, SEARCH_EXT_SEED
 
 # Plazo de la etapa: 3 h (la ingesta completa ronda ~24 min más la búsqueda;
@@ -646,7 +646,7 @@ def copy_code_with_pdfs(host: str, api: str, log_path: Path, pdf_root: Path) -> 
     skynet.remote(host, "docker", "exec", api, "mkdir", "-p", "/tmp/code")
     with log_path.open("ab") as handle:
         tar_proc = _subprocess.Popen(
-            ["tar", "-czf", "-", *relatives],
+            code_tar_argv(relatives),
             cwd=REPO_ROOT,
             stdout=_subprocess.PIPE,
             stderr=_subprocess.STDOUT,

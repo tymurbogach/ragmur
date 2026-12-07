@@ -24,7 +24,7 @@ from typing import Any
 
 from eval.phase1 import datasets, search_data, skynet
 from eval.phase1.nli import deploy_snapshot, wait_for_gpu
-from eval.phase1.runner import REPO_ROOT, write_json
+from eval.phase1.runner import REPO_ROOT, code_tar_argv, write_json
 
 API_IMAGE = "ragmur_deploy-api:latest"
 MODEL_VOLUME = "ragmur_deploy_model_data"
@@ -132,16 +132,15 @@ def copy_code(host: str, api: str, log_path: Path) -> None:
     skynet.remote(host, "docker", "exec", api, "mkdir", "-p", "/tmp/code")
     with log_path.open("ab") as handle:
         tar_proc = subprocess.Popen(
-            [
-                "tar",
-                "-czf",
-                "-",
-                "src",
-                "alembic.ini",
-                "eval/__init__.py",
-                "eval/phase1",
-                "eval/.datasets/phase1/prepared",
-            ],
+            code_tar_argv(
+                [
+                    "src",
+                    "alembic.ini",
+                    "eval/__init__.py",
+                    "eval/phase1",
+                    "eval/.datasets/phase1/prepared",
+                ]
+            ),
             cwd=REPO_ROOT,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,

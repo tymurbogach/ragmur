@@ -1,6 +1,7 @@
 services:
   api:
     build:
+      dockerfile: services/core/Dockerfile
       args:
         INSTALL_CUDA: 'true'
     environment:

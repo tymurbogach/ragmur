@@ -22,7 +22,7 @@ from typing import Any
 
 from eval.phase1 import candidates, datasets, nli_data, skynet
 from eval.phase1.nli_data import Pair
-from eval.phase1.runner import REPO_ROOT, write_json
+from eval.phase1.runner import REPO_ROOT, code_tar_argv, write_json
 
 API_IMAGE = "ragmur_deploy-api:latest"
 MODEL_VOLUME = "ragmur_deploy_model_data"
@@ -307,12 +307,7 @@ def copy_code(host: str, api: str, log_path: Path) -> None:
     skynet.remote(host, "docker", "exec", api, "mkdir", "-p", "/tmp/code")
     with log_path.open("ab") as handle:
         tar_proc = subprocess.Popen(
-            [
-                "tar",
-                "-czf",
-                "-",
-                *TRAVEL_FILES,
-            ],
+            code_tar_argv(TRAVEL_FILES),
             cwd=REPO_ROOT,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,

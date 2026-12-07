@@ -7,7 +7,7 @@ La [revisión previa](REVIEW.md) registra las comprobaciones y los puntos pendie
 
 ## Estructura del repositorio
 
-**Decisión del 2026-12-07 (`DECISIONS.md` §3.50): dos servicios en un repositorio.** Destino de la mudanza W02 y W05; hasta que termine, el árbol de más abajo describe el estado actual.
+**Decisión del 2026-12-07 (`DECISIONS.md` §3.50): dos servicios en un repositorio.** La mudanza W02 ya está hecha. El árbol de más abajo es el de `services/core/` (las rutas `src/ragmur/...` son relativas a esa carpeta). `llm/` pasa a `answer` en W05.
 
 ```
 ragmur/

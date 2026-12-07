@@ -12,17 +12,21 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf 
 # reproducibles. Digest de ghcr.io/astral-sh/uv:0.13.8 verificado en F05b.
 COPY --from=ghcr.io/astral-sh/uv:0.13.8@sha256:5cc1805e2426484abca4ad46ea783bab281fdb225fd82d8ce6d66a81254bac85 /uv /usr/local/bin/uv
 
+# Contexto de construcción: la raíz del repositorio (espacio de trabajo de uv).
+# El diseño de /app conserva `src`, `alembic.ini` y `eval` en su sitio de siempre:
+# `src` es un enlace a `services/core/src`, donde `uv` instala el paquete.
 COPY pyproject.toml uv.lock ./
-COPY README.md ./
-COPY alembic.ini ./
-COPY src ./src
+COPY services/core/pyproject.toml ./services/core/pyproject.toml
+COPY services/core/src ./services/core/src
+COPY services/core/alembic.ini ./alembic.ini
+RUN ln -s services/core/src /app/src
 
 ARG INSTALL_CUDA=false
 
 RUN if [ "$INSTALL_CUDA" = "true" ]; then \
-      uv sync --locked --no-dev --no-group cpu --extra cuda; \
+      uv sync --locked --no-dev --package ragmur --extra cuda; \
     else \
-      uv sync --locked --no-dev; \
+      uv sync --locked --no-dev --package ragmur --group cpu; \
     fi
 
 COPY eval ./eval

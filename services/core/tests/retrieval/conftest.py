@@ -3,7 +3,7 @@
 from collections.abc import Iterator
 
 import pytest
-from tests.qdrant_docker import isolated_qdrant_url
+from eval.qdrant_docker import isolated_qdrant_url
 
 
 @pytest.fixture

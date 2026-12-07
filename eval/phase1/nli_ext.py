@@ -28,7 +28,7 @@ from typing import Any
 
 from eval.phase1 import datasets, nli, nli_ext_data, skynet
 from eval.phase1.nli_ext_data import GROUPS
-from eval.phase1.runner import REPO_ROOT, write_json
+from eval.phase1.runner import REPO_ROOT, code_tar_argv, write_json
 
 API_IMAGE = nli.API_IMAGE
 MODEL_VOLUME = nli.MODEL_VOLUME
@@ -100,12 +100,7 @@ def copy_code(host: str, api: str, log_path: Path) -> None:
     skynet.remote(host, "docker", "exec", api, "mkdir", "-p", "/tmp/code")
     with log_path.open("ab") as handle:
         tar_proc = subprocess.Popen(
-            [
-                "tar",
-                "-czf",
-                "-",
-                *TRAVEL_FILES,
-            ],
+            code_tar_argv(TRAVEL_FILES),
             cwd=REPO_ROOT,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,

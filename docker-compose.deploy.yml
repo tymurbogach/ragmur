@@ -21,6 +21,7 @@ services:
   api:
     build:
       context: .
+      dockerfile: services/core/Dockerfile
       args:
         INSTALL_CUDA: 'false'
     restart: unless-stopped

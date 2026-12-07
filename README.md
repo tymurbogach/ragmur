@@ -35,7 +35,7 @@ El Compose actual es para desarrollo local; sus credenciales y puertos publicado
 ```bash
 uv sync --locked
 docker compose up -d
-uv run alembic upgrade head
+uv run alembic -c services/core/alembic.ini upgrade head
 uv run pytest
 uv run ruff check .
 uv run mypy
@@ -140,7 +140,7 @@ API_KEY_HMAC_SECRET=... uv run python -m eval.run --split all --candidates 30 --
 Para ejecutar la prueba funcional opcional con modelos reales en CPU y Qdrant temporal:
 
 ```bash
-RAGMUR_REAL_MODEL_TESTS=1 OMP_NUM_THREADS=2 uv run pytest tests/retrieval/test_real_models.py
+RAGMUR_REAL_MODEL_TESTS=1 OMP_NUM_THREADS=2 uv run pytest services/core/tests/retrieval/test_real_models.py
 ```
 
 Para reindexar, detén primero la API y ejecuta uno de estos comandos:

@@ -39,7 +39,7 @@ def test_puerta_sin_servicios_ignora_lo_que_necesita_red() -> None:
     cmd = " ".join(quick.gate_command())
     assert cmd.startswith("uv run pytest")
     for ignored in (
-        "tests/retrieval",
+        "services/core/tests/retrieval",
         "tests/api/routes/test_health.py",
         "tests/api/test_rate_limit.py",
         "tests/test_auth.py",

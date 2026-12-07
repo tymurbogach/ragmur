@@ -35,10 +35,10 @@ def _check_dynamic_import(node: ast.Call, path: Path) -> None:
 
 def test_llm_sdk_imports_are_confined_to_provider() -> None:
     root = Path(__file__).resolve().parents[2]
-    allowed = root / "src" / "ragmur" / "llm" / "provider.py"
+    allowed = root / "services" / "core" / "src" / "ragmur" / "llm" / "provider.py"
     assert allowed.is_file()
     scanned = 0
-    for base in ("src", "eval", "tests", "benchmarks"):
+    for base in ("services", "eval", "tests", "benchmarks"):
         base_dir = root / base
         if not base_dir.is_dir():
             continue

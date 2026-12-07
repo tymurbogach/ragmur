@@ -164,7 +164,7 @@ Contenido verificado: 10 documentos, 1395 puntos.
 Reverificación: `eval/skynet_reverify_2026-11-16.md:205-207`.
 
 La CLI solo gestiona tenants y claves y nunca ingiere ni sirve documentos
-(`create-tenant`, `issue-key`, `revoke-key`, `reindex`, `delete-tenant` en `src/ragmur/cli.py:53-69`).
+(`create-tenant`, `issue-key`, `revoke-key`, `reindex`, `delete-tenant` en `services/core/src/ragmur/cli.py:53-69`).
 El corpus se cargó con `POST /v1/documents` contra `127.0.0.1:8000`
 (`eval/skynet_public_corpus_2026-11-13.md:111-113`).
 Por eso la frase anterior cita la API interna, no la CLI.
@@ -196,7 +196,7 @@ WHERE tenant_id = '<uuid-del-tenant-publico>'
     OR content_sha256 NOT IN (:expected_hashes)
   );
 -- Esperado: 0.
--- Tablas y columnas según src/ragmur/db/models.py.
+-- Tablas y columnas según services/core/src/ragmur/db/models.py.
 -- :expected_hashes son los 10 sha256 de eval/eu_manifest.yaml para los 10 document_id citados arriba.
 ```
 
@@ -219,7 +219,7 @@ WHERE key_id = '<demo-key-id-publico>'
   AND tenant_id = '<uuid-del-tenant-publico>'
   AND revoked_at IS NULL;
 -- Esperado: 1.
--- Columnas reales según src/ragmur/db/models.py: key_id, tenant_id, revoked_at.
+-- Columnas reales según services/core/src/ragmur/db/models.py: key_id, tenant_id, revoked_at.
 -- Ejecuta esta consulta junto a la de documentos.
 ```
 
@@ -290,7 +290,7 @@ en privado no se despliega proxy):
 - Añade `Retry-After` con `always`.
 - `client_max_body_size 64k`, igual o menor que `max_json_body_bytes` 65536.
 
-App vigente (`src/ragmur/core/config.py`):
+App vigente (`services/core/src/ragmur/core/config.py`):
 
 - Límite por clave: 60 peticiones por 60 s.
 - Límite previo de autenticación: 120 por 60 s por dirección.
@@ -325,7 +325,7 @@ No registres `$request_body` ni `$http_x_api_key`.
 
 La app ya omite el texto de consulta.
 La app ya omite claves y `owner_id`.
-El filtro de acceso retira la consulta (`tests/core/test_logging.py`).
+El filtro de acceso retira la consulta (`services/core/tests/core/test_logging.py`).
 Los errores de `/ready` devuelven detalle genérico.
 El detalle crudo solo queda en el log del servidor.
 
@@ -342,8 +342,8 @@ Cloudflare ve los cuerpos de petición en claro.
 No envíes datos privados por la demo.
 
 Campo `diagnostic`:
-lo produce `src/ragmur/ingestion/pipeline.py:77`.
-Une avisos del extractor (`src/ragmur/ingestion/extractors/core.py`).
+lo produce `services/core/src/ragmur/ingestion/pipeline.py:77`.
+Une avisos del extractor (`services/core/src/ragmur/ingestion/extractors/core.py`).
 El único aviso actual cuenta páginas con poco texto.
 No incluye texto del documento.
 No es público porque `/v1/documents*` devuelve 404 fuera.

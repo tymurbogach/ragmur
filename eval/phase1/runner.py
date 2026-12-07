@@ -24,6 +24,7 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -32,6 +33,27 @@ from eval.phase1 import skynet
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RESULTS_DIR = REPO_ROOT / "eval" / "results" / "phase1"
+CORE_ROOT = REPO_ROOT / "services" / "core"
+CORE_ENTRIES = ("src", "alembic.ini")
+
+
+def code_tar_argv(entries: Sequence[str]) -> list[str]:
+    """Orden `tar` que empaqueta el código con la forma que espera el contenedor.
+
+    `src` y `alembic.ini` salen de `services/core` y el resto, de la raíz del
+    repositorio. Dentro del contenedor quedan como siempre: `src`, `alembic.ini`
+    y `eval` juntos, sin la carpeta del servicio.
+    """
+    core = [entry for entry in entries if entry in CORE_ENTRIES]
+    rest = [entry for entry in entries if entry not in CORE_ENTRIES]
+    argv = ["tar", "-czf", "-"]
+    if core:
+        argv += ["-C", str(CORE_ROOT), *core]
+    if rest:
+        argv += ["-C", str(REPO_ROOT), *rest]
+    return argv
+
+
 RUNS_DIR = RESULTS_DIR / "per_query"
 LOCK_FILE = RUNS_DIR / ".lock"
 

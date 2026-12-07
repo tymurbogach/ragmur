@@ -39,15 +39,15 @@ QUICK_TIMEOUTS = {
 # La llamada 2 de la puerta compartida: todo pytest salvo lo que necesita
 # servicios (PostgreSQL, Qdrant) o red. Copiada de TASKS.md §5.
 GATE_IGNORES = (
-    "tests/retrieval",
-    "tests/api/routes/test_health.py",
-    "tests/api/routes/test_documents.py",
-    "tests/api/test_rate_limit.py",
-    "tests/test_auth.py",
+    "services/core/tests/retrieval",
+    "services/core/tests/api/routes/test_health.py",
+    "services/core/tests/api/routes/test_documents.py",
+    "services/core/tests/api/test_rate_limit.py",
+    "services/core/tests/test_auth.py",
     "tests/eval/reader/test_isolation.py",
-    "tests/ingestion/test_recovery.py",
-    "tests/ingestion/test_document_model.py",
-    "tests/ingestion/test_instance_lock.py",
+    "services/core/tests/ingestion/test_recovery.py",
+    "services/core/tests/ingestion/test_document_model.py",
+    "services/core/tests/ingestion/test_instance_lock.py",
 )
 
 
@@ -72,7 +72,14 @@ def gate_env() -> dict[str, str]:
 
 def defects_command(out_xml: Path) -> list[str]:
     """Orden de los defectos conocidos: locales, sin servicios, con junit."""
-    return ["uv", "run", "pytest", "-q", "tests/known_defects", f"--junitxml={out_xml}"]
+    return [
+        "uv",
+        "run",
+        "pytest",
+        "-q",
+        "services/core/tests/known_defects",
+        f"--junitxml={out_xml}",
+    ]
 
 
 def run_gate(directory: Path, timeout: float = QUICK_TIMEOUTS["gate"]) -> dict[str, Any]:

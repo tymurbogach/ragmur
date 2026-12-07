@@ -139,7 +139,7 @@ Skynet, inservible fuera de allí. Sustituir el prefijo por el directorio
 aislado en las 88 filas de la copia. Esperado: 88 reparadas de 88 totales.
 Nunca tocar el despliegue original. La ruta debe ser la ruta absoluta de
 `STORAGE_DIR` seguida del UUID del documento. No apuntar a otro fichero
-ni cambiar el estado. Ver `README.md` y `src/ragmur/ingestion/storage.py`
+ni cambiar el estado. Ver `README.md` y `services/core/src/ragmur/ingestion/storage.py`
 (`resolve_document_path`: padre igual a raíz, nombre igual a `document_id`).
 
 ```sql

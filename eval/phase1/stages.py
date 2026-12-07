@@ -381,7 +381,7 @@ def run_suite(
             handle.write(f"run_id={run_id} ssh_host={ssh_host or 'local'}\n".encode())
             handle.flush()
             migration = subprocess.run(
-                ["uv", "run", "alembic", "upgrade", "head"],
+                ["uv", "run", "alembic", "-c", "services/core/alembic.ini", "upgrade", "head"],
                 cwd=REPO_ROOT,
                 env=env,
                 stdin=subprocess.DEVNULL,
