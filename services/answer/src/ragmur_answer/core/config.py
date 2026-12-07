@@ -28,8 +28,11 @@ class LLMSettings(BaseSettings):
     # `le=5` acota el peor caso: 6 intentos de como mucho
     # (`timeout` + 10 s) cada uno (ver `ARCHITECTURE.md`).
     llm_max_retries: int = Field(default=2, ge=0, le=5)
+    # Razonamiento interno del modelo (*thinking*): `None` no envía nada y decide el
+    # modelo; `false` lo apaga. Los modelos locales que razonan lo necesitan apagado.
+    llm_think: bool | None = None
 
-    @field_validator("llm_model", "llm_api_key", "llm_api_base", mode="before")
+    @field_validator("llm_model", "llm_api_key", "llm_api_base", "llm_think", mode="before")
     @classmethod
     def empty_llm_string_is_none(cls, value: object) -> object:
         """Convierte `""` en `None` para las opciones del LLM.

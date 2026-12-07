@@ -55,7 +55,9 @@ async def generate(
 ) -> Generated:
     """Pide la respuesta al LLM y devuelve texto, abstención y citas."""
     used = fit_chunks(chunks, max_context_chars)
-    completion = await complete(build_messages(question, used), settings=settings, temperature=0.0)
+    completion = await complete(
+        build_messages(question, used), settings=settings, temperature=0.0, think=settings.llm_think
+    )
     text = completion.text.strip()
     if not text or NO_INFO in text:
         return Generated(None, True, used, [], completion)

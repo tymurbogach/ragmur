@@ -1,8 +1,15 @@
 """Prompt, ajuste de contexto y extracción de citas."""
 
+import asyncio
+
+import pytest
+
 from ragmur_answer.client.core import Chunk
+from ragmur_answer.core.config import LLMSettings
+from ragmur_answer.generation import generator
 from ragmur_answer.generation.generator import cited_numbers, strip_citations
 from ragmur_answer.generation.prompt import SYSTEM_PROMPT, build_messages, fit_chunks
+from ragmur_answer.llm.provider import Completion
 
 
 def _chunk(text: str) -> Chunk:
@@ -50,3 +57,23 @@ def test_strip_citations_removes_markers_and_their_leading_space() -> None:
 def test_strip_citations_can_leave_nothing() -> None:
     assert strip_citations("[1]") == ""
     assert strip_citations(" [1] [2] ") == ""
+
+
+@pytest.mark.parametrize("think", [None, False])
+def test_generate_passes_the_thinking_setting_to_the_provider(
+    think: bool | None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: dict[str, object] = {}
+
+    async def fake_complete(messages: object, **kwargs: object) -> Completion:
+        seen.update(kwargs)
+        return Completion("hola [1]", "m", 1, 1, 1.0, 1)
+
+    monkeypatch.setattr(generator, "complete", fake_complete)
+    settings = LLMSettings(_env_file=None, llm_model="m", llm_think=think)
+    asyncio.run(generator.generate("q", [_chunk("t")], settings=settings, max_context_chars=500))
+    assert seen["think"] is think
+
+
+def test_empty_thinking_variable_means_not_set() -> None:
+    assert LLMSettings(_env_file=None, llm_think="").llm_think is None
