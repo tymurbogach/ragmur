@@ -1,7 +1,9 @@
 # Ragmur
 
 Ragmur es un servicio de recuperación multi-tenant con búsqueda híbrida, reranking y verificación de citas.
-La fase 1 no genera respuestas: devuelve fragmentos con fuente y verifica texto enviado por el cliente.
+Son dos servicios en un repositorio: `services/core` (fase 1: ingesta, búsqueda y verificación, sin LLM)
+y `services/answer` (fase 2: redacta respuestas con citas con un LLM y las verifica llamando a `core` por HTTP).
+`core` no genera respuestas: devuelve fragmentos con fuente y verifica texto enviado por el cliente.
 
 ## Estado actual
 
@@ -39,7 +41,8 @@ uv run alembic -c services/core/alembic.ini upgrade head
 uv run pytest
 uv run ruff check .
 uv run mypy
-uv run uvicorn ragmur.main:app --reload
+uv run uvicorn ragmur.main:app --reload            # core, fase 1 (puerto 8000)
+CORE_URL=http://127.0.0.1:8000 uv run uvicorn ragmur_answer.main:app --reload --port 8100   # answer, fase 2
 ```
 
 Lee [ROADMAP.md](ROADMAP.md) antes de implementar. No construyas una fase
@@ -169,8 +172,8 @@ Las copias de PostgreSQL y `STORAGE_DIR` se hacen con `pg_dump` y copia de fiche
 Para preparar la variante CUDA en una máquina compatible, usa:
 
 ```bash
-uv sync --locked --no-group cpu --extra cuda
-uv run --no-group cpu --extra cuda uvicorn ragmur.main:app
+uv sync --locked --no-group cpu --all-packages --extra cuda
+uv run --no-group cpu --all-packages --extra cuda uvicorn ragmur.main:app
 ```
 
 Con `EMBEDDING_DEVICE=auto`, comprueba el dispositivo seleccionado en el log de arranque.
@@ -216,7 +219,7 @@ Los volúmenes conservan los datos, originales y modelos entre reinicios.
 | Léxica | BM25 vía FastEmbed (vectores dispersos, IDF calculado por Qdrant y acotado al tenant) |
 | Reranking | bge-reranker-v2-m3 (cross-encoder) |
 | Verificación | mDeBERTa-v3-base-xnli-multilingual-nli-2mil7 (NLI) |
-| Capa LLM | LiteLLM sobre Ollama, OpenAI, Anthropic, Gemini (fase 2, pendiente) |
+| Capa LLM | LiteLLM sobre Ollama, OpenAI, Anthropic, Gemini (servicio `answer`, fase 2: capa, `/v1/answer` y cambio en caliente construidos; router pendiente) |
 | Evaluación | Golden set propio; RAGAS a partir de la fase 2 (pendiente) |
 | Despliegue | Docker Compose |
 

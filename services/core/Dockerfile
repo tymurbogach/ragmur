@@ -17,6 +17,8 @@ COPY --from=ghcr.io/astral-sh/uv:0.13.8@sha256:5cc1805e2426484abca4ad46ea783bab2
 # `src` es un enlace a `services/core/src`, donde `uv` instala el paquete.
 COPY pyproject.toml uv.lock ./
 COPY services/core/pyproject.toml ./services/core/pyproject.toml
+# `--locked` exige el manifiesto de todos los miembros; el código de `answer` no entra aquí.
+COPY services/answer/pyproject.toml ./services/answer/pyproject.toml
 COPY services/core/src ./services/core/src
 COPY services/core/alembic.ini ./alembic.ini
 RUN ln -s services/core/src /app/src
