@@ -481,9 +481,10 @@ Orden del usuario del 2026-12-07 («adelante con todo»): opción 1 de estructur
 
 ### W06: despliegue de los dos servicios
 
-- Tasks: [ ] carpeta nueva en Skynet, compose con `core` (GPU) y `answer`; [ ] el despliegue viejo queda parado y listo para volver atrás.
+- Tasks: [x] carpeta nueva `C:\Users\Timur\ragmur-deploy-20261207` en Skynet, compose con `core` (GPU) y `answer`, mismos volúmenes (proyecto `ragmur_deploy`); [x] el despliegue viejo queda como vuelta atrás (carpeta `ragmur-deploy-20261119` e imagen `ragmur_deploy-api:pre-w02`).
 - Acceptance criteria: `/ready` de `core`, humo de `answer` con LLM simulado y comprobación de que `core` no se enteró.
-- Status: Pending
+- Resultado: `/ready` de `core` sigue en `dense-1024+nli+en`; su imagen no cambió al reconstruir `answer` (mismo `sha256`). Humo de extremo a extremo (`deploy/smoke_answer.py`): respuesta con cita, `core` la da por apoyada, otro tenant recibe abstención, clave mala da 401, modelo fuera de la lista da 422, 0 tenants de prueba al final. El humo destapó un fallo real: el marcador `[1]` baja el apoyo de una frase idéntica a la del documento de 0,997 a 0,826 (`weak`). `answer` ahora quita los marcadores antes de verificar (`DECISIONS.md` §3.51); `core` no se tocó. El LLM del despliegue es un simulado (`deploy/stub_llm.py`): no hay un LLM real conectado todavía.
+- Status: Done
 
 ### W07: Z01 completo y cierre del ciclo W
 
