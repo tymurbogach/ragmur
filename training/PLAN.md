@@ -71,6 +71,12 @@ Si no se cumple, el modelo nuevo se descarta y se anota el resultado: el límite
 - Se adopta el modelo nuevo solo si: McNemar con p < 0,05 a favor, FS <= 0,05 y sin regresión en EU test (segunda lectura informada).
 - Si pasa, se adopta con nueva revisión fijada en `NLI_MODEL`/`NLI_REVISION` y Z01 completo antes de desplegar. Si no, se publica el resultado y el modelo actual se queda.
 
+## Notas técnicas de P2
+
+- El punto de control base declara `float16` y `transformers` 5.22 lo carga así, también en el servicio. El entrenamiento fuerza `float32`. En P4 el modelo nuevo se mide por el mismo camino de carga que usa `/verify`, y se anota el tipo de dato con que corre cada modelo.
+- La métrica de elección de época usa solo la probabilidad de entailment. La medida con la regla D7 llega en P4.
+- Con 7 % de pares neutrales en entrenamiento (108 de 1.571), el modelo casi no aprende a separar neutral de apoyo. Si P3 muestra que sube el falso apoyo, el remedio es ponderar la clase neutral. No se añade antes de verlo.
+
 ## Riesgos conocidos
 
 - Con 1.571 pares (378 premisas, la mayoría de la clase contradicha) la ganancia puede ser pequeña o nula. Por eso la puerta mide antes de gastar el examen.
@@ -83,7 +89,7 @@ Si no se cumple, el modelo nuevo se descarta y se anota el resultado: el límite
 | Paso | Estado |
 |---|---|
 | P1 Preparar los datos (filtros, hash, mitades) y comprobar solapes (`training/prepare.py`, manifiesto en `training/data/manifest.json`) | Hecho 2026-12-07: 0 premisas compartidas entre las tres partes |
-| P2 Script de ajuste fino (`training/finetune.py`) y prueba pequeña en CPU | Pendiente |
+| P2 Script de ajuste fino (`training/finetune.py`) y prueba pequeña en CPU | Hecho 2026-12-07: 48 pares, 1 época, CPU, el bucle corre de punta a punta (no es un resultado, solo una prueba de humo) |
 | P3 Entrenar en Skynet y medir en `confirmation` y EU dev | Pendiente |
 | P4 Puerta: decidir si se abre el examen nuevo | Pendiente |
 | P5 Examen nuevo con McNemar (solo con orden expresa del usuario) | Pendiente |

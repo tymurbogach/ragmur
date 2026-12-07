@@ -40,3 +40,4 @@ eval/results/pdf-ingest-unidoc-smoke-*
 
 # Datos del reentrenamiento (derivados de InferES, no se versionan)
 training/.data/
+training/.out/
