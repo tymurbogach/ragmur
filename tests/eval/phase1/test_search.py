@@ -62,6 +62,9 @@ def test_seleccion_congelada_con_datos_reales() -> None:
     """5226 documentos y 15944 preguntas solo de practica."""
     from eval.reader import xquad
 
+    sqac_path, _ = datasets.allowed_target(datasets.SQAC_URL)
+    if not (sqac_path.is_file() and xquad.default_dataset_path().is_file()):
+        pytest.skip("requiere SQAC y XQuAD-es descargados")
     xquad_path = datasets.download_allowed(datasets.SQAC_URL)  # solo verifica huella
     assert xquad_path.is_file()
     xquad_data = xquad.load_dataset(xquad.default_dataset_path())

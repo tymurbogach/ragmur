@@ -502,6 +502,8 @@ Orden del usuario del 2026-12-07 («adelante con todo»): opción 1 de estructur
 - Conexión de `qwen3.5:4b` (orden del usuario: «4b y sube»): Done verified. Overlay `docker-compose.llm.yml`, humo de `answer` en verde (`DECISIONS.md` §3.55). Push de los 7 commits hecho hasta `59f6b20`.
 - Estado de Skynet: los cinco contenedores de `ragmur_deploy` parados a petición del usuario (va a usar la GPU). Arrancar solo cuando avise: `docker start ragmur_deploy-postgres-1 ragmur_deploy-qdrant-1 ragmur_deploy-api-1 ragmur_deploy-ollama-1 ragmur_deploy-answer-1`.
 
+- CI: arreglados en local los 2 fallos fijos (datos no descargados) y 1 intermitente (empates en `test_search_api`). El intermitente solo se verifica en CI tras el push, pendiente del usuario.
+
 ### U03: examen final con los sellados
 
 - Pre-registro congelado el 2026-12-06, antes de abrir ningún sellado. Decisión completa en `DECISIONS.md` §3.49. Orden del usuario del 2026-12-06: «cuando esté todo al día y no quede nada, adelante con el examen final». Se cumple tras el cierre del ciclo T (Z01 en verde, push hecho).

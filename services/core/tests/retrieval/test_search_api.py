@@ -47,12 +47,20 @@ async def test_search_api_authorization_and_indexed_gate(
         monkeypatch.setenv("STORAGE_DIR", str(tmp_path))
         monkeypatch.setenv("QDRANT_COLLECTION", "search_test")
         get_settings.cache_clear()
+        # Puntuaciones distintas por documento: con empates, Qdrant ordena al azar y la
+        # comparación entre la búsqueda directa y la reordenada falla a veces.
+        closeness = {"alice document": 0.0, "bob document": 0.1, "shared document": 0.2}
+        weight = {"alice document": 3.0, "bob document": 2.0, "shared document": 1.0}
         dense = Mock()
         dense.dimension = 3
-        dense.embed.side_effect = lambda texts, _: [[1.0, 0.0, 0.0] for _ in texts]
+        dense.embed.side_effect = lambda texts, _: [
+            [1.0, closeness.get(value, 0.0), 0.0] for value in texts
+        ]
         sparse = Mock()
         sparse.metadata = {"model": "test"}
-        sparse.embed.side_effect = lambda texts, _: [SparseVector([1], [1.0]) for _ in texts]
+        sparse.embed.side_effect = lambda texts, _: [
+            SparseVector([1], [weight.get(value, 1.0)]) for value in texts
+        ]
         sparse.query_embed.side_effect = lambda value: (
             SparseVector([], []) if value == "empty" else SparseVector([1], [1.0])
         )
