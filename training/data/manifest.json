@@ -1,0 +1,36 @@
+{
+  "source": "venelin/inferes train.csv",
+  "source_sha256": "6e7fcef798b3d37522588dbcb5c88e574139aae4cb334fc163168744f12bbe7c",
+  "parts": {
+    "train": {
+      "pairs": 1571,
+      "premises": 378,
+      "labels": {
+        "contradicted": 783,
+        "supported": 680,
+        "unsupported": 108
+      },
+      "ids_sha256": "e785dc1cbe813b723a99db4c3284dac93c4f2c949d89bcc9e5e331d0178d4907"
+    },
+    "validation": {
+      "pairs": 1553,
+      "premises": 401,
+      "labels": {
+        "contradicted": 772,
+        "supported": 663,
+        "unsupported": 118
+      },
+      "ids_sha256": "7f93b24c2c5255bb4adc0cdf03e4252a30931daac07a6a18dff35c02498bc9d7"
+    },
+    "exam": {
+      "pairs": 1568,
+      "premises": 803,
+      "labels": {
+        "contradicted": 595,
+        "supported": 575,
+        "unsupported": 398
+      },
+      "ids_sha256": "82ed1e7f8b1dac6469d6979ca4e33d598f9ffca1aee1ca7446f52783c8e7c70d"
+    }
+  }
+}

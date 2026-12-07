@@ -24,7 +24,7 @@ dev = [
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["services/core/src", "services/core/tests", "tests", "eval"]
+src = ["services/core/src", "services/core/tests", "tests", "eval", "training"]
 # Utillaje de las skills de Claude Code, no código del servicio: sus scripts de
 # línea de órdenes escriben por stdout y no deben cumplir las reglas de la API.
 # `per_query` guarda artefactos generados (repros de Schemathesis): no se auditan.
@@ -53,7 +53,7 @@ python_version = "3.12"
 strict = true
 # `eval` se añade en la tarea 1.7, cuando exista `eval/run.py`: mypy falla si se le
 # apunta a un directorio sin ficheros Python.
-files = ["services/core/src", "services/core/tests", "tests", "eval"]
+files = ["services/core/src", "services/core/tests", "tests", "eval", "training"]
 # `per_query` guarda artefactos generados (repros de Schemathesis): no se auditan.
 exclude = ["eval/results/phase1/per_query/"]
 plugins = ["pydantic.mypy"]

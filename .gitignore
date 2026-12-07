@@ -37,3 +37,6 @@ eval/labels_*.json
 eval/results/search-mldr-smoke-*
 eval/results/search-unidoc-smoke-*
 eval/results/pdf-ingest-unidoc-smoke-*
+
+# Datos del reentrenamiento (derivados de InferES, no se versionan)
+training/.data/
