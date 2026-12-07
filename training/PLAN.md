@@ -93,3 +93,16 @@ Si no se cumple, el modelo nuevo se descarta y se anota el resultado: el límite
 | P3 Entrenar en Skynet y medir en `confirmation` y EU dev | Hecho 2026-12-07: mejor época 2; confirmación 54,15 % → 63,05 % recall con FS 4,94 %; EU dev con el umbral de confirmación: FS 9,43 % (supera el máximo), recall 51,35 %. Informe en `eval/results/w-2026-12-07/p3-training.md`. El candidato se descarta tras P4. |
 | P4 Puerta: decidir si se abre el examen nuevo | Hecho 2026-12-07: no pasa; el falso apoyo del candidato en EU dev es 9,43 % (máximo 5 %). Se descarta el candidato y no se abre P5. Matrices E2E adicionales no ejecutadas porque ya falló una condición obligatoria. |
 | P5 Examen nuevo con McNemar (solo con orden expresa del usuario) | Cerrado 2026-12-07 sin ejecutar: P4 no pasó y no queda candidato que examinar. Los temas 6 y 10 de `train.csv` siguen sin leer |
+
+## Segundo intento: clase neutral ponderada (preinscrito el 2026-12-07, antes de entrenar)
+
+Orden del usuario del 2026-12-07: «dale al segundo intento». Es un solo intento, sin barrido.
+
+**Un solo cambio** respecto a P3: la pérdida pondera cada clase por la inversa de su frecuencia en entrenamiento, `peso = pares / (3 * pares_de_la_clase)`. Con 680 apoyadas, 108 neutrales y 783 contradichas salen 0,770, 4,849 y 0,669. Un *peso de clase* hace que fallar un ejemplo de esa clase cueste más durante el entrenamiento.
+
+**Igual que en P3:** datos, 3 épocas, tasa 1e-5, lote 16, longitud 256, semilla 13, elección de época y umbral solo con `confirmation`, y las mismas condiciones de la puerta. La pérdida de validación sigue sin pesos para poder compararla.
+
+**Aviso:** es la segunda mirada a EU dev como puerta. Si pasa, pesa menos que un primer intento. No habrá un tercer intento que se elija mirando EU dev.
+
+**Parada:** aunque pase la puerta, el examen nuevo (temas 6 y 10) no se abre sin orden expresa del usuario.
+

@@ -84,3 +84,24 @@ def test_evaluate_scores_with_a_fake_model() -> None:
     assert result["accuracy"] == pytest.approx(1.0)
     assert result["recall"] == pytest.approx(1.0)
     assert result["false_support"] == pytest.approx(0.0)
+
+
+def test_balanced_class_weights_follow_inverse_frequency() -> None:
+    indices = {"supported": 0, "unsupported": 1, "contradicted": 2}
+    labels = ["supported"] * 680 + ["unsupported"] * 108 + ["contradicted"] * 783
+    weights = finetune.balanced_class_weights(labels, indices)
+    assert weights == pytest.approx([1571 / (3 * 680), 1571 / (3 * 108), 1571 / (3 * 783)])
+
+
+def test_balanced_class_weights_follow_model_class_order() -> None:
+    indices = {"supported": 2, "unsupported": 0, "contradicted": 1}
+    labels = ["supported", "unsupported", "unsupported", "contradicted", "contradicted"]
+    labels.append("contradicted")
+    weights = finetune.balanced_class_weights(labels, indices)
+    assert weights == pytest.approx([1.0, 6 / 9, 2.0])
+
+
+def test_balanced_class_weights_need_every_class() -> None:
+    indices = {"supported": 0, "unsupported": 1, "contradicted": 2}
+    with pytest.raises(ValueError, match="unsupported"):
+        finetune.balanced_class_weights(["supported", "contradicted"], indices)

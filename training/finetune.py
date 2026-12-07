@@ -116,6 +116,21 @@ def recall_at_fs(
     }
 
 
+def balanced_class_weights(labels: list[str], indices: dict[str, int]) -> list[float]:
+    """Peso de cada clase, inverso a su frecuencia, en el orden de la cabeza del modelo.
+
+    Con las tres clases igual de frecuentes todos los pesos valen 1. Una clase rara pesa
+    más de 1: fallarla cuesta más durante el entrenamiento.
+    """
+    weights = [0.0] * len(indices)
+    for label, index in indices.items():
+        count = labels.count(label)
+        if count == 0:
+            raise ValueError(f"no hay pares de la clase {label!r}")
+        weights[index] = len(labels) / (len(indices) * count)
+    return weights
+
+
 def encode(
     tokenizer: Any, examples: list[Example], indices: dict[str, int], max_length: int
 ) -> list[dict[str, Any]]:
@@ -221,6 +236,12 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     def measure() -> dict[str, float]:
         return evaluate(model, validation_data, validation_labels, entail, pad_id, device)
 
+    weights = (
+        balanced_class_weights([e.label for e in train], indices)
+        if args.class_weights == "balanced"
+        else None
+    )
+    weight_tensor = None if weights is None else torch.tensor(weights, device=device)
     baseline = measure()
     logger.info("base: %s", baseline)
     steps_per_epoch = math.ceil(len(train_data) / args.batch_size)
@@ -250,7 +271,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                 logits = model(
                     input_ids=batch["input_ids"], attention_mask=batch["attention_mask"]
                 ).logits
-            loss = torch.nn.functional.cross_entropy(logits.float(), batch["labels"])
+            loss = torch.nn.functional.cross_entropy(
+                logits.float(), batch["labels"], weight=weight_tensor
+            )
             loss.backward()  # type: ignore[no-untyped-call]
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             optimizer.step()
@@ -277,6 +300,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "lr": args.lr,
         "batch_size": args.batch_size,
         "max_length": args.max_length,
+        "class_weights": weights,
         "train_pairs": len(train),
         "validation_pairs": len(validation),
         "seconds": round(time.monotonic() - started, 1),
@@ -303,6 +327,12 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--max-length", type=int, default=256)
     parser.add_argument("--seed", type=int, default=13)
+    parser.add_argument(
+        "--class-weights",
+        choices=["none", "balanced"],
+        default="none",
+        help="`balanced` pondera la pérdida por la inversa de la frecuencia de cada clase",
+    )
     parser.add_argument("--max-pairs", type=int, default=None, help="solo para la prueba pequeña")
     parser.add_argument("--no-save", action="store_true", help="no guarda pesos (prueba pequeña)")
     args = parser.parse_args()
