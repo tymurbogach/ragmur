@@ -694,3 +694,13 @@ El usuario ordenó el examen final cuando el ciclo T cerrase (2026-12-06). Se co
 
 **Límite aceptado:** un cliente que llame a `/v1/verify` con marcadores pegados verá veredictos más débiles. Queda anotado en `ARCHITECTURE.md`. Si el usuario quiere el arreglo en `core`, es una tarea propia.
 
+### 3.52 El verificador en español se queda como está (resultado de P3 y P4, 2026-12-07)
+
+**Resultado:** el ajuste fino con 1.571 pares de InferES subió el recall de apoyo en confirmación de 54,1 % a 63,0 % con el mismo falso apoyo (4,94 %). En EU dev, que son fragmentos de documentos reales, el falso apoyo del candidato fue 9,43 % (Wilson 5,80 % a 14,98 %), frente a 4,40 % del modelo actual. El máximo del plan es 5 %.
+
+**Decidido:** el candidato se descarta y el modelo actual se queda, como fija `training/PLAN.md` al fallar la puerta. El examen nuevo (temas 6 y 10 de `train.csv`) no se abre y sigue sin usar. El límite documentado en U03 (recall 0,317 en frases cortas en español, FS 0,033) vale para este modelo.
+
+**Causa probable, sin comprobar:** el entrenamiento tenía solo un 7 % de pares neutrales (108 de 1.571), así que el modelo pudo aprender a dar por apoyadas afirmaciones que el documento no dice.
+
+**Opción que decide el usuario:** repetir el entrenamiento ponderando la clase neutral (el remedio anotado en P2). Cuesta menos de una hora. Sería la segunda mirada a EU dev como puerta, así que su resultado pesa menos y habría que declararlo; el examen nuevo seguiría siendo independiente.
+

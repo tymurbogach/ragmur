@@ -1,0 +1,106 @@
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+import tarfile
+import time
+from pathlib import Path
+
+from eval.phase1 import runner, service, skynet
+
+os.environ['DOCKER_HOST'] = 'unix:///nonexistent'
+host = 'skynet-ts'
+run_id = 'p3-20261207T140300'
+container = f'{skynet.prefix(run_id)}-train'
+volume = f'{skynet.prefix(run_id)}-out'
+label = skynet.label(run_id)
+repo = runner.REPO_ROOT
+out_dir = repo / 'training' / '.out' / run_id
+log_path = repo / 'eval' / 'results' / 'w-2026-12-07' / 'p3-training.log'
+out_dir.parent.mkdir(parents=True, exist_ok=True)
+log_path.parent.mkdir(parents=True, exist_ok=True)
+
+# The output volume and container belong only to this experiment.
+skynet.remote(host, 'docker', 'volume', 'create', '--label', label, volume)
+skynet.remote(
+    host, 'docker', 'run', '--rm', '-d', '--init', '--name', container,
+    '--label', label, '--memory', '10g', '--gpus', 'all', '--network', 'none',
+    '-v', f'{service.MODEL_VOLUME}:/app/models:ro',
+    '-v', f'{volume}:/app/storage', '-w', '/tmp',
+    '-e', 'HF_HUB_OFFLINE=1', '-e', 'MODEL_CACHE_DIR=/app/models/huggingface',
+    '-e', 'API_KEY_HMAC_SECRET=test-only-hmac-secret',
+    '-e', 'DATABASE_URL=postgresql+asyncpg://x:x@127.0.0.1:59999/x',
+    '-e', 'QDRANT_URL=http://127.0.0.1:59998', '-e', 'EMBEDDING_DEVICE=cuda',
+    '-e', 'PYTHONPATH=/tmp/code/src:/tmp/code', service.API_IMAGE, 'sleep', '7200',
+    timeout=180.0,
+)
+try:
+    skynet.remote(host, 'docker', 'exec', container, 'mkdir', '-p', '/tmp/code')
+    argv = runner.code_tar_argv([
+        'src', 'training/finetune.py', 'training/.data/train.jsonl',
+        'training/.data/validation.jsonl',
+    ])
+    with log_path.open('ab') as log:
+        tar_proc = subprocess.Popen(argv, cwd=repo, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        assert tar_proc.stdout is not None
+        ssh_proc = subprocess.Popen(
+            ['ssh', *skynet.SSH_OPTIONS, host, 'docker', 'exec', '-i', container,
+             'tar', '--no-same-owner', '--no-overwrite-dir', '-xzf', '-', '-C', '/tmp/code'],
+            stdin=tar_proc.stdout, stdout=log, stderr=subprocess.STDOUT,
+        )
+        tar_proc.stdout.close()
+        ssh_code = ssh_proc.wait(timeout=600)
+        tar_code = tar_proc.wait(timeout=60)
+    if ssh_code or tar_code:
+        raise RuntimeError(f'code/data transfer failed: ssh={ssh_code} tar={tar_code}')
+
+    cmd = [
+        'ssh', *skynet.SSH_OPTIONS, host, 'docker', 'exec', container,
+        '/app/.venv/bin/python', '/tmp/code/training/finetune.py',
+        '--train', '/tmp/code/training/.data/train.jsonl',
+        '--validation', '/tmp/code/training/.data/validation.jsonl',
+        '--output', f'/app/storage/{run_id}', '--device', 'cuda', '--epochs', '3',
+        '--lr', '1e-5', '--batch-size', '16', '--max-length', '256', '--seed', '13',
+    ]
+    started = time.monotonic()
+    with log_path.open('ab') as log:
+        proc = subprocess.Popen(cmd, cwd=repo, stdout=log, stderr=subprocess.STDOUT)
+        while proc.poll() is None:
+            time.sleep(30)
+            elapsed = int(time.monotonic() - started)
+            try:
+                tail = log_path.read_text(encoding='utf-8', errors='replace').splitlines()[-1]
+            except OSError:
+                tail = ''
+            print(f'train running elapsed={elapsed}s latest={tail[-180:]}', flush=True)
+        if proc.returncode != 0:
+            tail = log_path.read_text(encoding='utf-8', errors='replace').splitlines()[-50:]
+            raise RuntimeError(f'training exited {proc.returncode}:\n' + '\n'.join(tail))
+
+    metrics = skynet.remote(host, 'docker', 'exec', container, 'cat', f'/app/storage/{run_id}/metrics.json')
+    
+    archive_path = Path('/tmp') / f'{run_id}-out.tar.gz'
+    with archive_path.open('wb') as archive:
+        proc = subprocess.run(
+            ['ssh', *skynet.SSH_OPTIONS, host, 'docker', 'exec', container,
+             'tar', '-czf', '-', '-C', '/app/storage', run_id],
+            stdout=archive, stderr=subprocess.PIPE, timeout=600,
+        )
+    if proc.returncode != 0:
+        raise RuntimeError(f'checkpoint transfer failed: {proc.stderr.decode(errors="replace")[-1000:]}')
+    with tarfile.open(archive_path, 'r:gz') as tar:
+        tar.extractall(out_dir.parent)
+    archive_path.unlink(missing_ok=True)
+    print(f'metrics={metrics}', flush=True)
+    print(f'artifact={out_dir / "best"}', flush=True)
+finally:
+    try:
+        skynet.remote(host, 'docker', 'rm', '-f', container, timeout=120)
+    except skynet.SkynetError:
+        pass
+    try:
+        skynet.remote(host, 'docker', 'volume', 'rm', volume, timeout=120)
+    except skynet.SkynetError:
+        pass
+    print(f'resources={skynet.list_resources(host, run_id)}', flush=True)

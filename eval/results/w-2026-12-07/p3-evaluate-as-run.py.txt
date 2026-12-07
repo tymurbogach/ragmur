@@ -1,0 +1,152 @@
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from eval.phase1 import nli_data, runner, service, skynet
+
+os.environ['DOCKER_HOST'] = 'unix:///nonexistent'
+host = 'skynet-ts'
+run_id = 'p3eval-20261207T143000'
+container = f'{skynet.prefix(run_id)}-eval'
+label = skynet.label(run_id)
+repo = runner.REPO_ROOT
+artifact_dir = repo / 'training' / '.out' / 'p3-20261207T140300'
+staging = Path('/tmp/ragmur-p3-eval-code')
+if staging.exists():
+    shutil.rmtree(staging)
+(staging / 'src').parent.mkdir(parents=True, exist_ok=True)
+shutil.copytree(repo / 'services/core/src', staging / 'src')
+(staging / 'eval/phase1').mkdir(parents=True)
+shutil.copy2(repo / 'eval/__init__.py', staging / 'eval/__init__.py')
+for name in ('__init__.py', 'nli_compute.py', 'nli_data.py'):
+    shutil.copy2(repo / 'eval/phase1' / name, staging / 'eval/phase1' / name)
+(staging / 'eval/phase1/__init__.py').write_text('', encoding='utf-8')
+prepared = staging / 'eval/.datasets/phase1/prepared'
+prepared.mkdir(parents=True)
+validation = []
+for line in (repo / 'training/.data/validation.jsonl').read_text(encoding='utf-8').splitlines():
+    row = json.loads(line)
+    validation.append({**row, 'topic': row['id'], 'anno': 'Human'})
+(prepared / 'nli.json').write_text(json.dumps(validation, ensure_ascii=False), encoding='utf-8')
+shutil.copy2(repo / 'eval/.datasets/phase1/prepared/eu_dev.json', prepared / 'eu_dev.json')
+shutil.copytree(artifact_dir / 'best', staging / 'candidate')
+
+# Verify there are no pre-existing resources for this identifier.
+resources = skynet.list_resources(host, run_id)
+if resources['containers'] or resources['networks']:
+    raise RuntimeError(f'unexpected resources before evaluation: {resources}')
+skynet.remote(
+    host, 'docker', 'run', '--rm', '-d', '--init', '--name', container,
+    '--label', label, '--memory', '10g', '--gpus', 'all', '--network', 'none',
+    '-v', f'{service.MODEL_VOLUME}:/app/models:ro',
+    '--tmpfs', '/tmp/results:rw,uid=10000,gid=10000,size=1g',
+    '-w', '/tmp/code', '-e', 'HF_HUB_OFFLINE=1',
+    '-e', 'MODEL_CACHE_DIR=/app/models/huggingface',
+    '-e', 'API_KEY_HMAC_SECRET=test-only-hmac-secret',
+    '-e', 'DATABASE_URL=postgresql+asyncpg://x:x@127.0.0.1:59999/x',
+    '-e', 'QDRANT_URL=http://127.0.0.1:59998', '-e', 'EMBEDDING_DEVICE=cuda',
+    '-e', 'PYTHONPATH=/tmp/code/src:/tmp/code', service.API_IMAGE, 'sleep', '7200',
+    timeout=180.0,
+)
+log_path = repo / 'eval/results/w-2026-12-07/p3-inference-eval.log'
+log_path.parent.mkdir(parents=True, exist_ok=True)
+log_path.write_text('', encoding='utf-8')
+
+def run_compute(name: str, candidate: bool) -> dict:
+    out = f'/tmp/results/{name}.json'
+    log = f'/tmp/results/{name}.log'
+    cmd = ['ssh', *skynet.SSH_OPTIONS, host, 'docker', 'exec']
+    if candidate:
+        cmd += ['-e', 'NLI_MODEL=/tmp/code/candidate']
+    cmd += [
+        '-w', '/tmp/code', container, '/app/.venv/bin/python', '-m',
+        'eval.phase1.nli_compute', '--prepared',
+        '/tmp/code/eval/.datasets/phase1/prepared/nli.json', '--eu-prepared',
+        '/tmp/code/eval/.datasets/phase1/prepared/eu_dev.json', '--out', out,
+        '--log', log, '--outer-batch', '64',
+    ]
+    started = time.monotonic()
+    with log_path.open('ab') as local_log:
+        proc = subprocess.Popen(cmd, cwd=repo, stdout=local_log, stderr=subprocess.STDOUT)
+        while proc.poll() is None:
+            time.sleep(30)
+            elapsed = int(time.monotonic() - started)
+            try:
+                tail = skynet.remote(host, 'docker', 'exec', container, 'tail', '-n', '1', log, timeout=30)
+            except skynet.SkynetError:
+                tail = 'calculando'
+            print(f'{name} running elapsed={elapsed}s latest={tail[-180:]}', flush=True)
+        if proc.returncode != 0:
+            tail = log_path.read_text(encoding='utf-8', errors='replace').splitlines()[-60:]
+            raise RuntimeError(f'{name} compute exited {proc.returncode}:\n' + '\n'.join(tail))
+    return json.loads(skynet.remote(host, 'docker', 'exec', container, 'cat', out, timeout=300))
+
+try:
+    skynet.remote(host, 'docker', 'exec', '--user', '0:0', container, 'mkdir', '-p', '/tmp/code')
+    skynet.remote(host, 'docker', 'exec', '--user', '0:0', container, 'chown', '10000:10000', '/tmp/code')
+    with log_path.open('ab') as log:
+        proc = subprocess.Popen(
+            ['ssh', *skynet.SSH_OPTIONS, host, 'docker', 'exec', '--user', '0:0', '-i', container,
+             'tar', '--no-same-owner', '--no-same-permissions', '--no-overwrite-dir', '-xf', '-', '-C', '/tmp/code'],
+            stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT,
+        )
+        tar_proc = subprocess.Popen(['tar', '-cf', '-', '-C', str(staging), 'src', 'eval', 'candidate'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        assert proc.stdin is not None and tar_proc.stdout is not None
+        shutil.copyfileobj(tar_proc.stdout, proc.stdin, length=1024 * 1024)
+        proc.stdin.close(); tar_proc.stdout.close()
+        ssh_code = proc.wait(timeout=1800); tar_code = tar_proc.wait(timeout=60)
+    skynet.remote(host, 'docker', 'exec', '--user', '0:0', container, 'chown', '-R', '10000:10000', '/tmp/code')
+    if ssh_code or tar_code:
+        raise RuntimeError(f'eval package transfer failed: ssh={ssh_code} tar={tar_code}')
+    base_result = run_compute('base', candidate=False)
+    candidate_result = run_compute('candidate', candidate=True)
+    result_dir = artifact_dir / 'evaluation'
+    result_dir.mkdir(parents=True, exist_ok=True)
+    (result_dir / 'base.json').write_text(json.dumps(base_result, ensure_ascii=False, indent=2) + '\n')
+    (result_dir / 'candidate.json').write_text(json.dumps(candidate_result, ensure_ascii=False, indent=2) + '\n')
+
+    training_metrics = json.loads((artifact_dir / 'metrics.json').read_text())
+    confirm_rows = candidate_result['rows']
+    base_confirm = base_result['rows']
+    def calibrated(rows: list[dict], labels: list[str] | None = None) -> dict:
+        neg = sorted((float(r['e']) for r in rows if r['y'] != 'supported'), reverse=True)
+        pos = [float(r['e']) for r in rows if r['y'] == 'supported']
+        allowed = int(0.05 * len(neg))
+        threshold = neg[allowed]
+        fs = sum(x > threshold for x in neg) / len(neg)
+        recall = sum(x > threshold for x in pos) / len(pos)
+        return {'threshold': threshold, 'false_support': fs, 'recall': recall, 'n': len(rows)}
+    candidate_confirm = calibrated(confirm_rows)
+    base_confirm_metrics = calibrated(base_confirm)
+    def eu_metric(result: dict, threshold: float) -> dict:
+        settings = (threshold, 0.5, 0.75, 0.15)
+        return nli_data.summarize_eu(result['eu_rows'], *settings)
+    candidate_eu = eu_metric(candidate_result, candidate_confirm['threshold'])
+    base_eu = eu_metric(base_result, base_confirm_metrics['threshold'])
+    summary = {
+        'train_run': 'p3-20261207T140300', 'eval_run': run_id,
+        'base_revision': training_metrics['base_revision'],
+        'artifact': 'training/.out/p3-20261207T140300/best',
+        'training': training_metrics,
+        'confirmation_actual_verifier': {'base': base_confirm_metrics, 'candidate': candidate_confirm},
+        'eu_dev_with_threshold_from_confirmation': {'base': base_eu, 'candidate': candidate_eu,
+          'recall_delta': candidate_eu['recall']-base_eu['recall'],
+          'fs_candidate_below_0_05': candidate_eu['fs'] <= 0.05},
+        'threshold_policy': {'confirmation_target_false_support': 0.05, 'eu_dev_uses_confirmation_threshold': True,
+          'weak': 0.5, 'contradiction': 0.75, 'conflict_margin': 0.15},
+        'sealed_exam_read': False,
+    }
+    (repo / 'eval/results/w-2026-12-07/p3-training.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n')
+    print(json.dumps({k:summary[k] for k in ('confirmation_actual_verifier','eu_dev_with_threshold_from_confirmation','sealed_exam_read')},ensure_ascii=False,indent=2),flush=True)
+finally:
+    try:
+        skynet.remote(host, 'docker', 'rm', '-f', container, timeout=120)
+    except skynet.SkynetError:
+        pass
+    print(f'resources={skynet.list_resources(host, run_id)}',flush=True)

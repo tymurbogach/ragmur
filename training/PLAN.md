@@ -90,6 +90,6 @@ Si no se cumple, el modelo nuevo se descarta y se anota el resultado: el límite
 |---|---|
 | P1 Preparar los datos (filtros, hash, mitades) y comprobar solapes (`training/prepare.py`, manifiesto en `training/data/manifest.json`) | Hecho 2026-12-07: 0 premisas compartidas entre las tres partes |
 | P2 Script de ajuste fino (`training/finetune.py`) y prueba pequeña en CPU | Hecho 2026-12-07: 48 pares, 1 época, CPU, el bucle corre de punta a punta (no es un resultado, solo una prueba de humo) |
-| P3 Entrenar en Skynet y medir en `confirmation` y EU dev | Pendiente |
-| P4 Puerta: decidir si se abre el examen nuevo | Pendiente |
-| P5 Examen nuevo con McNemar (solo con orden expresa del usuario) | Pendiente |
+| P3 Entrenar en Skynet y medir en `confirmation` y EU dev | Hecho 2026-12-07: mejor época 2; confirmación 54,15 % → 63,05 % recall con FS 4,94 %; EU dev con el umbral de confirmación: FS 9,43 % (supera el máximo), recall 51,35 %. Informe en `eval/results/w-2026-12-07/p3-training.md`. El candidato se descarta tras P4. |
+| P4 Puerta: decidir si se abre el examen nuevo | Hecho 2026-12-07: no pasa; el falso apoyo del candidato en EU dev es 9,43 % (máximo 5 %). Se descarta el candidato y no se abre P5. Matrices E2E adicionales no ejecutadas porque ya falló una condición obligatoria. |
+| P5 Examen nuevo con McNemar (solo con orden expresa del usuario) | Cerrado 2026-12-07 sin ejecutar: P4 no pasó y no queda candidato que examinar. Los temas 6 y 10 de `train.csv` siguen sin leer |

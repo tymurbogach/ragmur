@@ -16,7 +16,7 @@
 
 ## 2. Current state
 
-- Git: `main`, HEAD `6db953f`, sin cambios locales al planificar. Sin push.
+- 2026-12-07, ciclo W cerrado: dos servicios (`core` y `answer`) desplegados en Skynet (`C:\Users\Timur\ragmur-deploy-20261207`); `answer` sin LLM configurado. Z01 de 16 etapas en verde sobre `d24dd7a`. Reentrenamiento probado y descartado (§3.52). Commits locales sin push. Resumen en `eval/results/ciclo-w-2026-12-07-resumen.md`. Las líneas siguientes describen el estado al planificar el ciclo R.
 - Verificador de la fase 1: NLI `MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7` @ `b5113eb`, umbral de respaldo 0,90. Práctica InferES: FS 0,0472, recall 0,5048 (global). Confirmación: 0,0460/0,4972. N04 cerrada sin adoptar (`DECISIONS.md` §3.41 y §3.42).
 - Buscador de la fase 1 (`full` del 2026-11-26, `eval/results/phase1-2026-11-26-full.md`): 15.944 casos, 0 fugas, doc@5 tras reranker 91,0 %, p50 232 ms (RTX 5080, sin HTTP). Solo se midió sobre noticias (XQuAD-es y SQAC) y un corpus inventado.
 - Z01 del 2026-11-26: Blocked dos veces por el túnel SSH de la etapa `suite`. Las seis medidas salieron verdes. Faltan: repetir con túnel estable y registrar los 3 tests N03 dentro de un run.
@@ -456,7 +456,7 @@ Orden del usuario del 2026-12-07 («adelante con todo»): opción 1 de estructur
   - [x] `llm/` y `litellm` NO se mueven aquí (se mueven en W05).
 - Acceptance criteria: `uv export` en sus tres variantes igual a la línea base salvo las entradas de los miembros; 987 tests recogidos; puerta verde igual (925 passed, 4 skipped); las dos variantes de torch (CPU y CUDA) no se cruzan.
 - Resultado: `uv export` idéntico a la línea base en las tres variantes (dev, sin dev, CUDA) y en la variante CPU de `core`; 987 tests recogidos en 118 ficheros; puerta 933 passed y 4 skipped (925 + 8 del examen U03); ruff y mypy en verde. Dos cambios de apoyo: `eval/pytest_fixtures.py` (fixtures compartidas) y `eval/qdrant_docker.py`. La imagen de Docker se comprueba en Skynet en W03.
-- Status: Done (local)
+- Status: Done (comprobado en Skynet en W03 y W07)
 
 ### W03: comprobar la mudanza en Skynet
 
@@ -469,7 +469,7 @@ Orden del usuario del 2026-12-07 («adelante con todo»): opción 1 de estructur
 
 - Tasks: [x] `training/PLAN.md`: qué vio ya el modelo base, licencias de cada conjunto, datos de entrenamiento y de examen, examen nuevo preinscrito (temas 6 y 10 de `train.csv` de InferES), comparación con McNemar y líneas de no regresión; [x] P1 reparto de datos con control de solapes (`training/prepare.py`); [x] P2 `training/finetune.py` con prueba de humo en CPU.
 - Acceptance criteria: ningún sellado se usa para entrenar; cada licencia anotada; el plan decide si merece la pena entrenar o no antes de gastar GPU.
-- Resultado: plan escrito con puerta de decisión antes del examen nuevo. P1: 1.571 pares de entrenamiento, 1.553 de validación y 1.568 del examen nuevo, con 0 premisas compartidas. P2: el script entrena en `float32` (el punto de control base es `float16`) y elige la época por el recall con falso apoyo <= 0,05 en validación. Pendiente: P3 (entrenar en Skynet), P4 (puerta) y P5 (examen nuevo, solo con orden expresa del usuario).
+- Resultado: plan escrito con puerta de decisión antes del examen nuevo. P1: 1.571 pares de entrenamiento, 1.553 de validación y 1.568 del examen nuevo, con 0 premisas compartidas. P2: el script entrena en `float32` (el punto de control base es `float16`) y elige la época por el recall con falso apoyo <= 0,05 en validación. P3 hecho en Skynet: mejor época 2; confirmación 54,15 % → 63,05 % recall con FS 4,94 %; EU dev FS 9,43 % (límite 5 %), recall 51,35 %. Informes: `eval/results/w-2026-12-07/p3-training.md` y `p4-gate.md`. P4 falla por el FS de EU dev; se descarta el candidato y no se ejecutan matrices E2E adicionales. P5 se cierra sin ejecutar: no queda candidato que examinar (`DECISIONS.md` §3.52).
 - Status: Done
 
 ### W05: servicio `answer` (fase 2)
@@ -477,7 +477,7 @@ Orden del usuario del 2026-12-07 («adelante con todo»): opción 1 de estructur
 - Tasks: [ ] `services/answer` con `pyproject.toml` propio; [ ] mover `llm/provider.py` y `litellm` aquí (importación `ragmur_answer`); [ ] cliente HTTP de `core`; [ ] generador de respuestas; [ ] `POST /v1/answer`; [ ] `PUT /v1/config/llm` global con lista permitida y cambio en caliente; [ ] tests con LLM simulado y `core` simulado; [ ] tests de límites en los dos sentidos.
 - Acceptance criteria: `answer` no importa nada de `ragmur`; `core` no importa ningún SDK de LLM; la instalación bloqueada de `answer` no trae torch; `answer` solo usa `/v1/search` y `/v1/verify` tal como están.
 - Resultado: `services/answer` construido: cliente de `core`, generador con citas y NO_INFO, `POST /v1/answer`, `GET/PUT /v1/config/llm` con lista permitida y token de administración; 38 tests propios con `core` y LLM simulados; `llm/` y `litellm` movidos desde `core`; `EvalSettings` para que `eval/` siga midiendo lectores; tests de límites en los dos sentidos (`tests/test_boundaries.py`). Las dependencias de `core` bajan 30 paquetes (sin litellm); `answer` tiene 70 y ninguno es torch. Puerta: 974 passed y 4 skipped. Pendiente de la fase 2: router `/v1/query` y configuración por tenant.
-- Status: Done (local)
+- Status: Done (comprobado en Skynet en W06 y W07)
 
 ### W06: despliegue de los dos servicios
 
@@ -489,7 +489,8 @@ Orden del usuario del 2026-12-07 («adelante con todo»): opción 1 de estructur
 ### W07: Z01 completo y cierre del ciclo W
 
 - Acceptance criteria: 16 etapas en verde con la estructura nueva; resumen del ciclo en `eval/results/`.
-- Status: Pending
+- Resultado: run `20261207T010533-bf462eb5`, commit `d24dd7a`, salida 0; 16/16 etapas pasaron. Suite: 1034 passed, 0 failed, 6 skipped. 0 fugas entre tenants y entre `owner_id`. Búsqueda interna: doc@5 91,0 % sobre 15.944 consultas, p50 217,5 ms y p95 233,3 ms en RTX 5080. MIRACL-es dev: recall@5 99,38 %; MLDR-es test: hit@5 97,0 %; UniDoc-Bench en inglés: página hit@5 75,19 %, documento hit@5 94,37 %. Detalle en `eval/results/w-2026-12-07/w07-z01.md` y `.json`; volcados por consulta ignorados. La ejecución dejó 0 contenedores y 0 redes temporales.
+- Status: Done
 
 ### U03: examen final con los sellados
 
@@ -546,6 +547,8 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-- Next phase: ninguna. U03 ejecutado el 2026-12-06; la decisión sobre el recall de InferES (0,317) es del usuario.
-- Resume command: `resume` o `run all`.
-- Recommended effort: medium (R00a, R00c), high (R03-R06, R09a).
+- Next phase: ninguna pendiente. El ciclo W está cerrado.
+- Decide el usuario: push de los commits locales; qué LLM conectar a `answer`; si se repite el entrenamiento ponderando la clase neutral (`DECISIONS.md` §3.52).
+- Trabajo de fase 2 sin construir: evaluación de calidad de `/v1/answer` con un LLM real, router `/v1/query` y configuración del LLM por tenant.
+- Resume command: `resume`.
+- Recommended effort: medium.

@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-07",
+  "train_run": "p3-20261207T140300",
+  "eval_run": "p3eval-20261207T143000",
+  "decision": "do_not_open_exam",
+  "candidate_adopted": false,
+  "sealed_exam_read": false,
+  "criteria": {
+    "confirmation_recall_gain_at_fs_le_0_05": {
+      "base": 0.5414781297134238,
+      "candidate": 0.6304675716440422,
+      "delta": 0.08898944193061842,
+      "base_fs": 0.04943820224719101,
+      "candidate_fs": 0.04943820224719101,
+      "passed": true
+    },
+    "eu_dev_false_support_le_0_05": {
+      "base_fs": 0.0440251572327044,
+      "candidate_fs": 0.09433962264150944,
+      "candidate_fs_wilson_95": [
+        0.058005396395325905,
+        0.14981373581659047
+      ],
+      "passed": false
+    },
+    "eu_dev_recall_non_regression_3pp": {
+      "base": 0.47297297297297297,
+      "candidate": 0.5135135135135135,
+      "delta": 0.040540540540540515,
+      "passed": true
+    },
+    "verify_e2e_matrices_and_english_route": "not run; EU dev false-support criterion already failed, so the exam gate cannot pass"
+  },
+  "reason": "Candidate EU dev false support is 9.43%, above the 5% maximum. The candidate improves recall but fails the safety criterion.",
+  "action": "Discard candidate; retain current model. P5 remains pending an explicit user order.",
+  "artifact_disposition": "discarded after P4 gate failure; weights and per-pair outputs removed"
+}
