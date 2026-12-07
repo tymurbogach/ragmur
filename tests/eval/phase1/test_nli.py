@@ -109,9 +109,12 @@ def test_sellados_y_reserva_fallan_sin_red(tmp_path: Path, monkeypatch: pytest.M
     (prepared / "nli.json").write_text(json.dumps([{"id": "q-reserva-1"}]), encoding="utf-8")
     errors = datasets.sealed_precheck(data, prepared, {"q-reserva-1"})
     assert any("reserva" in error for error in errors)
-    # La reserva se simula: la real sale de XQuAD-es, que CI no tiene descargado.
-    monkeypatch.setattr(datasets, "load_reserve_ids", lambda: {"q-reserva-2"})
-    (prepared / "nli.json").write_text(json.dumps([{"id": "q-reserva-2"}]), encoding="utf-8")
+    # Con XQuAD-es descargado se usa un id real de la reserva. CI no lo tiene: se simula.
+    reales = datasets.load_reserve_ids()
+    reserva = next(iter(reales), "q-reserva-2")
+    if not reales:
+        monkeypatch.setattr(datasets, "load_reserve_ids", lambda: {reserva})
+    (prepared / "nli.json").write_text(json.dumps([{"id": reserva}]), encoding="utf-8")
     monkeypatch.setattr(datasets, "DATASETS_DIR", data)
     monkeypatch.setattr(datasets, "PREPARED_DIR", prepared)
     with pytest.raises(datasets.SealedError):
