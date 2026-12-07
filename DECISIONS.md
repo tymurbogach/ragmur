@@ -723,9 +723,11 @@ El usuario ordenó el examen final cuando el ciclo T cerrase (2026-12-06). Se co
 
 **Orden del usuario:** comparar las opciones y decidir después. Informe: `eval/results/answer-compare-2026-12-07.md`.
 
-**Resultado:** los tres modelos locales caben junto a `core` y ninguno queda por detrás de `gemini-2.5-flash` de forma clara en esta prueba. `qwen3.5:4b` es el que más acierta y el que menos memoria usa. `qwen3.5:9b` es el que más se abstiene cuando falta la respuesta, y también cuando no falta.
+**Resultado:** los tres modelos locales caben junto a `core` y ninguno queda por detrás de `gemini-2.5-flash` de forma clara en esta prueba. En acierto los intervalos se solapan. `qwen3.5:9b` es el que más se abstiene cuando falta la respuesta, y también cuando no falta. `qwen3.5:4b` es el que menos memoria usa.
 
-**Recomendado, pendiente del usuario:** `ollama_chat/qwen3.5:4b` con `LLM_THINK=false`. El coste es que contesta en cerca de 1 de cada 5 casos sin respuesta.
+**Recomendado, pendiente del usuario:** `ollama_chat/qwen3.5:4b` con `LLM_THINK=false`, porque deja más memoria libre para `core` y no se abstuvo nunca teniendo la respuesta. El coste es que contesta en cerca de 1 de cada 5 casos sin respuesta, y el verificador no lo detecta si la frase está en el documento. Si pesa más no contestar de más, la opción es `qwen3.5:9b`.
+
+**Para conectarlo falta:** reconstruir la imagen de `answer` (la desplegada no conoce `LLM_THINK` y lo ignoraría en silencio), un Ollama permanente con los ajustes medidos y alcanzable desde la red de Compose, comprobar que el ajuste llega y el humo.
 
 **Se añadió** `LLM_THINK` a `answer`: los modelos locales que razonan necesitan apagarlo.
 

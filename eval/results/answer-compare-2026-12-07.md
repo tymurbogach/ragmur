@@ -27,8 +27,14 @@ Cifras de fase 2: no se mezclan con las de fase 1. Instrumento y reglas: `eval/a
 
 La memoria es el máximo de `nvidia-smi` (muestreo cada 15 s) menos los 7.467 MiB previos. 1 GB aquí son 1.024 MiB.
 
+## Cómo leerlo
+
+En **acierto** los cuatro intervalos se solapan: esta prueba no distingue cuál acierta más. La diferencia clara está en la **abstención**: `qwen3.5:9b` calla más cuando falta la respuesta (89 a 98 frente a 72 a 87 de `qwen3.5:4b`), y también cuando no falta (9 a 22 frente a 0 a 4). Elegir modelo es elegir qué error se tolera más. `gemma4:e4b` es el punto medio y el más rápido.
+
 ## Límites
 
+- **La memoria se midió con `core` sin carga.** `core` en reposo ya varía (7.467 MiB al medir, 8.229 MiB más tarde). Con `qwen3.5:9b` el margen puede quedar cerca de 1,3 GB y no se ha probado bajo carga.
+- **Las cifras de memoria valen para contexto 8192 y una petición a la vez.** El Ollama general de Skynet usa contexto 32768 y no cabría igual. Los dos contenedores Ollama existentes usan además el mismo puerto.
 - **El programa puntúa por palabras exactas.** Una respuesta correcta con otras palabras cuenta como fallo.
 - **Algunos casos "sin respuesta" sí la tienen.** Ejemplo: un fragmento escribe «llamadaNueva Holanda» sin espacio y el programa no ve la respuesta. De los 5 casos que los tres locales contestaron, al menos 2 eran contestables. Las tasas de la última columna son, por tanto, aproximadas. Las reglas no se cambiaron después de ver los resultados.
 - **`qwen3.5:4b` a veces dice que no está con sus propias palabras** en vez de `NO_INFO` (5 de sus 19 respuestas sin información, según una búsqueda de frases hecha después). `answer` lo trataría como una respuesta.
