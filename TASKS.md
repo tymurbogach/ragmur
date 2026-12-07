@@ -492,6 +492,13 @@ Orden del usuario del 2026-12-07 («adelante con todo»): opción 1 de estructur
 - Resultado: run `20261207T010533-bf462eb5`, commit `d24dd7a`, salida 0; 16/16 etapas pasaron. Suite: 1034 passed, 0 failed, 6 skipped. 0 fugas entre tenants y entre `owner_id`. Búsqueda interna: doc@5 91,0 % sobre 15.944 consultas, p50 217,5 ms y p95 233,3 ms en RTX 5080. MIRACL-es dev: recall@5 99,38 %; MLDR-es test: hit@5 97,0 %; UniDoc-Bench en inglés: página hit@5 75,19 %, documento hit@5 94,37 %. Detalle en `eval/results/w-2026-12-07/w07-z01.md` y `.json`; volcados por consulta ignorados. La ejecución dejó 0 contenedores y 0 redes temporales.
 - Status: Done
 
+### W08: segundo intento de reentrenamiento y conexión de Muse Spark
+
+- Orden del usuario del 2026-12-07: push, conectar `opencode-go/muse-spark-1.3-contributor` y segundo intento.
+- Push: hecho hasta `20e7af0`. La CI mantiene 2 fallos anteriores (pruebas que necesitan datos descargados).
+- Reentrenamiento: Done verified. No pasa la puerta (EU dev FS 13,21 %). Candidato borrado. `eval/results/w-2026-12-07/p3b-training.md`.
+- Muse Spark: Blocked. Falta la clave de API de Go y activar el permiso de entrenamiento en la consola (`DECISIONS.md` §3.53). Script: `deploy/connect_llm.py`.
+
 ### U03: examen final con los sellados
 
 - Pre-registro congelado el 2026-12-06, antes de abrir ningún sellado. Decisión completa en `DECISIONS.md` §3.49. Orden del usuario del 2026-12-06: «cuando esté todo al día y no quede nada, adelante con el examen final». Se cumple tras el cierre del ciclo T (Z01 en verde, push hecho).
@@ -547,8 +554,8 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-- Next phase: ninguna pendiente. El ciclo W está cerrado.
-- Decide el usuario: push de los commits locales; qué LLM conectar a `answer`; si se repite el entrenamiento ponderando la clase neutral (`DECISIONS.md` §3.52).
+- Next phase: W08, conectar el LLM cuando el usuario dé la clave (`uv run python deploy/connect_llm.py`).
+- Decide el usuario: push de los commits locales posteriores a `20e7af0`; arreglar los 2 fallos de la CI; qué proveedor estable usar para `answer`.
 - Trabajo de fase 2 sin construir: evaluación de calidad de `/v1/answer` con un LLM real, router `/v1/query` y configuración del LLM por tenant.
 - Resume command: `resume`.
 - Recommended effort: medium.

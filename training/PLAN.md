@@ -106,3 +106,5 @@ Orden del usuario del 2026-12-07: «dale al segundo intento». Es un solo intent
 
 **Parada:** aunque pase la puerta, el examen nuevo (temas 6 y 10) no se abre sin orden expresa del usuario.
 
+**Resultado (2026-12-07): no pasa.** `confirmation` sube de 54,15 % a 64,25 % de recall con falso apoyo 4,94 %. En EU dev el falso apoyo del candidato es 13,21 % (máximo 5 %). Candidato descartado y examen sin abrir. Informe en `eval/results/w-2026-12-07/p3b-training.md`.
+

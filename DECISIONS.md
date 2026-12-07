@@ -705,6 +705,8 @@ El usuario ordenó el examen final cuando el ciclo T cerrase (2026-12-06). Se co
 **Opción que decide el usuario:** repetir el entrenamiento ponderando la clase neutral (el remedio anotado en P2). Cuesta menos de una hora. Sería la segunda mirada a EU dev como puerta, así que su resultado pesa menos y habría que declararlo; el examen nuevo seguiría siendo independiente.
 
 
+**Segundo intento, hecho el 2026-12-07 por orden del usuario:** con la clase neutral ponderada, el recall en confirmación sube a 64,25 %, pero el falso apoyo en EU dev llega a 13,21 % (20 de 80 afirmaciones neutrales aceptadas, frente a 7 del modelo actual). Se descarta. La causa propuesta arriba no basta para explicarlo. El ajuste fino con InferES queda cerrado: para mejorar el verificador haría falta otro tipo de datos, con fragmentos largos como los reales. Informe en `eval/results/w-2026-12-07/p3b-training.md`.
+
 ### 3.53 Muse Spark 1.3 Contributor como LLM de `answer`: solo para pruebas (2026-12-07)
 
 **Orden del usuario:** conectar `opencode-go/muse-spark-1.3-contributor` a `answer`.
