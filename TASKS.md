@@ -528,6 +528,18 @@ Orden del usuario del 2026-12-07 («adelante con todo»): opción 1 de estructur
 - Resultado (2026-12-06, commit `c557444`, `eval/results/final-exam-2026-12-06/`): InferES test FAIL (FS 4/120 = 0,033; recall 19/60 = 0,317, Wilson [0,213, 0,442]); EU test PASS como segunda lectura (FS 1/45 = 0,022; recall 19/25 = 0,760). Sin ajustes.
 - Status: Done
 
+## Ciclo X: verificador en español con datos no comerciales (2026-12-08)
+
+Orden del usuario: plan, commit, push y ejecución automática. Reglas y números en `training/PLAN.md` (sección «Ciclo X») y `DECISIONS.md` §3.57. Límite anotado: sin agentes de OpenCode (entrenan con lo que leen); el revisor es `advisor`.
+
+| Fase | Qué | Aceptación | Estado |
+|---|---|---|---|
+| X01 | Descargar y unir los datos | Unión SEAHORSE comprobada con las referencias; sin premisas del examen en el entrenamiento; tests | Pending |
+| X02 | Medir el verificador actual en MEMERAG (es y en) | Cifras con intervalo, por el camino de `/verify` | Pending |
+| X03 | Entrenar X1 a X4 en Skynet y elegir | Notas de práctica por brazo y época; finalista y umbral, o ninguno | Pending |
+| X04 | Examen del finalista y veto EU dev | Una lectura; resultado de la regla de adopción | Pending |
+| X05 | Adoptar (Z01 y despliegue) o cerrar sin adoptar | Documentos al día; sin contenedores temporales | Pending |
+
 ## 8. Completed phases
 
 | Phase | Outcome | Verification | Commit |
@@ -560,8 +572,8 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-- Next phase: la segunda opinión no pasa (§3.56). Decide el usuario: comparar los mismos pares en los dos idiomas, o preparar fragmentos largos en español etiquetados por personas.
-- Skynet: proyecto parado a petición del usuario. No arrancar nada hasta que avise (orden en W08).
+- Next phase: X01 (ciclo X en marcha, modo automático).
+- Skynet: despliegue parado. Para el ciclo X solo se usan contenedores temporales `ragmur-p1-*`; mirar antes que no haya un juego abierto.
 - Trabajo de fase 2 sin construir: evaluación de calidad de `/v1/answer` con un LLM real, router `/v1/query` y configuración del LLM por tenant.
 - `deploy/connect_llm.py` sigue sin probar contra Skynet; solo sirve para un proveedor con clave.
 - Resume command: `resume`.

@@ -751,3 +751,14 @@ El usuario ordenó el examen final cuando el ciclo T cerrase (2026-12-06). Se co
 
 **Referencia con las filas antiguas:** `gemma4:12b` como segunda opinión tampoco pasa (falso apoyo 6,7 % y 6,9 %). Solo cumpliría si sustituyera al verificador. Eso es otro diseño, no estaba fijado antes y la fase 1 no admite un LLM (§3.41).
 
+
+### 3.57 Datos no comerciales para el verificador en español (decisión del usuario, 2026-12-08)
+
+El usuario declara que Ragmur es un desarrollo personal y no comercial, y ordena usar SEAHORSE, MEMERAG y los demás conjuntos encontrados.
+
+- Sustituye la regla de licencias de `training/PLAN.md` (solo CC BY). Un modelo entrenado con estos datos es **de uso no comercial**: si el proyecto cambia de fin, hay que volver al modelo base `b5113eb`.
+- Ni los datos ni los pesos entran en Git ni se publican: el repositorio es público.
+- MEMERAG solo se usa como examen: sus autores piden no entrenar con él.
+- RAGTruth-es sigue fuera: una IA recolocó sus etiquetas.
+- Los temas 6 y 10 de InferES siguen sellados.
+- El trabajo no pasa por los agentes de OpenCode: todos usan `muse-spark-1.3-contributor`, que entrena con lo que lee. La crítica del plan la hace el revisor `advisor` de la sesión.

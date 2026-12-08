@@ -108,3 +108,61 @@ Orden del usuario del 2026-12-07: «dale al segundo intento». Es un solo intent
 
 **Resultado (2026-12-07): no pasa.** `confirmation` sube de 54,15 % a 64,25 % de recall con falso apoyo 4,94 %. En EU dev el falso apoyo del candidato es 13,21 % (máximo 5 %). Candidato descartado y examen sin abrir. Informe en `eval/results/w-2026-12-07/p3b-training.md`.
 
+
+## Ciclo X: datos no comerciales (preinscrito el 2026-12-08, antes de entrenar)
+
+Orden del usuario del 2026-12-08: el proyecto es personal y no comercial; usar SEAHORSE, MEMERAG y los demás para mejorar el verificador en español, en modo automático (`DECISIONS.md` §3.57).
+
+### Datos y su papel
+
+| Dato | Qué es | Papel |
+|---|---|---|
+| SEAHORSE-es `train` | Resúmenes puntuados por personas: «¿sale del artículo?» | Entrena |
+| InferES, mitad `selection` | Frases sueltas (1.571 pares) | Entrena |
+| Titulares contradictorios (EFE), `consolidated` train | Titular contra noticia | Entrena en dos de los cuatro brazos |
+| SEAHORSE-es `validation` | Igual que arriba | Práctica: elige época, brazo y umbral. Su README lo permite |
+| InferES, mitad `confirmation` | 1.553 pares | Práctica: lo mismo |
+| MEMERAG-es (`data/memerag/es.jsonl`) | Frases de respuestas de una IA, juzgadas por expertos contra los fragmentos | **Examen**. Nunca entrena (sus autores lo piden) |
+| EU dev | 233 afirmaciones | Veto de no regresión. Es la tercera mirada: pesa menos |
+
+Fuera: RAGTruth-es (una IA recolocó las etiquetas, y ningún LLM crea etiquetas aquí); ESNLIR, Mu-SHROOM y ESPANLI (forma o tamaño inadecuados). Los temas 6 y 10 de InferES `train.csv` **siguen sellados**: «permiso para todo» no es una orden expresa de abrir ese examen. `eu_nli_test.yaml` no se lee.
+
+El repositorio es público: ningún texto ni peso derivado de estos datos entra en Git.
+
+### Preparación (reglas fijas)
+
+- Cada artículo de SEAHORSE se une por `gem_id` y la unión se comprueba con las filas `model == reference`: su resumen debe ser el resumen de referencia de ese artículo. Una fuente que no pase la comprobación (menos del 98 % de coincidencias) queda fuera entera.
+- Se descartan las respuestas vacías y `Unsure`. La carpeta `duplicates/` no se usa.
+- Recorte desigual: si el artículo no cabe en 512 *tokens* (trozos de texto que lee el modelo), los «Sí» se descartan (la prueba puede quedar fuera del recorte) y los «No» se conservan (lo que el artículo entero no dice, tampoco lo dice un trozo).
+- Como mucho dos «No» por cada «Sí» de SEAHORSE, elegidos por hash.
+- Un «No» de SEAHORSE no distingue neutral de contradicción: la *pérdida* (la penalización que guía el entrenamiento) solo castiga que el modelo diga «apoyada».
+- Titulares EFE: solo `compatible` y `contradiction`. Los `unrelated` son demasiado fáciles.
+
+### Cuatro brazos (un *brazo* es una receta de entrenamiento)
+
+| Brazo | Datos | Freno |
+|---|---|---|
+| X1 | SEAHORSE + InferES | Ninguno |
+| X2 | SEAHORSE + InferES | Destilación |
+| X3 | SEAHORSE + InferES + titulares | Ninguno |
+| X4 | SEAHORSE + InferES + titulares | Destilación |
+
+*Destilación*: además de aprender los datos nuevos, el modelo paga por alejarse de lo que contestaba el modelo original. Ataca el fallo de P3 y P3b: volverse permisivo. Peso fijo 1,0.
+
+Común a los cuatro: 3 épocas, tasa 1e-5, lote 16, longitud 512, semilla 13, pesos guardados en `float16` como el modelo actual. No hay más brazos ni barrido de valores.
+
+### Cómo se elige (solo con la práctica)
+
+- Se puntúa por el mismo camino que `/verify`: ventanas, máximos y regla D7.
+- Nota de un modelo en un conjunto: *recall* (verdades reconocidas) con el umbral más bajo que deja el falso apoyo en 5 % o menos.
+- Nota del modelo: media de SEAHORSE `validation` e InferES `confirmation`. La época y el brazo salen de esa media.
+- Para pasar al examen: la media mejora al menos 5 puntos sobre el modelo actual y ningún conjunto baja más de 2.
+- Umbral del finalista: en cada conjunto de práctica, el que iguala el falso apoyo del modelo actual a 0,90; se toma el más estricto de los dos.
+
+### Examen (una lectura, un finalista)
+
+- MEMERAG-es: 555 frases (370 apoyadas, 185 no apoyadas; fuera las 8 «difícil de decidir»). Cada fragmento del contexto es una cita; se quitan los marcadores `[n]` como hace `answer`.
+- El modelo actual (umbral 0,90) se mide primero, antes de entrenar. Esa cifra no cambia ninguna receta.
+- Se adopta solo si: prueba de McNemar (compara acierto a acierto los dos modelos) sobre las frases apoyadas con p < 0,05 a favor; falso apoyo del finalista menor o igual que el del actual; y en EU dev falso apoyo <= máximo(5 %, el del actual).
+- Si pasa: `NLI_MODEL` fijado, celdas de `verify_e2e` recalibradas con decisión escrita y Z01 completo antes de desplegar. Si no, se publica el resultado y se queda el modelo actual.
+- Como referencia, no para decidir: MEMERAG-en con el verificador en inglés (MiniCheck), mismo protocolo.
