@@ -31,6 +31,9 @@ logger = logging.getLogger(__name__)
 HOST: Final[str] = "skynet-ts"
 PYTHON: Final[str] = "/app/.venv/bin/python"
 STORE: Final[str] = "/app/storage"
+# El contenedor corta cada orden antes del límite de 2 horas del lanzador local: así
+# no queda un proceso en la GPU sin nadie que vigile si se abre un juego.
+REMOTE_SECONDS: Final[int] = 6000
 GAME: Final[re.Pattern[str]] = re.compile(
     r"steamapps|XboxGames|Epic Games|Riot Games|EA Games|Battlefield|\\Games\\", re.IGNORECASE
 )
@@ -187,6 +190,8 @@ def execute(cycle: Cycle, *command: str) -> None:
             "-w",
             "/tmp/code",
             cycle.container,
+            "timeout",
+            str(REMOTE_SECONDS),
             *command,
         ]
     )

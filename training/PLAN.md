@@ -244,3 +244,7 @@ Se adopta solo si se cumple todo:
 **Límite que se declara de antemano:** el examen son resúmenes, no respuestas de RAG. Aprobarlo no demuestra por sí solo que el 39,5 % de falso apoyo en respuestas de IA quede resuelto; para eso se publica MEMERAG-es al lado.
 
 Si pasa: el mismo camino que en X (`NLI_MODEL` fijado, celdas de `verify_e2e` recalibradas con decisión escrita y Z01 completo antes de desplegar).
+
+### Incidencia en Y2 (2026-12-08)
+
+El primer entrenamiento de Y2 se cortó a las 2 horas sin acabar la primera época: llenaba la memoria de la GPU (15,9 de 16 GB) y Windows desbordaba a la RAM. Se repite con la misma receta, calculando cada lote de 16 en dos mitades de 8. Y1 se entrenó con el lote de una vez; la diferencia es solo de memoria. Ninguna regla de datos, selección o examen cambia, y no se había mirado ningún resultado de práctica.

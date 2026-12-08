@@ -36,6 +36,8 @@ ARMS: Final[dict[str, frozenset[str]]] = {
     "Y1": frozenset({"seahorse", "inferes"}),
     "Y2": frozenset({"seahorse", "inferes", "ragtruth"}),
 }
+MEMORY_FRACTION: Final[float] = 0.85
+LOG_EVERY: Final[int] = 200
 RAGTRUTH_CAPS: Final[dict[str, int]] = {
     "supported": 8000,
     "unsupported": 4000,
@@ -133,12 +135,36 @@ def add_teacher_split(
                 item["split"] = split
 
 
+def train_step(
+    model: Any, chosen: list[Item], entail: int, pad_id: int, micro: int, device: str
+) -> float:
+    """Acumula el gradiente de un lote en trozos y devuelve su pérdida media.
+
+    El resultado es el del lote entero; solo cambia cuánta memoria hace falta a la vez.
+    """
+    total = 0.0
+    for start in range(0, len(chosen), micro):
+        part = chosen[start : start + micro]
+        batch = _batch(part, pad_id, device)
+        loss = anchored_loss(
+            _forward(model, batch, device), batch["labels"], batch["split"], entail
+        )
+        weighted = loss * (len(part) / len(chosen))
+        weighted.backward()  # type: ignore[no-untyped-call]
+        total += weighted.item()
+    return total
+
+
 def run(args: argparse.Namespace) -> dict[str, Any]:
     """Entrena un brazo y devuelve el informe."""
     settings = get_settings()
     sources = ARMS[args.arm]
     device = "cuda" if torch.cuda.is_available() else "cpu"
     finetune.seed_everything(args.seed)
+    if device == "cuda":
+        # En Windows, pasarse de la memoria de la GPU no falla: se va a la RAM y todo
+        # tarda cien veces más. Con un tope, PyTorch libera su caché o falla pronto.
+        torch.cuda.set_per_process_memory_fraction(MEMORY_FRACTION)
     base = {
         "revision": settings.nli_revision,
         "cache_dir": str(settings.model_cache_dir / "hub"),
@@ -178,16 +204,17 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         running = 0.0
         for start in range(0, len(order), args.batch_size):
             chosen = [data[i] for i in order[start : start + args.batch_size]]
-            batch = _batch(chosen, pad_id, device)
-            loss = anchored_loss(
-                _forward(model, batch, device), batch["labels"], batch["split"], entail
-            )
-            loss.backward()  # type: ignore[no-untyped-call]
+            mean = train_step(model, chosen, entail, pad_id, args.micro_batch, device)
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             optimizer.step()
             scheduler.step()
             optimizer.zero_grad(set_to_none=True)
-            running += loss.item() * len(chosen)
+            running += mean * len(chosen)
+            step = start // args.batch_size + 1
+            if step % LOG_EVERY == 0:
+                logger.info(
+                    "%s época %d: paso %d de %d", args.arm, epoch, step, steps // args.epochs
+                )
         losses.append(running / len(data))
         logger.info("%s época %d: pérdida %.4f", args.arm, epoch, losses[-1])
         # Copia en float16, el mismo tipo con el que `/verify` carga el modelo actual.
@@ -207,6 +234,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "epochs": args.epochs,
         "lr": args.lr,
         "batch_size": args.batch_size,
+        "micro_batch": args.micro_batch,
         "max_length": args.max_length,
         "seed": args.seed,
         "train_loss": losses,
@@ -226,6 +254,7 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--lr", type=float, default=1e-5)
     parser.add_argument("--batch-size", type=int, default=16)
+    parser.add_argument("--micro-batch", type=int, default=8)
     parser.add_argument("--max-length", type=int, default=512)
     parser.add_argument("--seed", type=int, default=13)
     parser.add_argument("--max-pairs", type=int, default=None, help="solo para la prueba pequeña")
