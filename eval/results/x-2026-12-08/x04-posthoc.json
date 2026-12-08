@@ -1,0 +1,119 @@
+{
+  "dev_inferes": {
+    "current": {
+      "supported": {
+        "n": 663,
+        "supported": 345,
+        "unsupported": 199,
+        "weak": 90,
+        "contradicted": 29
+      },
+      "unsupported": {
+        "n": 118,
+        "unsupported": 72,
+        "supported": 10,
+        "contradicted": 25,
+        "weak": 11
+      },
+      "contradicted": {
+        "n": 772,
+        "unsupported": 259,
+        "contradicted": 448,
+        "weak": 34,
+        "supported": 31
+      }
+    },
+    "candidate": {
+      "supported": {
+        "n": 663,
+        "supported": 422,
+        "weak": 146,
+        "unsupported": 61,
+        "contradicted": 34
+      },
+      "unsupported": {
+        "n": 118,
+        "unsupported": 43,
+        "weak": 25,
+        "contradicted": 40,
+        "supported": 10
+      },
+      "contradicted": {
+        "n": 772,
+        "unsupported": 125,
+        "contradicted": 553,
+        "weak": 63,
+        "supported": 31
+      }
+    }
+  },
+  "guard_eu": {
+    "current": {
+      "supported": {
+        "n": 74,
+        "unsupported": 21,
+        "weak": 18,
+        "supported": 35
+      },
+      "unsupported": {
+        "n": 80,
+        "unsupported": 60,
+        "contradicted": 2,
+        "weak": 13,
+        "supported": 5
+      },
+      "contradicted": {
+        "n": 79,
+        "contradicted": 68,
+        "unsupported": 10,
+        "weak": 1
+      }
+    },
+    "candidate": {
+      "supported": {
+        "n": 74,
+        "supported": 70,
+        "weak": 3,
+        "unsupported": 1
+      },
+      "unsupported": {
+        "n": 80,
+        "unsupported": 66,
+        "weak": 10,
+        "contradicted": 3,
+        "supported": 1
+      },
+      "contradicted": {
+        "n": 79,
+        "contradicted": 76,
+        "weak": 1,
+        "unsupported": 2
+      }
+    }
+  },
+  "memerag_false_support_paired_posthoc": {
+    "only_current_wrong": 29,
+    "only_candidate_wrong": 12,
+    "p_one_sided": 0.005753894867666531
+  },
+  "eu_dev_overlap_with_training": {
+    "eu_hypotheses_contained_in_train": 1,
+    "eu_claims": 233,
+    "eu_premises": 233,
+    "max_share_of_premise_8grams_in_train": 0.03333333333333333,
+    "mean_share_of_premise_8grams_in_train": 0.0005868668728718295,
+    "mean_share_of_claim_8grams_in_train": 0.0003931804112499791
+  },
+  "memerag_true_marked_contradicted": {
+    "current": {
+      "true_marked_contradicted": 73,
+      "of_which_also_supported_by_some_passage": 32,
+      "of_which_entailment_below_0.5": 21
+    },
+    "candidate": {
+      "true_marked_contradicted": 113,
+      "of_which_also_supported_by_some_passage": 58,
+      "of_which_entailment_below_0.5": 29
+    }
+  }
+}

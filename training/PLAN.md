@@ -166,3 +166,7 @@ Común a los cuatro: 3 épocas, tasa 1e-5, lote 16, longitud 512, semilla 13, pe
 - Se adopta solo si: prueba de McNemar (compara acierto a acierto los dos modelos) sobre las frases apoyadas con p < 0,05 a favor; falso apoyo del finalista menor o igual que el del actual; y en EU dev falso apoyo <= máximo(5 %, el del actual).
 - Si pasa: `NLI_MODEL` fijado, celdas de `verify_e2e` recalibradas con decisión escrita y Z01 completo antes de desplegar. Si no, se publica el resultado y se queda el modelo actual.
 - Como referencia, no para decidir: MEMERAG-en con el verificador en inglés (MiniCheck), mismo protocolo.
+
+### Resultado del ciclo X (2026-12-08): no se adopta
+
+Finalista X1 época 2. En MEMERAG-es el falso apoyo baja de 39,5 % a 30,3 %, pero el recall no sube (53,2 % → 51,6 %, McNemar p = 0,77). Además marca más frases ciertas como contradichas. Informe en `eval/results/x-2026-12-08/x04-exam.md`. MEMERAG-es `data/memerag/es.jsonl` queda gastado como examen.

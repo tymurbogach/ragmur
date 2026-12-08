@@ -537,8 +537,8 @@ Orden del usuario: plan, commit, push y ejecución automática. Reglas y número
 | X01 | Descargar y unir los datos | Unión SEAHORSE comprobada con las referencias; sin premisas del examen en el entrenamiento; tests | Done: unión 99,5 % (MLSUM), 100 % (XL-Sum, WikiLingua v2); 0 premisas compartidas; 31 tests |
 | X02 | Medir el verificador actual en MEMERAG (es y en) | Cifras con intervalo, por el camino de `/verify` | Done: español recall 53,2 % y falso apoyo 39,5 %; inglés 36,0 % y 19,0 % (`eval/results/x-2026-12-08/x02-baseline.md`) |
 | X03 | Entrenar X1 a X4 en Skynet y elegir | Notas de práctica por brazo y época; finalista y umbral, o ninguno | Done: finalista X1 época 2, umbral 0,89922833; media de práctica 30,6 → 41,1 (`x03-selection.json`) |
-| X04 | Examen del finalista y veto EU dev | Una lectura; resultado de la regla de adopción | Pending |
-| X05 | Adoptar (Z01 y despliegue) o cerrar sin adoptar | Documentos al día; sin contenedores temporales | Pending |
+| X04 | Examen del finalista y veto EU dev | Una lectura; resultado de la regla de adopción | Done: no pasa (McNemar p = 0,77); falso apoyo 39,5 → 30,3 % (`x04-exam.md`) |
+| X05 | Adoptar (Z01 y despliegue) o cerrar sin adoptar | Documentos al día; sin contenedores temporales | Done: cerrado sin adoptar (§3.58); 0 contenedores temporales |
 
 ## 8. Completed phases
 
@@ -572,8 +572,8 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-- Next phase: X01 (ciclo X en marcha, modo automático).
-- Skynet: despliegue parado. Para el ciclo X solo se usan contenedores temporales `ragmur-p1-*`; mirar antes que no haya un juego abierto.
+- Next phase: ninguna en marcha. Decide el usuario: cerrar aquí o abrir un ciclo Y (§3.58). Riesgo abierto: `supported` en respuestas de IA en español no es fiable.
+- Skynet: despliegue parado y sin cambios.
 - Trabajo de fase 2 sin construir: evaluación de calidad de `/v1/answer` con un LLM real, router `/v1/query` y configuración del LLM por tenant.
 - `deploy/connect_llm.py` sigue sin probar contra Skynet; solo sirve para un proveedor con clave.
 - Resume command: `resume`.

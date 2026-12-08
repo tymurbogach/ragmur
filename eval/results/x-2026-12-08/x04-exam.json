@@ -1,0 +1,102 @@
+{
+  "finalist": "X1/epoch2",
+  "threshold": 0.89922833442688,
+  "exam": {
+    "current": {
+      "threshold": 0.9,
+      "supported": 370,
+      "not_supported": 185,
+      "recall": 0.5324324324324324,
+      "recall_wilson": [
+        0.48151947070747986,
+        0.5826788421608581
+      ],
+      "false_support": 0.3945945945945946,
+      "false_support_wilson": [
+        0.32699414022643614,
+        0.4664835680751246
+      ]
+    },
+    "candidate": {
+      "threshold": 0.89922833442688,
+      "supported": 370,
+      "not_supported": 185,
+      "recall": 0.5162162162162162,
+      "recall_wilson": [
+        0.46539064004213204,
+        0.5667085163920368
+      ],
+      "false_support": 0.3027027027027027,
+      "false_support_wilson": [
+        0.24106589622620878,
+        0.37236673726132785
+      ]
+    },
+    "paired": {
+      "only_candidate": 43,
+      "only_current": 49,
+      "mcnemar_p": 0.7671462771134687,
+      "recall_gain_bootstrap_95": [
+        -0.07242339832869081,
+        0.03614457831325301
+      ]
+    }
+  },
+  "guard": {
+    "current": {
+      "threshold": 0.9,
+      "supported": 74,
+      "not_supported": 159,
+      "recall": 0.47297297297297297,
+      "recall_wilson": [
+        0.3633851779028374,
+        0.5852284168845256
+      ],
+      "false_support": 0.031446540880503145,
+      "false_support_wilson": [
+        0.013505186979646953,
+        0.07149520604031846
+      ]
+    },
+    "candidate": {
+      "threshold": 0.89922833442688,
+      "supported": 74,
+      "not_supported": 159,
+      "recall": 0.9459459459459459,
+      "recall_wilson": [
+        0.8690943547687496,
+        0.9787813312397599
+      ],
+      "false_support": 0.006289308176100629,
+      "false_support_wilson": [
+        0.001111052809391902,
+        0.03476184453379313
+      ]
+    },
+    "paired": {
+      "only_candidate": 35,
+      "only_current": 0,
+      "mcnemar_p": 2.9103830456733704e-11,
+      "recall_gain_bootstrap_95": [
+        0.3333333333333333,
+        0.6111111111111112
+      ]
+    }
+  },
+  "checks": {
+    "mcnemar": false,
+    "exam_false_support": true,
+    "guard_false_support": true,
+    "adopt": false
+  },
+  "descriptive_not_for_decision": {
+    "note": "Computed after the exam. Thresholds chosen on exam data; not results.",
+    "auc_current": 0.5983053323593864,
+    "auc_candidate": 0.6957487216946676,
+    "recall_at_current_fs_candidate": 0.6378378378378379,
+    "recall_at_fs5": {
+      "current": 0.06486486486486487,
+      "candidate": 0.17027027027027028
+    }
+  }
+}

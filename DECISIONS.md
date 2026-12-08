@@ -762,3 +762,14 @@ El usuario declara que Ragmur es un desarrollo personal y no comercial, y ordena
 - RAGTruth-es sigue fuera: una IA recolocó sus etiquetas.
 - Los temas 6 y 10 de InferES siguen sellados.
 - El trabajo no pasa por los agentes de OpenCode: todos usan `muse-spark-1.3-contributor`, que entrena con lo que lee. La crítica del plan la hace el revisor `advisor` de la sesión.
+
+### 3.58 Ciclo X sin adopción, y un riesgo de la fase 2 (2026-12-08)
+
+**Riesgo.** En respuestas en español escritas por una IA (MEMERAG-es, 555 frases juzgadas por expertos), el verificador actual da por apoyadas el 39,5 % de las frases que no lo están. `answer` confía en `/verify`: hoy su marca `supported` no garantiza respaldo. Las prácticas anteriores (2 a 5 %) no medían este caso. En inglés, MiniCheck da 19,0 % en el mismo examen.
+
+**Ciclo X.** Reentrenar con SEAHORSE baja ese 39,5 % a 30,3 %, sin subir el recall y marcando más frases ciertas como contradichas. No pasa la regla preinscrita y no se adopta. Detalle en `eval/results/x-2026-12-08/x04-exam.md`.
+
+Alternativas para un ciclo nuevo, sin decidir:
+
+- Corregir la pérdida para no inflar la contradicción y añadir fragmentos de relleno a la práctica. Necesita un examen nuevo; el único limpio y sin leer es SEAHORSE-es `test`, que mide resúmenes y no respuestas de RAG.
+- Revisar cómo `/verify` combina varias fuentes: hoy la contradicción de una sola puede anular el apoyo de otra.

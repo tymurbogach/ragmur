@@ -124,6 +124,8 @@ La respuesta incluye localizadores y rangos por rama. Sus puntuaciones no son pr
 
 `POST /v1/verify` puntúa cada frase contra `chunk_ids` autorizados con NLI local.
 Calibración con corpus español propio el 2026-11-18: 233 pares dev (recall de apoyo 41/74 = 55%, respaldo falso 12/159 = 7,5%) y apertura única de 70 pares test (apoyo 19/25 = 76%, contradichas 19/21, respaldo falso 2/45 = 4,4%, Wilson 95% [1,2%, 14,8%]). La muestra pequeña no permite afirmar tasa <10% en producción; queda como limitación publicada.
+
+**Límite importante (2026-12-08).** En respuestas escritas por una IA en español (MEMERAG, 555 frases juzgadas por expertos), el verificador da por apoyadas el 39,5 % de las frases que no lo están. No uses `supported` como garantía en ese caso. Detalle en `DECISIONS.md` §3.58.
 Umbrales fijados 0.75/0.5/0.75 (único con recall ≥50% en dev). Detalles y hardware en `eval/results/nli-eu-dev-2026-11-18.json` y `eval/results/nli-eu-test-2026-11-18.json`.
 El [corpus español de 24 publicaciones](eval/EU_CORPUS.md) ya tiene fuentes, particiones, etiquetas revisadas y reserva evaluada.
 Devuelve `supported`, `weak`, `unsupported` o `contradicted` con score y mejor evidencia.
