@@ -773,3 +773,13 @@ Alternativas para un ciclo nuevo, sin decidir:
 
 - Corregir la pérdida para no inflar la contradicción y añadir fragmentos de relleno a la práctica. Necesita un examen nuevo; el único limpio y sin leer es SEAHORSE-es `test`, que mide resúmenes y no respuestas de RAG.
 - Revisar cómo `/verify` combina varias fuentes: hoy la contradicción de una sola puede anular el apoyo de otra.
+
+### 3.59 Ciclo Y: RAGTruth `train` entra en el entrenamiento
+
+**Decidido (2026-12-08):** la segunda ronda del verificador entrena también con RAGTruth `train` en inglés (`training/PLAN.md`, «Ciclo Y»).
+
+**Motivo:** son respuestas de una IA sobre documentos, con errores marcados por personas y separados en «contradice» e «inventado». Es la forma de dato más parecida al producto y la que SEAHORSE no tiene.
+
+**Efecto en cifras ya publicadas:** la mitad `dev` de LLM-AggreFact/RAGTruth sale de RAGTruth `train`. Para el modelo reentrenado, la cifra conjunta de `nli-ext-2026-12-04` (31.711 filas) deja de ser limpia; solo vale la mitad `test` (16.371), que sale de RAGTruth `test`. El verificador en inglés (MiniCheck) no cambia.
+
+**Licencia:** RAGTruth es MIT, pero sus textos de origen (MS MARCO, noticias) tienen condiciones propias. Se usan solo por el carácter no comercial de §3.57 y no entran en Git.

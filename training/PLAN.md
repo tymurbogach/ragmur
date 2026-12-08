@@ -170,3 +170,77 @@ Común a los cuatro: 3 épocas, tasa 1e-5, lote 16, longitud 512, semilla 13, pe
 ### Resultado del ciclo X (2026-12-08): no se adopta
 
 Finalista X1 época 2. En MEMERAG-es el falso apoyo baja de 39,5 % a 30,3 %, pero el recall no sube (53,2 % → 51,6 %, McNemar p = 0,77). Además marca más frases ciertas como contradichas. Informe en `eval/results/x-2026-12-08/x04-exam.md`. MEMERAG-es `data/memerag/es.jsonl` queda gastado como examen.
+
+## Ciclo Y: corregir las contradicciones y añadir datos de RAG (preinscrito el 2026-12-08, antes de entrenar)
+
+Orden del usuario del 2026-12-08: segunda ronda y mejorar todos los resultados del ciclo X (falso apoyo, recall y frases ciertas marcadas como contradichas).
+
+### Qué falló en X y qué se cambia
+
+| Fallo | Cambio |
+|---|---|
+| Con un «No» de SEAHORSE el modelo podía mover la probabilidad a «contradice» | La pérdida ata el reparto neutral/contradice al del modelo original |
+| La práctica tenía un solo fragmento y no vio el fallo | Práctica y examen con cinco fragmentos |
+| El modelo nunca vio «este fragmento no tiene que ver» | Pares de relleno etiquetados `neutral` por construcción |
+| Ningún dato con forma de respuesta de RAG ni con contradicciones separadas | RAGTruth `train` |
+
+### Datos
+
+| Dato | Papel |
+|---|---|
+| SEAHORSE-es `train`, InferES `selection` | Entrenan, con las reglas de X |
+| RAGTruth `train` (inglés; personas marcan los errores de respuestas de IA; MIT) | Entrena el brazo Y2 |
+| SEAHORSE-es `validation` e InferES `confirmation`, con cinco fragmentos | Práctica |
+| 15 % de las fuentes de RAGTruth `train`, apartadas por hash | Práctica |
+| SEAHORSE-es `test` (nunca puntuado), con cinco fragmentos | **Examen** |
+| MEMERAG-es | Veto. Es la segunda mirada y motivó este diseño: prueba más débil |
+| EU dev | Veto |
+| RAGTruth `test` | Informativo, en inglés |
+
+RAGTruth entra y RAGTruth-es no, porque en el original las etiquetas las puso una persona y en el español las recolocó una IA. Siguen sellados los temas 6 y 10 de InferES `train.csv`; `eu_nli_test.yaml` no se lee.
+
+### Reglas de preparación
+
+- RAGTruth: solo `split == train`, `quality == good`, tareas `QA` y `Summary`. Fuera las 9 fuentes que comparten texto con RAGTruth `test`.
+- Frases con el divisor del servicio (`verification.splitter`). Se descartan las de menos de 5 palabras y las que acaban en `:`.
+- Etiqueta: la frase que toca un error de tipo *Conflict* es `contradicted`; la que solo toca *Baseless Info* es `neutral`; la que no toca ninguno es `supported`.
+- Texto de apoyo: en `QA`, los tres pasajes (juntos al entrenar, separados al puntuar); en `Summary`, la noticia.
+- Si no cabe en 512 *tokens*: `supported` y `contradicted` se descartan (la prueba puede quedar fuera); `neutral` se recorta.
+- Tope de entrenamiento, elegido por hash: 8.000 `supported`, 4.000 `neutral` y 4.000 `contradicted`. Práctica: 2.000 frases.
+- Relleno al entrenar: a la mitad de las filas (por hash) se les añade una copia con un fragmento de otro tema y etiqueta `neutral`. El fragmento son las primeras 200 palabras de otro texto de la misma fuente.
+- Cinco fragmentos en práctica y examen: el verdadero más cuatro de relleno de otras filas del mismo conjunto, elegidos por hash. En RAGTruth `QA` se usan sus tres pasajes, sin relleno.
+- Fuga: ningún texto de práctica, examen o veto aparece en el entrenamiento.
+
+### Dos brazos y una regla
+
+| Brazo | Qué es |
+|---|---|
+| Y1 | SEAHORSE + InferES + relleno, con la pérdida corregida |
+| Y2 | Y1 + RAGTruth |
+
+Común: 3 épocas, tasa 1e-5, lote 16, longitud 512, semilla 13, `float16`. Sin más brazos ni barridos.
+
+*Pérdida corregida*: para un «No», se castiga decir «apoyada» (como en X) y además alejarse del reparto que el modelo original hacía entre «neutral» y «contradice». Ese reparto se calcula una vez, antes de entrenar.
+
+*Regla R1* (solo informativa): «si un fragmento apoya por encima del umbral, gana el apoyo aunque otro contradiga». Se mide con las mismas puntuaciones. **No se adopta sola**: cambia lo que `/verify` dice cuando las fuentes se contradicen (`DECISIONS.md` §3.36) y esa decisión es del usuario.
+
+### Cómo se elige (solo con la práctica)
+
+- Nota: media del recall con falso apoyo <= 5 % en los tres conjuntos de práctica.
+- Umbral de cada punto: el más estricto de los que igualan, en cada conjunto, el falso apoyo del modelo actual a 0,90.
+- Pasa al examen si: la media mejora al menos 5 puntos, ningún conjunto baja más de 2, y la suma de frases ciertas marcadas `contradicted` no supera la del modelo actual.
+- Entre los que pasan, el de mayor nota.
+
+### Examen (una lectura, un finalista)
+
+Se adopta solo si se cumple todo:
+
+1. SEAHORSE-es `test`: McNemar sobre las frases apoyadas con p < 0,05 a favor.
+2. SEAHORSE-es `test`: falso apoyo menor o igual que el actual.
+3. SEAHORSE-es `test`: frases ciertas marcadas `contradicted`, igual o menos que el actual.
+4. MEMERAG-es: falso apoyo y contradichas ciertas no suben, y el recall no baja más de 2 puntos.
+5. EU dev: falso apoyo <= máximo(5 %, el actual).
+
+**Límite que se declara de antemano:** el examen son resúmenes, no respuestas de RAG. Aprobarlo no demuestra por sí solo que el 39,5 % de falso apoyo en respuestas de IA quede resuelto; para eso se publica MEMERAG-es al lado.
+
+Si pasa: el mismo camino que en X (`NLI_MODEL` fijado, celdas de `verify_e2e` recalibradas con decisión escrita y Z01 completo antes de desplegar).
