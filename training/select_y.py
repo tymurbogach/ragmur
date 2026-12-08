@@ -1,8 +1,9 @@
 """Cifras, selección y examen del ciclo Y (ver `training/PLAN.md`).
 
-Dos pasos sobre las puntuaciones de `training/.out/y/`:
+Tres pasos sobre las puntuaciones de `training/.out/y/`:
 
 - `dev`: nota de cada punto guardado en la práctica y elección del finalista.
+- `describe`: el finalista en los conjuntos ya gastados, sin el examen. No decide.
 - `exam`: lectura única del examen y los vetos para el finalista elegido.
 
 La regla R1 se calcula al lado, solo como información: nunca decide.
@@ -166,10 +167,36 @@ def read_exam(tag: str, threshold: float) -> dict[str, Any]:
     }
 
 
+def auc(rows: Rows) -> float:
+    """Probabilidad de que una frase apoyada puntúe más que una no apoyada."""
+    positives = [r["entailment"] for r in rows if r["label"] == "supported"]
+    negatives = [r["entailment"] for r in rows if r["label"] != "supported"]
+    wins = sum((p > n) + 0.5 * (p == n) for p in positives for n in negatives)
+    return float(wins / (len(positives) * len(negatives)))
+
+
+def describe(tag: str, threshold: float) -> dict[str, Any]:
+    """El finalista en los conjuntos ya gastados, sin leer `exam_seahorse` ni decidir."""
+    names = tuple(name for name in EXAM if name != "exam_seahorse")
+    candidate, current = load(tag, names), load("base", names)
+    practice = load(tag, DEV)["dev_seahorse"], load("base", DEV)["dev_seahorse"]
+    return {
+        "note": "descriptive_not_for_decision; exam_seahorse was not read",
+        "finalist": tag,
+        "threshold": threshold,
+        "predicted_exam_from_practice": select_x.paired(*practice, threshold),
+        "sets": {
+            name: compare(candidate[name], current[name], threshold)
+            | {"auc": {"current": auc(current[name]), "candidate": auc(candidate[name])}}
+            for name in names
+        },
+    }
+
+
 def main() -> None:
     """Ejecuta un paso y guarda su informe."""
     parser = argparse.ArgumentParser(description="Selección y examen del ciclo Y")
-    parser.add_argument("step", choices=("dev", "exam"))
+    parser.add_argument("step", choices=("dev", "describe", "exam"))
     args = parser.parse_args()
     RESULTS.mkdir(parents=True, exist_ok=True)
     if args.step == "dev":
@@ -179,8 +206,11 @@ def main() -> None:
         tag = selection["finalist"]
         if tag is None:
             raise SystemExit("ningún punto pasa a examen")
-        report = read_exam(tag, selection["points"][tag]["threshold"])
-        name = "y03-exam.json"
+        threshold = selection["points"][tag]["threshold"]
+        if args.step == "describe":
+            report, name = describe(tag, threshold), "y03-descriptive.json"
+        else:
+            report, name = read_exam(tag, threshold), "y03-exam.json"
     text = json.dumps(report, indent=2) + "\n"
     (RESULTS / name).write_text(text, encoding="utf-8")
     sys.stdout.write(text)

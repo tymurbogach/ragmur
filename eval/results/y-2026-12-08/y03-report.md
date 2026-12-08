@@ -1,10 +1,10 @@
-# Ciclo Y (2026-12-08): mejor modelo que el actual, sin adoptar
+# Ciclo Y (2026-12-08): mejora en respuestas de IA, empeora en resúmenes, sin adoptar
 
 Reglas preinscritas en `training/PLAN.md`, sección «Ciclo Y». Cifras en `y02-selection.json` (práctica) e `y03-descriptive.json` (conjuntos ya gastados). Hardware: Skynet, RTX 5080.
 
 ## En una frase
 
-El modelo nuevo da por buenas menos frases sin respaldo sin perder verdades, pero la regla de adopción no se puede cumplir y **no se adopta solo**. El examen nuevo (SEAHORSE-es `test`) **no se ha leído**.
+En MEMERAG-es (respuestas de IA, segunda mirada) el modelo nuevo da por buenas menos frases sin respaldo y reconoce las mismas verdades. En resúmenes, con el umbral que salió de la regla, reconoce menos de la mitad de las verdades que el actual. **No se adopta** y el examen nuevo (SEAHORSE-es `test`) **no se ha leído**.
 
 ## Práctica y elección
 
@@ -28,7 +28,7 @@ El fondo del problema: el modelo ordena mejor las frases dentro de cada tipo de 
 
 ## Conjuntos ya gastados (informativo, no decide)
 
-Con el finalista y su umbral, sin probar otros.
+Con el finalista y su umbral, sin probar otros. Se reproduce con `uv run python -m training.select_y describe`.
 
 | Conjunto | | Actual | Nuevo |
 |---|---|---|---|

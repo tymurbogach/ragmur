@@ -790,6 +790,6 @@ Alternativas para un ciclo nuevo, sin decidir:
 
 **Motivo:** la regla del umbral (el más estricto de tres conjuntos de práctica) hacía imposible la condición de recall del examen. La práctica lo predecía con claridad. Leerlo habría gastado el último examen limpio para un suspenso seguro.
 
-**Lo que se sabe (informativo):** en MEMERAG-es el falso apoyo baja de 39,5 % a 27,0 % con el mismo recall y las mismas verdades contradichas. Sigue siendo el riesgo de §3.58: más de una de cada cuatro frases sin respaldo se da por buena.
+**Lo que se sabe (informativo):** en MEMERAG-es el falso apoyo baja de 39,5 % a 27,0 % con casi el mismo recall (53,2 % → 52,7 %) y las mismas verdades contradichas. En la práctica de resúmenes, en cambio, el recall cae de 40,2 % a 17,7 % con ese umbral (y el falso apoyo, de 33,8 % a 5,2 %). Sigue siendo el riesgo de §3.58: más de una de cada cuatro frases sin respaldo se da por buena.
 
 **Queda en manos del usuario:** quedarse con el modelo actual; adoptar el nuevo como decisión propia, sabiendo que no pasó la regla; o abrir un ciclo Z que arregle antes el umbral. La regla R1 de `/verify` (§3.36) es otra decisión aparte.
