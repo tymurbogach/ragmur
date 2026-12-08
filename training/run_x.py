@@ -20,6 +20,7 @@ import os
 import re
 import subprocess
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
@@ -28,26 +29,50 @@ from eval.phase1 import runner, service, skynet
 logger = logging.getLogger(__name__)
 
 HOST: Final[str] = "skynet-ts"
-RUN_ID: Final[str] = "x-20261208"
-CONTAINER: Final[str] = f"{skynet.prefix(RUN_ID)}-train"
-VOLUME: Final[str] = f"{skynet.prefix(RUN_ID)}-out"
-LOCAL_OUT: Final[Path] = Path("training/.out/x")
 PYTHON: Final[str] = "/app/.venv/bin/python"
-DATA: Final[str] = "/tmp/code/training/.data/x"
 STORE: Final[str] = "/app/storage"
 GAME: Final[re.Pattern[str]] = re.compile(
     r"steamapps|XboxGames|Epic Games|Riot Games|EA Games|Battlefield|\\Games\\", re.IGNORECASE
 )
 DEV: Final[tuple[str, ...]] = ("dev_seahorse", "dev_inferes")
 EXAM: Final[tuple[str, ...]] = ("exam_memerag_es", "guard_eu")
-CODE: Final[tuple[str, ...]] = (
-    "src",
-    "training/__init__.py",
-    "training/finetune.py",
-    "training/finetune_x.py",
-    "training/score_x.py",
-    "training/.data/x",
-)
+
+
+@dataclass(frozen=True)
+class Cycle:
+    """Lo que cambia de un ciclo a otro: nombre, carpetas y código que se copia."""
+
+    run_id: str
+    name: str
+    modules: tuple[str, ...]
+
+    @property
+    def container(self) -> str:
+        return f"{skynet.prefix(self.run_id)}-train"
+
+    @property
+    def volume(self) -> str:
+        return f"{skynet.prefix(self.run_id)}-out"
+
+    @property
+    def local_out(self) -> Path:
+        return Path("training/.out") / self.name
+
+    @property
+    def data(self) -> str:
+        return f"/tmp/code/training/.data/{self.name}"
+
+    @property
+    def code(self) -> list[str]:
+        return [
+            "src",
+            "training/__init__.py",
+            *(f"training/{module}.py" for module in self.modules),
+            f"training/.data/{self.name}",
+        ]
+
+
+X: Final[Cycle] = Cycle("x-20261208", "x", ("finetune", "finetune_x", "score_x"))
 
 
 class GameRunningError(RuntimeError):
@@ -64,11 +89,11 @@ def check_game() -> None:
         raise GameRunningError(f"juego abierto: {found}")
 
 
-def up() -> None:
+def up(cycle: Cycle) -> None:
     """Contenedor sin red con la imagen ya presente, y copia del código y los datos."""
     check_game()
-    label = skynet.label(RUN_ID)
-    skynet.remote(HOST, "docker", "volume", "create", "--label", label, VOLUME)
+    label = skynet.label(cycle.run_id)
+    skynet.remote(HOST, "docker", "volume", "create", "--label", label, cycle.volume)
     skynet.remote(
         HOST,
         "docker",
@@ -78,7 +103,7 @@ def up() -> None:
         "--pull",
         "never",
         "--name",
-        CONTAINER,
+        cycle.container,
         "--label",
         label,
         "--memory",
@@ -92,7 +117,7 @@ def up() -> None:
         "-v",
         f"{service.MODEL_VOLUME}:/app/models:ro",
         "-v",
-        f"{VOLUME}:{STORE}",
+        f"{cycle.volume}:{STORE}",
         "-w",
         "/tmp",
         "-e",
@@ -114,14 +139,14 @@ def up() -> None:
         "43200",
         timeout=300.0,
     )
-    skynet.remote(HOST, "docker", "exec", CONTAINER, "mkdir", "-p", "/tmp/code")
-    send_code()
+    skynet.remote(HOST, "docker", "exec", cycle.container, "mkdir", "-p", "/tmp/code")
+    send_code(cycle)
 
 
-def send_code() -> None:
+def send_code(cycle: Cycle) -> None:
     """Copia (o vuelve a copiar) código y datos al contenedor."""
     pack = subprocess.Popen(
-        runner.code_tar_argv(list(CODE)), cwd=runner.REPO_ROOT, stdout=subprocess.PIPE
+        runner.code_tar_argv(cycle.code), cwd=runner.REPO_ROOT, stdout=subprocess.PIPE
     )
     unpack = subprocess.run(
         [
@@ -131,7 +156,7 @@ def send_code() -> None:
             "docker",
             "exec",
             "-i",
-            CONTAINER,
+            cycle.container,
             "tar",
             "--no-same-owner",
             "--no-overwrite-dir",
@@ -148,12 +173,22 @@ def send_code() -> None:
         raise skynet.SkynetError("no se pudo copiar el código al contenedor")
 
 
-def execute(*command: str) -> None:
+def execute(cycle: Cycle, *command: str) -> None:
     """Ejecuta en el contenedor y vigila que no se abra un juego mientras tanto."""
     check_game()
     logger.info("en Skynet: %s", " ".join(command))
     process = subprocess.Popen(
-        ["ssh", *skynet.SSH_OPTIONS, HOST, "docker", "exec", "-w", "/tmp/code", CONTAINER, *command]
+        [
+            "ssh",
+            *skynet.SSH_OPTIONS,
+            HOST,
+            "docker",
+            "exec",
+            "-w",
+            "/tmp/code",
+            cycle.container,
+            *command,
+        ]
     )
     last = time.monotonic()
     while process.poll() is None:
@@ -164,7 +199,7 @@ def execute(*command: str) -> None:
         try:
             check_game()
         except GameRunningError:
-            skynet.remote(HOST, "docker", "stop", CONTAINER, timeout=120)
+            skynet.remote(HOST, "docker", "stop", cycle.container, timeout=120)
             process.kill()
             raise
         except skynet.SkynetError as exc:
@@ -173,79 +208,86 @@ def execute(*command: str) -> None:
         raise skynet.SkynetError(f"la orden salió con {process.returncode}")
 
 
-def score(tag: str, names: tuple[str, ...], *extra: str) -> None:
-    """Puntúa unos ficheros y trae los resultados a `training/.out/x/<tag>`."""
+def score(cycle: Cycle, tag: str, names: tuple[str, ...], *extra: str) -> None:
+    """Puntúa unos ficheros y trae los resultados a `training/.out/<ciclo>/<tag>`."""
     execute(
+        cycle,
         PYTHON,
         "-m",
         "training.score_x",
-        *(f"{DATA}/{name}.jsonl" for name in names),
+        *(f"{cycle.data}/{name}.jsonl" for name in names),
         "--output",
         f"{STORE}/scores/{tag}",
         *extra,
     )
-    target = LOCAL_OUT / tag
+    target = cycle.local_out / tag
     target.mkdir(parents=True, exist_ok=True)
     for name in names:
         text = skynet.remote(
             HOST,
             "docker",
             "exec",
-            CONTAINER,
+            cycle.container,
             "cat",
             f"{STORE}/scores/{tag}/{name}.scores.json",
-            timeout=300,
+            timeout=600,
         )
         (target / f"{name}.scores.json").write_text(text, encoding="utf-8")
 
 
+def train_arm(cycle: Cycle, trainer: str, arm: str, epochs: int, dev: tuple[str, ...]) -> None:
+    """Entrena un brazo y puntúa cada época en la práctica."""
+    execute(
+        cycle,
+        PYTHON,
+        "-m",
+        trainer,
+        "--arm",
+        arm,
+        "--train",
+        f"{cycle.data}/train.jsonl",
+        "--output",
+        f"{STORE}/models",
+        "--epochs",
+        str(epochs),
+    )
+    report = skynet.remote(
+        HOST, "docker", "exec", cycle.container, "cat", f"{STORE}/models/{arm}/report.json"
+    )
+    (cycle.local_out / arm).mkdir(parents=True, exist_ok=True)
+    (cycle.local_out / arm / "report.json").write_text(report, encoding="utf-8")
+    for epoch in range(1, epochs + 1):
+        score(cycle, f"{arm}/epoch{epoch}", dev, "--model", f"{STORE}/models/{arm}/epoch{epoch}")
+
+
 def base() -> None:
     """X02: el modelo actual en práctica, examen y veto; MiniCheck en el examen en inglés."""
-    score("base", (*DEV, *EXAM))
-    score("english", ("exam_memerag_en",), "--english")
+    score(X, "base", (*DEV, *EXAM))
+    score(X, "english", ("exam_memerag_en",), "--english")
 
 
 def train(arms: list[str], epochs: int) -> None:
     """X03: entrena cada brazo y puntúa cada época en la práctica."""
     for arm in arms:
-        execute(
-            PYTHON,
-            "-m",
-            "training.finetune_x",
-            "--arm",
-            arm,
-            "--train",
-            f"{DATA}/train.jsonl",
-            "--output",
-            f"{STORE}/models",
-            "--epochs",
-            str(epochs),
-        )
-        report = skynet.remote(
-            HOST, "docker", "exec", CONTAINER, "cat", f"{STORE}/models/{arm}/report.json"
-        )
-        (LOCAL_OUT / arm).mkdir(parents=True, exist_ok=True)
-        (LOCAL_OUT / arm / "report.json").write_text(report, encoding="utf-8")
-        for epoch in range(1, epochs + 1):
-            score(f"{arm}/epoch{epoch}", DEV, "--model", f"{STORE}/models/{arm}/epoch{epoch}")
+        train_arm(X, "training.finetune_x", arm, epochs, DEV)
 
 
 def exam(arm: str, epoch: int) -> None:
     """X04: una lectura del finalista. Falla si ya se leyó el examen con otro."""
-    done = [path for path in LOCAL_OUT.glob("X*/epoch*/exam_memerag_es.scores.json")]
+    done = [path for path in X.local_out.glob("X*/epoch*/exam_memerag_es.scores.json")]
     if done:
         raise RuntimeError(f"el examen ya se leyó: {done}")
-    score(f"{arm}/epoch{epoch}", EXAM, "--model", f"{STORE}/models/{arm}/epoch{epoch}")
+    score(X, f"{arm}/epoch{epoch}", EXAM, "--model", f"{STORE}/models/{arm}/epoch{epoch}")
 
 
-def down() -> None:
+def down(cycle: Cycle) -> None:
     """Borra el contenedor y el volumen de esta ejecución."""
-    for command in (("rm", "-f", CONTAINER), ("volume", "rm", VOLUME)):
+    for command in (("rm", "-f", cycle.container), ("volume", "rm", cycle.volume)):
         try:
             skynet.remote(HOST, "docker", *command, timeout=180)
         except skynet.SkynetError as exc:
             logger.warning("%s", exc)
-    logger.info("recursos restantes: %s", skynet.list_resources(HOST, RUN_ID))
+    logger.info("recursos restantes: %s", skynet.list_resources(HOST, cycle.run_id))
 
 
 def main() -> int:
@@ -265,9 +307,9 @@ def main() -> int:
     os.environ["DOCKER_HOST"] = "unix:///nonexistent"
     try:
         if args.step == "up":
-            up()
+            up(X)
         elif args.step == "code":
-            send_code()
+            send_code(X)
         elif args.step == "base":
             base()
         elif args.step == "train":
@@ -275,7 +317,7 @@ def main() -> int:
         elif args.step == "exam":
             exam(args.arm, args.epoch)
         else:
-            down()
+            down(X)
     except GameRunningError as exc:
         logger.error("%s", exc)
         return 3

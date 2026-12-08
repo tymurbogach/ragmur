@@ -2,7 +2,8 @@
 
 Cada premisa se puntúa con la clase del servicio (ventanas incluidas) y de cada frase se
 guarda el máximo de apoyo y el máximo de contradicción entre sus premisas, como hace la
-ruta `/v1/verify`. La salida no contiene texto: id, etiqueta, grupo y las dos cifras.
+ruta `/v1/verify`. La salida no contiene texto: id, etiqueta, grupo y cifras (los máximos
+y las de cada premisa).
 """
 
 from __future__ import annotations
@@ -51,12 +52,14 @@ def score_rows(
         for premise in row["premises"]
     ]
     best = [[0.0, 0.0] for _ in rows]
+    each: list[list[tuple[float, float]]] = [[] for _ in rows]
     for start in range(0, len(flat), PAIRS_PER_CALL):
         chunk = flat[start : start + PAIRS_PER_CALL]
         scores = verifier.score_pairs(
             [p for _, p, _ in chunk], [h for _, _, h in chunk], batch_size
         )
         for (number, _, _), (entailment, contradiction) in zip(chunk, scores, strict=True):
+            each[number].append((entailment, contradiction))
             best[number][0] = max(best[number][0], entailment)
             best[number][1] = max(best[number][1], contradiction)
     return [
@@ -67,6 +70,7 @@ def score_rows(
             "entailment": entailment,
             "contradiction": contradiction,
             "rejected": number in rejected,
+            "per_premise": each[number],
         }
         for number, (row, (entailment, contradiction)) in enumerate(zip(rows, best, strict=True))
     ]
