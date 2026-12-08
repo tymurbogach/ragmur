@@ -1,0 +1,82 @@
+{
+  "join": {
+    "mlsum_es": {
+      "reference_rows": 605,
+      "matched": 602,
+      "rate": 0.9950413223140496
+    },
+    "wiki_lingua_spanish_es": {
+      "reference_rows": 629,
+      "matched": 629,
+      "rate": 1.0
+    },
+    "xlsum_spanish": {
+      "reference_rows": 614,
+      "matched": 614,
+      "rate": 1.0
+    }
+  },
+  "seahorse_sources": [
+    "mlsum_es",
+    "wiki_lingua_spanish_es",
+    "xlsum_spanish"
+  ],
+  "dropped_for_leaks": 0,
+  "parts": {
+    "train": {
+      "pairs": 24192,
+      "by_source_label": {
+        "efe:contradicted": 7041,
+        "efe:supported": 6845,
+        "inferes:contradicted": 783,
+        "inferes:supported": 680,
+        "inferes:unsupported": 108,
+        "seahorse:not_supported": 3596,
+        "seahorse:supported": 5139
+      },
+      "ids_sha256": "fd9a7e8706de97d5ada5c8811e563e2db789eabe0286b5a702c33b453ac60e44"
+    },
+    "dev_seahorse": {
+      "pairs": 1315,
+      "by_source_label": {
+        "seahorse:not_supported": 539,
+        "seahorse:supported": 776
+      },
+      "ids_sha256": "3de1427d123aa1020a98ea8cb63e6d39123176e821c9c7c701731e1209fbce35"
+    },
+    "dev_inferes": {
+      "pairs": 1553,
+      "by_source_label": {
+        "inferes:contradicted": 772,
+        "inferes:supported": 663,
+        "inferes:unsupported": 118
+      },
+      "ids_sha256": "7f93b24c2c5255bb4adc0cdf03e4252a30931daac07a6a18dff35c02498bc9d7"
+    },
+    "exam_memerag_es": {
+      "pairs": 555,
+      "by_source_label": {
+        "memerag:not_supported": 185,
+        "memerag:supported": 370
+      },
+      "ids_sha256": "137865724735c95d5b46d5dfd0543dc4c3783329088d429647181a96e86e2e15"
+    },
+    "exam_memerag_en": {
+      "pairs": 387,
+      "by_source_label": {
+        "memerag:not_supported": 126,
+        "memerag:supported": 261
+      },
+      "ids_sha256": "948848ab8fa6245d2fc91d9cbc7a54c915e611d19d39a6e3df905277ed0c76ed"
+    },
+    "guard_eu": {
+      "pairs": 233,
+      "by_source_label": {
+        "eu:contradicted": 79,
+        "eu:supported": 74,
+        "eu:unsupported": 80
+      },
+      "ids_sha256": "77eedc92cc49c62d4e989f1a364ff96cfd924618fc20edec74e12b4801805f15"
+    }
+  }
+}

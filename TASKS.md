@@ -534,7 +534,7 @@ Orden del usuario: plan, commit, push y ejecución automática. Reglas y número
 
 | Fase | Qué | Aceptación | Estado |
 |---|---|---|---|
-| X01 | Descargar y unir los datos | Unión SEAHORSE comprobada con las referencias; sin premisas del examen en el entrenamiento; tests | Pending |
+| X01 | Descargar y unir los datos | Unión SEAHORSE comprobada con las referencias; sin premisas del examen en el entrenamiento; tests | Done: unión 99,5 % (MLSUM), 100 % (XL-Sum, WikiLingua v2); 0 premisas compartidas; 31 tests |
 | X02 | Medir el verificador actual en MEMERAG (es y en) | Cifras con intervalo, por el camino de `/verify` | Pending |
 | X03 | Entrenar X1 a X4 en Skynet y elegir | Notas de práctica por brazo y época; finalista y umbral, o ninguno | Pending |
 | X04 | Examen del finalista y veto EU dev | Una lectura; resultado de la regla de adopción | Pending |
