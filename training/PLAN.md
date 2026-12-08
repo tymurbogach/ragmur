@@ -248,3 +248,7 @@ Si pasa: el mismo camino que en X (`NLI_MODEL` fijado, celdas de `verify_e2e` re
 ### Incidencia en Y2 (2026-12-08)
 
 El primer entrenamiento de Y2 se cortó a las 2 horas sin acabar la primera época: llenaba la memoria de la GPU (15,9 de 16 GB) y Windows desbordaba a la RAM. Se repite con la misma receta, calculando cada lote de 16 en dos mitades de 8. Y1 se entrenó con el lote de una vez; la diferencia es solo de memoria. Ninguna regla de datos, selección o examen cambia, y no se había mirado ningún resultado de práctica.
+
+### Resultado del ciclo Y (2026-12-08): sin adoptar y examen sin leer
+
+Finalista Y2 época 2. **Desviación:** no se leyó SEAHORSE-es `test`. La práctica predice que la condición 1 falla (con el umbral 0,922: 65 frases solo del finalista contra 240 solo del actual), porque la regla del umbral y la del examen eran incompatibles. MEMERAG-es, EU dev y RAGTruth `test` se puntuaron con el finalista solo como información. Informe en `eval/results/y-2026-12-08/y03-report.md`.

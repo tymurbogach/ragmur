@@ -1,0 +1,193 @@
+{
+  "note": "descriptive_not_for_decision; exam_seahorse was not read",
+  "finalist": "Y2/epoch2",
+  "threshold": 0.9219698309898378,
+  "predicted_exam_from_practice": {
+    "only_candidate": 65,
+    "only_current": 240,
+    "mcnemar_p": 1.0,
+    "recall_gain_bootstrap_95": [
+      -0.2701664532650448,
+      -0.1801566579634465
+    ]
+  },
+  "sets": {
+    "exam_memerag_es": {
+      "current": {
+        "threshold": 0.9,
+        "supported": 370,
+        "not_supported": 185,
+        "recall": 0.5324324324324324,
+        "recall_wilson": [
+          0.48151947070747986,
+          0.5826788421608581
+        ],
+        "false_support": 0.3945945945945946,
+        "false_support_wilson": [
+          0.32699414022643614,
+          0.4664835680751246
+        ],
+        "true_contradicted": 73
+      },
+      "candidate": {
+        "threshold": 0.9219698309898378,
+        "supported": 370,
+        "not_supported": 185,
+        "recall": 0.527027027027027,
+        "recall_wilson": [
+          0.4761373082867773,
+          0.5773612857701709
+        ],
+        "false_support": 0.2702702702702703,
+        "false_support_wilson": [
+          0.21143012559026098,
+          0.338457187374679
+        ],
+        "true_contradicted": 74
+      },
+      "paired": {
+        "only_candidate": 62,
+        "only_current": 64,
+        "mcnemar_p": 0.6053020276559281,
+        "recall_gain_bootstrap_95": [
+          -0.09117647058823529,
+          0.0798004987531172
+        ]
+      },
+      "rule_r1_info": {
+        "current": {
+          "recall": 0.6189189189189189,
+          "false_support": 0.4810810810810811,
+          "true_contradicted": 41
+        },
+        "candidate": {
+          "recall": 0.6135135135135135,
+          "false_support": 0.3081081081081081,
+          "true_contradicted": 42
+        }
+      },
+      "auc": {
+        "current": 0.5983053323593864,
+        "candidate": 0.6978670562454347
+      }
+    },
+    "guard_eu": {
+      "current": {
+        "threshold": 0.9,
+        "supported": 74,
+        "not_supported": 159,
+        "recall": 0.47297297297297297,
+        "recall_wilson": [
+          0.3633851779028374,
+          0.5852284168845256
+        ],
+        "false_support": 0.031446540880503145,
+        "false_support_wilson": [
+          0.013505186979646953,
+          0.07149520604031846
+        ],
+        "true_contradicted": 0
+      },
+      "candidate": {
+        "threshold": 0.9219698309898378,
+        "supported": 74,
+        "not_supported": 159,
+        "recall": 0.7837837837837838,
+        "recall_wilson": [
+          0.6772606074069529,
+          0.862296647325735
+        ],
+        "false_support": 0.012578616352201259,
+        "false_support_wilson": [
+          0.003456243113924534,
+          0.044698528148455596
+        ],
+        "true_contradicted": 1
+      },
+      "paired": {
+        "only_candidate": 24,
+        "only_current": 1,
+        "mcnemar_p": 7.748603820800781e-07,
+        "recall_gain_bootstrap_95": [
+          0.125,
+          0.410958904109589
+        ]
+      },
+      "rule_r1_info": {
+        "current": {
+          "recall": 0.47297297297297297,
+          "false_support": 0.031446540880503145,
+          "true_contradicted": 0
+        },
+        "candidate": {
+          "recall": 0.7837837837837838,
+          "false_support": 0.012578616352201259,
+          "true_contradicted": 1
+        }
+      },
+      "auc": {
+        "current": 0.8834353221145674,
+        "candidate": 0.9892911779704232
+      }
+    },
+    "info_ragtruth": {
+      "current": {
+        "threshold": 0.9,
+        "supported": 2783,
+        "not_supported": 217,
+        "recall": 0.4653251886453467,
+        "recall_wilson": [
+          0.4468536891589756,
+          0.4838922850650348
+        ],
+        "false_support": 0.19815668202764977,
+        "false_support_wilson": [
+          0.15057254020370456,
+          0.2562421179041881
+        ],
+        "true_contradicted": 394
+      },
+      "candidate": {
+        "threshold": 0.9219698309898378,
+        "supported": 2783,
+        "not_supported": 217,
+        "recall": 0.5066475026949335,
+        "recall_wilson": [
+          0.4880760472448569,
+          0.5252006312717836
+        ],
+        "false_support": 0.15207373271889402,
+        "false_support_wilson": [
+          0.1103797619104662,
+          0.20587224858031092
+        ],
+        "true_contradicted": 49
+      },
+      "paired": {
+        "only_candidate": 631,
+        "only_current": 516,
+        "mcnemar_p": 0.00037774759671028134,
+        "recall_gain_bootstrap_95": [
+          -0.013983506633201864,
+          0.09589538685070832
+        ]
+      },
+      "rule_r1_info": {
+        "current": {
+          "recall": 0.49658641753503413,
+          "false_support": 0.20276497695852536,
+          "true_contradicted": 307
+        },
+        "candidate": {
+          "recall": 0.512396694214876,
+          "false_support": 0.16129032258064516,
+          "true_contradicted": 33
+        }
+      },
+      "auc": {
+        "current": 0.7202667280443642,
+        "candidate": 0.7311640291367436
+      }
+    }
+  }
+}

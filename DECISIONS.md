@@ -783,3 +783,13 @@ Alternativas para un ciclo nuevo, sin decidir:
 **Efecto en cifras ya publicadas:** la mitad `dev` de LLM-AggreFact/RAGTruth sale de RAGTruth `train`. Para el modelo reentrenado, la cifra conjunta de `nli-ext-2026-12-04` (31.711 filas) deja de ser limpia; solo vale la mitad `test` (16.371), que sale de RAGTruth `test`. El verificador en inglés (MiniCheck) no cambia.
 
 **Licencia:** RAGTruth es MIT, pero sus textos de origen (MS MARCO, noticias) tienen condiciones propias. Se usan solo por el carácter no comercial de §3.57 y no entran en Git.
+
+### 3.60 Ciclo Y: no se adopta y el examen queda sin leer
+
+**Decidido (2026-12-08):** el finalista del ciclo Y no se adopta y SEAHORSE-es `test` no se lee.
+
+**Motivo:** la regla del umbral (el más estricto de tres conjuntos de práctica) hacía imposible la condición de recall del examen. La práctica lo predecía con claridad. Leerlo habría gastado el último examen limpio para un suspenso seguro.
+
+**Lo que se sabe (informativo):** en MEMERAG-es el falso apoyo baja de 39,5 % a 27,0 % con el mismo recall y las mismas verdades contradichas. Sigue siendo el riesgo de §3.58: más de una de cada cuatro frases sin respaldo se da por buena.
+
+**Queda en manos del usuario:** quedarse con el modelo actual; adoptar el nuevo como decisión propia, sabiendo que no pasó la regla; o abrir un ciclo Z que arregle antes el umbral. La regla R1 de `/verify` (§3.36) es otra decisión aparte.

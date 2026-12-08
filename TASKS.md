@@ -540,6 +540,15 @@ Orden del usuario: plan, commit, push y ejecución automática. Reglas y número
 | X04 | Examen del finalista y veto EU dev | Una lectura; resultado de la regla de adopción | Done: no pasa (McNemar p = 0,77); falso apoyo 39,5 → 30,3 % (`x04-exam.md`) |
 | X05 | Adoptar (Z01 y despliegue) o cerrar sin adoptar | Documentos al día; sin contenedores temporales | Done: cerrado sin adoptar (§3.58); 0 contenedores temporales |
 
+## Ciclo Y: segunda ronda del verificador en español (2026-12-08)
+
+| ID | Qué | Estado |
+|---|---|---|
+| Y01 | Preinscripción, datos (RAGTruth, cinco fragmentos) y herramientas | Done |
+| Y02 | Entrenar Y1 y Y2 y elegir en práctica | Done (finalista Y2 época 2) |
+| Y03 | Examen | No ejecutado: la práctica predice suspenso seguro (`DECISIONS.md` §3.60). SEAHORSE-es `test` sin leer |
+| Y04 | Cifras informativas e informe | Done (`eval/results/y-2026-12-08/y03-report.md`) |
+
 ## 8. Completed phases
 
 | Phase | Outcome | Verification | Commit |
@@ -572,9 +581,6 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-- Next phase: ninguna en marcha. Decide el usuario: cerrar aquí o abrir un ciclo Y (§3.58). Riesgo abierto: `supported` en respuestas de IA en español no es fiable.
-- Skynet: despliegue parado y sin cambios.
-- Trabajo de fase 2 sin construir: evaluación de calidad de `/v1/answer` con un LLM real, router `/v1/query` y configuración del LLM por tenant.
-- `deploy/connect_llm.py` sigue sin probar contra Skynet; solo sirve para un proveedor con clave.
-- Resume command: `resume`.
-- Recommended effort: medium.
+Ninguna fase en curso. Decide el usuario (`DECISIONS.md` §3.60): quedarse con el modelo actual, adoptar el del ciclo Y como decisión propia (exige recalibrar las celdas de `verify_e2e` y Z01 completo antes de desplegar) o abrir un ciclo Z para el umbral. Sin push de los commits del ciclo Y.
+
+Skynet: contenedor `ragmur-p1-y-20261208-train` parado y su volumen `ragmur-p1-y-20261208-out` conservado hasta la decisión (`uv run python -m training.run_y down` los borra). El despliegue `ragmur_deploy` sigue parado y sin cambios.

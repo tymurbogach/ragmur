@@ -1,0 +1,445 @@
+{
+  "current": {
+    "score": {
+      "per_set": {
+        "dev_inferes": 0.5233785822021116,
+        "dev_ragtruth": 0.13233665559246954,
+        "dev_seahorse": 0.06056701030927835
+      },
+      "mean": 0.2387607493679532
+    },
+    "threshold": 0.9,
+    "true_contradicted": 747,
+    "figures": {
+      "dev_seahorse": {
+        "threshold": 0.9,
+        "supported": 776,
+        "not_supported": 539,
+        "recall": 0.4020618556701031,
+        "recall_wilson": [
+          0.3681275412918306,
+          0.43696108183368615
+        ],
+        "false_support": 0.33766233766233766,
+        "false_support_wilson": [
+          0.29901131372849077,
+          0.37861103503770543
+        ],
+        "true_contradicted": 232
+      },
+      "dev_inferes": {
+        "threshold": 0.9,
+        "supported": 663,
+        "not_supported": 890,
+        "recall": 0.5037707390648567,
+        "recall_wilson": [
+          0.46579983120009694,
+          0.5416982013161707
+        ],
+        "false_support": 0.04719101123595506,
+        "false_support_wilson": [
+          0.035100163447960464,
+          0.06317407216604543
+        ],
+        "true_contradicted": 86
+      },
+      "dev_ragtruth": {
+        "threshold": 0.9,
+        "supported": 1806,
+        "not_supported": 194,
+        "recall": 0.38815060908084165,
+        "recall_wilson": [
+          0.36593460408423983,
+          0.41084144084698504
+        ],
+        "false_support": 0.23711340206185566,
+        "false_support_wilson": [
+          0.18273263341325932,
+          0.3017034002621659
+        ],
+        "true_contradicted": 429
+      }
+    }
+  },
+  "points": {
+    "Y1/epoch1": {
+      "score": {
+        "per_set": {
+          "dev_inferes": 0.6319758672699849,
+          "dev_ragtruth": 0.24806201550387597,
+          "dev_seahorse": 0.1713917525773196
+        },
+        "mean": 0.35047654511706017
+      },
+      "threshold": 0.814848303794861,
+      "true_contradicted": 216,
+      "figures": {
+        "dev_seahorse": {
+          "threshold": 0.814848303794861,
+          "supported": 776,
+          "not_supported": 539,
+          "recall": 0.21391752577319587,
+          "recall_wilson": [
+            0.18651104220402087,
+            0.2441425674520939
+          ],
+          "false_support": 0.07421150278293136,
+          "false_support_wilson": [
+            0.05496968175319194,
+            0.0994797930107171
+          ],
+          "true_contradicted": 52
+        },
+        "dev_inferes": {
+          "threshold": 0.814848303794861,
+          "supported": 663,
+          "not_supported": 890,
+          "recall": 0.6184012066365008,
+          "recall_wilson": [
+            0.5808419314390384,
+            0.6545962895717684
+          ],
+          "false_support": 0.04719101123595506,
+          "false_support_wilson": [
+            0.035100163447960464,
+            0.06317407216604543
+          ],
+          "true_contradicted": 29
+        },
+        "dev_ragtruth": {
+          "threshold": 0.814848303794861,
+          "supported": 1806,
+          "not_supported": 194,
+          "recall": 0.3770764119601329,
+          "recall_wilson": [
+            0.35500687993267216,
+            0.39966778330857505
+          ],
+          "false_support": 0.10824742268041238,
+          "false_support_wilson": [
+            0.07189705334161775,
+            0.15981154586097665
+          ],
+          "true_contradicted": 135
+        }
+      },
+      "eligible": true
+    },
+    "Y1/epoch2": {
+      "score": {
+        "per_set": {
+          "dev_inferes": 0.6606334841628959,
+          "dev_ragtruth": 0.24640088593576967,
+          "dev_seahorse": 0.17268041237113402
+        },
+        "mean": 0.35990492748993325
+      },
+      "threshold": 0.8957628011703492,
+      "true_contradicted": 403,
+      "figures": {
+        "dev_seahorse": {
+          "threshold": 0.8957628011703492,
+          "supported": 776,
+          "not_supported": 539,
+          "recall": 0.23067010309278352,
+          "recall_wilson": [
+            0.2024002694284522,
+            0.2615934441667189
+          ],
+          "false_support": 0.09647495361781076,
+          "false_support_wilson": [
+            0.07433013119258053,
+            0.12433113574053589
+          ],
+          "true_contradicted": 111
+        },
+        "dev_inferes": {
+          "threshold": 0.8957628011703492,
+          "supported": 663,
+          "not_supported": 890,
+          "recall": 0.6546003016591252,
+          "recall_wilson": [
+            0.617608103387402,
+            0.689811229779575
+          ],
+          "false_support": 0.04719101123595506,
+          "false_support_wilson": [
+            0.035100163447960464,
+            0.06317407216604543
+          ],
+          "true_contradicted": 43
+        },
+        "dev_ragtruth": {
+          "threshold": 0.8957628011703492,
+          "supported": 1806,
+          "not_supported": 194,
+          "recall": 0.3859357696566999,
+          "recall_wilson": [
+            0.363748078817777,
+            0.4086076897754524
+          ],
+          "false_support": 0.12886597938144329,
+          "false_support_wilson": [
+            0.08883120372091921,
+            0.18331378499732812
+          ],
+          "true_contradicted": 249
+        }
+      },
+      "eligible": true
+    },
+    "Y1/epoch3": {
+      "score": {
+        "per_set": {
+          "dev_inferes": 0.6606334841628959,
+          "dev_ragtruth": 0.24916943521594684,
+          "dev_seahorse": 0.16237113402061856
+        },
+        "mean": 0.35739135113315373
+      },
+      "threshold": 0.9455947875976564,
+      "true_contradicted": 497,
+      "figures": {
+        "dev_seahorse": {
+          "threshold": 0.9455947875976564,
+          "supported": 776,
+          "not_supported": 539,
+          "recall": 0.22036082474226804,
+          "recall_wilson": [
+            0.1926142148873204,
+            0.25086251166843143
+          ],
+          "false_support": 0.09833024118738404,
+          "false_support_wilson": [
+            0.0759632267367806,
+            0.12638235621043642
+          ],
+          "true_contradicted": 145
+        },
+        "dev_inferes": {
+          "threshold": 0.9455947875976564,
+          "supported": 663,
+          "not_supported": 890,
+          "recall": 0.6591251885369532,
+          "recall_wilson": [
+            0.6222197103442979,
+            0.6941972618422003
+          ],
+          "false_support": 0.04719101123595506,
+          "false_support_wilson": [
+            0.035100163447960464,
+            0.06317407216604543
+          ],
+          "true_contradicted": 50
+        },
+        "dev_ragtruth": {
+          "threshold": 0.9455947875976564,
+          "supported": 1806,
+          "not_supported": 194,
+          "recall": 0.3903654485049834,
+          "recall_wilson": [
+            0.3681216164306506,
+            0.41307470483856984
+          ],
+          "false_support": 0.13402061855670103,
+          "false_support_wilson": [
+            0.09312615773797964,
+            0.18912792835918094
+          ],
+          "true_contradicted": 302
+        }
+      },
+      "eligible": true
+    },
+    "Y2/epoch1": {
+      "score": {
+        "per_set": {
+          "dev_inferes": 0.6093514328808446,
+          "dev_ragtruth": 0.4014396456256921,
+          "dev_seahorse": 0.16623711340206185
+        },
+        "mean": 0.3923427306361995
+      },
+      "threshold": 0.8474099636077882,
+      "true_contradicted": 76,
+      "figures": {
+        "dev_seahorse": {
+          "threshold": 0.8474099636077882,
+          "supported": 776,
+          "not_supported": 539,
+          "recall": 0.21005154639175258,
+          "recall_wilson": [
+            0.18285414525491556,
+            0.24010559426141698
+          ],
+          "false_support": 0.0686456400742115,
+          "false_support_wilson": [
+            0.05020955248698729,
+            0.0931869742346199
+          ],
+          "true_contradicted": 36
+        },
+        "dev_inferes": {
+          "threshold": 0.8474099636077882,
+          "supported": 663,
+          "not_supported": 890,
+          "recall": 0.6063348416289592,
+          "recall_wilson": [
+            0.5686350853376505,
+            0.6428094316210995
+          ],
+          "false_support": 0.04719101123595506,
+          "false_support_wilson": [
+            0.035100163447960464,
+            0.06317407216604543
+          ],
+          "true_contradicted": 31
+        },
+        "dev_ragtruth": {
+          "threshold": 0.8474099636077882,
+          "supported": 1806,
+          "not_supported": 194,
+          "recall": 0.5476190476190477,
+          "recall_wilson": [
+            0.5245865249497818,
+            0.5704494163171224
+          ],
+          "false_support": 0.12371134020618557,
+          "false_support_wilson": [
+            0.08455955280833893,
+            0.17747633853099515
+          ],
+          "true_contradicted": 9
+        }
+      },
+      "eligible": true
+    },
+    "Y2/epoch2": {
+      "score": {
+        "per_set": {
+          "dev_inferes": 0.6319758672699849,
+          "dev_ragtruth": 0.3875968992248062,
+          "dev_seahorse": 0.17654639175257733
+        },
+        "mean": 0.3987063860824562
+      },
+      "threshold": 0.9219698309898378,
+      "true_contradicted": 184,
+      "figures": {
+        "dev_seahorse": {
+          "threshold": 0.9219698309898378,
+          "supported": 776,
+          "not_supported": 539,
+          "recall": 0.17654639175257733,
+          "recall_wilson": [
+            0.15133140151150626,
+            0.2049481301267136
+          ],
+          "false_support": 0.05194805194805195,
+          "false_support_wilson": [
+            0.036182524066880446,
+            0.07405515852782121
+          ],
+          "true_contradicted": 109
+        },
+        "dev_inferes": {
+          "threshold": 0.9219698309898378,
+          "supported": 663,
+          "not_supported": 890,
+          "recall": 0.6214177978883861,
+          "recall_wilson": [
+            0.5838973687217773,
+            0.6575392783020436
+          ],
+          "false_support": 0.04719101123595506,
+          "false_support_wilson": [
+            0.035100163447960464,
+            0.06317407216604543
+          ],
+          "true_contradicted": 53
+        },
+        "dev_ragtruth": {
+          "threshold": 0.9219698309898378,
+          "supported": 1806,
+          "not_supported": 194,
+          "recall": 0.5071982281284607,
+          "recall_wilson": [
+            0.4841493990508421,
+            0.5302164990476435
+          ],
+          "false_support": 0.12371134020618557,
+          "false_support_wilson": [
+            0.08455955280833893,
+            0.17747633853099515
+          ],
+          "true_contradicted": 22
+        }
+      },
+      "eligible": true
+    },
+    "Y2/epoch3": {
+      "score": {
+        "per_set": {
+          "dev_inferes": 0.6440422322775264,
+          "dev_ragtruth": 0.37652270210409744,
+          "dev_seahorse": 0.17396907216494845
+        },
+        "mean": 0.3981780021821908
+      },
+      "threshold": 0.9583532810211183,
+      "true_contradicted": 167,
+      "figures": {
+        "dev_seahorse": {
+          "threshold": 0.9583532810211183,
+          "supported": 776,
+          "not_supported": 539,
+          "recall": 0.20747422680412372,
+          "recall_wilson": [
+            0.18041834620741853,
+            0.23741214654905918
+          ],
+          "false_support": 0.06679035250463822,
+          "false_support_wilson": [
+            0.048631268972053374,
+            0.09108094173545321
+          ],
+          "true_contradicted": 96
+        },
+        "dev_inferes": {
+          "threshold": 0.9583532810211183,
+          "supported": 663,
+          "not_supported": 890,
+          "recall": 0.6319758672699849,
+          "recall_wilson": [
+            0.5946032880330351,
+            0.6678278500363356
+          ],
+          "false_support": 0.04719101123595506,
+          "false_support_wilson": [
+            0.035100163447960464,
+            0.06317407216604543
+          ],
+          "true_contradicted": 51
+        },
+        "dev_ragtruth": {
+          "threshold": 0.9583532810211183,
+          "supported": 1806,
+          "not_supported": 194,
+          "recall": 0.5166112956810631,
+          "recall_wilson": [
+            0.49355279337995556,
+            0.539599279155011
+          ],
+          "false_support": 0.14432989690721648,
+          "false_support_wilson": [
+            0.10178171275842926,
+            0.20069056809655775
+          ],
+          "true_contradicted": 20
+        }
+      },
+      "eligible": true
+    }
+  },
+  "finalist": "Y2/epoch2"
+}
