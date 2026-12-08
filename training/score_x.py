@@ -23,6 +23,8 @@ PAIRS_PER_CALL: Final[int] = 32
 class Verifier(Protocol):
     """Lo que se usa de `NliVerifier` y `MiniCheckVerifier`."""
 
+    def check_hypothesis(self, hypothesis: str) -> None: ...
+
     def score_pairs(
         self, premises: list[str], hypotheses: list[str], batch_size: int
     ) -> list[tuple[float, float]]: ...
@@ -31,10 +33,21 @@ class Verifier(Protocol):
 def score_rows(
     verifier: Verifier, rows: list[dict[str, Any]], batch_size: int
 ) -> list[dict[str, Any]]:
-    """Máximos de apoyo y contradicción por fila."""
+    """Máximos de apoyo y contradicción por fila.
+
+    `/verify` rechaza una frase que no cabe en el modelo. Esa fila queda con apoyo 0 (no
+    se acepta) y marcada como `rejected`.
+    """
+    rejected: set[int] = set()
+    for number, row in enumerate(rows):
+        try:
+            verifier.check_hypothesis(row["hypothesis"])
+        except ValueError:
+            rejected.add(number)
     flat = [
         (number, premise, row["hypothesis"])
         for number, row in enumerate(rows)
+        if number not in rejected
         for premise in row["premises"]
     ]
     best = [[0.0, 0.0] for _ in rows]
@@ -53,8 +66,9 @@ def score_rows(
             "group": row["group"],
             "entailment": entailment,
             "contradiction": contradiction,
+            "rejected": number in rejected,
         }
-        for row, (entailment, contradiction) in zip(rows, best, strict=True)
+        for number, (row, (entailment, contradiction)) in enumerate(zip(rows, best, strict=True))
     ]
 
 

@@ -61,12 +61,15 @@ def encode(
     special = tokenizer.num_special_tokens_to_add(pair=True)
     kept: list[dict[str, Any]] = []
     for row in rows:
-        premise = tokenizer(row["premises"][0], add_special_tokens=False)["input_ids"]
-        hypothesis = tokenizer(row["hypothesis"], add_special_tokens=False)["input_ids"]
-        room = max_length - special - len(hypothesis)
-        if room <= 0 or (row["label"] == "supported" and len(premise) > room):
-            continue
-        ids = tokenizer.build_inputs_with_special_tokens(premise[:room], hypothesis)
+        premise, hypothesis = row["premises"][0], row["hypothesis"]
+        ids = tokenizer(premise, hypothesis, verbose=False)["input_ids"]
+        if len(ids) > max_length:
+            claim = tokenizer(hypothesis, add_special_tokens=False)["input_ids"]
+            if row["label"] == "supported" or len(claim) + special >= max_length:
+                continue
+            ids = tokenizer(premise, hypothesis, truncation="only_first", max_length=max_length)[
+                "input_ids"
+            ]
         label = row["label"]
         kept.append(
             {

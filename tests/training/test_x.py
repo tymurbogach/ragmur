@@ -100,8 +100,40 @@ def test_como_mucho_dos_negativos_por_positivo() -> None:
     assert {"p", "i"} <= {i["id"] for i in kept}
 
 
+def test_un_apoyo_que_no_cabe_se_descarta_y_un_no_apoyo_se_recorta() -> None:
+    class Words:
+        def num_special_tokens_to_add(self, pair: bool) -> int:
+            return 0
+
+        def __call__(self, *texts: str, **kwargs: Any) -> dict[str, list[int]]:
+            premise, claim = (texts[0], texts[1]) if len(texts) == 2 else ("", texts[0])
+            words, tail = premise.split(), claim.split()
+            if kwargs.get("truncation"):
+                words = words[: kwargs["max_length"] - len(tail)]
+            return {"input_ids": list(range(len(words) + len(tail)))}
+
+    long = {"premises": ["a b c d e f"], "hypothesis": "g h", "source": "seahorse"}
+    rows = [
+        long | {"id": "yes", "label": "supported"},
+        long | {"id": "no", "label": "not_supported"},
+        long | {"id": "claim", "label": "not_supported", "hypothesis": "g h i j k"},
+        long | {"id": "short", "label": "supported", "premises": ["a b"]},
+    ]
+
+    kept = finetune_x.encode(Words(), rows, {"supported": 0}, max_length=4)
+
+    assert {k["id"]: (len(k["input_ids"]), k["target"]) for k in kept} == {
+        "no": (4, finetune_x.NOT_SUPPORTED),
+        "short": (4, 0),
+    }
+
+
 def test_score_rows_toma_el_maximo_entre_premisas() -> None:
     class Fake:
+        def check_hypothesis(self, hypothesis: str) -> None:
+            if hypothesis == "larga":
+                raise ValueError("demasiado larga")
+
         def score_pairs(
             self, premises: list[str], hypotheses: list[str], batch_size: int
         ) -> list[tuple[float, float]]:
@@ -109,10 +141,12 @@ def test_score_rows_toma_el_maximo_entre_premisas() -> None:
 
     row: dict[str, Any] = {"id": "a", "label": "supported", "group": "g", "hypothesis": "h"}
     rows = [row | {"premises": ["xx", "xxxxxxxx"]}]
+    rows.append(row | {"id": "b", "premises": ["xxxx"], "hypothesis": "larga"})
 
-    (scored,) = score_x.score_rows(Fake(), rows, 4)
+    scored, rejected = score_x.score_rows(Fake(), rows, 4)
 
     assert (scored["entailment"], scored["contradiction"]) == (0.8, 0.8)
+    assert (rejected["entailment"], rejected["rejected"]) == (0.0, True)
 
 
 def test_accepted_aplica_la_regla_d7() -> None:
