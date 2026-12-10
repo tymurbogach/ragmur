@@ -1,0 +1,166 @@
+{
+  "es": {
+    "sets": {
+      "exam_seahorse": {
+        "candidate": {
+          "threshold": 0.8011567592620851,
+          "recall": 0.25184192900200936,
+          "false_support": 0.07054673721340388,
+          "balanced_accuracy": 0.5906475958943027,
+          "true_contradicted": 0,
+          "supported": 1493,
+          "not_supported": 1134
+        },
+        "current": {
+          "threshold": 0.9,
+          "recall": 0.45010046885465504,
+          "false_support": 0.3544973544973545,
+          "balanced_accuracy": 0.5478015571786503,
+          "true_contradicted": 427,
+          "supported": 1493,
+          "not_supported": 1134
+        }
+      },
+      "exam_inferes": {
+        "candidate": {
+          "threshold": 0.8011567592620851,
+          "recall": 0.4782608695652174,
+          "false_support": 0.04028197381671702,
+          "balanced_accuracy": 0.7189894478742501,
+          "true_contradicted": 0,
+          "supported": 575,
+          "not_supported": 993
+        },
+        "current": {
+          "threshold": 0.9,
+          "recall": 0.3582608695652174,
+          "false_support": 0.03423967774420947,
+          "balanced_accuracy": 0.6620105959105039,
+          "true_contradicted": 65,
+          "supported": 575,
+          "not_supported": 993
+        }
+      }
+    },
+    "mean_balanced_accuracy": {
+      "candidate": 0.6548185218842764,
+      "current": 0.6049060765445771
+    },
+    "gain_95": [
+      0.035187519791276003,
+      0.06478664594907997
+    ],
+    "checks": {
+      "false_support": true,
+      "balanced_accuracy_gain": true,
+      "no_set_drop": true,
+      "true_contradicted": true,
+      "pass": true,
+      "vetoes": true
+    },
+    "threshold": 0.8011567592620851,
+    "vetoes": {
+      "exam_memerag_es": {
+        "candidate": {
+          "threshold": 0.8011567592620851,
+          "recall": 0.6972972972972973,
+          "false_support": 0.3675675675675676,
+          "balanced_accuracy": 0.6648648648648648,
+          "true_contradicted": 0,
+          "supported": 370,
+          "not_supported": 185
+        },
+        "current": {
+          "threshold": 0.9,
+          "recall": 0.5324324324324324,
+          "false_support": 0.3945945945945946,
+          "balanced_accuracy": 0.568918918918919,
+          "true_contradicted": 73,
+          "supported": 370,
+          "not_supported": 185
+        },
+        "pass": true
+      },
+      "guard_eu": {
+        "candidate": {
+          "threshold": 0.8011567592620851,
+          "recall": 0.8783783783783784,
+          "false_support": 0.025157232704402517,
+          "balanced_accuracy": 0.926610572836988,
+          "true_contradicted": 0,
+          "supported": 74,
+          "not_supported": 159
+        },
+        "current": {
+          "threshold": 0.9,
+          "recall": 0.47297297297297297,
+          "false_support": 0.031446540880503145,
+          "balanced_accuracy": 0.720763216046235,
+          "true_contradicted": 0,
+          "supported": 74,
+          "not_supported": 159
+        },
+        "pass": true
+      }
+    }
+  },
+  "en": {
+    "sets": {
+      "exam_memerag_en": {
+        "candidate": {
+          "threshold": 0.8692302107810975,
+          "recall": 0.6436781609195402,
+          "false_support": 0.4603174603174603,
+          "balanced_accuracy": 0.59168035030104,
+          "true_contradicted": 0,
+          "supported": 261,
+          "not_supported": 126
+        },
+        "current": {
+          "threshold": 0.9582,
+          "recall": 0.36015325670498083,
+          "false_support": 0.19047619047619047,
+          "balanced_accuracy": 0.5848385331143952,
+          "true_contradicted": 0,
+          "supported": 261,
+          "not_supported": 126
+        }
+      },
+      "exam_ragtruth": {
+        "candidate": {
+          "threshold": 0.8692302107810975,
+          "recall": 0.5465738758029979,
+          "false_support": 0.10612244897959183,
+          "balanced_accuracy": 0.720225713411703,
+          "true_contradicted": 0,
+          "supported": 3736,
+          "not_supported": 245
+        },
+        "current": {
+          "threshold": 0.9582,
+          "recall": 0.3166488222698073,
+          "false_support": 0.044897959183673466,
+          "balanced_accuracy": 0.6358754315430668,
+          "true_contradicted": 0,
+          "supported": 3736,
+          "not_supported": 245
+        }
+      }
+    },
+    "mean_balanced_accuracy": {
+      "candidate": 0.6559530318563715,
+      "current": 0.6103569823287309
+    },
+    "gain_95": [
+      0.017270798286937335,
+      0.0763397559765912
+    ],
+    "checks": {
+      "false_support": false,
+      "balanced_accuracy_gain": true,
+      "no_set_drop": true,
+      "pass": false
+    },
+    "threshold": 0.8692302107810975
+  }
+}

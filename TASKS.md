@@ -622,7 +622,7 @@ Propuesta (decisión del usuario, D1). Manda el falso apoyo (FS): es el riesgo p
 | M03 | Cribado de modelos sin entrenar (es y en) | M02 | ~3 h | Done (327fc96) |
 | M04 | Búsqueda en inglés: desglose y examen de texto | M00 | ~1 h | In progress: código hecho (efe209e), ejecuciones en Skynet pendientes |
 | M05 | Ajuste fino del mejor modelo base (condicional) | M03 | ~1-2 h | Done (405db9c): finalista español B1 época 1; D3 en `DECISIONS.md` §3.61 |
-| M06 | Examen de cada idioma, una lectura | M03 o M05 | ~1 h | Pending |
+| M06 | Examen de cada idioma, una lectura | M03 o M05 | ~1 h | Done: español pasa (B1), inglés no (§3.62) |
 | M07 | Integración: contrato, `verify_e2e`, Z01, despliegue | M06 y decisión | ~3 h | Pending |
 | M08 | Informe final sencillo | Todas | No | Pending |
 
@@ -740,6 +740,6 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-Ciclo M aprobado el 2026-12-10 y en ejecución (`run all`). Hechas M00 a M03 y M05 (finalistas: B1 época 1 en español, MiniCheck con fragmentos unidos en inglés). D3 decidido (§3.61). Siguiente: examen M06, después las ejecuciones de M04 en Skynet.
+Ciclo M aprobado el 2026-12-10 y en ejecución (`run all`). Hechas M00 a M03 y M05 (finalistas: B1 época 1 en español, MiniCheck con fragmentos unidos en inglés). D3 decidido (§3.61). M06 hecho: el español pasa con B1 y el inglés se queda (§3.62). Siguiente: ejecuciones de M04 en Skynet; M07 espera la decisión del usuario.
 
 Ciclo Y: cerrado sin adopción (§3.60). Sus 5 commits siguen sin push. El contenedor y el volumen `ragmur-p1-y-20261208-*` se conservan hasta terminar M03. El despliegue `ragmur_deploy` sigue parado y sin cambios.

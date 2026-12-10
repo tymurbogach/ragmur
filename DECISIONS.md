@@ -812,3 +812,14 @@ Alternativas para un ciclo nuevo, sin decidir:
 **Coste:** se pierde la señal de contradicción en español, que acierta el 62 % de las contradicciones de frases sueltas. Esto contradice el motivo de `ARCHITECTURE.md` («colapsarlos tiraría la señal más valiosa»). Las cifras de práctica muestran que esa señal no es fiable en resúmenes.
 
 **Queda en manos del usuario (M07):** es un cambio visible del contrato de `/verify`. El campo `contradicted` sigue en el esquema, pero el español deja de emitirlo. No se integra ni se despliega sin su visto bueno. Licencia: `bge-m3-zeroshot-v2.0` es MIT, pero su autor lo entrenó con datos de licencias mezcladas (la variante `-c` solo usa datos comerciales). El usuario debe aceptarlo también en M07.
+
+### 3.62 Ciclo M, examen: el español pasa con B1 y el inglés se queda como está
+
+**Resultado (2026-12-10, una lectura, `eval/results/m-2026-12-10/m06-exam.md`):**
+
+- Español: B1 época 1 (bge-m3-zeroshot ajustado, umbral 0,80116, dos veredictos) cumple las cinco condiciones de M02. El falso apoyo en resúmenes baja del 35,4 % al 7,1 %. La PE media sube de 60,5 a 65,5 ([+3,5, +6,5]).
+- Inglés: MiniCheck con fragmentos unidos no pasa. En MEMERAG-en el falso apoyo sube del 19 % al 46 %. Se queda MiniCheck 0,9582.
+
+**Pendiente del usuario (M07):** adoptar B1 en español cambia el modelo, el umbral y el contrato (§3.61: sin `contradicted` en español). También hay que aceptar la licencia de los datos de bge-m3. Nada se integra ni se despliega sin su visto bueno.
+
+**Límite conocido:** el recall de resúmenes del español queda en 25 %. Tres de cada cuatro frases verdaderas de un resumen no se confirman. La meta de 40 % de `TASKS.md` M.2 no se cumple con ningún modelo probado.
