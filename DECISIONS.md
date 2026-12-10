@@ -846,3 +846,13 @@ Alternativas para un ciclo nuevo, sin decidir:
 - Umbral de apoyo: 0,80116, el de la práctica redondeado hacia arriba. Reproduce exactamente todas las cifras de práctica y examen.
 
 **Descartado:** publicar B1 en Hugging Face. Sería una publicación pública e irreversible de pesos entrenados con SEAHORSE e InferES.
+
+### 3.65 Z01 con B1: qué se recalibra y qué cifras no valen como nota
+
+**Decidido (2026-12-10):**
+
+- La etapa `nli` guarda una foto de los veredictos del modelo por defecto (celdas ±5). Con B1 la foto cambia por construcción. Se fija la nueva, medida en Skynet `20261210T171413-d89dbb63`. La columna `contradicted` vale 0.
+- Las cifras de calidad de esa etapa (FS 3,9 %, recall 76 %) **no son una nota de B1**: sus pares son los temas 1 a 5 de InferES, y B1 se entrenó con parte de ellos. La nota de B1 es el examen M06 (§3.62).
+- `nli_ext` exigía umbral 0,90 para no publicar cifras con un umbral sin medir. Ahora exige el umbral por defecto del servicio, que está medido (§3.64).
+- El registro de candidatos llama `base` a B1; el modelo anterior queda como `mdeberta`.
+- Las etapas de Skynet suben B1 a un volumen propio de cada ejecución (`eval/phase1/weights.py`), de solo lectura. El volumen de `ragmur_deploy` no se toca hasta desplegar.
