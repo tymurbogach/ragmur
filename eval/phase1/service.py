@@ -862,6 +862,7 @@ def start_service(
         f"QDRANT_URL=http://{qdrant}:6333",
         "-e",
         "PYTHONPATH=/tmp/code/src:/tmp/code",
+        *weights.service_env(),
         *env_args,
         API_IMAGE,
         "sleep",

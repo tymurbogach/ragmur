@@ -56,6 +56,15 @@ def mount_args(run_id: str) -> list[str]:
     return ["-v", f"{volume(run_id)}:{MOUNT}:ro"]
 
 
+def service_env() -> list[str]:
+    """Ruta absoluta de B1 para el servicio completo, que arranca en `/tmp/code`.
+
+    Ese contenedor no mide candidatos: la variable solo cambia dónde están los
+    mismos pesos, con la misma huella.
+    """
+    return ["-e", f"NLI_MODEL={MOUNT}/{FOLDER}"]
+
+
 def _remote_sha256(host: str | None, run_id: str, image: str) -> str | None:
     """Huella de los pesos ya subidos, o `None` si faltan o no se pueden leer.
 
@@ -148,4 +157,4 @@ def ensure(host: str | None, run_id: str, image: str) -> None:
         raise skynet.SkynetError("los pesos de B1 subidos no tienen la huella fijada")
 
 
-__all__ = ["FOLDER", "MOUNT", "ensure", "expected_sha256", "mount_args", "volume"]
+__all__ = ["FOLDER", "MOUNT", "ensure", "expected_sha256", "mount_args", "service_env", "volume"]
