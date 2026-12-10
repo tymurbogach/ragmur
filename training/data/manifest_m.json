@@ -2,7 +2,8 @@
   "shared_premises": {
     "en_practice_vs_en_exam": 0,
     "y_train_vs_en_exam": 0,
-    "y_train_vs_en_practice": 0
+    "y_train_vs_en_practice": 0,
+    "exam_inferes_vs_train_and_practice": 0
   },
   "exam_rows_dropped_for_practice_overlap": 19,
   "parts": {
@@ -99,6 +100,15 @@
         "ragtruth:unsupported": 198
       },
       "ids_sha256": "1c463f9e411828280ed1a927802e3706033173c25084204bcbec04f9008bb121"
+    },
+    "exam_inferes": {
+      "pairs": 1568,
+      "by_source_label": {
+        "inferes:contradicted": 595,
+        "inferes:supported": 575,
+        "inferes:unsupported": 398
+      },
+      "ids_sha256": "82ed1e7f8b1dac6469d6979ca4e33d598f9ffca1aee1ca7446f52783c8e7c70d"
     }
   }
 }
