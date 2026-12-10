@@ -79,6 +79,7 @@ def test_sube_y_comprueba_la_huella(tmp_path: Path, monkeypatch: pytest.MonkeyPa
 
         def __init__(self, argv: list[str], stdout: Any) -> None:
             assert argv[0] == "tar"
+            assert "--mode=a+rX" in argv
 
         def wait(self, timeout: float) -> int:
             return 0

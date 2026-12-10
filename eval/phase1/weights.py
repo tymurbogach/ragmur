@@ -57,7 +57,11 @@ def mount_args(run_id: str) -> list[str]:
 
 
 def _remote_sha256(host: str | None, run_id: str, image: str) -> str | None:
-    """Huella de los pesos ya subidos, o `None` si el volumen no los tiene."""
+    """Huella de los pesos ya subidos, o `None` si faltan o no se pueden leer.
+
+    Corre con el usuario de la imagen, el mismo del servicio: si él no puede
+    leer los pesos, la comprobación falla aquí y no al cargar el modelo.
+    """
     try:
         out = skynet.remote(
             host,
@@ -101,6 +105,8 @@ def ensure(host: str | None, run_id: str, image: str) -> None:
             "-",
             "--exclude",
             ".cache",
+            # El servicio corre sin root: todo legible aunque en el portátil sea 600.
+            "--mode=a+rX",
             "--transform",
             rf"s,^\.,{FOLDER},",
             "-C",
