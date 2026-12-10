@@ -42,8 +42,20 @@ class Candidate:
 
 
 CANDIDATES: dict[str, Candidate] = {
+    # `base` es el modelo por defecto del servicio: B1 desde el ciclo M (§3.63),
+    # carpeta local con su huella SHA-256 como revisión (§3.64).
     "base": Candidate(
         id="base",
+        model="./models/verifiers/es-b1-epoch1",
+        revision="c367452f57f482fb90ca489b7b29c861dcd8c99ad74730090b7dde6e40fa599a",
+        tokenizer=None,
+        tokenizer_revision=None,
+        label_kind="binary",
+        license="MIT",
+    ),
+    # El modelo por defecto hasta el ciclo M, para poder compararlo.
+    "mdeberta": Candidate(
+        id="mdeberta",
         model="MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
         revision="b5113eb38ab63efdd7f280f8c144ea8b13f978ce",
         tokenizer=None,

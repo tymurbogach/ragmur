@@ -6,11 +6,14 @@ from eval.phase1 import candidates
 
 
 def test_registry_is_closed() -> None:
-    """Solo `base`, `C1`, `C2`, `C3` y `C4`; cada uno con sus campos."""
-    assert sorted(candidates.CANDIDATES) == ["C1", "C2", "C3", "C4", "base"]
+    """Solo `base`, `mdeberta`, `C1`, `C2`, `C3` y `C4`; cada uno con sus campos."""
+    from ragmur.core.config import is_local_model
+
+    assert sorted(candidates.CANDIDATES) == ["C1", "C2", "C3", "C4", "base", "mdeberta"]
     for spec in candidates.CANDIDATES.values():
         assert spec.model and spec.revision and spec.label_kind and spec.license
-        assert len(spec.revision) == 40
+        # Hugging Face: hash de confirmación; carpeta local: SHA-256 de los pesos.
+        assert len(spec.revision) == (64 if is_local_model(spec.model) else 40)
         assert (spec.tokenizer is None) == (spec.tokenizer_revision is None)
 
 
@@ -44,3 +47,12 @@ def test_resolve_defaults_to_base_and_rejects_unknown() -> None:
     assert candidates.resolve_candidate("C2").model.endswith("mnli-xnli")
     with pytest.raises(ValueError, match="desconocido"):
         candidates.resolve_candidate("C9")
+
+
+def test_base_es_el_modelo_por_defecto_del_servicio() -> None:
+    from ragmur.core.config import Settings
+
+    fields = Settings.model_fields
+    spec = candidates.CANDIDATES["base"]
+    assert spec.model == fields["nli_model"].default
+    assert spec.revision == fields["nli_revision"].default
