@@ -1,11 +1,22 @@
 """Configuración del servicio, leída del entorno al arrancar."""
 
+import re
 from functools import cached_property, lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Final, Literal
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Un modelo NLI local se nombra con una ruta explícita. Ningún nombre de Hugging Face
+# empieza así, de modo que una carpeta que falta nunca se confunde con una descarga.
+LOCAL_MODEL_PREFIXES: Final[tuple[str, ...]] = ("/", "./", "../")
+SHA256_PATTERN: Final[re.Pattern[str]] = re.compile(r"[0-9a-f]{64}")
+
+
+def is_local_model(name: str) -> bool:
+    """Dice si el modelo es una carpeta del disco y no un repositorio de Hugging Face."""
+    return name.startswith(LOCAL_MODEL_PREFIXES)
 
 
 class Settings(BaseSettings):
@@ -77,8 +88,11 @@ class Settings(BaseSettings):
     auth_rate_limit_window_seconds: float = Field(default=60.0, gt=0, allow_inf_nan=False)
     rate_limit_max_keys: int = Field(default=10000, gt=0)
     inference_max_requests: int = Field(default=32, gt=0)
-    nli_model: str = "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7"
-    nli_revision: str = "b5113eb38ab63efdd7f280f8c144ea8b13f978ce"
+    # B1 del ciclo M (DECISIONS.md §3.63): bge-m3-zeroshot ajustado, dos clases.
+    # Carpeta local: `nli_revision` es la huella SHA-256 de `model.safetensors`,
+    # que se comprueba al arrancar. Con un nombre de Hugging Face es la revisión.
+    nli_model: str = "./models/verifiers/es-b1-epoch1"
+    nli_revision: str = "c367452f57f482fb90ca489b7b29c861dcd8c99ad74730090b7dde6e40fa599a"
     # Tokenizador separado (ciclo V): por defecto sale del propio modelo.
     # C1 y C3 traen solo `sentencepiece.bpe.model` y la librería
     # `sentencepiece` no está instalada, así que usan el tokenizador de
@@ -97,8 +111,10 @@ class Settings(BaseSettings):
     verify_max_chunks: int = Field(default=20, gt=0)
     verify_max_pairs: int = Field(default=400, gt=0)
     verify_max_windows: int = Field(default=2000, gt=0)
-    verify_supported_threshold: float = Field(default=0.9, ge=0, le=1)
-    verify_weak_threshold: float = Field(default=0.5, ge=0, le=1)
+    # Umbrales de B1 fijados en la práctica del ciclo M: apoyo con FS <= 10 % en
+    # resúmenes y <= 5 % en frases; `weak` con FS <= 25 % (misma regla que el inglés).
+    verify_supported_threshold: float = Field(default=0.80116, ge=0, le=1)
+    verify_weak_threshold: float = Field(default=0.52055, ge=0, le=1)
     verify_contradiction_threshold: float = Field(default=0.75, ge=0, le=1)
     # D7: apoyo que supera su umbral y aventaja a la contradicción en este margen.
     verify_conflict_margin: float = Field(default=0.15, ge=0, le=1)
@@ -132,6 +148,13 @@ class Settings(BaseSettings):
                 "CUDA requested but unavailable; check PyTorch, drivers and GPU access"
             )
         return "cuda" if available else "cpu"
+
+    @model_validator(mode="after")
+    def validate_local_nli(self) -> "Settings":
+        """Un modelo local exige su huella SHA-256 como revisión."""
+        if is_local_model(self.nli_model) and not SHA256_PATTERN.fullmatch(self.nli_revision):
+            raise ValueError("a local nli_model needs nli_revision set to its SHA-256")
+        return self
 
     @model_validator(mode="after")
     def validate_nli_tokenizer(self) -> "Settings":

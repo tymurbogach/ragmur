@@ -834,3 +834,15 @@ Alternativas para un ciclo nuevo, sin decidir:
 4. Se suben a GitHub los commits del ciclo M.
 
 **Sigue pendiente:** el despliegue en Skynet necesita otro visto bueno, después de Z01.
+
+### 3.64 B1 se carga desde una carpeta con huella, y su franja `weak`
+
+**Decidido (2026-12-10; carpeta local elegida por el usuario frente a publicar en Hugging Face):**
+
+- `NLI_MODEL` admite una carpeta del disco si empieza por `/`, `./` o `../`. Ningún nombre de Hugging Face empieza así, de modo que una carpeta que falta nunca se convierte en una descarga.
+- Con una carpeta, `NLI_REVISION` es la huella SHA-256 de `model.safetensors`. El servicio la comprueba al arrancar y falla si no coincide. El tokenizador sale de la misma carpeta, sin red.
+- La imagen fija `NLI_MODEL=/app/models/verifiers/es-b1-epoch1`, dentro del volumen de modelos. El despliegue copia ahí los pesos. Copia de seguridad: el portátil (`~/.local/share/ragmur/models/verifier-b1-epoch1`).
+- Umbral `weak`: 0,52055. Es el más bajo con FS <= 25 % en los dos conjuntos de práctica del español, la misma regla que fijó `weak` en inglés (T02). Redondeado hacia arriba, así que no sube el FS.
+- Umbral de apoyo: 0,80116, el de la práctica redondeado hacia arriba. Reproduce exactamente todas las cifras de práctica y examen.
+
+**Descartado:** publicar B1 en Hugging Face. Sería una publicación pública e irreversible de pesos entrenados con SEAHORSE e InferES.

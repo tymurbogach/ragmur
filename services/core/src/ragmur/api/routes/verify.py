@@ -18,7 +18,7 @@ from ragmur.api.schemas import (
     VerifySummary,
     error_responses,
 )
-from ragmur.core.config import get_settings
+from ragmur.core.config import Settings, get_settings
 from ragmur.db.models import Document
 from ragmur.retrieval import store
 from ragmur.retrieval.models import run_inference
@@ -38,6 +38,20 @@ class Thresholds:
     weak: float
     contradiction: float
     margin: float
+
+
+def multilingual_thresholds(settings: Settings, label_kind: str) -> Thresholds:
+    """Umbrales del verificador multilingüe.
+
+    Un modelo de dos clases no contradice nunca (DECISIONS.md §3.61): como en
+    inglés, su umbral de contradicción es infinito y no hay veredicto `contradicted`.
+    """
+    return Thresholds(
+        settings.verify_supported_threshold,
+        settings.verify_weak_threshold,
+        math.inf if label_kind == "binary" else settings.verify_contradiction_threshold,
+        settings.verify_conflict_margin,
+    )
 
 
 def english_route(claim: str, premises: list[str]) -> bool:
@@ -162,11 +176,8 @@ async def verify(
         raise HTTPException(422, detail="Verification input exceeds model limits") from exc
     except Exception as exc:
         raise HTTPException(503, detail="Verification unavailable") from exc
-    multilingual = Thresholds(
-        settings.verify_supported_threshold,
-        settings.verify_weak_threshold,
-        settings.verify_contradiction_threshold,
-        settings.verify_conflict_margin,
+    multilingual = multilingual_thresholds(
+        settings, getattr(resources.verifier, "label_kind", "three-way")
     )
     english_thresholds = Thresholds(
         settings.verify_en_supported_threshold,

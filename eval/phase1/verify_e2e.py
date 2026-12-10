@@ -589,8 +589,8 @@ def _service_model() -> tuple[str, str]:
 
     Lee los valores por defecto sin instanciar `Settings`: instanciarlos
     exige secretos del servidor que el portátil no tiene por qué conocer.
-    El contenedor no fija `NLI_MODEL` ni `NLI_REVISION`, así que el servicio
-    desechable usa estos mismos valores.
+    El contenedor solo cambia la ruta de `NLI_MODEL` (el volumen de pesos de
+    la ejecución); la revisión, que es la huella de los pesos, es la misma.
     """
     from ragmur.core.config import Settings
 

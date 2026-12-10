@@ -33,7 +33,10 @@ RUN if [ "$INSTALL_CUDA" = "true" ]; then \
 
 COPY eval ./eval
 
+# El verificador en español (B1) no está en Hugging Face: vive en el volumen de
+# modelos y se comprueba su huella al arrancar (DECISIONS.md §3.64).
 ENV MODEL_CACHE_DIR=/app/models/huggingface \
+    NLI_MODEL=/app/models/verifiers/es-b1-epoch1 \
     STORAGE_DIR=/app/storage
 
 # Usuario no root con UID fijo: el proceso nunca escribe como root y los

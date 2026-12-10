@@ -123,6 +123,8 @@ def _custom_verifier(
     logits: list[list[float]],
     tokenizer_name: str | None = None,
     tokenizer_revision: str | None = None,
+    model_name: str = "modelo/falso",
+    revision: str = "rev-falsa",
 ) -> tuple[NliVerifier, Mock, Mock]:
     """Construye un verificador con etiquetas y logits a medida."""
     encoding = {
@@ -152,8 +154,8 @@ def _custom_verifier(
         model_mock,
     )
     verifier = NliVerifier(
-        "modelo/falso",
-        "rev-falsa",
+        model_name,
+        revision,
         "cpu",
         Path("/tmp"),
         tokenizer_name=tokenizer_name,
@@ -278,3 +280,60 @@ def test_empty_nli_tokenizer_becomes_none() -> None:
     settings = _settings(nli_tokenizer="", nli_tokenizer_revision="")
     assert settings.nli_tokenizer is None
     assert settings.nli_tokenizer_revision is None
+
+
+def _local_folder(tmp_path: Path, content: bytes = b"pesos") -> tuple[Path, str]:
+    import hashlib
+
+    folder = tmp_path / "es-b1"
+    folder.mkdir()
+    (folder / "model.safetensors").write_bytes(content)
+    return folder, hashlib.sha256(content).hexdigest()
+
+
+def test_local_model_checks_hash_and_loads_offline(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Una carpeta local se carga sin red y solo si su huella coincide."""
+    folder, digest = _local_folder(tmp_path)
+    _, tok_mock, model_mock = _custom_verifier(
+        monkeypatch,
+        {0: "entailment", 1: "not_entailment"},
+        [[2.0, 0.1]],
+        model_name=str(folder),
+        revision=digest,
+    )
+    assert tok_mock.call_args.args[0] == str(folder)
+    assert tok_mock.call_args.kwargs["local_files_only"] is True
+    assert model_mock.call_args.kwargs["local_files_only"] is True
+    assert model_mock.call_args.kwargs["use_safetensors"] is True
+    assert "revision" not in model_mock.call_args.kwargs
+
+
+def test_local_model_rejects_wrong_hash(tmp_path: Path) -> None:
+    folder, _ = _local_folder(tmp_path)
+    with pytest.raises(ValueError, match="do not match"):
+        NliVerifier(str(folder), "0" * 64, "cpu", tmp_path)
+
+
+def test_local_model_requires_weights(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError):
+        NliVerifier(str(tmp_path / "falta"), "0" * 64, "cpu", tmp_path)
+
+
+def test_local_model_rejects_separate_tokenizer(tmp_path: Path) -> None:
+    folder, digest = _local_folder(tmp_path)
+    with pytest.raises(ValueError, match="own tokenizer"):
+        NliVerifier(
+            str(folder), digest, "cpu", tmp_path, tokenizer_name="x", tokenizer_revision="y"
+        )
+
+
+def test_local_model_needs_sha256_revision() -> None:
+    """Una ruta exige la huella; un nombre de Hugging Face sigue igual."""
+    with pytest.raises(ValidationError, match="SHA-256"):
+        _settings(nli_model="./models/verifiers/x", nli_revision="main")
+    assert _settings().nli_model == "./models/verifiers/es-b1-epoch1"
+    revision = "b5113eb38ab63efdd7f280f8c144ea8b13f978ce"
+    hub = _settings(nli_model="MoritzLaurer/x", nli_revision=revision)
+    assert hub.nli_revision.startswith("b5113eb")

@@ -377,15 +377,11 @@ def test_por_pares_ausente_no_tumba() -> None:
 def test_modelo_del_servicio_sin_secretos() -> None:
     """El modelo y la revisión salen de los valores por defecto del código."""
     modelo, revision = verify_e2e._service_model()
-    assert modelo.startswith("MoritzLaurer/")
-    assert len(revision) == 40
+    assert modelo == "./models/verifiers/es-b1-epoch1"
+    assert len(revision) == 64
 
 
 def test_nombre_de_premisa_estable() -> None:
-    """El modelo y la revisión salen de los valores por defecto del código."""
-    modelo, revision = verify_e2e._service_model()
-    assert modelo.startswith("MoritzLaurer/")
-    assert len(revision) == 40
     """El TXT de una premisa siempre se llama igual."""
     assert verify_e2e.premise_filename("hola") == verify_e2e.premise_filename("hola")
     assert verify_e2e.premise_filename("hola") != verify_e2e.premise_filename("adiós")

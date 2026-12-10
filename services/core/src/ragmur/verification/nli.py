@@ -12,13 +12,14 @@ hipótesis, dice si la premisa implica la hipótesis (entailment), la contradice
 contradicción vale siempre 0,0 porque el modelo nunca contradice.
 """
 
+import hashlib
 import logging
 from pathlib import Path
 
 import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-from ragmur.core.config import Settings
+from ragmur.core.config import Settings, is_local_model
 
 logger = logging.getLogger(__name__)
 
@@ -52,6 +53,19 @@ def _find_label_index(id2label: dict[int, str], names: tuple[str, ...]) -> int:
     raise RuntimeError(f"NLI label not found: {names}")
 
 
+def check_local_weights(folder: Path, sha256: str) -> None:
+    """Falla al arrancar si los pesos locales faltan o no son los fijados."""
+    weights = folder / "model.safetensors"
+    if not weights.is_file():
+        raise FileNotFoundError(f"NLI weights not found: {weights}")
+    digest = hashlib.sha256()
+    with weights.open("rb") as stream:
+        for block in iter(lambda: stream.read(1 << 20), b""):
+            digest.update(block)
+    if digest.hexdigest() != sha256:
+        raise ValueError(f"NLI weights do not match NLI_REVISION: {weights}")
+
+
 class NliVerifier:
     """Cross-encoder NLI cargado una vez y reutilizado entre peticiones."""
 
@@ -65,6 +79,54 @@ class NliVerifier:
         tokenizer_name: str | None = None,
         tokenizer_revision: str | None = None,
     ) -> None:
+        if is_local_model(model_name):
+            if tokenizer_name is not None:
+                raise ValueError("a local NLI model must ship its own tokenizer")
+            self._load_local(Path(model_name), revision)
+        else:
+            self._load_hub(model_name, revision, cache_dir, tokenizer_name, tokenizer_revision)
+        self.model.to(device)
+        self.model.eval()
+        self.device = device
+        raw_labels: dict[int, str] = dict(self.model.config.id2label)
+        self.entailment_index = _find_label_index(raw_labels, ("entail",))
+        self.contradiction_index: int | None = None
+        try:
+            self.contradiction_index = _find_label_index(raw_labels, ("contradict", "contra"))
+        except RuntimeError:
+            labels = sorted(label.lower() for label in raw_labels.values())
+            if labels != ["entailment", "not_entailment"]:
+                raise
+            # Modelo binario (C4): nunca contradice; la contradicción vale 0,0.
+        if self.contradiction_index is None:
+            self.label_kind = "binary"
+        else:
+            _find_label_index(raw_labels, ("neutral",))
+            self.label_kind = "three-way"
+        position_embeddings = getattr(self.model.config, "max_position_embeddings", 512)
+        self.max_length = min(int(position_embeddings), 512)
+        self.max_windows = max_windows
+
+    def _load_local(self, folder: Path, sha256: str) -> None:
+        """Carga una carpeta del disco tras comprobar la huella de sus pesos."""
+        check_local_weights(folder, sha256)
+        self.tokenizer = AutoTokenizer.from_pretrained(
+            str(folder), local_files_only=True, trust_remote_code=False
+        )
+        self.model = AutoModelForSequenceClassification.from_pretrained(
+            str(folder), local_files_only=True, trust_remote_code=False, use_safetensors=True
+        )
+        self.safetensors = True
+
+    def _load_hub(
+        self,
+        model_name: str,
+        revision: str,
+        cache_dir: Path,
+        tokenizer_name: str | None,
+        tokenizer_revision: str | None,
+    ) -> None:
+        """Carga un repositorio de Hugging Face con revisión fijada."""
         tokenizer_repo = tokenizer_name or model_name
         tokenizer_rev = tokenizer_revision or revision
         self.tokenizer = AutoTokenizer.from_pretrained(
@@ -97,27 +159,6 @@ class NliVerifier:
                 trust_remote_code=False,
             )
             self.safetensors = False
-        self.model.to(device)
-        self.model.eval()
-        self.device = device
-        raw_labels: dict[int, str] = dict(self.model.config.id2label)
-        self.entailment_index = _find_label_index(raw_labels, ("entail",))
-        self.contradiction_index: int | None = None
-        try:
-            self.contradiction_index = _find_label_index(raw_labels, ("contradict", "contra"))
-        except RuntimeError:
-            labels = sorted(label.lower() for label in raw_labels.values())
-            if labels != ["entailment", "not_entailment"]:
-                raise
-            # Modelo binario (C4): nunca contradice; la contradicción vale 0,0.
-        if self.contradiction_index is None:
-            self.label_kind = "binary"
-        else:
-            _find_label_index(raw_labels, ("neutral",))
-            self.label_kind = "three-way"
-        position_embeddings = getattr(self.model.config, "max_position_embeddings", 512)
-        self.max_length = min(int(position_embeddings), 512)
-        self.max_windows = max_windows
 
     def check_hypothesis(self, hypothesis: str) -> None:
         """Rechaza hipótesis que no caben con los tokens especiales."""

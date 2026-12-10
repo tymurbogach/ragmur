@@ -269,9 +269,10 @@ def test_frozen_test_opened_once_with_reviewed_pairs() -> None:
 
 
 def test_thresholds_intact_in_config() -> None:
+    # Umbrales de B1, adoptados con datos del ciclo M y decisión del usuario (§3.63).
     text = Path("services/core/src/ragmur/core/config.py").read_text(encoding="utf-8")
-    assert "verify_supported_threshold: float = Field(default=0.9" in text
-    assert "verify_weak_threshold: float = Field(default=0.5" in text
+    assert "verify_supported_threshold: float = Field(default=0.80116" in text
+    assert "verify_weak_threshold: float = Field(default=0.52055" in text
     assert "verify_contradiction_threshold: float = Field(default=0.75" in text
 
 

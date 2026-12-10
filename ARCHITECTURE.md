@@ -454,9 +454,9 @@ Los `chunk_ids` se resuelven aplicando el mismo filtro que la búsqueda: `tenant
 {
   "claims": [
     { "text": "El plazo de entrega es de 48 horas.", "verdict": "supported",    "score": 0.94, "best_chunk_id": "uuid-1" },
-    { "text": "El transporte va incluido.",         "verdict": "contradicted", "score": 0.88, "best_chunk_id": "uuid-2" }
+    { "text": "El transporte va incluido.",         "verdict": "unsupported",  "score": 0.04, "best_chunk_id": null }
   ],
-  "summary": { "supported": 1, "weak": 0, "unsupported": 0, "contradicted": 1 }
+  "summary": { "supported": 1, "weak": 0, "unsupported": 1, "contradicted": 0 }
 }
 ```
 
@@ -469,14 +469,14 @@ Cuatro veredictos, según umbrales configurables:
 | `unsupported` | Ninguna fuente dice nada al respecto (neutral) |
 | `contradicted` | Alguna fuente afirma lo contrario (contradiction) |
 
-`contradicted` se separa de `unsupported` a propósito: son fallos de gravedad muy distinta, y el modelo NLI ya distingue las tres clases. Colapsarlos tiraría la señal más valiosa del verificador.
+`contradicted` se separa de `unsupported` porque son fallos de gravedad distinta. Solo lo emite un modelo de tres clases. Desde el ciclo M ninguno de los dos modelos por defecto lo emite: en textos largos la marca se equivocaba más de la mitad de las veces (`DECISIONS.md` §3.61). El campo sigue en el contrato.
 
 **Dos verificadores, uno por idioma (ciclo T).** El servicio carga dos modelos al arrancar:
 
 | Caso | Modelo | Veredictos posibles |
 |---|---|---|
 | Afirmación en inglés y fragmentos en inglés | `lytang/MiniCheck-RoBERTa-Large` (MIT, revisión fijada) con umbrales propios `verify_en_*` | `supported`, `weak`, `unsupported` (no contradice) |
-| Cualquier otro caso (español, mezcla o duda) | mDeBERTa multilingüe, umbral 0,90 | los cuatro |
+| Cualquier otro caso (español, mezcla o duda) | B1: `bge-m3-zeroshot-v2.0` ajustado en el ciclo M (dos clases), umbrales 0,80116 y `weak` 0,52055 | `supported`, `weak`, `unsupported` (no contradice) |
 
 El idioma se decide por afirmación con un detector de palabras funcionales (`verification/language.py`, sin dependencia nueva). Exige que ningún fragmento esté en español y que al menos uno esté en inglés. Si hay duda, usa el modelo multilingüe. MiniCheck solo dice si el texto apoya la afirmación, así que en inglés no se emite `contradicted`. Con `NLI_EN_MODEL` vacío todo va al modelo multilingüe. Medidas: `eval/results/nli-en-service-2026-12-05.md` y `eval/results/language-2026-12-05.md`.
 
@@ -488,7 +488,7 @@ La decisión se calcula por frase sobre todas las parejas válidas de chunk y ve
 4. Si entailment supera el umbral inferior de respaldo, devuelve `weak`.
 5. En los demás casos, devuelve `unsupported`.
 
-Los umbrales cumplen `0 <= weak_threshold < supported_threshold <= 1`; el umbral de contradicción y el margen de conflicto también pertenecen a `[0, 1]`.
+Los umbrales cumplen `0 <= weak_threshold < supported_threshold <= 1`; el umbral de contradicción y el margen de conflicto también pertenecen a `[0, 1]`. Con un modelo de dos clases (`entailment`, `not_entailment`), el paso 2 no existe: el umbral de contradicción vale infinito.
 El margen evita que una contradicción aislada de un fragmento ruidoso venza a un respaldo fuerte de otro: sin él, el 14,1 % de las verdades quedaba contradicho con cinco textos de evidencia (ver `DECISIONS.md` §3.36).
 `score` es el máximo de contradicción para `contradicted` y el máximo de entailment para los otros veredictos.
 `best_chunk_id` identifica su evidencia; es `null` para `unsupported`.
@@ -601,9 +601,9 @@ Rechaza la petición si supera `VERIFY_MAX_WINDOWS` antes de ejecutar el modelo.
 Un modelo NLI clasifica pares (premisa, hipótesis) como entailment, neutral o contradiction.
 La ejecución local evita tarifas por API, pero consume recursos y puede clasificar mal una afirmación.
 
-Se mantiene `MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7` como candidato inicial.
-Su [ficha](https://huggingface.co/MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7) documenta evaluación multilingüe y limitaciones de los datos traducidos.
-Su rendimiento en Ragmur y la comparación con otras variantes requieren evaluación propia.
+El modelo multilingüe por defecto es B1 (ciclo M, `DECISIONS.md` §3.63): `MoritzLaurer/bge-m3-zeroshot-v2.0` (`9abf1c8`, MIT) ajustado con SEAHORSE-es e InferES. Medidas en `eval/results/m-2026-12-10/`.
+B1 no está en Hugging Face. `NLI_MODEL` es una carpeta (empieza por `/`, `./` o `../`) y `NLI_REVISION` es la huella SHA-256 de su `model.safetensors`. El servicio comprueba la huella al arrancar y falla si no coincide o si falta la carpeta. En la imagen, la carpeta es `/app/models/verifiers/es-b1-epoch1`, dentro del volumen de modelos.
+Con un nombre de Hugging Face (por ejemplo el anterior, mDeBERTa `b5113eb`), `NLI_REVISION` es la revisión fijada, como antes.
 
 Limitaciones asumidas:
 
