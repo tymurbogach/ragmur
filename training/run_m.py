@@ -1,7 +1,8 @@
 """Lanza el ciclo M en Skynet con la maquinaria de `run_x` (contenedor sin red).
 
 Pasos: `up` (contenedor y datos), `weights` (copia los pesos candidatos descargados
-en el portátil), `screen NOMBRE...` (M03, solo práctica), `train BRAZO...` (M05) y `down`.
+en el portátil), `screen NOMBRE...` (M03, solo práctica), `train BRAZO...` (M05),
+`exam` (M06, una lectura) y `down`.
 
 Los pesos se descargan aquí, en el portátil, con revisión fijada: el contenedor no
 tiene red. Ningún candidato pide ejecutar código de su repositorio.
@@ -253,11 +254,32 @@ def train(arms: list[str], epochs: int) -> None:
             screen([f"es-{arm.lower()}e{epoch}", f"en-{arm.lower()}e{epoch}"])
 
 
+EXAMS: Final[dict[str, tuple[str, ...]]] = {
+    "es": ("exam_seahorse", "exam_inferes", "exam_memerag_es", "guard_eu"),
+    "en": ("exam_memerag_en", "exam_ragtruth"),
+}
+EXAMINED: Final[dict[str, Candidate]] = {
+    "exam-es-b1e1": Candidate("nli", f"{run_x.STORE}/models/B1/epoch1", "main", EXAMS["es"], 512),
+    "exam-es-mdeberta": Candidate("nli", *MDEBERTA, EXAMS["es"]),
+    "exam-en-minicheck-join": Candidate("minicheck", *MINICHECK, EXAMS["en"], joined=True),
+    "exam-en-minicheck": Candidate("minicheck", *MINICHECK, EXAMS["en"]),
+}
+
+
+def exam() -> None:
+    """M06: una lectura de cada examen con el finalista y el modelo actual de cada idioma."""
+    for name in EXAMINED:
+        if (M.local_out / name).exists():
+            raise RuntimeError(f"el examen {name} ya se leyó: no se repite")
+    CANDIDATES.update(EXAMINED)
+    screen(list(EXAMINED))
+
+
 def main() -> int:
     """Ejecuta un paso."""
     parser = argparse.ArgumentParser(description="Ciclo M en Skynet")
     steps = parser.add_subparsers(dest="step", required=True)
-    for name in ("download", "up", "code", "weights", "down"):
+    for name in ("download", "up", "code", "weights", "exam", "down"):
         steps.add_parser(name)
     screen_parser = steps.add_parser("screen")
     screen_parser.add_argument("names", nargs="+", choices=sorted(CANDIDATES))
@@ -278,6 +300,9 @@ def main() -> int:
             send_weights()
         elif args.step == "screen":
             screen(args.names)
+        elif args.step == "exam":
+            run_x.send_code(M)
+            exam()
         elif args.step == "train":
             stage_train()
             run_x.send_code(M)
