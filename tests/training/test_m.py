@@ -108,3 +108,19 @@ def test_exam_inferes_para_si_hay_fuga(tmp_path: Path, monkeypatch: pytest.Monke
     with pytest.raises(ValueError, match="examen InferES"):
         prepare_m.exam_inferes()
     assert not (tmp_path / "exam_inferes.jsonl").exists()
+
+
+def test_vetos_del_espanol() -> None:
+    old = [_row("unsupported", 0.1, id=f"n{i}") for i in range(20)]
+    old += [_row("supported", 0.95, id=f"p{i}") for i in range(20)]
+    worse = [r | {"entailment": 0.95} if r["id"] == "n0" else r for r in old]
+    current = {"exam_memerag_es": old, "guard_eu": old}
+
+    same = select_m.vetoes(current, current, ("binary", 0.9))
+    assert all(v["pass"] for v in same.values())
+
+    result = select_m.vetoes(
+        {"exam_memerag_es": worse, "guard_eu": worse}, current, ("binary", 0.9)
+    )
+    assert not result["exam_memerag_es"]["pass"]
+    assert result["guard_eu"]["pass"]

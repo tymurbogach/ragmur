@@ -191,11 +191,69 @@ def screen() -> dict[str, Any]:
     return report
 
 
+EXAM: Final[dict[str, dict[str, float]]] = {
+    "es": {"exam_seahorse": 0.10, "exam_inferes": 0.05},
+    "en": {"exam_memerag_en": 0.10, "exam_ragtruth": 0.10},
+}
+FINALIST: Final[dict[str, tuple[str, str, str, str]]] = {
+    # idioma: (puntuaciones del examen, fichero de cribado, punto, regla del examen)
+    "es": ("exam-es-b1e1", "m05-screening.json", "es-b1e1|d7", "binary"),
+    "en": ("exam-en-minicheck-join", "m03-screening.json", "en-minicheck-join|binary", "binary"),
+}
+VETO_FLOOR: Final[dict[str, float | None]] = {"exam_memerag_es": None, "guard_eu": 0.05}
+
+
+def vetoes(
+    candidate: Mapping[str, Sequence[Row]],
+    current: Mapping[str, Sequence[Row]],
+    picked: tuple[str, float],
+) -> dict[str, Any]:
+    """Vetos del español: MEMERAG-es no sube el FS; EU dev no pasa de máx(5 %, el actual)."""
+    out: dict[str, Any] = {}
+    name, value = CURRENT["es"][1], CURRENT["es"][2]
+    for set_name, floor in VETO_FLOOR.items():
+        new = combine_m.figures(candidate[set_name], RULES[picked[0]], picked[1])
+        old = combine_m.figures(current[set_name], RULES[name], value)
+        limit = old["false_support"] if floor is None else max(floor, old["false_support"])
+        passed = new["false_support"] <= limit + 1e-9
+        out[set_name] = {"candidate": new, "current": old, "pass": passed}
+    return out
+
+
+def exam() -> dict[str, Any]:
+    """M06: el finalista de cada idioma contra el modelo actual, con su umbral de práctica."""
+    report: dict[str, Any] = {}
+    for language, targets in EXAM.items():
+        folder, screening, point, rule = FINALIST[language]
+        chosen = json.loads((RESULTS / screening).read_text(encoding="utf-8"))
+        value = float(chosen[language]["points"][point]["threshold"])
+        sets = [*targets, *(VETO_FLOOR if language == "es" else {})]
+        new = load(folder, sets)
+        old = load(f"exam-{CURRENT[language][0]}", sets)
+        if new is None or old is None:
+            raise FileNotFoundError(f"faltan puntuaciones del examen en {language}")
+        reference = (CURRENT[language][1], CURRENT[language][2])
+        result = compare(new[0], old[0], (rule, value), reference, targets, language)
+        result["threshold"] = value
+        if language == "es":
+            result["vetoes"] = vetoes(new[0], old[0], (rule, value))
+            result["checks"]["vetoes"] = all(v["pass"] for v in result["vetoes"].values())
+            result["checks"]["pass"] = all(v for k, v in result["checks"].items() if k != "pass")
+        report[language] = result
+    return report
+
+
 def main() -> None:
     """Escribe `m03-screening.json` (o `m05-screening.json`, con los puntos B) y una tabla."""
     parser = argparse.ArgumentParser(description="Selección del ciclo M")
-    parser.add_argument("step", choices=("screen", "m05"))
+    parser.add_argument("step", choices=("screen", "m05", "exam"))
     args = parser.parse_args()
+    if args.step == "exam":
+        RESULTS.mkdir(parents=True, exist_ok=True)
+        result = exam()
+        (RESULTS / "m06-exam.json").write_text(json.dumps(result, indent=2) + "\n")
+        sys.stdout.write(json.dumps({k: v["checks"] for k, v in result.items()}, indent=2) + "\n")
+        return
     report = screen()
     RESULTS.mkdir(parents=True, exist_ok=True)
     phase = "m03" if args.step == "screen" else "m05"
