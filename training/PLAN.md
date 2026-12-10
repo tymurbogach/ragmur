@@ -252,3 +252,65 @@ El primer entrenamiento de Y2 se cortó a las 2 horas sin acabar la primera épo
 ### Resultado del ciclo Y (2026-12-08): sin adoptar y examen sin leer
 
 Finalista Y2 época 2. **Desviación:** no se leyó SEAHORSE-es `test`. La práctica predice que la condición 1 falla (con el umbral 0,922: 65 frases solo del finalista contra 240 solo del actual), porque la regla del umbral y la del examen eran incompatibles. MEMERAG-es, EU dev y RAGTruth `test` se puntuaron con el finalista solo como información. Informe en `eval/results/y-2026-12-08/y03-report.md`.
+
+## Ciclo M: cribado de verificadores en español e inglés (preinscrito el 2026-12-10, antes de puntuar)
+
+Plan general en `TASKS.md`, sección «Ciclo M». Aquí van las reglas fijas de M02, escritas antes de puntuar ningún candidato.
+
+### Práctica (decide), por idioma
+
+| Idioma | Conjuntos | Meta de falso apoyo (FS) por conjunto |
+|---|---|---|
+| es | SEAHORSE `validation` (resúmenes) e InferES `confirmation` (frases), con cinco fragmentos | Resúmenes <= 10 %; frases <= 5 % |
+| en | `dev_ragtruth` (respuestas de IA) y 3.000 filas de LLM-AggreFact `dev` sin RAGTruth | <= 10 % en los dos |
+
+Ficheros en `training/.data/m/`, manifiesto `training/data/manifest_m.json`. Sin textos compartidos entre práctica, examen y entrenamiento.
+
+### Exámenes (una lectura, en M06)
+
+| Idioma | Conjuntos | Meta de FS |
+|---|---|---|
+| es | SEAHORSE-es `test` (2.627, cinco fragmentos) y temas 6 y 10 de InferES `train.csv` con cinco fragmentos (orden expresa del 2026-12-10, D2) | 10 % y 5 % |
+| en | MEMERAG-en (387) y RAGTruth `test` sin los ids de `info_ragtruth` (3.981) | 10 % y 10 % |
+
+Vetos en español: MEMERAG-es (FS no sube respecto al actual) y EU dev (FS <= máximo(5 %, el actual)).
+
+### Lista cerrada de candidatos
+
+| Nombre | Modelo y revisión | Modo |
+|---|---|---|
+| es-mdeberta | mDeBERTa actual `b5113eb` | Ventanas de 512 |
+| es-y1, es-y2 | Pesos Y1 e Y2 época 2 (SHA-256 en `eval/results/y-2026-12-08/y03-report.md`) | Ventanas de 512 |
+| es-xlmr | `joeddav/xlm-roberta-large-xnli` `b227ee8` (MIT) | Ventanas de 512 |
+| es-bgem3 | `MoritzLaurer/bge-m3-zeroshot-v2.0` `9abf1c8` (MIT; dos clases) | Ventanas de 512 |
+| es-bgem3-join | El mismo | Fragmentos unidos, ventanas de 2.048 |
+| en-minicheck | MiniCheck-RoBERTa-Large actual `74c8919` | Receta del servicio |
+| en-minicheck-join | El mismo | Fragmentos unidos |
+| en-minicheck-deberta | `lytang/MiniCheck-DeBERTa-v3-Large` `2f2d01a` (MIT) | Receta del servicio |
+| en-y2 | Pesos Y2 época 2 | Ventanas de 512 |
+| en-bgem3, en-bgem3-join | `bge-m3-zeroshot-v2.0` | Como en español |
+
+Fuera: HHEM-2.1-open (pide `trust_remote_code`, ejecutar código del repositorio del modelo); MiniCheck-Flan-T5 y Bespoke-MiniCheck-7B (modelos generativos: regla 2).
+
+Cada candidato de tres clases se mide con dos reglas de combinar fragmentos: `d7` (la actual) y `best` (decide el fragmento que más apoya, M01). En inglés no se emite `contradicted` (contrato actual): el veredicto es «apoyada» si el apoyo supera el umbral.
+
+### Umbral y elección
+
+- Umbral de un candidato en un idioma: el más bajo que cumple la meta de FS en **todos** los conjuntos de práctica de ese idioma. La comparación ya no es de recall a umbral distinto, así que este umbral no repite el fallo del ciclo Y.
+- Nota: media de la precisión equilibrada (media del recall de apoyadas y de no apoyadas) en la práctica del idioma, con ese umbral.
+- Coste: se informan memoria máxima y latencia p95 por frase. Se descarta un candidato con p95 mayor que 3 veces el del modelo actual del idioma o con más de 6 GiB de memoria.
+- Finalista por idioma: el de mayor nota que en la práctica cumple las condiciones de adopción de abajo contra el modelo actual. Si ninguno, no hay examen en ese idioma.
+
+### Adopción (examen, contra lo desplegado: mDeBERTa 0,90 con `d7` en español; MiniCheck 0,9582 en inglés)
+
+1. En cada conjunto de examen, el FS del finalista no pasa de máximo(meta, FS del actual).
+2. La media de la precisión equilibrada sube, con el intervalo al 95 % de un remuestreo por grupo (pregunta o artículo) por encima de 0.
+3. Ningún conjunto de examen baja más de 2 puntos de precisión equilibrada.
+4. Solo español: las verdades marcadas como contradichas no suben (suma de los conjuntos).
+5. Vetos en español: MEMERAG-es y EU dev, como arriba.
+
+Las metas de `TASKS.md` M.2 se informan aparte: adoptar significa «mejor que lo de hoy», no «meta cumplida».
+
+### M05 (ajuste fino) solo si
+
+El mejor candidato de un idioma no cumple las metas de FS con recall >= 40 % en la práctica. Receta del ciclo Y sobre ese modelo base, con su propia preinscripción breve antes de entrenar.

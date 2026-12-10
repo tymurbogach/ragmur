@@ -1,0 +1,104 @@
+{
+  "shared_premises": {
+    "en_practice_vs_en_exam": 0,
+    "y_train_vs_en_exam": 0,
+    "y_train_vs_en_practice": 0
+  },
+  "exam_rows_dropped_for_practice_overlap": 19,
+  "parts": {
+    "dev_seahorse": {
+      "pairs": 1315,
+      "by_source_label": {
+        "seahorse:not_supported": 539,
+        "seahorse:supported": 776
+      },
+      "ids_sha256": "3de1427d123aa1020a98ea8cb63e6d39123176e821c9c7c701731e1209fbce35"
+    },
+    "dev_inferes": {
+      "pairs": 1553,
+      "by_source_label": {
+        "inferes:contradicted": 772,
+        "inferes:supported": 663,
+        "inferes:unsupported": 118
+      },
+      "ids_sha256": "7f93b24c2c5255bb4adc0cdf03e4252a30931daac07a6a18dff35c02498bc9d7"
+    },
+    "dev_ragtruth": {
+      "pairs": 2000,
+      "by_source_label": {
+        "ragtruth:contradicted": 49,
+        "ragtruth:supported": 1806,
+        "ragtruth:unsupported": 145
+      },
+      "ids_sha256": "bdd8aa6a56eddb97ad5da2372b6bebb66d7c375436cfe13995baeec9a67a7161"
+    },
+    "exam_seahorse": {
+      "pairs": 2627,
+      "by_source_label": {
+        "seahorse:not_supported": 1134,
+        "seahorse:supported": 1493
+      },
+      "ids_sha256": "2657ddde909dbb3cf58778e0aa45476ff63ed5d6c9f01617232c0b12bb0cc5ba"
+    },
+    "exam_memerag_es": {
+      "pairs": 555,
+      "by_source_label": {
+        "memerag:not_supported": 185,
+        "memerag:supported": 370
+      },
+      "ids_sha256": "137865724735c95d5b46d5dfd0543dc4c3783329088d429647181a96e86e2e15"
+    },
+    "guard_eu": {
+      "pairs": 233,
+      "by_source_label": {
+        "eu:contradicted": 79,
+        "eu:supported": 74,
+        "eu:unsupported": 80
+      },
+      "ids_sha256": "77eedc92cc49c62d4e989f1a364ff96cfd924618fc20edec74e12b4801805f15"
+    },
+    "dev_aggrefact": {
+      "pairs": 3000,
+      "by_source_label": {
+        "aggrefact/AggreFact-CNN:not_supported": 16,
+        "aggrefact/AggreFact-CNN:supported": 79,
+        "aggrefact/AggreFact-XSum:not_supported": 74,
+        "aggrefact/AggreFact-XSum:supported": 77,
+        "aggrefact/ClaimVerify:not_supported": 53,
+        "aggrefact/ClaimVerify:supported": 163,
+        "aggrefact/ExpertQA:not_supported": 162,
+        "aggrefact/ExpertQA:supported": 611,
+        "aggrefact/FactCheck-GPT:not_supported": 240,
+        "aggrefact/FactCheck-GPT:supported": 51,
+        "aggrefact/Lfqa:not_supported": 176,
+        "aggrefact/Lfqa:supported": 210,
+        "aggrefact/Reveal:not_supported": 251,
+        "aggrefact/Reveal:supported": 74,
+        "aggrefact/TofuEval-MediaS:not_supported": 78,
+        "aggrefact/TofuEval-MediaS:supported": 279,
+        "aggrefact/TofuEval-MeetB:not_supported": 58,
+        "aggrefact/TofuEval-MeetB:supported": 286,
+        "aggrefact/Wice:not_supported": 38,
+        "aggrefact/Wice:supported": 24
+      },
+      "ids_sha256": "4fbcee8c0d692e480349ec9753f6b53c2c0e7e9dc0a94b7944a9162f9330ea0a"
+    },
+    "exam_memerag_en": {
+      "pairs": 387,
+      "by_source_label": {
+        "memerag:not_supported": 126,
+        "memerag:supported": 261
+      },
+      "ids_sha256": "948848ab8fa6245d2fc91d9cbc7a54c915e611d19d39a6e3df905277ed0c76ed"
+    },
+    "exam_ragtruth": {
+      "pairs": 3981,
+      "by_source_label": {
+        "ragtruth:contradicted": 47,
+        "ragtruth:supported": 3736,
+        "ragtruth:unsupported": 198
+      },
+      "ids_sha256": "1c463f9e411828280ed1a927802e3706033173c25084204bcbec04f9008bb121"
+    }
+  }
+}
