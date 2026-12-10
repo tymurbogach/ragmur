@@ -376,6 +376,7 @@ def explain_high_fs(
     rows: list[dict[str, Any]],
     metrics: dict[str, Any],
     threshold: float = 0.05,
+    limits: tuple[float, float, float, float] = (0.9, 0.5, 0.75, 0.15),
 ) -> list[dict[str, Any]]:
     """Fuentes con FS alto y su causa probable, solo con evidencia medida.
 
@@ -406,12 +407,7 @@ def explain_high_fs(
                     1
                     for i in idx
                     if nli_ext_data.is_supported(
-                        float(own[i]["e"] or 0.0),
-                        float(own[i]["c"] or 0.0),
-                        0.9,
-                        0.5,
-                        0.75,
-                        0.15,
+                        float(own[i]["e"] or 0.0), float(own[i]["c"] or 0.0), *limits
                     )
                 )
                 fs_by_bucket[bucket] = round(accepted / neg, 4)
@@ -441,6 +437,13 @@ def explain_high_fs(
     return findings
 
 
+def service_supported_threshold() -> float:
+    """Umbral de apoyo medido y adoptado: el valor por defecto del servicio (§3.64)."""
+    from ragmur.core.config import Settings
+
+    return float(Settings.model_fields["verify_supported_threshold"].default)
+
+
 def summarize(
     payloads: dict[str, list[dict[str, Any]]],
     skipped: dict[str, int],
@@ -456,13 +459,13 @@ def summarize(
         supported, weak, contradiction, margin = (float(value) for value in thresholds)
     except (TypeError, ValueError):
         return "hard_failed", "umbrales ilegibles", {}
-    if abs(supported - 0.9) > 1e-9:
+    if abs(supported - service_supported_threshold()) > 1e-9:
         return "hard_failed", f"el umbral de apoyo cambió a {supported}: sin medir", {}
     rows, problems = join_rows(payloads, fetched)
     if problems:
         return "hard_failed", "; ".join(problems), {"problems": problems}
     metrics = nli_ext_data.summarize_scored(rows, supported, weak, contradiction, margin)
-    high_fs = explain_high_fs(rows, metrics)
+    high_fs = explain_high_fs(rows, metrics, limits=(supported, weak, contradiction, margin))
     summary: dict[str, Any] = {
         "device": compute.get("device"),
         "model": compute.get("model", "unknown"),

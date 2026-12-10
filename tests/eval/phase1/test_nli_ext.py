@@ -272,7 +272,7 @@ def test_run_recoge_grupos_y_escribe_resultados(
                     "device": "cpu",
                     "model": "m",
                     "revision": "r",
-                    "thresholds": [0.9, 0.5, 0.75, 0.15],
+                    "thresholds": [0.80116, 0.52055, 0.75, 0.15],
                 },
             }
         ),

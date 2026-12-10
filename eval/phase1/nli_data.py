@@ -49,23 +49,25 @@ EU_TEST_NAME: Final[str] = "eu_nli_test.yaml"
 EU_EXPECTED_CLAIMS: Final[int] = 233
 EU_LABELS: Final[frozenset[str]] = frozenset({"supported", "contradicted", "unsupported"})
 
-# Celdas de 3 y 5 textos recalibradas el 2026-11-24 con el margen de conflicto
-# D7 y embebidas al valor medido (Skynet 20261124T025744-1508a4ad, salida 0).
+# Celdas de B1 (ciclo M, DECISIONS.md §3.65), medidas en Skynet
+# 20261210T171413-d89dbb63 con los umbrales 0,80116 y 0,52055. B1 es de dos
+# clases: la columna `contradicted` vale 0. Es una foto de regresión, no una nota:
+# B1 se entrenó con parte de los temas 1 a 5 de InferES, que son estos pares.
 EXPECTED_CELLS: Final[dict[int, dict[str, tuple[int, int, int, int]]]] = {
     1: {
-        "supported": (678, 188, 409, 68),
-        "unsupported": (18, 25, 133, 50),
-        "contradicted": (66, 74, 495, 920),
+        "supported": (1027, 171, 145, 0),
+        "unsupported": (18, 27, 181, 0),
+        "contradicted": (52, 94, 1409, 0),
     },
     3: {
-        "supported": (660, 185, 360, 138),
-        "unsupported": (20, 30, 108, 68),
-        "contradicted": (66, 90, 421, 978),
+        "supported": (1027, 171, 145, 0),
+        "unsupported": (18, 28, 180, 0),
+        "contradicted": (52, 95, 1408, 0),
     },
     5: {
-        "supported": (642, 193, 334, 174),
-        "unsupported": (19, 31, 99, 77),
-        "contradicted": (67, 88, 393, 1007),
+        "supported": (1027, 171, 145, 0),
+        "unsupported": (18, 29, 179, 0),
+        "contradicted": (52, 96, 1407, 0),
     },
 }
 CELL_TOLERANCE: Final[int] = 5

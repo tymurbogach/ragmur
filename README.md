@@ -60,6 +60,24 @@ Consulta el estado con `GET /v1/documents/{id}` o lista con `GET /v1/documents`.
 El estado `indexed` indica que se han confirmado los vectores densos y dispersos.
 El servicio carga los modelos al arrancar. La primera ejecución descarga sus revisiones fijadas.
 La caché predeterminada está en `models/huggingface` y no se versiona.
+El verificador en español (B1, `DECISIONS.md` §3.64) no se descarga: no está en Hugging Face.
+Copia sus pesos en `models/verifiers/es-b1-epoch1` antes de arrancar. El servicio comprueba su huella SHA-256 y no arranca si falta o no coincide.
+En local basta un enlace a la carpeta de pesos:
+
+```bash
+mkdir -p models/verifiers
+ln -s ~/.local/share/ragmur/models/verifier-b1-epoch1 models/verifiers/es-b1-epoch1
+```
+
+En Docker, la imagen busca B1 en `/app/models/verifiers/es-b1-epoch1`, dentro del volumen de modelos.
+Cópialo con un contenedor de un solo uso. Los ficheros deben quedar legibles para el usuario del servicio:
+
+```bash
+V=ragmur_deploy_model_data; I=ragmur_deploy-api:latest
+docker run --rm --user 0 -v $V:/m --entrypoint mkdir $I -p /m/verifiers/es-b1-epoch1
+tar -C ~/.local/share/ragmur/models/verifier-b1-epoch1 --mode=a+rX -cf - . \
+  | docker run --rm -i --user 0 -v $V:/m --entrypoint tar $I --no-same-owner -xf - -C /m/verifiers/es-b1-epoch1
+```
 La instalación normal usa PyTorch 2.12.0 para CPU. La variante CUDA 13.0 se ha probado con RTX 5080.
 `EMBEDDING_DEVICE=auto` selecciona CUDA si PyTorch puede acceder a la GPU; en caso contrario usa CPU.
 Para forzar un dispositivo usa `cpu` o `cuda`. Si se fuerza CUDA y no está disponible, el servicio no arranca.
