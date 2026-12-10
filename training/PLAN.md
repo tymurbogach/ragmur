@@ -314,3 +314,16 @@ Las metas de `TASKS.md` M.2 se informan aparte: adoptar significa «mejor que lo
 ### M05 (ajuste fino) solo si
 
 El mejor candidato de un idioma no cumple las metas de FS con recall >= 40 % en la práctica. Receta del ciclo Y sobre ese modelo base, con su propia preinscripción breve antes de entrenar.
+
+### M05: ajuste fino de bge-m3 (preinscrito el 2026-12-10, antes de entrenar)
+
+M03 activa M05 en español: el finalista Y1 reconoce el 23 % de las verdades en resúmenes, por debajo del 40 % pedido. «El mejor modelo base» de `TASKS.md` es el mejor sin entrenar: `bge-m3-zeroshot-v2.0` (PE media 68,6 frente a 54,6 de mDeBERTa y 59,5 de XLM-R).
+
+- Base: `MoritzLaurer/bge-m3-zeroshot-v2.0` `9abf1c8`, con su cabeza de dos clases (apoya / no apoya).
+- Brazos: B1 = datos de Y1 (SEAHORSE + InferES + relleno). B2 = datos de Y2 (B1 + RAGTruth). Mismos topes y relleno que en Y.
+- Pérdida: entropía cruzada de dos clases; `supported` es «apoya» y todo lo demás «no apoya». No hace falta anclar: no hay clase de contradicción.
+- Común: 3 épocas, tasa 1e-5, lote 16 en trozos de 4, longitud 512, semilla 13, `float16` al guardar, *gradient checkpointing* (recalcular en vez de guardar para ahorrar memoria).
+- Puntuación: como `es-bgem3` (fragmentos separados, ventanas de 512).
+- Elección: cada época de cada brazo entra en la lista de M03 con las mismas reglas de M02. El finalista en español es el de mayor nota entre los elegibles, Y1 incluido.
+- Inglés: los puntos B se puntúan también en la práctica inglesa solo como información. El finalista inglés quedó fijado en M03.
+- Si gana un punto B, el español deja de emitir `contradicted` salvo que se mantenga mDeBERTa para eso (D3, se decide con las cifras).

@@ -1,7 +1,7 @@
 """Lanza el ciclo M en Skynet con la maquinaria de `run_x` (contenedor sin red).
 
 Pasos: `up` (contenedor y datos), `weights` (copia los pesos candidatos descargados
-en el portátil), `screen NOMBRE...` (M03, solo práctica) y `down`.
+en el portátil), `screen NOMBRE...` (M03, solo práctica), `train BRAZO...` (M05) y `down`.
 
 Los pesos se descargan aquí, en el portátil, con revisión fijada: el contenedor no
 tiene red. Ningún candidato pide ejecutar código de su repositorio.
@@ -10,22 +10,32 @@ tiene red. Ningún candidato pide ejecutar código de su repositorio.
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import os
+import shutil
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
 from eval.phase1 import skynet
-from training import run_x
+from training import prepare_x, prepare_y, run_x
 
 logger = logging.getLogger(__name__)
 
 M: Final[run_x.Cycle] = run_x.Cycle(
     "m-20261210",
     "m",
-    ("filler", "finetune", "finetune_x", "finetune_y", "score_x", "score_m"),
+    (
+        "filler",
+        "finetune",
+        "finetune_m",
+        "finetune_x",
+        "finetune_y",
+        "score_x",
+        "score_m",
+    ),
 )
 LOCAL_WEIGHTS: Final[Path] = Path.home() / ".local/share/ragmur/models"
 REMOTE_WEIGHTS: Final[str] = f"{run_x.STORE}/weights"
@@ -196,6 +206,53 @@ def screen(names: list[str]) -> None:
             (target / f"{set_name}.scores.json").write_text(text, encoding="utf-8")
 
 
+def stage_train() -> None:
+    """Copia el `train.jsonl` de Y a los datos de M tras comprobar su huella."""
+    source = Path("training/.data/y/train.jsonl")
+    target = Path(f"training/.data/{M.name}/train.jsonl")
+    expected = json.loads(Path("training/data/manifest_y.json").read_text(encoding="utf-8"))
+    found = prepare_x.describe(prepare_y.read_jsonl(source))["ids_sha256"]
+    if found != expected["parts"]["train"]["ids_sha256"]:
+        raise ValueError("el train.jsonl de Y no coincide con su manifiesto")
+    shutil.copyfile(source, target)
+
+
+def train(arms: list[str], epochs: int) -> None:
+    """M05: entrena cada brazo y puntúa cada época en la práctica de los dos idiomas."""
+    for arm in arms:
+        run_x.execute(
+            M,
+            run_x.PYTHON,
+            "-m",
+            "training.finetune_m",
+            "--arm",
+            arm,
+            "--base",
+            _local("bge-m3-zeroshot"),
+            "--train",
+            f"{M.data}/train.jsonl",
+            "--output",
+            f"{run_x.STORE}/models",
+            "--epochs",
+            str(epochs),
+        )
+        report = skynet.remote(
+            run_x.HOST,
+            "docker",
+            "exec",
+            M.container,
+            "cat",
+            f"{run_x.STORE}/models/{arm}/report.json",
+        )
+        (M.local_out / arm).mkdir(parents=True, exist_ok=True)
+        (M.local_out / arm / "report.json").write_text(report, encoding="utf-8")
+        for epoch in range(1, epochs + 1):
+            model = f"{run_x.STORE}/models/{arm}/epoch{epoch}"
+            CANDIDATES[f"es-{arm.lower()}e{epoch}"] = Candidate("nli", model, "main", ES, 512)
+            CANDIDATES[f"en-{arm.lower()}e{epoch}"] = Candidate("nli", model, "main", EN, 512)
+            screen([f"es-{arm.lower()}e{epoch}", f"en-{arm.lower()}e{epoch}"])
+
+
 def main() -> int:
     """Ejecuta un paso."""
     parser = argparse.ArgumentParser(description="Ciclo M en Skynet")
@@ -204,6 +261,9 @@ def main() -> int:
         steps.add_parser(name)
     screen_parser = steps.add_parser("screen")
     screen_parser.add_argument("names", nargs="+", choices=sorted(CANDIDATES))
+    train_parser = steps.add_parser("train")
+    train_parser.add_argument("arms", nargs="+", choices=("B1", "B2"))
+    train_parser.add_argument("--epochs", type=int, default=3)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     os.environ["DOCKER_HOST"] = "unix:///nonexistent"
@@ -218,6 +278,10 @@ def main() -> int:
             send_weights()
         elif args.step == "screen":
             screen(args.names)
+        elif args.step == "train":
+            stage_train()
+            run_x.send_code(M)
+            train(args.arms, args.epochs)
         else:
             run_x.down(M)
     except run_x.GameRunningError as exc:
