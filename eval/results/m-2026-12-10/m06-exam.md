@@ -16,6 +16,7 @@ Reglas de `training/PLAN.md` («Ciclo M», M02), sin cambios. Cifras en `m06-exa
 - PE media de los dos exámenes: 65,5 frente a 60,5. Ganancia con intervalo al 95 % por grupo: [+3,5, +6,5].
 - Verdades marcadas como contradichas: 0 frente a 492. B1 no emite `contradicted` (D3, `DECISIONS.md` §3.61).
 - Cumple las cinco condiciones de adopción.
+- En la práctica se eligió con la regla `d7` y el examen usa `binary`. B1 no tiene clase de contradicción (vale 0), así que las dos reglas dan exactamente el mismo resultado (comprobado sobre las filas del examen).
 - Metas de `TASKS.md` M.2, solo informativas: el FS de resúmenes baja del 35 % al 7 %, pero el recall de resúmenes (25 %) sigue lejos del 40 %.
 
 ## Inglés: MiniCheck con fragmentos unidos y umbral 0,869 frente a MiniCheck 0,9582. No pasa

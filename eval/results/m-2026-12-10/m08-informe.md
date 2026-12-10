@@ -27,9 +27,11 @@ Traducido: hoy, una de cada tres frases inventadas de un resumen pasa como ciert
 
 ## Qué no se ha conseguido
 
+- **En respuestas escritas por una IA en español (MEMERAG-es), B1 sigue dando por buenas el 36,8 % de las frases sin respaldo** (hoy, 39,5 %). Es el caso más parecido a lo que producirá `/answer` en la fase 2. «Una de cada catorce» vale solo para resúmenes: en respuestas de IA es más de una de cada tres. MEMERAG-es era un veto y no una meta, así que no bloquea la adopción.
 - En resúmenes en español, B1 solo confirma una de cada cuatro frases verdaderas. Ningún modelo probado llega al 40 % sin dejar pasar demasiadas falsas.
 - En inglés, el falso apoyo en respuestas de IA sigue en el 19 %. La meta era 10 %.
 - La nota media de referencia (70 %) no se alcanza: español 65,5 % con B1, inglés 61,0 %.
+- La búsqueda en español no se ha vuelto a medir: el ciclo M solo cambió código de evaluación, no el de búsqueda del servicio.
 
 ## Qué decide ahora el usuario (M07)
 
@@ -39,7 +41,7 @@ Nada se ha cambiado en el servicio ni en el despliegue. Para adoptar B1 hacen fa
 2. **Aceptar que el español deje de decir «contradicha»** (§3.61). El inglés ya no lo dice. La marca acertaba menos de la mitad de las veces en textos largos.
 3. **Aceptar la licencia**: bge-m3-zeroshot es MIT, pero su autor lo entrenó con datos de licencias mezcladas.
 
-Si se acepta, M07 incluye: actualizar `ARCHITECTURE.md`, recalibrar `verify_e2e`, repetir Z01 entero y desplegar solo con visto bueno. Mejora posible tras la adopción: guardar B1 en media precisión podría bajar su latencia (hoy 2,5 veces la actual), pero hay que volver a medirlo.
+Si se acepta, M07 incluye: actualizar `ARCHITECTURE.md`, recalibrar `verify_e2e`, fijar el umbral de la franja `weak` para B1 (hoy 0,5, calibrado para mDeBERTa), repetir Z01 entero y desplegar solo con visto bueno. Mejora posible tras la adopción: guardar B1 en media precisión podría bajar su latencia (hoy 2,5 veces la actual), pero hay que volver a medirlo.
 
 ## Dónde están los detalles
 

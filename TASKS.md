@@ -742,4 +742,4 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 Ciclo M ejecutado salvo M07. El español aprueba el examen con B1 (bge-m3 ajustado); el inglés se queda como está (§3.62). Informe: `eval/results/m-2026-12-10/m08-informe.md`.
 
-Siguiente: el usuario decide M07 (modelo B1, español sin `contradicted` por §3.61, licencia de bge-m3) y si se hace push. Los commits de los ciclos Y y M siguen sin push. Skynet queda limpio: los contenedores y volúmenes de M e Y se borraron, y `ragmur_deploy` sigue parado y sin cambios.
+Siguiente: el usuario decide M07 (modelo B1, español sin `contradicted` por §3.61, licencia de bge-m3) y si se hace push. Los commits del ciclo Y ya están en `origin/main`; los 16 del ciclo M siguen sin push. Skynet queda limpio: los contenedores y volúmenes de M e Y se borraron, y `ragmur_deploy` sigue parado y sin cambios.
