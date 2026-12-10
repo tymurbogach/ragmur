@@ -551,7 +551,7 @@ Orden del usuario: plan, commit, push y ejecución automática. Reglas y número
 
 ## Ciclo M: fase 1 con cifras respetables en español e inglés (plan, 2026-12-10)
 
-Petición del usuario (2026-12-10): revisar a conciencia y planificar cómo mejorar la fase 1 antes de la fase 2, con cifras respetables en español y en inglés. Skynet disponible. Estado: **plan sin aprobar**.
+Petición del usuario (2026-12-10): revisar a conciencia y planificar cómo mejorar la fase 1 antes de la fase 2, con cifras respetables en español y en inglés. Skynet disponible. Estado: **aprobado el 2026-12-10, en ejecución (`run all`)**.
 
 ### M.1 Diagnóstico (cifras ya publicadas)
 
@@ -706,7 +706,7 @@ Fuera de este ciclo: avisar en `answer` de las frases no verificadas. Es fase 2 
 - Ronda 1: crítica con el revisor de la sesión, no con OpenCode. Motivo: los agentes de OpenCode usan Muse Spark Contributor, que entrena con lo que recibe, y el plan trabaja con datos de evaluación.
 - Ronda 2 (revisor): bloqueaban (1) un umbral común que rompía el FS de frases, (2) una meta en español sin examen limpio y (3) la referencia a las reglas de §4 del ciclo R. Las tres se corrigieron: comprobación de viabilidad en M.2, MEMERAG-es solo informativo y sustituciones en M.3. Además: comparar con lo desplegado, candidato «modelo actual con regla nueva», lista cerrada de candidatos, HHEM sin `dev_ragtruth` y mitades en `open_ragbench`.
 - Aceptado en la ronda 1: Docker de Skynet como requisito previo; análisis sin GPU primero; umbral único por idioma sobre práctica común; grupos solo con lo que ve `/verify`; `trust_remote_code` como bloqueo; desglose de UniDoc y fusión a 30; MEMERAG-en como examen en inglés; no llamar «Z» al ciclo.
-- Abierto: D1 a D5.
+- Respuesta del usuario (2026-12-10): «adelante, ya inicié docker. Te dejo en modo automático, no pares hasta mejorarlo, toma decisiones». Se aplica la recomendación de cada fila: D1 sí; D2 sí (orden expresa de abrir los temas 6 y 10 de InferES `train.csv` en M06, y solo en M06); D4 no. D3 y D5 los decide el orquestador con las cifras de M03 y M04, por escrito en `DECISIONS.md`, sin desplegar nada sin visto bueno.
 
 ## 8. Completed phases
 
