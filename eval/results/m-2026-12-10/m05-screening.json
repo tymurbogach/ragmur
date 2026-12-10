@@ -1,0 +1,2386 @@
+{
+  "es": {
+    "current": [
+      "es-mdeberta",
+      "d7",
+      0.9
+    ],
+    "points": {
+      "es-b1e1|d7": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.8011567592620851,
+              "recall": 0.23711340206185566,
+              "false_support": 0.07792207792207792,
+              "balanced_accuracy": 0.5795956620698889,
+              "true_contradicted": 0,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.8011567592620851,
+              "recall": 0.6757164404223228,
+              "false_support": 0.04943820224719101,
+              "balanced_accuracy": 0.8131391190875659,
+              "true_contradicted": 0,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6963673905787273,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          0.046942305719639865,
+          0.085144624994556
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": true,
+          "true_contradicted": true,
+          "pass": true
+        },
+        "threshold": 0.8011567592620851,
+        "cost": {
+          "latency_ratio": 2.4981630266296944,
+          "peak_gib": 2.49,
+          "affordable": true
+        },
+        "eligible": true
+      },
+      "es-b1e1|best": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.8011567592620851,
+              "recall": 0.23711340206185566,
+              "false_support": 0.07792207792207792,
+              "balanced_accuracy": 0.5795956620698889,
+              "true_contradicted": 0,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.8011567592620851,
+              "recall": 0.6757164404223228,
+              "false_support": 0.04943820224719101,
+              "balanced_accuracy": 0.8131391190875659,
+              "true_contradicted": 0,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6963673905787273,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          0.046942305719639865,
+          0.085144624994556
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": true,
+          "true_contradicted": true,
+          "pass": true
+        },
+        "threshold": 0.8011567592620851,
+        "cost": {
+          "latency_ratio": 2.4981630266296944,
+          "peak_gib": 2.49,
+          "affordable": true
+        },
+        "eligible": true
+      },
+      "es-b1e2|d7": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.9629434943199159,
+              "recall": 0.19329896907216496,
+              "false_support": 0.055658627087198514,
+              "balanced_accuracy": 0.5688201709924832,
+              "true_contradicted": 0,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.9629434943199159,
+              "recall": 0.6757164404223228,
+              "false_support": 0.04943820224719101,
+              "balanced_accuracy": 0.8131391190875659,
+              "true_contradicted": 0,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6909796450400245,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          0.042213362880541457,
+          0.07927035526956065
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": true,
+          "true_contradicted": true,
+          "pass": true
+        },
+        "threshold": 0.9629434943199159,
+        "cost": {
+          "latency_ratio": 2.499112040035505,
+          "peak_gib": 2.49,
+          "affordable": true
+        },
+        "eligible": true
+      },
+      "es-b1e2|best": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.9629434943199159,
+              "recall": 0.19329896907216496,
+              "false_support": 0.055658627087198514,
+              "balanced_accuracy": 0.5688201709924832,
+              "true_contradicted": 0,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.9629434943199159,
+              "recall": 0.6757164404223228,
+              "false_support": 0.04943820224719101,
+              "balanced_accuracy": 0.8131391190875659,
+              "true_contradicted": 0,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6909796450400245,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          0.042213362880541457,
+          0.07927035526956065
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": true,
+          "true_contradicted": true,
+          "pass": true
+        },
+        "threshold": 0.9629434943199159,
+        "cost": {
+          "latency_ratio": 2.499112040035505,
+          "peak_gib": 2.49,
+          "affordable": true
+        },
+        "eligible": true
+      },
+      "es-b1e3|d7": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.995069980621338,
+              "recall": 0.21520618556701032,
+              "false_support": 0.0686456400742115,
+              "balanced_accuracy": 0.5732802727463995,
+              "true_contradicted": 0,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.995069980621338,
+              "recall": 0.6666666666666666,
+              "false_support": 0.04943820224719101,
+              "balanced_accuracy": 0.8086142322097377,
+              "true_contradicted": 0,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6909472524780687,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          0.04230314139818397,
+          0.07959822377134859
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": true,
+          "true_contradicted": true,
+          "pass": true
+        },
+        "threshold": 0.995069980621338,
+        "cost": {
+          "latency_ratio": 2.4983781584368234,
+          "peak_gib": 2.49,
+          "affordable": true
+        },
+        "eligible": true
+      },
+      "es-b1e3|best": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.995069980621338,
+              "recall": 0.21520618556701032,
+              "false_support": 0.0686456400742115,
+              "balanced_accuracy": 0.5732802727463995,
+              "true_contradicted": 0,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.995069980621338,
+              "recall": 0.6666666666666666,
+              "false_support": 0.04943820224719101,
+              "balanced_accuracy": 0.8086142322097377,
+              "true_contradicted": 0,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6909472524780687,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          0.04230314139818397,
+          0.07959822377134859
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": true,
+          "true_contradicted": true,
+          "pass": true
+        },
+        "threshold": 0.995069980621338,
+        "cost": {
+          "latency_ratio": 2.4983781584368234,
+          "peak_gib": 2.49,
+          "affordable": true
+        },
+        "eligible": true
+      },
+      "es-b2e1|d7": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.8411680459976197,
+              "recall": 0.22551546391752578,
+              "false_support": 0.07792207792207792,
+              "balanced_accuracy": 0.573796692997724,
+              "true_contradicted": 0,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.8411680459976197,
+              "recall": 0.5852187028657617,
+              "false_support": 0.04943820224719101,
+              "balanced_accuracy": 0.7678902503092854,
+              "true_contradicted": 0,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6708434716535047,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          0.021318440543033258,
+          0.05938176190960555
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": true,
+          "true_contradicted": true,
+          "pass": true
+        },
+        "threshold": 0.8411680459976197,
+        "cost": {
+          "latency_ratio": 2.49665594801497,
+          "peak_gib": 2.49,
+          "affordable": true
+        },
+        "eligible": true
+      },
+      "es-b2e1|best": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.8411680459976197,
+              "recall": 0.22551546391752578,
+              "false_support": 0.07792207792207792,
+              "balanced_accuracy": 0.573796692997724,
+              "true_contradicted": 0,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.8411680459976197,
+              "recall": 0.5852187028657617,
+              "false_support": 0.04943820224719101,
+              "balanced_accuracy": 0.7678902503092854,
+              "true_contradicted": 0,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6708434716535047,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          0.021318440543033258,
+          0.05938176190960555
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": true,
+          "true_contradicted": true,
+          "pass": true
+        },
+        "threshold": 0.8411680459976197,
+        "cost": {
+          "latency_ratio": 2.49665594801497,
+          "peak_gib": 2.49,
+          "affordable": true
+        },
+        "eligible": true
+      },
+      "es-b2e2|d7": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.9769277572631837,
+              "recall": 0.16752577319587628,
+              "false_support": 0.03896103896103896,
+              "balanced_accuracy": 0.5642823671174187,
+              "true_contradicted": 0,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.9769277572631837,
+              "recall": 0.6334841628959276,
+              "false_support": 0.04943820224719101,
+              "balanced_accuracy": 0.7920229803243682,
+              "true_contradicted": 0,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6781526737208935,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          0.030304399926224922,
+          0.06647112143171245
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": true,
+          "true_contradicted": true,
+          "pass": true
+        },
+        "threshold": 0.9769277572631837,
+        "cost": {
+          "latency_ratio": 2.500033022087522,
+          "peak_gib": 2.49,
+          "affordable": true
+        },
+        "eligible": true
+      },
+      "es-b2e2|best": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.9769277572631837,
+              "recall": 0.16752577319587628,
+              "false_support": 0.03896103896103896,
+              "balanced_accuracy": 0.5642823671174187,
+              "true_contradicted": 0,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.9769277572631837,
+              "recall": 0.6334841628959276,
+              "false_support": 0.04943820224719101,
+              "balanced_accuracy": 0.7920229803243682,
+              "true_contradicted": 0,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6781526737208935,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          0.030304399926224922,
+          0.06647112143171245
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": true,
+          "true_contradicted": true,
+          "pass": true
+        },
+        "threshold": 0.9769277572631837,
+        "cost": {
+          "latency_ratio": 2.500033022087522,
+          "peak_gib": 2.49,
+          "affordable": true
+        },
+        "eligible": true
+      },
+      "es-b2e3|d7": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.9905226826667787,
+              "recall": 0.16752577319587628,
+              "false_support": 0.03339517625231911,
+              "balanced_accuracy": 0.5670652984717787,
+              "true_contradicted": 0,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.9905226826667787,
+              "recall": 0.6365007541478129,
+              "false_support": 0.04943820224719101,
+              "balanced_accuracy": 0.7935312759503109,
+              "true_contradicted": 0,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6802982872110448,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          0.031473234852973014,
+          0.06808138021832104
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": true,
+          "true_contradicted": true,
+          "pass": true
+        },
+        "threshold": 0.9905226826667787,
+        "cost": {
+          "latency_ratio": 2.4960010125106686,
+          "peak_gib": 2.49,
+          "affordable": true
+        },
+        "eligible": true
+      },
+      "es-b2e3|best": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.9905226826667787,
+              "recall": 0.16752577319587628,
+              "false_support": 0.03339517625231911,
+              "balanced_accuracy": 0.5670652984717787,
+              "true_contradicted": 0,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.9905226826667787,
+              "recall": 0.6365007541478129,
+              "false_support": 0.04943820224719101,
+              "balanced_accuracy": 0.7935312759503109,
+              "true_contradicted": 0,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6802982872110448,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          0.031473234852973014,
+          0.06808138021832104
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": true,
+          "true_contradicted": true,
+          "pass": true
+        },
+        "threshold": 0.9905226826667787,
+        "cost": {
+          "latency_ratio": 2.4960010125106686,
+          "peak_gib": 2.49,
+          "affordable": true
+        },
+        "eligible": true
+      },
+      "es-bgem3|d7": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.8662109375000001,
+              "recall": 0.46005154639175255,
+              "false_support": 0.09833024118738404,
+              "balanced_accuracy": 0.6808606526021842,
+              "true_contradicted": 0,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.8662109375000001,
+              "recall": 0.40120663650075417,
+              "false_support": 0.019101123595505618,
+              "balanced_accuracy": 0.6910527564526242,
+              "true_contradicted": 0,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6859567045274042,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          0.03713136541983777,
+          0.07513456421975515
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": false,
+          "true_contradicted": true,
+          "pass": false
+        },
+        "threshold": 0.8662109375000001,
+        "cost": {
+          "latency_ratio": 0.9087590496311294,
+          "peak_gib": 1.26,
+          "affordable": true
+        },
+        "eligible": false
+      },
+      "es-bgem3|best": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.8662109375000001,
+              "recall": 0.46005154639175255,
+              "false_support": 0.09833024118738404,
+              "balanced_accuracy": 0.6808606526021842,
+              "true_contradicted": 0,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.8662109375000001,
+              "recall": 0.40120663650075417,
+              "false_support": 0.019101123595505618,
+              "balanced_accuracy": 0.6910527564526242,
+              "true_contradicted": 0,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6859567045274042,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          0.03713136541983777,
+          0.07513456421975515
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": false,
+          "true_contradicted": true,
+          "pass": false
+        },
+        "threshold": 0.8662109375000001,
+        "cost": {
+          "latency_ratio": 0.9087590496311294,
+          "peak_gib": 1.26,
+          "affordable": true
+        },
+        "eligible": false
+      },
+      "es-bgem3-join|d7": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.6694335937500001,
+              "recall": 0.25644329896907214,
+              "false_support": 0.09833024118738404,
+              "balanced_accuracy": 0.579056528890844,
+              "true_contradicted": 0,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.6694335937500001,
+              "recall": 0.4917043740573152,
+              "false_support": 0.0348314606741573,
+              "balanced_accuracy": 0.728436456691579,
+              "true_contradicted": 0,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6537464927912116,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          0.0059405733709605,
+          0.04102562995168585
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": true,
+          "true_contradicted": true,
+          "pass": true
+        },
+        "threshold": 0.6694335937500001,
+        "cost": {
+          "latency_ratio": 1.1503171261656067,
+          "peak_gib": 1.84,
+          "affordable": true
+        },
+        "eligible": true
+      },
+      "es-bgem3-join|best": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.6694335937500001,
+              "recall": 0.25644329896907214,
+              "false_support": 0.09833024118738404,
+              "balanced_accuracy": 0.579056528890844,
+              "true_contradicted": 0,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.6694335937500001,
+              "recall": 0.4917043740573152,
+              "false_support": 0.0348314606741573,
+              "balanced_accuracy": 0.728436456691579,
+              "true_contradicted": 0,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6537464927912116,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          0.0059405733709605,
+          0.04102562995168585
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": true,
+          "true_contradicted": true,
+          "pass": true
+        },
+        "threshold": 0.6694335937500001,
+        "cost": {
+          "latency_ratio": 1.1503171261656067,
+          "peak_gib": 1.84,
+          "affordable": true
+        },
+        "eligible": true
+      },
+      "es-mdeberta|d7": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.9951171875000001,
+              "recall": 0.1018041237113402,
+              "false_support": 0.09461966604823747,
+              "balanced_accuracy": 0.5035922288315514,
+              "true_contradicted": 244,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.9951171875000001,
+              "recall": 0.1794871794871795,
+              "false_support": 0.0044943820224719105,
+              "balanced_accuracy": 0.5874963987323538,
+              "true_contradicted": 89,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.5455443137819527,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          -0.10072192291563588,
+          -0.06853792641033624
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": false,
+          "no_set_drop": false,
+          "true_contradicted": false,
+          "pass": false
+        },
+        "threshold": 0.9951171875000001,
+        "cost": {
+          "latency_ratio": 1.0,
+          "peak_gib": 1.26,
+          "affordable": true
+        },
+        "eligible": false
+      },
+      "es-mdeberta|best": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.9956054687500001,
+              "recall": 0.1056701030927835,
+              "false_support": 0.09461966604823747,
+              "balanced_accuracy": 0.5055252185222731,
+              "true_contradicted": 67,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.9956054687500001,
+              "recall": 0.1794871794871795,
+              "false_support": 0.0044943820224719105,
+              "balanced_accuracy": 0.5874963987323538,
+              "true_contradicted": 10,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.5465108086273134,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          -0.10013077085365699,
+          -0.06768253109884416
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": false,
+          "no_set_drop": false,
+          "true_contradicted": true,
+          "pass": false
+        },
+        "threshold": 0.9956054687500001,
+        "cost": {
+          "latency_ratio": 1.0,
+          "peak_gib": 1.26,
+          "affordable": true
+        },
+        "eligible": false
+      },
+      "es-xlmr|d7": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.9965773224830629,
+              "recall": 0.019329896907216496,
+              "false_support": 0.011131725417439703,
+              "balanced_accuracy": 0.5040990857448884,
+              "true_contradicted": 181,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.9965773224830629,
+              "recall": 0.42081447963800905,
+              "false_support": 0.04943820224719101,
+              "balanced_accuracy": 0.685688138695409,
+              "true_contradicted": 210,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.5948936122201487,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          -0.05263694316604996,
+          -0.01904316445568201
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": false,
+          "no_set_drop": false,
+          "true_contradicted": false,
+          "pass": false
+        },
+        "threshold": 0.9965773224830629,
+        "cost": {
+          "latency_ratio": 2.4933326673576253,
+          "peak_gib": 2.46,
+          "affordable": true
+        },
+        "eligible": false
+      },
+      "es-xlmr|best": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.9977141618728639,
+              "recall": 0.015463917525773196,
+              "false_support": 0.00927643784786642,
+              "balanced_accuracy": 0.5030937398389533,
+              "true_contradicted": 42,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.9977141618728639,
+              "recall": 0.497737556561086,
+              "false_support": 0.04943820224719101,
+              "balanced_accuracy": 0.7241496771569474,
+              "true_contradicted": 36,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6136217084979504,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          -0.03319801657153328,
+          -0.0005135558245485784
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": false,
+          "no_set_drop": false,
+          "true_contradicted": true,
+          "pass": false
+        },
+        "threshold": 0.9977141618728639,
+        "cost": {
+          "latency_ratio": 2.4933326673576253,
+          "peak_gib": 2.46,
+          "affordable": true
+        },
+        "eligible": false
+      },
+      "es-y1|d7": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.8939356207847596,
+              "recall": 0.23195876288659795,
+              "false_support": 0.09647495361781076,
+              "balanced_accuracy": 0.5677419046343937,
+              "true_contradicted": 111,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.8939356207847596,
+              "recall": 0.6606334841628959,
+              "false_support": 0.04943820224719101,
+              "balanced_accuracy": 0.8055976409578524,
+              "true_contradicted": 43,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6866697727961231,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          0.03828689370749117,
+          0.07518941101384696
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": true,
+          "true_contradicted": true,
+          "pass": true
+        },
+        "threshold": 0.8939356207847596,
+        "cost": {
+          "latency_ratio": 1.9054549749778305,
+          "peak_gib": 2.45,
+          "affordable": true
+        },
+        "eligible": true
+      },
+      "es-y1|best": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.8957628011703492,
+              "recall": 0.23324742268041238,
+              "false_support": 0.09647495361781076,
+              "balanced_accuracy": 0.5683862345313009,
+              "true_contradicted": 100,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.8957628011703492,
+              "recall": 0.6546003016591252,
+              "false_support": 0.04943820224719101,
+              "balanced_accuracy": 0.802581049705967,
+              "true_contradicted": 42,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6854836421186339,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          0.0370476252287795,
+          0.07337358361047099
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": true,
+          "true_contradicted": true,
+          "pass": true
+        },
+        "threshold": 0.8957628011703492,
+        "cost": {
+          "latency_ratio": 1.9054549749778305,
+          "peak_gib": 2.45,
+          "affordable": true
+        },
+        "eligible": true
+      },
+      "es-y2|d7": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.9176743626594545,
+              "recall": 0.18041237113402062,
+              "false_support": 0.0575139146567718,
+              "balanced_accuracy": 0.5614492282386244,
+              "true_contradicted": 109,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.9176743626594545,
+              "recall": 0.6319758672699849,
+              "false_support": 0.04943820224719101,
+              "balanced_accuracy": 0.7912688325113969,
+              "true_contradicted": 53,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6763590303750107,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          0.027069201676658956,
+          0.06404464019871195
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": true,
+          "true_contradicted": true,
+          "pass": true
+        },
+        "threshold": 0.9176743626594545,
+        "cost": {
+          "latency_ratio": 1.9178746259654296,
+          "peak_gib": 2.45,
+          "affordable": true
+        },
+        "eligible": true
+      },
+      "es-y2|best": {
+        "sets": {
+          "dev_seahorse": {
+            "candidate": {
+              "threshold": 0.9176743626594545,
+              "recall": 0.18170103092783504,
+              "false_support": 0.0575139146567718,
+              "balanced_accuracy": 0.5620935581355316,
+              "true_contradicted": 104,
+              "supported": 776,
+              "not_supported": 539
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.4020618556701031,
+              "false_support": 0.33766233766233766,
+              "balanced_accuracy": 0.5321997590038827,
+              "true_contradicted": 232,
+              "supported": 776,
+              "not_supported": 539
+            }
+          },
+          "dev_inferes": {
+            "candidate": {
+              "threshold": 0.9176743626594545,
+              "recall": 0.6334841628959276,
+              "false_support": 0.04943820224719101,
+              "balanced_accuracy": 0.7920229803243682,
+              "true_contradicted": 46,
+              "supported": 663,
+              "not_supported": 890
+            },
+            "current": {
+              "threshold": 0.9,
+              "recall": 0.5037707390648567,
+              "false_support": 0.04719101123595506,
+              "balanced_accuracy": 0.7282898639144508,
+              "true_contradicted": 86,
+              "supported": 663,
+              "not_supported": 890
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6770582692299499,
+          "current": 0.6302448114591668
+        },
+        "gain_95": [
+          0.027618599456169336,
+          0.06469032513796642
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": true,
+          "true_contradicted": true,
+          "pass": true
+        },
+        "threshold": 0.9176743626594545,
+        "cost": {
+          "latency_ratio": 1.9178746259654296,
+          "peak_gib": 2.45,
+          "affordable": true
+        },
+        "eligible": true
+      }
+    },
+    "finalist": "es-b1e1|d7"
+  },
+  "en": {
+    "current": [
+      "en-minicheck",
+      "binary",
+      0.9582
+    ],
+    "points": {
+      "en-b1e1|binary": {
+        "sets": {
+          "dev_ragtruth": {
+            "candidate": {
+              "threshold": 0.8477132916450502,
+              "recall": 0.39147286821705424,
+              "false_support": 0.0979381443298969,
+              "balanced_accuracy": 0.6467673619435786,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.28183831672203763,
+              "false_support": 0.03608247422680412,
+              "balanced_accuracy": 0.6228779212476167,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            }
+          },
+          "dev_aggrefact": {
+            "candidate": {
+              "threshold": 0.8477132916450502,
+              "recall": 0.215210355987055,
+              "false_support": 0.08987783595113438,
+              "balanced_accuracy": 0.5626662600179604,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.325782092772384,
+              "false_support": 0.053228621291448515,
+              "balanced_accuracy": 0.6362767357404677,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6047168109807695,
+          "current": 0.6295773284940422
+        },
+        "gain_95": [
+          -0.04684612287683476,
+          -0.0036082799288538287
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": false,
+          "no_set_drop": false,
+          "pass": false
+        },
+        "threshold": 0.8477132916450502,
+        "cost": {
+          "latency_ratio": 1.1844271670021587,
+          "peak_gib": 2.49,
+          "affordable": true
+        },
+        "eligible": false
+      },
+      "en-b1e2|binary": {
+        "sets": {
+          "dev_ragtruth": {
+            "candidate": {
+              "threshold": 0.9661386609077455,
+              "recall": 0.3892580287929125,
+              "false_support": 0.0979381443298969,
+              "balanced_accuracy": 0.6456599422315077,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.28183831672203763,
+              "false_support": 0.03608247422680412,
+              "balanced_accuracy": 0.6228779212476167,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            }
+          },
+          "dev_aggrefact": {
+            "candidate": {
+              "threshold": 0.9661386609077455,
+              "recall": 0.21736785329018338,
+              "false_support": 0.08027923211169284,
+              "balanced_accuracy": 0.5685443105892453,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.325782092772384,
+              "false_support": 0.053228621291448515,
+              "balanced_accuracy": 0.6362767357404677,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6071021264103764,
+          "current": 0.6295773284940422
+        },
+        "gain_95": [
+          -0.04319667016028621,
+          -0.00241564992172542
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": false,
+          "no_set_drop": false,
+          "pass": false
+        },
+        "threshold": 0.9661386609077455,
+        "cost": {
+          "latency_ratio": 1.1910786553714547,
+          "peak_gib": 2.49,
+          "affordable": true
+        },
+        "eligible": false
+      },
+      "en-b1e3|binary": {
+        "sets": {
+          "dev_ragtruth": {
+            "candidate": {
+              "threshold": 0.9960604310035707,
+              "recall": 0.39700996677740863,
+              "false_support": 0.0979381443298969,
+              "balanced_accuracy": 0.6495359112237558,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.28183831672203763,
+              "false_support": 0.03608247422680412,
+              "balanced_accuracy": 0.6228779212476167,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            }
+          },
+          "dev_aggrefact": {
+            "candidate": {
+              "threshold": 0.9960604310035707,
+              "recall": 0.23247033441208198,
+              "false_support": 0.0881326352530541,
+              "balanced_accuracy": 0.572168849579514,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.325782092772384,
+              "false_support": 0.053228621291448515,
+              "balanced_accuracy": 0.6362767357404677,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6108523804016348,
+          "current": 0.6295773284940422
+        },
+        "gain_95": [
+          -0.03909773785444375,
+          0.0025249525761972835
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": false,
+          "no_set_drop": false,
+          "pass": false
+        },
+        "threshold": 0.9960604310035707,
+        "cost": {
+          "latency_ratio": 1.1847128572242527,
+          "peak_gib": 2.49,
+          "affordable": true
+        },
+        "eligible": false
+      },
+      "en-b2e1|binary": {
+        "sets": {
+          "dev_ragtruth": {
+            "candidate": {
+              "threshold": 0.8928294181823732,
+              "recall": 0.4988925802879291,
+              "false_support": 0.0979381443298969,
+              "balanced_accuracy": 0.7004772179790161,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.28183831672203763,
+              "false_support": 0.03608247422680412,
+              "balanced_accuracy": 0.6228779212476167,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            }
+          },
+          "dev_aggrefact": {
+            "candidate": {
+              "threshold": 0.8928294181823732,
+              "recall": 0.2988133764832794,
+              "false_support": 0.07853403141361257,
+              "balanced_accuracy": 0.6101396725348335,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.325782092772384,
+              "false_support": 0.053228621291448515,
+              "balanced_accuracy": 0.6362767357404677,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6553084452569248,
+          "current": 0.6295773284940422
+        },
+        "gain_95": [
+          0.003801596158174728,
+          0.047941460198404375
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": false,
+          "pass": false
+        },
+        "threshold": 0.8928294181823732,
+        "cost": {
+          "latency_ratio": 1.1880135776572316,
+          "peak_gib": 2.49,
+          "affordable": true
+        },
+        "eligible": false
+      },
+      "en-b2e2|binary": {
+        "sets": {
+          "dev_ragtruth": {
+            "candidate": {
+              "threshold": 0.9726120829582215,
+              "recall": 0.5027685492801772,
+              "false_support": 0.0979381443298969,
+              "balanced_accuracy": 0.7024152024751401,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.28183831672203763,
+              "false_support": 0.03608247422680412,
+              "balanced_accuracy": 0.6228779212476167,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            }
+          },
+          "dev_aggrefact": {
+            "candidate": {
+              "threshold": 0.9726120829582215,
+              "recall": 0.2777777777777778,
+              "false_support": 0.08115183246073299,
+              "balanced_accuracy": 0.5983129726585223,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.325782092772384,
+              "false_support": 0.053228621291448515,
+              "balanced_accuracy": 0.6362767357404677,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6503640875668313,
+          "current": 0.6295773284940422
+        },
+        "gain_95": [
+          -0.0014672663697029894,
+          0.042466252461837356
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": false,
+          "no_set_drop": false,
+          "pass": false
+        },
+        "threshold": 0.9726120829582215,
+        "cost": {
+          "latency_ratio": 1.1866608316928071,
+          "peak_gib": 2.49,
+          "affordable": true
+        },
+        "eligible": false
+      },
+      "en-b2e3|binary": {
+        "sets": {
+          "dev_ragtruth": {
+            "candidate": {
+              "threshold": 0.9890166521072389,
+              "recall": 0.4883720930232558,
+              "false_support": 0.0979381443298969,
+              "balanced_accuracy": 0.6952169743466794,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.28183831672203763,
+              "false_support": 0.03608247422680412,
+              "balanced_accuracy": 0.6228779212476167,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            }
+          },
+          "dev_aggrefact": {
+            "candidate": {
+              "threshold": 0.9890166521072389,
+              "recall": 0.2912621359223301,
+              "false_support": 0.08987783595113438,
+              "balanced_accuracy": 0.6006921499855978,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.325782092772384,
+              "false_support": 0.053228621291448515,
+              "balanced_accuracy": 0.6362767357404677,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6479545621661387,
+          "current": 0.6295773284940422
+        },
+        "gain_95": [
+          -0.003575012916550413,
+          0.040620897673632236
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": false,
+          "no_set_drop": false,
+          "pass": false
+        },
+        "threshold": 0.9890166521072389,
+        "cost": {
+          "latency_ratio": 1.1844364635845697,
+          "peak_gib": 2.49,
+          "affordable": true
+        },
+        "eligible": false
+      },
+      "en-bgem3|binary": {
+        "sets": {
+          "dev_ragtruth": {
+            "candidate": {
+              "threshold": 0.8247070312500001,
+              "recall": 0.49723145071982283,
+              "false_support": 0.09278350515463918,
+              "balanced_accuracy": 0.7022239727825919,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.28183831672203763,
+              "false_support": 0.03608247422680412,
+              "balanced_accuracy": 0.6228779212476167,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            }
+          },
+          "dev_aggrefact": {
+            "candidate": {
+              "threshold": 0.8247070312500001,
+              "recall": 0.4714131607335491,
+              "false_support": 0.09947643979057591,
+              "balanced_accuracy": 0.6859683604714867,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.325782092772384,
+              "false_support": 0.053228621291448515,
+              "balanced_accuracy": 0.6362767357404677,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6940961666270393,
+          "current": 0.6295773284940422
+        },
+        "gain_95": [
+          0.04794356705246631,
+          0.07988324998760778
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": true,
+          "pass": true
+        },
+        "threshold": 0.8247070312500001,
+        "cost": {
+          "latency_ratio": 0.5010181168344764,
+          "peak_gib": 1.26,
+          "affordable": true
+        },
+        "eligible": true
+      },
+      "en-bgem3-join|binary": {
+        "sets": {
+          "dev_ragtruth": {
+            "candidate": {
+              "threshold": 0.7832031250000001,
+              "recall": 0.2868217054263566,
+              "false_support": 0.05154639175257732,
+              "balanced_accuracy": 0.6176376568368896,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.28183831672203763,
+              "false_support": 0.03608247422680412,
+              "balanced_accuracy": 0.6228779212476167,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            }
+          },
+          "dev_aggrefact": {
+            "candidate": {
+              "threshold": 0.7832031250000001,
+              "recall": 0.3559870550161812,
+              "false_support": 0.09947643979057591,
+              "balanced_accuracy": 0.6282553076128027,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.325782092772384,
+              "false_support": 0.053228621291448515,
+              "balanced_accuracy": 0.6362767357404677,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6229464822248462,
+          "current": 0.6295773284940422
+        },
+        "gain_95": [
+          -0.023809552249000027,
+          0.010355861358221884
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": false,
+          "no_set_drop": true,
+          "pass": false
+        },
+        "threshold": 0.7832031250000001,
+        "cost": {
+          "latency_ratio": 0.8210825278544968,
+          "peak_gib": 1.84,
+          "affordable": true
+        },
+        "eligible": false
+      },
+      "en-minicheck|binary": {
+        "sets": {
+          "dev_ragtruth": {
+            "candidate": {
+              "threshold": 0.8275667428970338,
+              "recall": 0.4390919158361019,
+              "false_support": 0.09278350515463918,
+              "balanced_accuracy": 0.6731542053407313,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.28183831672203763,
+              "false_support": 0.03608247422680412,
+              "balanced_accuracy": 0.6228779212476167,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            }
+          },
+          "dev_aggrefact": {
+            "candidate": {
+              "threshold": 0.8275667428970338,
+              "recall": 0.48327939590075514,
+              "false_support": 0.09947643979057591,
+              "balanced_accuracy": 0.6919014780550896,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.325782092772384,
+              "false_support": 0.053228621291448515,
+              "balanced_accuracy": 0.6362767357404677,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6825278416979105,
+          "current": 0.6295773284940422
+        },
+        "gain_95": [
+          0.04251768404329958,
+          0.06327278597291654
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": true,
+          "pass": true
+        },
+        "threshold": 0.8275667428970338,
+        "cost": {
+          "latency_ratio": 1.0,
+          "peak_gib": 1.7,
+          "affordable": true
+        },
+        "eligible": true
+      },
+      "en-minicheck-deberta|binary": {
+        "sets": {
+          "dev_ragtruth": {
+            "candidate": {
+              "threshold": 0.8049228191375734,
+              "recall": 0.45459579180509413,
+              "false_support": 0.07731958762886598,
+              "balanced_accuracy": 0.6886381020881142,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.28183831672203763,
+              "false_support": 0.03608247422680412,
+              "balanced_accuracy": 0.6228779212476167,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            }
+          },
+          "dev_aggrefact": {
+            "candidate": {
+              "threshold": 0.8049228191375734,
+              "recall": 0.4633225458468177,
+              "false_support": 0.09947643979057591,
+              "balanced_accuracy": 0.681923053028121,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.325782092772384,
+              "false_support": 0.053228621291448515,
+              "balanced_accuracy": 0.6362767357404677,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6852805775581176,
+          "current": 0.6295773284940422
+        },
+        "gain_95": [
+          0.04141316411461974,
+          0.06963456904411028
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": true,
+          "pass": true
+        },
+        "threshold": 0.8049228191375734,
+        "cost": {
+          "latency_ratio": 1.7045590034059304,
+          "peak_gib": 3.78,
+          "affordable": true
+        },
+        "eligible": true
+      },
+      "en-minicheck-join|binary": {
+        "sets": {
+          "dev_ragtruth": {
+            "candidate": {
+              "threshold": 0.8692302107810975,
+              "recall": 0.5193798449612403,
+              "false_support": 0.0979381443298969,
+              "balanced_accuracy": 0.7107208503156717,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.28183831672203763,
+              "false_support": 0.03608247422680412,
+              "balanced_accuracy": 0.6228779212476167,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            }
+          },
+          "dev_aggrefact": {
+            "candidate": {
+              "threshold": 0.8692302107810975,
+              "recall": 0.45307443365695793,
+              "false_support": 0.09424083769633508,
+              "balanced_accuracy": 0.6794167979803114,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.325782092772384,
+              "false_support": 0.053228621291448515,
+              "balanced_accuracy": 0.6362767357404677,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6950688241479915,
+          "current": 0.6295773284940422
+        },
+        "gain_95": [
+          0.053539979617137155,
+          0.07663343101872916
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": true,
+          "no_set_drop": true,
+          "pass": true
+        },
+        "threshold": 0.8692302107810975,
+        "cost": {
+          "latency_ratio": 1.0148701839308139,
+          "peak_gib": 1.7,
+          "affordable": true
+        },
+        "eligible": true
+      },
+      "en-y2|binary": {
+        "sets": {
+          "dev_ragtruth": {
+            "candidate": {
+              "threshold": 0.9448954463005067,
+              "recall": 0.46622369878183834,
+              "false_support": 0.0979381443298969,
+              "balanced_accuracy": 0.6841427772259707,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.28183831672203763,
+              "false_support": 0.03608247422680412,
+              "balanced_accuracy": 0.6228779212476167,
+              "true_contradicted": 0,
+              "supported": 1806,
+              "not_supported": 194
+            }
+          },
+          "dev_aggrefact": {
+            "candidate": {
+              "threshold": 0.9448954463005067,
+              "recall": 0.24325782092772383,
+              "false_support": 0.07242582897033159,
+              "balanced_accuracy": 0.5854159959786961,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            },
+            "current": {
+              "threshold": 0.9582,
+              "recall": 0.325782092772384,
+              "false_support": 0.053228621291448515,
+              "balanced_accuracy": 0.6362767357404677,
+              "true_contradicted": 0,
+              "supported": 1854,
+              "not_supported": 1146
+            }
+          }
+        },
+        "mean_balanced_accuracy": {
+          "candidate": 0.6347793866023335,
+          "current": 0.6295773284940422
+        },
+        "gain_95": [
+          -0.016814283350683253,
+          0.02725190893726083
+        ],
+        "checks": {
+          "false_support": true,
+          "balanced_accuracy_gain": false,
+          "no_set_drop": false,
+          "pass": false
+        },
+        "threshold": 0.9448954463005067,
+        "cost": {
+          "latency_ratio": 0.8815097155046883,
+          "peak_gib": 2.45,
+          "affordable": true
+        },
+        "eligible": false
+      }
+    },
+    "finalist": "en-minicheck-join|binary"
+  }
+}

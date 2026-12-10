@@ -1,0 +1,30 @@
+{
+  "arm": "B1",
+  "base": "/app/storage/weights/bge-m3-zeroshot",
+  "sources": [
+    "inferes",
+    "seahorse"
+  ],
+  "pairs": 7607,
+  "counts": {
+    "inferes:contradicted": 783,
+    "inferes:supported": 680,
+    "inferes:unsupported": 893,
+    "seahorse:not_supported": 2354,
+    "seahorse:supported": 1177,
+    "seahorse:unsupported": 1720
+  },
+  "epochs": 3,
+  "lr": 1e-05,
+  "batch_size": 16,
+  "micro_batch": 4,
+  "max_length": 512,
+  "seed": 13,
+  "train_loss": [
+    0.2725654685870211,
+    0.15880710487562028,
+    0.09191287964371458
+  ],
+  "seconds": 614.5,
+  "torch": "2.12.0+cu130"
+}

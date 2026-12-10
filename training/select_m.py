@@ -192,13 +192,14 @@ def screen() -> dict[str, Any]:
 
 
 def main() -> None:
-    """Escribe `m03-screening.json` y una tabla corta."""
+    """Escribe `m03-screening.json` (o `m05-screening.json`, con los puntos B) y una tabla."""
     parser = argparse.ArgumentParser(description="Selección del ciclo M")
-    parser.add_argument("step", choices=("screen",))
-    parser.parse_args()
+    parser.add_argument("step", choices=("screen", "m05"))
+    args = parser.parse_args()
     report = screen()
     RESULTS.mkdir(parents=True, exist_ok=True)
-    (RESULTS / "m03-screening.json").write_text(json.dumps(report, indent=2) + "\n")
+    phase = "m03" if args.step == "screen" else "m05"
+    (RESULTS / f"{phase}-screening.json").write_text(json.dumps(report, indent=2) + "\n")
     for language, part in report.items():
         sys.stdout.write(f"== {language} finalista: {part['finalist']}\n")
         for key, point in part["points"].items():
