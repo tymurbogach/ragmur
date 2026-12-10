@@ -30,7 +30,9 @@ logger = logging.getLogger(__name__)
 JOIN: Final[str] = "\n\n"
 
 
-def load(kind: str, model: str, revision: str, max_length: int | None) -> score_x.Verifier:
+def load(
+    kind: str, model: str, revision: str, max_length: int | None, tokenizer: str | None = None
+) -> score_x.Verifier:
     """El verificador del servicio sobre un modelo local o del caché."""
     from ragmur.core.config import get_settings
     from ragmur.verification.minicheck import MiniCheckVerifier
@@ -40,7 +42,9 @@ def load(kind: str, model: str, revision: str, max_length: int | None) -> score_
     device, cache = settings.resolved_device, settings.model_cache_dir
     if kind == "minicheck":
         return MiniCheckVerifier(model, revision, device, cache, max_windows=100_000)
-    verifier = NliVerifier(model, revision, device, cache, max_windows=100_000)
+    verifier = NliVerifier(
+        model, revision, device, cache, max_windows=100_000, tokenizer_name=tokenizer
+    )
     if max_length is not None:
         limit = int(getattr(verifier.model.config, "max_position_embeddings", 512)) - 2
         verifier.max_length = min(max_length, limit)
@@ -80,12 +84,15 @@ def main() -> None:
     parser.add_argument("--model", required=True)
     parser.add_argument("--revision", default="main")
     parser.add_argument("--max-length", type=int, default=None)
+    parser.add_argument(
+        "--tokenizer", default=None, help="carpeta de un tokenizador con el mismo vocabulario"
+    )
     parser.add_argument("--joined", action="store_true")
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--latency", type=int, default=200, help="frases para medir p95")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    verifier = load(args.kind, args.model, args.revision, args.max_length)
+    verifier = load(args.kind, args.model, args.revision, args.max_length, args.tokenizer)
     args.output.mkdir(parents=True, exist_ok=True)
     for path in args.inputs:
         rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]

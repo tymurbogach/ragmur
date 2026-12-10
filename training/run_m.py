@@ -43,6 +43,7 @@ DOWNLOADS: Final[dict[str, tuple[str, str]]] = {
         "2f2d01a54fa022a7ffadb76260e1ea8bc88c82bb",
     ),
 }
+NEEDS_BIN: Final[frozenset[str]] = frozenset({"minicheck-deberta"})
 TRAINED: Final[dict[str, str]] = {"y1": "verifier-y1-epoch2", "y2": "verifier-y2-epoch2"}
 ES: Final[tuple[str, ...]] = ("dev_seahorse", "dev_inferes")
 EN: Final[tuple[str, ...]] = ("dev_ragtruth", "dev_aggrefact")
@@ -66,6 +67,9 @@ class Candidate:
     sets: tuple[str, ...]
     max_length: int | None = None
     joined: bool = False
+    # XLM-R-large no publica `tokenizer.json`; bge-m3 trae el mismo `sentencepiece.bpe.model`
+    # (misma huella SHA-256), así que su tokenizador da los mismos ids.
+    tokenizer: str | None = None
 
 
 def _local(name: str) -> str:
@@ -76,7 +80,9 @@ CANDIDATES: Final[dict[str, Candidate]] = {
     "es-mdeberta": Candidate("nli", *MDEBERTA, ES),
     "es-y1": Candidate("nli", _local("y1"), "main", ES),
     "es-y2": Candidate("nli", _local("y2"), "main", ES),
-    "es-xlmr": Candidate("nli", _local("xlmr-large-xnli"), "main", ES),
+    "es-xlmr": Candidate(
+        "nli", _local("xlmr-large-xnli"), "main", ES, tokenizer=_local("bge-m3-zeroshot")
+    ),
     "es-bgem3": Candidate("nli", _local("bge-m3-zeroshot"), "main", ES, 512),
     "es-bgem3-join": Candidate("nli", _local("bge-m3-zeroshot"), "main", ES, 2048, True),
     "en-minicheck": Candidate("minicheck", *MINICHECK, EN),
@@ -97,7 +103,15 @@ def download() -> None:
             repo,
             revision=revision,
             local_dir=LOCAL_WEIGHTS / name,
-            allow_patterns=["*.json", "*.safetensors", "*.model", "*.txt", "pytorch_model.bin"],
+            allow_patterns=[
+                "*.json",
+                "*.safetensors",
+                "*.model",
+                "*.txt",
+                # Solo MiniCheck-DeBERTa no publica `safetensors`.
+                *(["pytorch_model.bin"] if name in NEEDS_BIN else []),
+            ],
+            ignore_patterns=["onnx/*"],
         )
 
 
@@ -112,6 +126,8 @@ def send_weights() -> None:
             stdout=subprocess.PIPE,
         )
         target = f"{REMOTE_WEIGHTS}/{remote}"
+        # Windows parte en palabras una orden `sh -c`: cada paso va en su propia orden.
+        skynet.remote(run_x.HOST, "docker", "exec", M.container, "mkdir", "-p", target)
         unpack = subprocess.run(
             [
                 "ssh",
@@ -121,9 +137,12 @@ def send_weights() -> None:
                 "exec",
                 "-i",
                 M.container,
-                "sh",
-                "-c",
-                f"mkdir -p {target} && tar --no-same-owner -xf - -C {target}",
+                "tar",
+                "--no-same-owner",
+                "-xf",
+                "-",
+                "-C",
+                target,
             ],
             stdin=pack.stdout,
             check=False,
@@ -150,6 +169,8 @@ def screen(names: list[str]) -> None:
             extra += ["--max-length", str(candidate.max_length)]
         if candidate.joined:
             extra.append("--joined")
+        if candidate.tokenizer:
+            extra += ["--tokenizer", candidate.tokenizer]
         run_x.execute(
             M,
             run_x.PYTHON,
