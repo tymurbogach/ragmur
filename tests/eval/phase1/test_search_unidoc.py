@@ -121,6 +121,7 @@ def _resumen_limpio() -> tuple[dict[str, Any], dict[str, Any]]:
                 "id": "unidoc-bench:aaa",
                 "domain": "finance",
                 "question_type": "comparison",
+                "answer_type": "text_only",
                 "gt_pages": [page_id("finance/111", 2)],
                 "doc_id": "finance/111",
                 "half": "selection",
@@ -129,6 +130,7 @@ def _resumen_limpio() -> tuple[dict[str, Any], dict[str, Any]]:
                 "id": "unidoc-bench:bbb",
                 "domain": "finance",
                 "question_type": "extraction",
+                "answer_type": "image_only",
                 "gt_pages": [page_id("finance/222", 1)],
                 "doc_id": "finance/222",
                 "half": "confirmation",
@@ -194,6 +196,56 @@ def test_resumen_limpio_pasa_con_metricas_por_dominio_y_tipo() -> None:
     assert resumen["metrics"]["page"]["finance"]["all_types"]["rerank"]["selection"]["n"] == 1
     assert resumen["metrics"]["page"]["finance"]["all_types"]["rerank"]["confirmation"]["n"] == 1
     assert resumen["corpus"]["n_cases"] == 2 and resumen["corpus"]["smoke"] is True
+
+
+def test_desglose_por_tipo_de_respuesta_y_de_pregunta() -> None:
+    """M04: bloque aparte con fusión y reordenador por tipo, sin tocar `metrics`."""
+    _, _, resumen = search_unidoc.summarize(*_resumen_limpio())
+    assert set(resumen["metrics"]["page"]) == {"overall", "finance"}
+    desglose = resumen["breakdown"]
+    assert set(desglose) == {"page", "document"}
+    respuesta = desglose["page"]["answer_type"]
+    assert set(respuesta) == {"text_only", "image_only"}
+    assert respuesta["text_only"]["n"] == 1
+    assert set(respuesta["text_only"]["stages"]) == {"fusion", "rerank"}
+    imagen = respuesta["image_only"]["stages"]["rerank"]["all"]["hits"]
+    assert imagen["@1"]["rate"] == pytest.approx(0.0)
+    assert imagen["@5"]["rate"] == pytest.approx(1.0)
+    assert set(imagen["@1"]) == {"rate", "n", "wilson_lo", "wilson_hi"}
+    fusion = respuesta["image_only"]["stages"]["fusion"]["all"]["hits"]
+    assert fusion["@30"]["rate"] == pytest.approx(1.0)
+    pregunta = desglose["document"]["question_type"]
+    assert set(pregunta) == {"comparison", "extraction"}
+    assert pregunta["extraction"]["stages"]["rerank"]["all"]["hits"]["@1"]["rate"] == 1.0
+
+
+def test_caso_sin_tipo_de_respuesta_cae_en_unknown() -> None:
+    """Un preparado antiguo sin `answer_type` no rompe: el grupo es `unknown`."""
+    preparado, carga = _resumen_limpio()
+    casos = [{k: v for k, v in caso.items() if k != "answer_type"} for caso in preparado["cases"]]
+    _, _, resumen = search_unidoc.summarize({**preparado, "cases": casos}, carga)
+    assert set(resumen["breakdown"]["page"]["answer_type"]) == {"unknown"}
+
+
+def test_informe_muestra_el_desglose_y_el_techo_de_la_fusion() -> None:
+    """El informe trae el desglose, explica el techo @30 y el @30 del reordenador."""
+    _, _, resumen = search_unidoc.summarize(*_resumen_limpio())
+    texto = search_unidoc.render_report(resumen)
+    for marca in (
+        "Desglose por tipo de respuesta",
+        "`answer_type`",
+        "`question_type`",
+        "image_only",
+        "TECHO",
+        "su @30 es igual a su @10",
+        "OCR",
+    ):
+        assert marca in texto, marca
+
+
+def test_fecha_nueva_no_pisa_los_informes_r06() -> None:
+    """M04 escribe informes con fecha nueva: los del 2026-12-04 no se tocan."""
+    assert search_unidoc.SEARCH_UNIDOC_DATE != "2026-12-04"
 
 
 def test_resumen_con_fuga_o_incompleto_es_duro() -> None:
@@ -294,6 +346,7 @@ def _fake_cases() -> list[loaders.PdfCase]:
                 half=half,  # type: ignore[arg-type]
                 official_test=True,
                 language="en",
+                answer_type="table_required" if number % 3 else "image_only",
             )
         )
     return cases
@@ -334,6 +387,7 @@ def test_preparacion_de_humo_con_tar_inventado(
     assert len(sample) == 20
     for case in payload["cases"]:
         assert f"{case['doc_id']}.pdf" in sample
+        assert case["answer_type"] in ("table_required", "image_only")
 
 
 def test_opciones_de_examen_reducido_60_pdf_y_40_preguntas() -> None:

@@ -129,6 +129,33 @@ def _doc_ids(points: list[Any], uuid_to_doc: dict[str, str]) -> list[str]:
     return group_chunks_to_docs(uuids)
 
 
+def _section_ids(points: list[Any], uuid_to_doc: dict[str, str]) -> list[str]:
+    """Traduce puntos a secciones `<doc>#<n>` en orden, sin duplicados.
+
+    La sección sale del localizador del fragmento (`type: section`, con su
+    `ordinal`), que el troceador real copia de la sección de origen. Un
+    fragmento sin localizador de sección no puntúa (no se inventa nada).
+    """
+    from eval.phase1.search_ext_data import dedup, section_key
+
+    keys: list[str] = []
+    for point in points:
+        locator = point.payload.get("locator")
+        if not isinstance(locator, dict) or locator.get("type") != "section":
+            continue
+        ordinal = locator.get("ordinal")
+        if not isinstance(ordinal, int):
+            continue
+        keys.append(section_key(uuid_to_doc[str(point.payload["document_id"])], ordinal))
+    return dedup(keys)
+
+
+def section_locator(ordinal: int) -> dict[str, str | int | list[str]]:
+    """Localizador de sección del examen, con la forma del extractor Markdown."""
+    label = f"section {ordinal}"
+    return {"type": "section", "value": label, "path": [label], "ordinal": ordinal}
+
+
 def estimate_point_bytes(point: VectorPoint) -> int:
     """Tamaño estimado en bytes de un punto tal como viaja a Qdrant.
 
@@ -180,6 +207,7 @@ async def chunk_and_embed(
     settings: Any,
     models: Any,
     splitter: Callable[..., Any],
+    sections_by_doc: dict[str, list[int]] | None = None,
 ) -> list[tuple[UUID, str | None, str, Any, list[float], Any]]:
     """Trocea cada documento e incrusta cada fragmento desde su propio texto.
 
@@ -190,14 +218,30 @@ async def chunk_and_embed(
     `(document_id, owner, doc_str, chunk, denso, disperso)` en orden estable.
     Con un solo fragmento (pasajes MIRACL-es) la incrustadora recibe el mismo
     texto único que el camino anterior: comportamiento idéntico.
+
+    `sections_by_doc` (Open RAGBench) da los finales de sección de un
+    documento: entonces el documento entra como una parte por sección con
+    localizador de sección (con la forma del extractor Markdown real) y el troceador
+    no cruza secciones. Sin él, o si el documento no está, entra como un solo
+    texto con localizador de desplazamiento: MIRACL-es y MLDR-es no cambian.
     """
+    from eval.phase1.search_ext_data import section_slices
     from ragmur.ingestion.extractors.core import ExtractionResult, Fragment
 
     per_chunk: list[tuple[UUID, str | None, str, Any]] = []
     for _point_id, document_id, owner, text, doc_str in items:
-        extraction = ExtractionResult(
-            [Fragment(text, {"type": "offset", "start": 0, "end": len(text)})]
-        )
+        ends = sections_by_doc.get(doc_str) if sections_by_doc else None
+        if ends:
+            extraction = ExtractionResult(
+                [
+                    Fragment(part, section_locator(ordinal))
+                    for ordinal, part in section_slices(text, list(ends))
+                ]
+            )
+        else:
+            extraction = ExtractionResult(
+                [Fragment(text, {"type": "offset", "start": 0, "end": len(text)})]
+            )
         chunks = splitter(
             extraction,
             document_id,
@@ -324,12 +368,28 @@ async def main(argv: list[str] | None = None) -> int:
             )
             uuid_to_doc: dict[str, str] = {}
             text_by_doc: dict[str, str] = {}
+            # Finales de sección por documento (solo Open RAGBench): con ellos
+            # el examen se ingiere por secciones y las filas llevan también la
+            # lista de secciones de cada etapa (`<etapa>_sections`).
+            sections_by_doc: dict[str, list[int]] = {}
+            # Texto propio del señuelo (solo Open RAGBench: las secciones de
+            # oro del artículo, como las páginas de evidencia de UniDoc). Sin
+            # él, el señuelo copia el documento entero, como hasta ahora.
+            decoy_source: dict[str, str] = {}
             for entry in passages:
                 doc_id = str(entry["doc_id"])
                 text_by_doc[doc_id] = search_ext_data.passage_text(
                     str(entry.get("title", "")), str(entry["text"])
                 )
                 uuid_to_doc[str(search_ext_data.uuid_for_doc(doc_id))] = doc_id
+                raw_ends = entry.get("section_ends")
+                if raw_ends:
+                    if str(entry.get("title", "")).strip():
+                        raise ValueError("un pasaje con secciones no admite título aparte")
+                    sections_by_doc[doc_id] = [int(end) for end in raw_ends]
+                raw_decoy = entry.get("decoy_text")
+                if isinstance(raw_decoy, str) and raw_decoy.strip():
+                    decoy_source[doc_id] = raw_decoy
             decoy_b: set[str] = set()
             decoy_a_o2: set[str] = set()
 
@@ -338,6 +398,7 @@ async def main(argv: list[str] | None = None) -> int:
                 tenant: UUID,
                 filename: str,
                 point_id_for: Callable[[str, int], UUID],
+                sections: dict[str, list[int]] | None = None,
             ) -> dict[str, list[str]]:
                 """Trocea, incrusta por fragmento y guarda un lote.
 
@@ -354,7 +415,9 @@ async def main(argv: list[str] | None = None) -> int:
                 written: dict[str, list[str]] = {}
                 if not items:
                     return written
-                embedded = await chunk_and_embed(items, tenant, settings, models, split_document)
+                embedded = await chunk_and_embed(
+                    items, tenant, settings, models, split_document, sections
+                )
                 grouped: dict[str, list[tuple[Any, list[float], Any]]] = {}
                 owners: dict[str, tuple[UUID, str | None, str]] = {}
                 for document_id, owner, doc_str, chunk, dense, sparse in embedded:
@@ -434,7 +497,11 @@ async def main(argv: list[str] | None = None) -> int:
                     ingested.update(doc_id for _, _, _, _, doc_id in batch)
                     continue
                 written = await upsert_batch(
-                    batch, tenant_main, "miracl.txt", search_ext_data.uuid_for_point
+                    batch,
+                    tenant_main,
+                    "miracl.txt",
+                    search_ext_data.uuid_for_point,
+                    sections_by_doc or None,
                 )
                 for doc_uuid, point_ids in written.items():
                     chunk_ids_by_doc.setdefault(doc_uuid, []).extend(point_ids)
@@ -446,7 +513,8 @@ async def main(argv: list[str] | None = None) -> int:
                 point_id for point_ids in chunk_ids_by_doc.values() for point_id in point_ids
             }
             decoy_texts = {
-                doc_id: search_ext_data.decoy_text(text_by_doc[doc_id]) for doc_id in marked
+                doc_id: search_ext_data.decoy_text(decoy_source.get(doc_id, text_by_doc[doc_id]))
+                for doc_id in marked
             }
             for doc_id in noise:
                 if doc_id in text_by_doc:
@@ -570,6 +638,7 @@ async def main(argv: list[str] | None = None) -> int:
                     rrf_k=settings.rrf_k,
                 )
                 reranked: list[str] = []
+                rerank_points: list[Any] = []
                 if fused:
                     scores = models.reranker.score(
                         str(case["query"]),
@@ -579,7 +648,8 @@ async def main(argv: list[str] | None = None) -> int:
                     ordered = sorted(
                         zip(fused, scores, strict=True), key=lambda pair: pair[1], reverse=True
                     )
-                    reranked = _doc_ids([point for point, _ in ordered[:TOP_K]], uuid_to_doc)
+                    rerank_points = [point for point, _ in ordered[:TOP_K]]
+                    reranked = _doc_ids(rerank_points, uuid_to_doc)
                 row = {
                     "id": case_id,
                     "dense": _doc_ids(list(dense_hits), uuid_to_doc),
@@ -588,6 +658,11 @@ async def main(argv: list[str] | None = None) -> int:
                     "rerank": reranked,
                     "ms": round((time.perf_counter() - question_started) * 1000, 1),
                 }
+                if sections_by_doc:
+                    row["dense_sections"] = _section_ids(list(dense_hits), uuid_to_doc)
+                    row["bm25_sections"] = _section_ids(list(sparse_hits), uuid_to_doc)
+                    row["fusion_sections"] = _section_ids(list(fused), uuid_to_doc)
+                    row["rerank_sections"] = _section_ids(rerank_points, uuid_to_doc)
                 for extra in sweep_candidates():
                     wide = await store.hybrid_search(
                         tenant_main,

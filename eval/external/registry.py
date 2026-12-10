@@ -396,6 +396,22 @@ REGISTRY: tuple[ExternalFile, ...] = (
         sha256="ba6976c3da990a9d7b11670efaf4e3c93c1bd0530061ec742afd6b2d5bce698c",
         source="HF lytang/LLM-AggreFact, descargado 2026-12-04",
     ),
+    # Open RAGBench (M04): preguntas y etiquetas. El corpus (1.000 JSON) se
+    # comprueba con una sola huella en `search_ragbench.prepare_ragbench`.
+    ExternalFile(
+        dataset_id="open-ragbench",
+        relative_path="open_ragbench/pdf/arxiv/queries.json",
+        language="en",
+        sha256="13822fc7efd6889eaf20a6809adfff1cf040699ec2254131a897850b922cac6f",
+        source="HF vectara/open_ragbench (pdf/arxiv), descargado 2026-12-03",
+    ),
+    ExternalFile(
+        dataset_id="open-ragbench",
+        relative_path="open_ragbench/pdf/arxiv/qrels.json",
+        language="en",
+        sha256="c2ad02c5461402e643cb363e7ae562b7bba4a3f5a4e7a5149707365c82848580",
+        source="HF vectara/open_ragbench (pdf/arxiv), descargado 2026-12-03",
+    ),
 )
 
 

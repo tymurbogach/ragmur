@@ -43,6 +43,7 @@ MLDR_DATASET = "mldr-es"
 UNIDOC_DATASET = "unidoc-bench"
 ATTRIBUTION_DATASET = "attributionbench"
 AGGREFACT_DATASET = "llm-aggrefact"
+RAGBENCH_DATASET = "open-ragbench"
 
 _MIRACL_TOPICS = "miracl_es_qrels/miracl-v1.0-es/topics/topics.miracl-v1.0-es-dev.tsv"
 _MIRACL_QRELS = "miracl_es_qrels/miracl-v1.0-es/qrels/qrels.miracl-v1.0-es-dev.tsv"
@@ -53,6 +54,7 @@ _MLDR_QRELS_DIR = "mldr_es/qrels"
 _UNIDOC_DATA_DIR = "unidoc_bench/data"
 _ATTRIBUTION_DIR = "attributionbench"
 _AGGREFACT_DATA_DIR = "llm_aggrefact/data"
+_RAGBENCH_DIR = "open_ragbench/pdf/arxiv"
 
 _ATTRIBUTION_SPLITS = ("merged_dev", "merged_test", "test_ood")
 _AGGREFACT_SPLITS = ("dev", "test")
@@ -94,6 +96,52 @@ class PdfCase:
     half: Half
     official_test: bool
     language: str
+    # Tipo de respuesta del parquet (`text_only`, `table_required`, `image_only`
+    # o `image_plus_text_as_answer`). Va al final y con valor por defecto para
+    # que los constructores anteriores sigan valiendo (M04).
+    answer_type: str = "unknown"
+
+
+@dataclass(frozen=True, slots=True)
+class RagbenchCase:
+    """Una pregunta de Open RAGBench con su artículo y su sección de origen.
+
+    La pregunta la generó un LLM (`gpt-4o-mini`) a partir de UNA sección; la
+    etiqueta (artículo y sección) sale de esa construcción, no de un juicio
+    del LLM. `query_type` es `abstractive` o `extractive`; `source` dice de
+    qué se generó (`text`, `text-image`, `text-table`, `text-table-image`).
+    """
+
+    case_id: str
+    query: str
+    doc_id: str
+    section_id: int
+    query_type: str
+    source: str
+    half: Half
+    language: str
+
+
+@dataclass(frozen=True, slots=True)
+class RagbenchSection:
+    """Una sección de un artículo: texto con marcadores y sus tablas Markdown.
+
+    Las imágenes (base64) no se cargan: la etapa mide búsqueda de texto.
+    """
+
+    text: str
+    tables: tuple[tuple[str, str], ...]
+    image_ids: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class RagbenchPaper:
+    """Un artículo de arXiv ya extraído a JSON por los autores del conjunto."""
+
+    doc_id: str
+    title: str
+    abstract: str
+    sections: tuple[RagbenchSection, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -306,6 +354,7 @@ def iter_unidoc_cases(root: Path | None = None) -> Iterator[PdfCase]:
                     half=_half_of(case_id),
                     official_test=True,
                     language="en",
+                    answer_type=str(row.get("answer_type") or "unknown"),
                 )
 
 
@@ -313,6 +362,104 @@ def unidoc_required_pdfs(case: PdfCase) -> tuple[str, ...]:
     """Qué PDF necesita cada caso: `<dominio>/<doc>.pdf` (uno por caso)."""
     pdfs = {f"{page.split('/')[0]}/{page.split('/')[1]}.pdf" for page in case.gt_pages}
     return tuple(sorted(pdfs))
+
+
+def _ragbench_case_id(query_id: str) -> str:
+    """Id estable de una pregunta de Open RAGBench (su UUID con prefijo)."""
+    return f"{RAGBENCH_DATASET}:{query_id}"
+
+
+def iter_open_ragbench_cases(root: Path | None = None) -> Iterator[RagbenchCase]:
+    """Preguntas de Open RAGBench con su artículo y su sección, ordenadas por id.
+
+    Lee `queries.json` y `qrels.json` (un artículo y una sección por
+    pregunta). Falla cerrado si una pregunta no tiene etiqueta o al revés,
+    o si la sección no es un entero no negativo.
+    """
+    base = _resolve(root) / _RAGBENCH_DIR
+    queries = json.loads((base / "queries.json").read_text(encoding="utf-8"))
+    qrels = json.loads((base / "qrels.json").read_text(encoding="utf-8"))
+    if not isinstance(queries, dict) or not isinstance(qrels, dict):
+        raise ValueError("Open RAGBench: queries.json o qrels.json no son objetos")
+    if set(queries) != set(qrels):
+        raise ValueError("Open RAGBench: queries.json y qrels.json no cubren las mismas preguntas")
+    for query_id in sorted(queries):
+        entry = queries[query_id]
+        label = qrels[query_id]
+        query = str(entry.get("query", ""))
+        doc_id = str(label.get("doc_id", ""))
+        section = label.get("section_id")
+        if not query.strip() or not doc_id:
+            raise ValueError(f"Open RAGBench: pregunta {query_id} sin texto o sin artículo")
+        if not isinstance(section, int) or isinstance(section, bool) or section < 0:
+            raise ValueError(f"Open RAGBench: sección inválida en {query_id}")
+        case_id = _ragbench_case_id(query_id)
+        yield RagbenchCase(
+            case_id=case_id,
+            query=query,
+            doc_id=doc_id,
+            section_id=section,
+            query_type=str(entry.get("type") or "unknown"),
+            source=str(entry.get("source") or "unknown"),
+            half=_half_of(case_id),
+            language="en",
+        )
+
+
+def open_ragbench_corpus_files(root: Path | None = None) -> list[Path]:
+    """Ficheros JSON del corpus de Open RAGBench, ordenados por nombre."""
+    base = _resolve(root) / _RAGBENCH_DIR / "corpus"
+    return sorted(path for path in base.glob("*.json") if path.is_file())
+
+
+def open_ragbench_corpus_digest(root: Path | None = None) -> tuple[int, str]:
+    """Número de artículos y huella SHA-256 del corpus entero.
+
+    La huella cubre cada fichero por nombre y por su propio SHA-256: si un
+    artículo cambia, falta o sobra, cambia la huella. Sustituye a 1.000
+    entradas sueltas en el registro.
+    """
+    outer = hashlib.sha256()
+    files = open_ragbench_corpus_files(root)
+    for path in files:
+        inner = hashlib.sha256(path.read_bytes()).hexdigest()
+        outer.update(f"{path.name}\t{inner}\n".encode())
+    return len(files), outer.hexdigest()
+
+
+def iter_open_ragbench_papers(root: Path | None = None) -> Iterator[RagbenchPaper]:
+    """Artículos de Open RAGBench (título y secciones), de uno en uno.
+
+    Cada sección conserva su texto con los marcadores de tabla e imagen y sus
+    tablas en Markdown; de las imágenes solo se guarda el id (nunca el
+    base64). El id del artículo sale del nombre del fichero y debe coincidir
+    con el campo `id`; el `section_id` de cada sección debe ser su posición.
+    Tres artículos de ruido no traen secciones: su texto es el resumen
+    (`abstract`), que la etapa usa en su lugar.
+    """
+    for path in open_ragbench_corpus_files(root):
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        doc_id = path.name.removesuffix(".json")
+        if str(raw.get("id", "")) != doc_id:
+            raise ValueError(f"Open RAGBench: {path.name} trae otro id")
+        sections: list[RagbenchSection] = []
+        for position, section in enumerate(raw.get("sections", [])):
+            if int(section.get("section_id", -1)) != position:
+                raise ValueError(f"Open RAGBench: {path.name} sección {position} desordenada")
+            tables = section.get("tables") or {}
+            images = section.get("images") or {}
+            sections.append(
+                RagbenchSection(
+                    text=str(section.get("text", "")),
+                    tables=tuple((str(key), str(tables[key])) for key in tables),
+                    image_ids=tuple(str(key) for key in images),
+                )
+            )
+        abstract = str(raw.get("abstract") or "")
+        if not sections and not abstract.strip():
+            raise ValueError(f"Open RAGBench: {path.name} sin secciones ni resumen")
+        title = str(raw.get("title", ""))
+        yield RagbenchPaper(doc_id=doc_id, title=title, abstract=abstract, sections=tuple(sections))
 
 
 def iter_attributionbench_cases(split: str, root: Path | None = None) -> Iterator[ClaimCase]:
@@ -398,11 +545,15 @@ __all__ = [
     "HALVES",
     "MIRACL_DATASET",
     "MLDR_DATASET",
+    "RAGBENCH_DATASET",
     "UNIDOC_DATASET",
     "ClaimCase",
     "Half",
     "Passage",
     "PdfCase",
+    "RagbenchCase",
+    "RagbenchPaper",
+    "RagbenchSection",
     "RetrievalCase",
     "by_half",
     "iter_attributionbench_cases",
@@ -411,6 +562,10 @@ __all__ = [
     "iter_miracl_corpus",
     "iter_mldr_cases",
     "iter_mldr_corpus",
+    "iter_open_ragbench_cases",
+    "iter_open_ragbench_papers",
     "iter_unidoc_cases",
+    "open_ragbench_corpus_digest",
+    "open_ragbench_corpus_files",
     "unidoc_required_pdfs",
 ]

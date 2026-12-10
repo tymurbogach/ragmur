@@ -665,7 +665,7 @@ Propuesta (decisión del usuario, D1). Manda el falso apoyo (FS): es el riesgo p
 #### M04 Búsqueda en inglés
 
 - Repetir UniDoc con desglose por `answer_type` y `question_type`, y con la fusión a 30 visible.
-- Etapa nueva con `open_ragbench`: 3.045 preguntas humanas sobre 1.000 artículos de arXiv. Se descartó en el ciclo R porque no probaba la ingesta de PDF; ahora sirve justo para medir búsqueda de texto en inglés. Se parte por hash en selección y confirmación, como MIRACL: un ajuste se elige en la primera y se confirma en la segunda. UniDoc es test oficial: solo se mide.
+- Etapa nueva con `open_ragbench`: 3.045 preguntas sobre 1.000 artículos de arXiv. **Corrección (2026-12-10):** su README dice que las preguntas las generó `gpt-4o-mini` a partir de una sección, no personas. Como la parte `generated` de BOE (§3.45), su cifra es **solo informativa**: no mide ninguna meta ni decide nada. Se descartó en el ciclo R porque no probaba la ingesta de PDF; ahora sirve justo para medir búsqueda de texto en inglés. Se parte por hash en selección y confirmación, como MIRACL: un ajuste se elige en la primera y se confirma en la segunda. UniDoc es test oficial: solo se mide.
 - Si fallan las tablas, se arreglan como fallo, con test. Las preguntas de imagen necesitarían OCR (dependencia nueva): se propone al usuario, no se hace.
 - Criterio: cifras por tipo en los dos conjuntos, con aislamiento entre tenants y entre `owner_id`, y Wilson.
 

@@ -28,6 +28,7 @@ LOAD_TIMEOUT_FALLBACK = 5400.0
 SEARCH_MIRACL_TIMEOUT_FALLBACK = 14400.0
 SEARCH_MLDR_TIMEOUT_FALLBACK = 10800.0
 SEARCH_UNIDOC_TIMEOUT_FALLBACK = 10800.0
+SEARCH_RAGBENCH_TIMEOUT_FALLBACK = 7000.0
 SEARCH_TIMEOUT_FALLBACK = 10800.0
 SERVICE_TIMEOUT_FALLBACK = 10800.0
 PILOT_TIMEOUT_FALLBACK = 5400.0
@@ -469,6 +470,7 @@ __all__ = [
     "run_search",
     "run_search_miracl",
     "run_search_mldr",
+    "run_search_ragbench",
     "run_search_unidoc",
     "run_service",
     "run_static",
@@ -523,6 +525,17 @@ def run_search_mldr(
     from eval.phase1 import search_mldr as search_mldr_stage
 
     return search_mldr_stage.run(directory, ssh_host, timeout)
+
+
+def run_search_ragbench(
+    directory: Path,
+    ssh_host: str | None,
+    timeout: float = SEARCH_RAGBENCH_TIMEOUT_FALLBACK,
+) -> dict[str, Any]:
+    """Ejecuta la etapa search_ragbench M04: búsqueda de texto en inglés (Open RAGBench)."""
+    from eval.phase1 import search_ragbench as search_ragbench_stage
+
+    return search_ragbench_stage.run(directory, ssh_host, timeout)
 
 
 def run_search_unidoc(

@@ -150,7 +150,7 @@ def _unidoc_root(tmp_path: Path) -> Path:
                 ["images/legal/222/222_page_0001.png"],
             ],
             "question_type": ["comparison", "extraction"],
-            "answer_type": ["text_only", "text_only"],
+            "answer_type": ["text_only", "image_only"],
             "domain": ["finance", "legal"],
             "longdoc_image_paths": [[], []],
         }
@@ -172,6 +172,8 @@ def test_unidoc_pages_doc_and_stable_id(tmp_path: Path) -> None:
     assert first[0].doc_id == "finance/111"
     assert first[0].domain == "finance"
     assert first[0].question_type == "comparison"
+    assert first[0].answer_type == "text_only"
+    assert first[1].answer_type == "image_only"
     assert first[0].official_test is True
     assert first[0].language == "en"
     assert loaders.unidoc_required_pdfs(first[0]) == ("finance/111.pdf",)
@@ -290,3 +292,108 @@ def test_aggrefact_rejects_bad_label(tmp_path: Path) -> None:
     pq.write_table(table, target)
     with pytest.raises(ValueError, match="etiqueta inválida"):
         list(loaders.iter_llm_aggrefact_cases("dev", tmp_path))
+
+
+RAGBENCH = "open_ragbench/pdf/arxiv"
+
+
+def _ragbench_root(tmp_path: Path) -> Path:
+    """Raíz inventada de Open RAGBench: dos artículos y dos preguntas."""
+    papers = {
+        "1111.00001v1": {
+            "id": "1111.00001v1",
+            "title": "Titulo inventado uno",
+            "abstract": "Resumen inventado uno",
+            "sections": [
+                {"section_id": 0, "text": "# Intro\nTexto uno", "tables": {}, "images": {}},
+                {
+                    "section_id": 1,
+                    "text": "# Datos\n![table_0](table_0)\n![img-0.jpeg](img-0.jpeg)",
+                    "tables": {"table_0": "| a | b |"},
+                    "images": {"img-0.jpeg": "QkFTRTY0"},
+                },
+            ],
+        },
+        "2222.00002v1": {
+            "id": "2222.00002v1",
+            "title": "Titulo inventado dos",
+            "abstract": "Resumen inventado dos",
+            "sections": [],
+        },
+    }
+    for doc_id, paper in papers.items():
+        _write(tmp_path / RAGBENCH / "corpus" / f"{doc_id}.json", json.dumps(paper))
+    queries = {
+        "q-b": {"query": "Pregunta inventada b", "type": "extractive", "source": "text-table"},
+        "q-a": {"query": "Pregunta inventada a", "type": "abstractive", "source": "text"},
+    }
+    qrels = {
+        "q-b": {"doc_id": "1111.00001v1", "section_id": 1},
+        "q-a": {"doc_id": "1111.00001v1", "section_id": 0},
+    }
+    _write(tmp_path / RAGBENCH / "queries.json", json.dumps(queries))
+    _write(tmp_path / RAGBENCH / "qrels.json", json.dumps(qrels))
+    return tmp_path
+
+
+def test_ragbench_cases_sorted_with_label_and_half(tmp_path: Path) -> None:
+    root = _ragbench_root(tmp_path)
+    cases = list(loaders.iter_open_ragbench_cases(root))
+    assert [case.case_id for case in cases] == ["open-ragbench:q-a", "open-ragbench:q-b"]
+    assert cases[1].doc_id == "1111.00001v1" and cases[1].section_id == 1
+    assert cases[1].query_type == "extractive" and cases[1].source == "text-table"
+    assert cases[0].language == "en"
+    for case in cases:
+        assert case.half == half_of(case.case_id)
+
+
+def test_ragbench_rejects_unlabelled_query_and_bad_section(tmp_path: Path) -> None:
+    root = _ragbench_root(tmp_path)
+    qrels_path = root / RAGBENCH / "qrels.json"
+    qrels = json.loads(qrels_path.read_text(encoding="utf-8"))
+    del qrels["q-a"]
+    qrels_path.write_text(json.dumps(qrels), encoding="utf-8")
+    with pytest.raises(ValueError, match="mismas preguntas"):
+        list(loaders.iter_open_ragbench_cases(root))
+    qrels["q-a"] = {"doc_id": "1111.00001v1", "section_id": -1}
+    qrels_path.write_text(json.dumps(qrels), encoding="utf-8")
+    with pytest.raises(ValueError, match="sección inválida"):
+        list(loaders.iter_open_ragbench_cases(root))
+
+
+def test_ragbench_papers_keep_tables_and_drop_image_bytes(tmp_path: Path) -> None:
+    root = _ragbench_root(tmp_path)
+    papers = {paper.doc_id: paper for paper in loaders.iter_open_ragbench_papers(root)}
+    first = papers["1111.00001v1"]
+    assert first.title == "Titulo inventado uno"
+    assert len(first.sections) == 2
+    assert first.sections[1].tables == (("table_0", "| a | b |"),)
+    assert first.sections[1].image_ids == ("img-0.jpeg",)
+    assert "QkFTRTY0" not in repr(first)
+    assert papers["2222.00002v1"].sections == ()
+    assert papers["2222.00002v1"].abstract == "Resumen inventado dos"
+
+
+def test_ragbench_paper_rejects_wrong_id_or_order(tmp_path: Path) -> None:
+    root = _ragbench_root(tmp_path)
+    path = root / RAGBENCH / "corpus" / "1111.00001v1.json"
+    paper = json.loads(path.read_text(encoding="utf-8"))
+    paper["sections"][1]["section_id"] = 5
+    path.write_text(json.dumps(paper), encoding="utf-8")
+    with pytest.raises(ValueError, match="desordenada"):
+        list(loaders.iter_open_ragbench_papers(root))
+    paper["sections"][1]["section_id"] = 1
+    paper["id"] = "otro"
+    path.write_text(json.dumps(paper), encoding="utf-8")
+    with pytest.raises(ValueError, match="otro id"):
+        list(loaders.iter_open_ragbench_papers(root))
+
+
+def test_ragbench_corpus_digest_changes_with_any_file(tmp_path: Path) -> None:
+    root = _ragbench_root(tmp_path)
+    count, digest = loaders.open_ragbench_corpus_digest(root)
+    assert count == 2
+    assert loaders.open_ragbench_corpus_digest(root) == (count, digest)
+    path = root / RAGBENCH / "corpus" / "2222.00002v1.json"
+    path.write_text(path.read_text(encoding="utf-8") + " ", encoding="utf-8")
+    assert loaders.open_ragbench_corpus_digest(root)[1] != digest

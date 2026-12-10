@@ -265,3 +265,77 @@ def test_estimacion_cubre_el_json_real() -> None:
     for nd, ns, text in shapes:
         point = _fake_point("d1", 0, nd=nd, ns=ns, text=text)
         assert search_ext_compute.estimate_point_bytes(point) >= _point_json_size(point)
+
+
+# M04 (Open RAGBench): con finales de sección, el documento entra por partes
+# con localizador de sección y el troceador real no cruza secciones. Sin
+# ellos, MIRACL-es y MLDR-es siguen con un solo texto de desplazamiento.
+
+
+def _real_splitter() -> Any:
+    """El troceador real del servicio (sin modelos ni Qdrant)."""
+    from ragmur.ingestion.chunker import split_document
+
+    return split_document
+
+
+async def test_sin_secciones_un_solo_fragmento_de_desplazamiento() -> None:
+    """Sin `sections_by_doc` el documento entra como antes: un texto, offset."""
+    models = SimpleNamespace(dense=_FakeDense(), sparse=_FakeSparse())
+    embedded = await search_ext_compute.chunk_and_embed(
+        _items(["hola mundo"]), uuid4(), _fake_settings(), models, _real_splitter()
+    )
+    assert len(embedded) == 1
+    chunk = embedded[0][3]
+    assert chunk.text == "hola mundo"
+    assert chunk.locator == {"type": "offset", "start": 0, "end": len("hola mundo")}
+
+
+async def test_con_secciones_cada_fragmento_lleva_su_seccion() -> None:
+    """Con finales de sección, ningún fragmento cruza secciones."""
+    first = "# Uno\n" + "alfa " * 300 + "\n\n"
+    second = "# Dos\n" + "beta " * 20
+    text = first + second
+    models = SimpleNamespace(dense=_FakeDense(), sparse=_FakeSparse())
+    embedded = await search_ext_compute.chunk_and_embed(
+        _items([text]),
+        uuid4(),
+        _fake_settings(),
+        models,
+        _real_splitter(),
+        {"d0": [len(first), len(text)]},
+    )
+    ordinals = [chunk.locator["ordinal"] for _, _, _, chunk, _, _ in embedded]
+    assert ordinals == sorted(ordinals) and set(ordinals) == {0, 1}
+    for _, _, _, chunk, _, _ in embedded:
+        assert chunk.locator["type"] == "section"
+        if chunk.locator["ordinal"] == 0:
+            assert "beta" not in chunk.text
+        else:
+            assert "alfa" not in chunk.text
+
+
+async def test_secciones_de_otro_documento_no_cambian_este() -> None:
+    """Un documento sin entrada en `sections_by_doc` sigue con offset."""
+    models = SimpleNamespace(dense=_FakeDense(), sparse=_FakeSparse())
+    embedded = await search_ext_compute.chunk_and_embed(
+        _items(["texto corto"]), uuid4(), _fake_settings(), models, _real_splitter(), {"otro": [3]}
+    )
+    assert embedded[0][3].locator["type"] == "offset"
+
+
+def test_ids_de_seccion_desde_el_localizador() -> None:
+    """Los puntos se traducen a `<doc>#<n>` en orden y sin duplicados."""
+    doc_uuid = str(uuid_for_doc("2401.0001v1"))
+    mapping = {doc_uuid: "2401.0001v1"}
+
+    def point(locator: Any) -> SimpleNamespace:
+        return SimpleNamespace(payload={"document_id": doc_uuid, "locator": locator})
+
+    points = [
+        point(search_ext_compute.section_locator(3)),
+        point(search_ext_compute.section_locator(1)),
+        point(search_ext_compute.section_locator(3)),
+        point({"type": "offset", "start": 0, "end": 5}),
+    ]
+    assert search_ext_compute._section_ids(points, mapping) == ["2401.0001v1#3", "2401.0001v1#1"]

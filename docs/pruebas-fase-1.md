@@ -585,7 +585,7 @@ Cada fila es una carpeta descargada. Ninguna queda sin fila.
 | `alce_data` | No | Evaluaciones de citas en inglés ya resueltas por otros sistemas (ficheros `*_top100*.json`). No mide nuestro buscador ni nuestro verificador. |
 | `xnli_es` | No | NLI (inferencia: decir si un texto apoya, contradice o ignora una frase) en español. Es material de un plan B de reentrenamiento, que solo se abre con orden expresa. |
 | `esxnli` | No | Lo mismo que el anterior, en formato TSV. Plan B, no este ciclo. |
-| `open_ragbench` | No | 3.045 preguntas en inglés sobre 1.000 artículos de arXiv con el texto ya extraído en JSON. No ejercita la ingesta de PDF, que ya cubre UniDoc-Bench mejor. |
+| `open_ragbench` | Sí, desde el ciclo M (M04): `queries.json`, `qrels.json` y `corpus/` | 3.045 preguntas en inglés sobre 1.000 artículos de arXiv con el texto ya extraído en JSON. En el ciclo R quedó fuera porque no ejercita la ingesta de PDF (eso lo cubre UniDoc-Bench). Entra ahora justo por eso: mide la búsqueda de TEXTO en inglés, por artículo y por sección (etapa `search_ragbench`). Ojo: las preguntas las generó un LLM a partir de una sección (preguntas «de plata», no humanas); la etiqueta sale de esa construcción. Licencia CC BY-NC 4.0: solo evaluación. No se usan los PDF ni `answers.json`. |
 | `ir_relevance_annot` | No | 100 juicios de relevancia para anotar, no un examen con respuesta conocida. |
 
 ### Formato real de cada conjunto (medido el 2026-12-04)
@@ -632,6 +632,8 @@ sea imposible).
 | bge-m3 | LLM-AggreFact | No consta (ídem) | https://huggingface.co/datasets/Shitao/bge-m3-data |
 | bge-reranker-v2-m3 | MIRACL / MLDR `train` | Se asume que sí: parte de bge-m3 y su ficha no publica mezcla propia | https://huggingface.co/BAAI/bge-reranker-v2-m3 |
 | bge-reranker-v2-m3 | UniDoc-Bench | No consta | https://huggingface.co/BAAI/bge-reranker-v2-m3 |
+| bge-m3 | Open RAGBench | No consta (artículos de arXiv de enero de 2024 a marzo de 2025, solo 31 anteriores al modelo, de 2024-02; no está en su lista de datos de ajuste) | https://huggingface.co/datasets/Shitao/bge-m3-data y https://huggingface.co/datasets/vectara/open_ragbench |
+| bge-reranker-v2-m3 | Open RAGBench | No consta | https://huggingface.co/BAAI/bge-reranker-v2-m3 |
 | bge-reranker-v2-m3 | AttributionBench / LLM-AggreFact | No consta | https://huggingface.co/BAAI/bge-reranker-v2-m3 |
 | mDeBERTa NLI 2mil7 | MIRACL / MLDR / UniDoc | No aplica: es verificador de frases, no buscador | https://huggingface.co/MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7 |
 | mDeBERTa NLI 2mil7 | AttributionBench | No consta (se entrenó con MultiNLI, Fever-NLI, ANLI, LingNLI y WANLI traducidos, más el `dev` de XNLI) | https://huggingface.co/MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7 |
@@ -974,6 +976,17 @@ Qué hace, en este orden:
   `eval/results/search-unidoc-<fecha>.*` (métricas R06 por dominio, tipo de
   pregunta y mitad, con hit@1/5/10/30, MRR@10 y Wilson). La etapa borra su
   índice al terminar.
+- Desglose M04 (bloque `breakdown` del JSON y su sección del informe): todos
+  los dominios juntos, por tipo de respuesta (`answer_type`: `text_only`,
+  `table_required`, `image_only`, `image_plus_text_as_answer`) y por tipo de
+  pregunta (`question_type`), a nivel de página y de documento, solo para la
+  fusión (hit@1/5/10 y su techo @30) y el reordenador (hit@1/5/10: solo
+  devuelve 10, así que su @30 es igual a su @10). Las claves y cifras de
+  `metrics` no cambian. Desde M04 los informes llevan fecha `2026-12-10`
+  para no pisar los del 2026-12-04.
+- Antes de repetir el examen completo hay que borrar la muestra anterior
+  (`eval/.datasets/external/unidoc_pdfs/8x200`): la etapa la regenera y
+  falla cerrada si la carpeta ya existe con datos.
 
 Opciones por entorno (sin ellas es el examen COMPLETO):
 
@@ -1000,6 +1013,70 @@ Con recorte es un humo (smoke): sus informes se llaman
 `pdf-ingest-unidoc-smoke-<fecha>.*` y `search-unidoc-smoke-<fecha>.*`
 (ignorados por Git); nunca son el resultado final. Contaminación: UniDoc es
 de 2025, posterior a bge-m3 (2024-02): no consta que lo viera.
+
+## Examen de búsqueda de texto en inglés Open RAGBench (etapa `search_ragbench`, M04)
+
+La etapa `search_ragbench` mide la búsqueda de TEXTO en inglés: si el
+buscador encuentra el artículo correcto y la sección de la que salió la
+pregunta. Reutiliza el motor de `search_mldr` (mismo cálculo con GPU y
+misma orquestación); lo específico vive en `prepare_ragbench`
+(`eval/phase1/search_ragbench.py`).
+
+```sh
+export DOCKER_HOST=unix:///nonexistent RAGMUR_TEST_SSH_HOST=skynet-ts
+uv run python -m eval.phase1 start --only static search_ragbench
+```
+
+Qué hace, en este orden:
+
+- El portátil comprueba el registro (`queries.json` y `qrels.json`) y la
+  huella del corpus entero (los 1.000 JSON). Si algo cambió, falla cerrado.
+- Compone el texto de cada artículo: título delante de la sección 0, cada
+  tabla Markdown en el sitio de su marcador, sin marcadores de imagen (un
+  buscador de texto no ve imágenes) y dos saltos de línea entre secciones.
+  Tres artículos de ruido no traen secciones: entra su resumen. No viaja
+  ningún base64 ni ninguna respuesta.
+- Examen completo: las 3.045 preguntas sobre los 1.000 artículos (unos 87
+  millones de caracteres, 167.429 fragmentos medidos con el troceador real).
+  Cabe en el presupuesto de MLDR-es: no hay recorte.
+- El contenedor desechable de Skynet ingiere cada artículo por el pipeline
+  real con una parte por sección: ningún fragmento mezcla dos secciones. El
+  localizador tiene la forma del extractor Markdown real, pero los
+  cortes son las secciones del conjunto (el extractor real corta en cada
+  título y 1.616 secciones tienen más de uno). Cada etapa
+  (densa, BM25, fusión RRF y reordenador) ordena fragmentos; el puesto del
+  artículo y el de la sección es el de su MEJOR fragmento.
+- Métricas a nivel de documento y de sección: hit@1/5/10/30 (con un
+  positivo por pregunta equivale al recall@k), MRR@10 y nDCG@10, con n e
+  intervalo de Wilson al 95 %, por mitad (selección y confirmación, por el
+  hash del id). Además, desglose por origen de la pregunta (`source`) y por
+  tipo (`query_type`), para fusión y reordenador.
+- Comprobación de coherencia: si la sección de oro sale entre las k
+  primeras, su artículo tiene que salir entre los k primeros. Lo contrario
+  es un instrumento roto y la etapa falla dura.
+- El aislamiento exige 0 fugas, igual que en `search_mldr`. Los señuelos son
+  los 200 primeros artículos con pregunta, pero copian solo sus secciones de
+  oro (como las páginas de evidencia de UniDoc), con marcador, en el tenant
+  B y en A/`o2`: así la ingesta cabe en el plazo.
+- Plazo: 7.000 s, por debajo de las 2 h del ciclo M. Estimación: unos
+  70 min (unos 50 de ingesta y 15 de búsqueda).
+- El informe versionable queda en `eval/results/search-ragbench-<fecha>.md` y
+  `.json`.
+
+Opciones por entorno (sin ellas es el examen COMPLETO):
+
+- `RAGMUR_SEARCH_EXT_QUERIES=20`: las 20 primeras preguntas por id.
+- `RAGMUR_SEARCH_EXT_DISTRACTORS=100`: 100 artículos de relleno (como mucho
+  los que haya).
+
+Con recorte es un humo (smoke): su informe se llama
+`search-ragbench-smoke-<fecha>.*`; nunca es el resultado final.
+
+Advertencias: las preguntas las generó `gpt-4o-mini` a partir de una
+sección y otro paso con LLM las filtró. No son humanas: suelen repetir
+palabras de su sección y pueden favorecer a BM25. Cumplen la regla 2 porque
+la respuesta correcta (artículo y sección) sale de la construcción del
+caso, no de un juicio del LLM. Licencia CC BY-NC 4.0: solo evaluación.
 
 ## Análisis de ajustes con las mitades de selección (R10)
 

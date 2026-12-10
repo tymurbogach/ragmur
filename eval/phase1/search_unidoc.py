@@ -38,11 +38,17 @@ from eval.phase1.search_ext_data import N_B_PROBES, SEARCH_EXT_SEED
 # Plazo de la etapa: 3 h (la ingesta completa ronda ~24 min más la búsqueda;
 # la reingesta de comprobación la duplica: el plazo es ~3x la medida).
 SEARCH_UNIDOC_TIMEOUT: Final[float] = 10800.0
-SEARCH_UNIDOC_DATE: Final[str] = "2026-12-04"
+# Fecha de los informes. M04 (2026-12-10) repite el examen con el desglose
+# por tipo: fecha nueva para no pisar los informes R05b/R06 del 2026-12-04.
+SEARCH_UNIDOC_DATE: Final[str] = "2026-12-10"
 UNIDOC_PREPARED_NAME: Final[str] = "search_unidoc.json.gz"
 # Cortes del acierto (hit@k: parte de preguntas con evidencia entre los k
 # primeros) y MRR@10 (media de 1/posición del primer acierto hasta el 10).
 HIT_AT: Final[tuple[int, ...]] = (1, 5, 10, 30)
+# Desglose M04: por tipo de respuesta y por tipo de pregunta, solo para la
+# fusión (con su techo a 30) y el reordenador, a nivel de página y documento.
+BREAKDOWN_FIELDS: Final[tuple[str, ...]] = ("answer_type", "question_type")
+BREAKDOWN_STAGES: Final[tuple[str, ...]] = ("fusion", "rerank")
 
 ENV_DOMAINS: Final[str] = "RAGMUR_UNIDOC_DOMAINS"
 ENV_PDFS: Final[str] = "RAGMUR_UNIDOC_PDFS"
@@ -201,6 +207,7 @@ def prepare_unidoc(options: UnidocOptions) -> tuple[Path, Path, dict[str, Any]]:
                 "domain": case.domain,
                 "question": case.question,
                 "question_type": _question_type(case),
+                "answer_type": case.answer_type,
                 "gt_pages": sorted(case.gt_pages),
                 "doc_id": case.doc_id,
                 "half": case.half,
@@ -322,6 +329,19 @@ def summarize(
             rows, gt_by_case, domain_by_case, type_by_case, half_by_case, "document"
         ),
     }
+    fields_by_case = {
+        "answer_type": {
+            str(case["id"]): str(case.get("answer_type") or "unknown") for case in cases
+        },
+        "question_type": type_by_case,
+    }
+    breakdown = {
+        level: {
+            field: _breakdown(rows, gt_by_case, half_by_case, fields_by_case[field], level)
+            for field in BREAKDOWN_FIELDS
+        }
+        for level in ("page", "document")
+    }
     empty = payload.get("qdrant_bytes_empty")
     full = payload.get("qdrant_bytes_full")
     qdrant_delta = (
@@ -353,6 +373,7 @@ def summarize(
         "iso": iso,
         "pdf_table": pdf_rows,
         "metrics": metrics,
+        "breakdown": breakdown,
     }
     rerank = metrics["page"]["overall"]["all_types"]["rerank"]["all"]
     reason = (
@@ -393,6 +414,30 @@ def _summarize_level(
         for qtype in sorted({type_by_case.get(str(row["id"]), "?") for row in domain_rows}):
             subset = [row for row in domain_rows if type_by_case.get(str(row["id"])) == qtype]
             out[domain][qtype] = _aggregate(subset, gt_by_case, half_by_case, level)
+    return out
+
+
+def _breakdown(
+    rows: list[dict[str, Any]],
+    gt_by_case: dict[str, frozenset[str]],
+    half_by_case: dict[str, str],
+    field_by_case: dict[str, str],
+    level: str,
+) -> dict[str, Any]:
+    """Métricas por valor de un campo (todos los dominios juntos).
+
+    Solo fusión y reordenador (`BREAKDOWN_STAGES`), con hit@k, Wilson y
+    MRR@10 por mitad. Es un bloque aparte de `metrics` para no cambiar las
+    claves ni las cifras del informe R06.
+    """
+    out: dict[str, Any] = {}
+    for value in sorted(set(field_by_case.values())):
+        subset = [row for row in rows if field_by_case.get(str(row["id"])) == value]
+        aggregate = _aggregate(subset, gt_by_case, half_by_case, level)
+        out[value] = {
+            "n": len(subset),
+            "stages": {stage: aggregate[stage] for stage in BREAKDOWN_STAGES},
+        }
     return out
 
 
@@ -610,6 +655,7 @@ def render_report(summary: dict[str, Any]) -> str:
         "`fusion` mezcla ambas con RRF; `rerank` reordena las 30 de la fusión con",
         "el reordenador y se queda con 10.",
         "",
+        *_render_breakdown(summary.get("breakdown")),
         "## Aislamiento",
         "",
         "El examen vive en el tenant A con el dueño o1; las copias marcadas viven",
@@ -633,6 +679,51 @@ def render_report(summary: dict[str, Any]) -> str:
         "",
     ]
     return "\n".join(lines)
+
+
+def _render_breakdown(breakdown: Any) -> list[str]:
+    """Tablas del desglose M04 por tipo de respuesta y de pregunta."""
+    if not isinstance(breakdown, dict):
+        return []
+
+    def cell(block: dict[str, Any], k: int) -> str:
+        hit = block["hits"][f"@{k}"]
+        return f"@{k} {hit['rate']:.4f} [{hit['wilson_lo']:.4f}, {hit['wilson_hi']:.4f}]"
+
+    lines = [
+        "## Desglose por tipo de respuesta y por tipo de pregunta",
+        "",
+        "Todos los dominios juntos. `answer_type` dice dónde está la respuesta",
+        "en el PDF: `text_only` (solo en el texto), `table_required` (hace falta",
+        "una tabla), `image_only` (solo en una imagen: un buscador de texto sin",
+        "OCR no la puede leer) e `image_plus_text_as_answer` (imagen más texto).",
+        "`question_type` es el tipo de pregunta del conjunto (dato literal,",
+        "comparación, causa, resumen...).",
+        "",
+        "La fusión da 30 candidatos y su @30 es el TECHO: lo que la fusión no",
+        "trae entre sus 30, el reordenador ya no lo puede subir. El reordenador",
+        "solo devuelve 10, así que su @30 es igual a su @10 y no se repite aquí",
+        "(está en el JSON). Cada celda: tasa y [Wilson 95 %]; las mitades de",
+        "selección y confirmación están en el JSON.",
+        "",
+    ]
+    for level, title in (("page", "página"), ("document", "documento")):
+        for field in BREAKDOWN_FIELDS:
+            block = breakdown.get(level, {}).get(field, {})
+            lines += [
+                f"### Nivel de {title}, por `{field}`",
+                "",
+                "| valor | n | fusion @1 @5 @10 @30 | rerank @1 @5 @10 |",
+                "|---|---|---|---|",
+            ]
+            for value, entry in block.items():
+                fusion = entry["stages"]["fusion"]["all"]
+                rerank = entry["stages"]["rerank"]["all"]
+                fusion_cells = " ".join(cell(fusion, k) for k in (1, 5, 10, 30))
+                rerank_cells = " ".join(cell(rerank, k) for k in (1, 5, 10))
+                lines.append(f"| {value} | n={entry['n']} | {fusion_cells} | {rerank_cells} |")
+            lines.append("")
+    return lines
 
 
 def copy_code_with_pdfs(host: str, api: str, log_path: Path, pdf_root: Path) -> None:
@@ -1011,6 +1102,8 @@ def run(
 
 
 __all__ = [
+    "BREAKDOWN_FIELDS",
+    "BREAKDOWN_STAGES",
     "CODE_RELATIVES",
     "COMPUTE_IMPORT_CHECK",
     "COMPUTE_IMPORT_PROBE",

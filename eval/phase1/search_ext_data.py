@@ -278,6 +278,32 @@ def group_chunks_to_docs(chunk_docs: list[str]) -> list[str]:
     return dedup(chunk_docs)
 
 
+def section_key(doc_id: str, ordinal: int) -> str:
+    """Id de una sección del examen: `<doc>#<n>` (n empieza en 0)."""
+    return f"{doc_id}#{ordinal}"
+
+
+def section_slices(text: str, ends: list[int]) -> list[tuple[int, str]]:
+    """Parte un texto en secciones contiguas por sus finales acumulados.
+
+    `ends` trae el final (exclusivo) de cada sección, en orden creciente, y
+    el último debe ser `len(text)`: así las secciones cubren el texto entero
+    sin huecos ni solapes y el troceador real no pierde ni duplica nada.
+    Devuelve `(n, texto)` por sección. Falla con `ValueError` si los finales
+    no cubren el texto o no crecen, o si una sección queda vacía.
+    """
+    if not ends or ends[-1] != len(text):
+        raise ValueError("los finales de sección no cubren el texto")
+    out: list[tuple[int, str]] = []
+    start = 0
+    for ordinal, end in enumerate(ends):
+        if end <= start:
+            raise ValueError(f"sección {ordinal} vacía o desordenada")
+        out.append((ordinal, text[start:end]))
+        start = end
+    return out
+
+
 def recall_at_k(ranked: list[str], relevant: set[str], k: int) -> float:
     """Fracción de relevantes entre los k primeros (0 si no hay relevantes)."""
     if not relevant:
@@ -532,6 +558,8 @@ __all__ = [
     "read_options",
     "recall_at_k",
     "rr_at",
+    "section_key",
+    "section_slices",
     "summarize_rows",
     "uuid_for_chunk",
     "uuid_for_decoy",
