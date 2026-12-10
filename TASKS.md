@@ -620,11 +620,11 @@ Propuesta (decisión del usuario, D1). Manda el falso apoyo (FS): es el riesgo p
 | M01 | Reglas de combinar fragmentos, con puntuaciones ya guardadas | M00 no | No | Done (aa3f96e) |
 | M02 | Preinscripción: práctica común, umbral y examen | M01 | No | Done (4044701) |
 | M03 | Cribado de modelos sin entrenar (es y en) | M02 | ~3 h | Done (327fc96) |
-| M04 | Búsqueda en inglés: desglose y examen de texto | M00 | ~1 h | In progress: código hecho (efe209e), ejecuciones en Skynet pendientes |
+| M04 | Búsqueda en inglés: desglose y examen de texto | M00 | ~1 h | Done (fb2398f, 731a4d4): UniDoc solo texto 89,3 % página@5 |
 | M05 | Ajuste fino del mejor modelo base (condicional) | M03 | ~1-2 h | Done (405db9c): finalista español B1 época 1; D3 en `DECISIONS.md` §3.61 |
 | M06 | Examen de cada idioma, una lectura | M03 o M05 | ~1 h | Done: español pasa (B1), inglés no (§3.62) |
-| M07 | Integración: contrato, `verify_e2e`, Z01, despliegue | M06 y decisión | ~3 h | Pending |
-| M08 | Informe final sencillo | Todas | No | Pending |
+| M07 | Integración: contrato, `verify_e2e`, Z01, despliegue | M06 y decisión | ~3 h | Blocked: espera la decisión del usuario (§3.62) |
+| M08 | Informe final sencillo | Todas | No | Done: `eval/results/m-2026-12-10/m08-informe.md` |
 
 #### M00 Preparación
 
@@ -740,6 +740,6 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-Ciclo M aprobado el 2026-12-10 y en ejecución (`run all`). Hechas M00 a M03 y M05 (finalistas: B1 época 1 en español, MiniCheck con fragmentos unidos en inglés). D3 decidido (§3.61). M06 hecho: el español pasa con B1 y el inglés se queda (§3.62). Siguiente: ejecuciones de M04 en Skynet; M07 espera la decisión del usuario.
+Ciclo M ejecutado salvo M07. El español aprueba el examen con B1 (bge-m3 ajustado); el inglés se queda como está (§3.62). Informe: `eval/results/m-2026-12-10/m08-informe.md`.
 
-Ciclo Y: cerrado sin adopción (§3.60). Sus 5 commits siguen sin push. El contenedor y el volumen `ragmur-p1-y-20261208-*` se conservan hasta terminar M03. El despliegue `ragmur_deploy` sigue parado y sin cambios.
+Siguiente: el usuario decide M07 (modelo B1, español sin `contradicted` por §3.61, licencia de bge-m3) y si se hace push. Los commits de los ciclos Y y M siguen sin push. Skynet queda limpio: los contenedores y volúmenes de M e Y se borraron, y `ragmur_deploy` sigue parado y sin cambios.
