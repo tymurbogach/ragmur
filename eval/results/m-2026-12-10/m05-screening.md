@@ -25,7 +25,7 @@ B1 tiene más pares de SEAHORSE que Y1 (5.880) con la misma regla: el tokenizado
 | B2 época 2 | 0,977 | 16,8 / 3,9 / 56,4 | 63,3 / 4,9 / 79,2 | [+3,0, +6,6] | Sí |
 | B2 época 3 | 0,991 | 16,8 / 3,3 / 56,7 | 63,7 / 4,9 / 79,4 | [+3,1, +6,8] | Sí |
 
-Coste de B1 época 1: p95 2,5 veces el actual, 2,5 GiB (límite: 3 veces y 6 GiB). El modelo entrenado declara `float32` y el base `float16`; esa es la causa de que vaya más lento que bge-m3 sin entrenar (0,9 veces). Corregirlo exige volver a medir.
+Coste de B1 época 1: p95 2,5 veces el actual, 2,5 GiB (límite: 3 veces y 6 GiB). El modelo entrenado declara `float32` y el base `float16`; es la causa probable (sin medir) de que vaya más lento que bge-m3 sin entrenar (0,9 veces). Corregirlo exige volver a medir.
 
 Huella SHA-256 de los pesos de B1 época 1: `c367452f57f482fb90ca489b7b29c861dcd8c99ad74730090b7dde6e40fa599a`.
 

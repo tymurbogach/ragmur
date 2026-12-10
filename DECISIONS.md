@@ -793,3 +793,22 @@ Alternativas para un ciclo nuevo, sin decidir:
 **Lo que se sabe (informativo):** en MEMERAG-es el falso apoyo baja de 39,5 % a 27,0 % con casi el mismo recall (53,2 % → 52,7 %) y las mismas verdades contradichas. En la práctica de resúmenes, en cambio, el recall cae de 40,2 % a 17,7 % con ese umbral (y el falso apoyo, de 33,8 % a 5,2 %). Sigue siendo el riesgo de §3.58: más de una de cada cuatro frases sin respaldo se da por buena.
 
 **Queda en manos del usuario:** quedarse con el modelo actual; adoptar el nuevo como decisión propia, sabiendo que no pasó la regla; o abrir un ciclo Z que arregle antes el umbral. La regla R1 de `/verify` (§3.36) es otra decisión aparte.
+
+### 3.61 D3 del ciclo M: si gana B1, el español deja de emitir `contradicted`
+
+**Decidido (2026-12-10, antes de leer ningún examen de M06):** el sistema que se examina en español es B1 época 1 solo, con dos veredictos («apoyada» o «no apoyada»). No se mantiene mDeBERTa cargado para marcar contradicciones. Es la misma salida que ya da el inglés con MiniCheck.
+
+**Motivo, con cifras de práctica (`eval/results/m-2026-12-10/`):**
+
+| Sistema | Resúmenes: marcas `contradicted` / sobre frases verdaderas | Frases: contradicciones reales detectadas / verdades marcadas |
+|---|---|---|
+| Actual (mDeBERTa, `d7`) | 421 / 232 (55 % de error) | 488 de 772 / 86 |
+| B1 decide y mDeBERTa marca entre lo rechazado | 381 / 199 (52 % de error) | 479 de 772 / 53 |
+
+- En textos largos, la marca `contradicted` se equivoca más veces de las que acierta, con o sin B1. Solo sirve en frases cortas.
+- Los dos modelos juntos suman una latencia de unas 3,5 veces la actual. La regla de coste preinscrita en M02 fija el límite en 3 veces.
+- Con un solo modelo, la condición 4 de adopción (verdades marcadas como contradichas) se cumple sin esfuerzo: no hay marcas.
+
+**Coste:** se pierde la señal de contradicción en español, que acierta el 62 % de las contradicciones de frases sueltas. Esto contradice el motivo de `ARCHITECTURE.md` («colapsarlos tiraría la señal más valiosa»). Las cifras de práctica muestran que esa señal no es fiable en resúmenes.
+
+**Queda en manos del usuario (M07):** es un cambio visible del contrato de `/verify`. El campo `contradicted` sigue en el esquema, pero el español deja de emitirlo. No se integra ni se despliega sin su visto bueno. Licencia: `bge-m3-zeroshot-v2.0` es MIT, pero su autor lo entrenó con datos de licencias mezcladas (la variante `-c` solo usa datos comerciales). El usuario debe aceptarlo también en M07.
