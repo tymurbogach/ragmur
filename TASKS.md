@@ -549,6 +549,165 @@ Orden del usuario: plan, commit, push y ejecución automática. Reglas y número
 | Y03 | Examen | No ejecutado: la práctica predice suspenso seguro (`DECISIONS.md` §3.60). SEAHORSE-es `test` sin leer |
 | Y04 | Cifras informativas e informe | Done (`eval/results/y-2026-12-08/y03-report.md`) |
 
+## Ciclo M: fase 1 con cifras respetables en español e inglés (plan, 2026-12-10)
+
+Petición del usuario (2026-12-10): revisar a conciencia y planificar cómo mejorar la fase 1 antes de la fase 2, con cifras respetables en español y en inglés. Skynet disponible. Estado: **plan sin aprobar**.
+
+### M.1 Diagnóstico (cifras ya publicadas)
+
+| Pieza | Idioma | Medida | Cifra | Valoración |
+|---|---|---|---|---|
+| Búsqueda | es | MIRACL `dev`, pasaje entre los 5 primeros | 99,5 % | Buena |
+| Búsqueda | es | MLDR `test`, documento entre los 5 primeros | 97,0 % | Buena |
+| Búsqueda | es | PDF en español (RAGQuAS, BOE), página entre las 5 primeras | 99,6 % | Buena |
+| Búsqueda | en | UniDoc, documento entre los 5 primeros | 93 a 97 % | Buena |
+| Búsqueda | en | UniDoc, **página** entre las 5 primeras | 69 a 81 % | Floja |
+| Verificador | es | Frases sueltas (InferES `test`, U03): recall con FS 3 % | 31,7 % | Floja |
+| Verificador | es | Respuestas de IA (MEMERAG-es): FS / recall | 39,5 % / 53,2 % | Mala |
+| Verificador | en | LLM-AggreFact `test`: recall con FS 4,7 % | 35,1 % | Floja |
+| Verificador | en | Respuestas de IA (MEMERAG-en): FS / recall | 19,0 % / 36,0 % | Mala |
+| Verificador | en | `/v1/verify` real: recall con FS 4,5 % | 21,3 % | Floja |
+
+Conclusiones:
+
+- El buscador en español no necesita trabajo. El verificador es lo flojo en los dos idiomas.
+- En inglés, la página falla por dos motivos medibles: el reordenador solo devuelve 10, y la fusión a 30 ya pierde la página en un 17 % de las preguntas. Además, el 25 % de las preguntas de UniDoc son `image_only` (la respuesta está en una imagen) y otro 25 % `table_required`. Un buscador de texto no puede con las de imagen. Falta el desglose por tipo.
+- El ciclo Y enseñó tres cosas: (1) el modelo puede ordenar mejor y aun así suspender si el umbral se elige mal; (2) un solo umbral sirve mal a textos de forma muy distinta; (3) tomar el máximo de cada fragmento por separado castiga las frases que necesitan dos fragmentos.
+- Techo conocido: los comprobadores pequeños sin LLM llegan a un 72-75 % de precisión equilibrada en LLM-AggreFact. Bespoke-MiniCheck-7B (77 %) es un LLM y la regla 2 lo excluye.
+
+### M.2 Objetivo («cifras respetables»), pendiente de confirmar
+
+Propuesta (decisión del usuario, D1). Manda el falso apoyo (FS): es el riesgo para la fase 2. El recall y la precisión equilibrada se maximizan sin romper el FS.
+
+| Pieza | Meta | Hoy |
+|---|---|---|
+| Verificador es, frases sueltas | FS <= 5 % y recall mayor que el actual | FS 3,3 %, recall 31,7 % (U03) |
+| Verificador es, resúmenes (SEAHORSE) | FS <= 10 % | FS 33,8 % en práctica |
+| Verificador en, respuestas de IA (MEMERAG-en) | FS <= 10 % con recall >= 40 % | FS 19,0 %, recall 36,0 % |
+| Precisión equilibrada (todos) | Se informa; referencia 70 % | es 64,6 % en práctica; en 58,5 % |
+| Búsqueda en inglés, texto | Página entre las 5 primeras >= 90 % | Sin desglose |
+| Búsqueda en español | Sin regresión | 97 a 99,6 % |
+
+*Precisión equilibrada*: media del recall de las apoyadas y del de las no apoyadas.
+
+**Comprobación de viabilidad (2026-12-10, solo práctica española de Y, sin GPU):**
+
+| Modelo | Umbral | Precisión equilibrada | Resúmenes: recall / FS | Frases: recall / FS |
+|---|---|---|---|---|
+| Actual | 0,90 | 64,6 % | 40,2 % / 33,8 % | 50,4 % / 4,7 % |
+| Y1 época 2 | 0,894 | 68,1 % | 23,2 % / 9,6 % | 66,1 % / 4,9 % |
+| Y1 época 2 | 0,60 | 71,8 % | 39,2 % / 21,0 % | 81,4 % / **11,3 %** |
+
+- Con los modelos que ya hay, «frases con FS <= 5 %» y «precisión equilibrada >= 70 %» no caben juntas: un solo umbral no sirve a las dos formas de texto. Por eso manda el FS y el 70 % queda como referencia.
+- Separar por longitud de la frase tampoco basta (Y1: 68,3 %). Para pasar de ahí hace falta un modelo mejor (M03 y M05).
+- MEMERAG-es (respuestas de IA en español) sería su tercera mirada: se informa, pero no mide ninguna meta. No queda un examen limpio en español con respuestas de IA.
+
+### M.3 Reglas del ciclo
+
+- Valen `AGENTS.md` y estas partes de §4: Docker del portátil prohibido, recursos de Skynet, datos externos de solo lectura y ningún LLM crea etiquetas ni decide.
+- Sustituyen a §4 (que era del ciclo R): los valores por defecto del servicio (modelo, umbrales, regla de combinar fragmentos) y las dependencias nuevas solo cambian en M07, tras decisión del usuario. El despliegue y el push, solo con su visto bueno. `run all` del ciclo M ejecuta M00 a M08.
+- Skynet: recursos `ragmur-p1-m-<fecha>-*`, comprobación de juego antes y durante cada trabajo de GPU, toda orden cortada antes de 2 h.
+- Toda regla de práctica, umbral y examen se escribe en `training/PLAN.md` y se guarda en un commit **antes** de puntuar.
+- Un examen se lee una vez. Si la práctica predice un suspenso seguro, no se lee (§3.60).
+- Un modelo nuevo en el servicio necesita la confirmación del usuario (regla 9). Medirlo en `eval/` o `training/` no.
+- Datos y pesos no comerciales fuera de Git (§3.57). Sin push sin visto bueno.
+
+### M.4 Fases
+
+| ID | Qué | Depende de | GPU | Estado |
+|---|---|---|---|---|
+| M00 | Preparación: Docker en Skynet, disco, contenedor Y | Usuario | No | Pending |
+| M01 | Reglas de combinar fragmentos, con puntuaciones ya guardadas | M00 no | No | Pending |
+| M02 | Preinscripción: práctica común, umbral y examen | M01 | No | Pending |
+| M03 | Cribado de modelos sin entrenar (es y en) | M02 | ~3 h | Pending |
+| M04 | Búsqueda en inglés: desglose y examen de texto | M00 | ~1 h | Pending |
+| M05 | Ajuste fino del mejor modelo base (condicional) | M03 | ~1-2 h | Pending |
+| M06 | Examen de cada idioma, una lectura | M03 o M05 | ~1 h | Pending |
+| M07 | Integración: contrato, `verify_e2e`, Z01, despliegue | M06 y decisión | ~3 h | Pending |
+| M08 | Informe final sencillo | Todas | No | Pending |
+
+#### M00 Preparación
+
+- El usuario arranca Docker Desktop en Skynet (hoy no responde su servicio).
+- Comprobar que siguen el contenedor y el volumen `ragmur-p1-y-20261208-*`, el espacio libre en C: y que no hay juego.
+- Criterio: `docker ps` responde por SSH, hay al menos 30 GB libres y el volumen Y existe o sus pesos están en `~/.local/share/ragmur/models/`.
+
+#### M01 Combinar fragmentos sin GPU
+
+- `score_x` ya guarda la puntuación de cada fragmento. Con ellas se comparan tres reglas: máximo actual (D7), R1 (gana el apoyo sobre el umbral) y «el fragmento que más apoya decide».
+- Decide solo la práctica (`dev_*` de Y). MEMERAG, EU y RAGTruth `test` se informan aparte.
+- Expectativa baja en español: los rellenos de la práctica son de otro tema y casi nunca contradicen. Solo `dev_ragtruth` (inglés) tiene varios pasajes reales. M01 informa, pero no bloquea M02.
+- La cuarta regla, «unir los fragmentos citados en un solo texto», necesita puntuar de nuevo: pasa a M03.
+- Criterio: tabla de recall con FS <= 5 % y precisión equilibrada por regla, modelo (actual, Y1, Y2) y conjunto. Script versionado y reproducible.
+
+#### M02 Preinscripción
+
+- **Práctica común por idioma**, mezclada y con forma de RAG:
+  - es: SEAHORSE `validation` e InferES `confirmation`, con cinco fragmentos.
+  - en: `dev_ragtruth` de Y y LLM-AggreFact `dev` sin su parte RAGTruth.
+- **Un umbral por idioma**, elegido sobre la práctica común: el más bajo con FS <= 15 % (o la meta que fije D1). Nunca «el más estricto de varios conjuntos».
+- Si se usan grupos, solo con lo que `/verify` ve: longitud de la frase, longitud del fragmento y número de fragmentos.
+- **Umbral** (una de dos, se fija aquí con la viabilidad de M.2): (a) el más bajo que cumple a la vez FS común dentro de la meta y FS de frases <= 5 %; o (b) un umbral por grupo, con grupos que `/verify` puede calcular, cada uno con su meta de FS.
+- **Comparación** siempre contra la configuración desplegada: mDeBERTa con 0,90 y regla D7.
+- **Una regla de adopción** sin contradicciones internas: el FS no sube en ningún examen, la precisión equilibrada sube (intervalo por remuestreo por grupo por encima de 0) y las verdades marcadas como contradichas no suben. Vetos: MEMERAG-es y EU dev.
+- **Lista cerrada de candidatos** con repositorio, revisión fijada y licencia. Incluye «el modelo actual con la regla nueva de umbral o de combinar fragmentos»: no pide confirmación de regla 9, solo un cambio de valores por defecto.
+- **Exámenes**: es = SEAHORSE-es `test` (sin leer) más, con orden expresa (D2), los temas 6 y 10 de InferES `train.csv`. en = MEMERAG-en (leído una vez como referencia, nunca para decidir) más RAGTruth `test` sin los 3.000 ids de `info_ragtruth`.
+- Criterio: `training/PLAN.md` con estas reglas, comprobación de que no hay textos compartidos entre práctica, examen y entrenamiento, y commit antes de puntuar nada.
+
+#### M03 Cribado sin entrenar
+
+- es: mDeBERTa actual, pesos Y1 e Y2, `MoritzLaurer/bge-m3-zeroshot-v2.0` (MIT, 8.192 *tokens* de contexto; la versión sin `-c` se entrenó con datos de licencias mezcladas, aceptable por §3.57) y un NLI multilingüe XLM-R-large concreto que M02 fija.
+- en: MiniCheck-RoBERTa (actual), MiniCheck-DeBERTa, `bge-m3-zeroshot-v2.0` y HHEM-2.1-open. Antes de medirlo, comprobar su licencia y si pide `trust_remote_code` (ejecutar código del repositorio del modelo: riesgo de seguridad, se rechaza). HHEM se entrenó con RAGTruth `train`: se juzga sin `dev_ragtruth`.
+- Con los modelos de contexto largo, medir también «unir los fragmentos en un texto».
+- Para cada candidato: cifras en práctica, memoria de GPU y latencia p95 por frase. La GPU se comparte con `qwen3.5:4b` de `answer`.
+- Criterio: tabla por idioma y candidato. Finalista por idioma con la regla de M02, o «ninguno mejora».
+
+#### M04 Búsqueda en inglés
+
+- Repetir UniDoc con desglose por `answer_type` y `question_type`, y con la fusión a 30 visible.
+- Etapa nueva con `open_ragbench`: 3.045 preguntas humanas sobre 1.000 artículos de arXiv. Se descartó en el ciclo R porque no probaba la ingesta de PDF; ahora sirve justo para medir búsqueda de texto en inglés. Se parte por hash en selección y confirmación, como MIRACL: un ajuste se elige en la primera y se confirma en la segunda. UniDoc es test oficial: solo se mide.
+- Si fallan las tablas, se arreglan como fallo, con test. Las preguntas de imagen necesitarían OCR (dependencia nueva): se propone al usuario, no se hace.
+- Criterio: cifras por tipo en los dos conjuntos, con aislamiento entre tenants y entre `owner_id`, y Wilson.
+
+#### M05 Ajuste fino (solo si M03 deja margen)
+
+- Receta Y sobre el mejor modelo base. Con contexto largo, los «Sí» largos de SEAHORSE dejan de descartarse.
+- Mismas reglas de memoria (lote en trozos) y de tiempo.
+- Criterio: el punto elegido mejora la práctica común según M02; si no, se cierra sin examen.
+
+#### M06 Exámenes
+
+- Una lectura por idioma del finalista contra el modelo actual, con las reglas de M02 sin cambios.
+- Criterio: informe con todas las condiciones, cumplidas o no, y comparación con las metas de M.2.
+
+#### M07 Integración (solo con adopción y confirmación del usuario)
+
+- Si cambia el contrato (por ejemplo, un modelo sin clase «contradice»), `ARCHITECTURE.md` y `DECISIONS.md` en el mismo commit.
+- Recalibrar con decisión escrita las celdas de `verify_e2e`, Z01 completo en verde y despliegue con visto bueno.
+
+#### M08 Informe
+
+Resumen en `eval/results/` para un junior: antes y después por idioma y pieza, frente a las metas, y lo que queda pendiente.
+
+### M.5 Decisiones del usuario
+
+| ID | Pregunta | Recomendación |
+|---|---|---|
+| D1 | ¿Valen las metas de M.2, con el FS mandando y el 70 % solo como referencia? | Sí. La viabilidad de M.2 muestra que pedir más a la vez no cabe con los modelos actuales |
+| D2 | ¿Se abren los temas 6 y 10 de InferES `train.csv` como parte del examen en español? | Sí: es el único examen limpio de frases sueltas que queda |
+| D3 | Si gana un modelo de dos clases (apoya o no), ¿se pierde `contradicted` o se mantienen dos modelos? | Decidir con las cifras de M03. Incluye aceptar `bge-m3-zeroshot` sin `-c` (datos de licencias mezcladas) |
+| D4 | ¿Una práctica en español traducida de datos en inglés con un traductor que no sea un LLM? | No por ahora; solo si M03 muestra que falta práctica |
+| D5 | ¿OCR para las preguntas de imagen? | Decidir con el desglose de M04 |
+
+Fuera de este ciclo: avisar en `answer` de las frases no verificadas. Es fase 2 (regla 1).
+
+### M.6 Debate del plan
+
+- Ronda 1: crítica con el revisor de la sesión, no con OpenCode. Motivo: los agentes de OpenCode usan Muse Spark Contributor, que entrena con lo que recibe, y el plan trabaja con datos de evaluación.
+- Ronda 2 (revisor): bloqueaban (1) un umbral común que rompía el FS de frases, (2) una meta en español sin examen limpio y (3) la referencia a las reglas de §4 del ciclo R. Las tres se corrigieron: comprobación de viabilidad en M.2, MEMERAG-es solo informativo y sustituciones en M.3. Además: comparar con lo desplegado, candidato «modelo actual con regla nueva», lista cerrada de candidatos, HHEM sin `dev_ragtruth` y mitades en `open_ragbench`.
+- Aceptado en la ronda 1: Docker de Skynet como requisito previo; análisis sin GPU primero; umbral único por idioma sobre práctica común; grupos solo con lo que ve `/verify`; `trust_remote_code` como bloqueo; desglose de UniDoc y fusión a 30; MEMERAG-en como examen en inglés; no llamar «Z» al ciclo.
+- Abierto: D1 a D5.
+
 ## 8. Completed phases
 
 | Phase | Outcome | Verification | Commit |
@@ -581,6 +740,6 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-Ninguna fase en curso. Decide el usuario (`DECISIONS.md` §3.60): quedarse con el modelo actual, adoptar el del ciclo Y como decisión propia (exige recalibrar las celdas de `verify_e2e` y Z01 completo antes de desplegar) o abrir un ciclo Z para el umbral. Sin push de los commits del ciclo Y.
+Ciclo M planificado, sin aprobar ni ejecutar. Siguiente paso: el usuario aprueba el plan y responde D1 y D2; arranca Docker Desktop en Skynet (M00). Después, `run all` del ciclo M.
 
-Skynet: contenedor `ragmur-p1-y-20261208-train` parado y su volumen `ragmur-p1-y-20261208-out` conservado hasta la decisión (`uv run python -m training.run_y down` los borra). El despliegue `ragmur_deploy` sigue parado y sin cambios.
+Ciclo Y: cerrado sin adopción (§3.60). Sus 5 commits siguen sin push. El contenedor y el volumen `ragmur-p1-y-20261208-*` se conservan hasta terminar M03. El despliegue `ragmur_deploy` sigue parado y sin cambios.
