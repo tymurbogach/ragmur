@@ -22,7 +22,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from eval.phase1 import datasets, search_data, skynet
+from eval.phase1 import datasets, search_data, skynet, weights
 from eval.phase1.nli import deploy_snapshot, wait_for_gpu
 from eval.phase1.runner import REPO_ROOT, code_tar_argv, write_json
 
@@ -80,6 +80,7 @@ def prepare() -> tuple[
 def start_api(host: str, run_id: str, network: str, qdrant: str) -> str:
     """Levanta el contenedor de calculo con GPU y modelos de solo lectura."""
     name = f"{skynet.prefix(run_id)}-api"
+    weights.ensure(host, run_id, API_IMAGE)
     skynet.remote(
         host,
         "docker",
@@ -101,6 +102,7 @@ def start_api(host: str, run_id: str, network: str, qdrant: str) -> str:
         "all",
         "-v",
         f"{MODEL_VOLUME}:/app/models:ro",
+        *weights.mount_args(run_id),
         "-w",
         "/tmp",
         "-e",

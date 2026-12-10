@@ -30,7 +30,7 @@ from io import BytesIO
 from pathlib import Path
 from typing import Any, Protocol
 
-from eval.phase1 import skynet
+from eval.phase1 import skynet, weights
 from eval.phase1.runner import REPO_ROOT, code_tar_argv, write_json
 
 API_IMAGE = "ragmur_deploy-api:latest"
@@ -816,6 +816,7 @@ def start_service(
 ) -> str:
     """Levanta el contenedor de la API con GPU y modelos reales de solo lectura."""
     name = f"{skynet.prefix(run_id)}-api"
+    weights.ensure(host, run_id, API_IMAGE)
     env_args: list[str] = []
     for key, value in (extra_env or {}).items():
         env_args += ["-e", f"{key}={value}"]
@@ -840,6 +841,7 @@ def start_service(
         "127.0.0.1::8000",
         "-v",
         f"{MODEL_VOLUME}:/app/models:ro",
+        *weights.mount_args(run_id),
         "-v",
         f"{storage}:/app/storage",
         "-w",

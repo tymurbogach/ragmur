@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from eval.phase1 import candidates, datasets, nli_data, skynet
+from eval.phase1 import candidates, datasets, nli_data, skynet, weights
 from eval.phase1.nli_data import Pair
 from eval.phase1.runner import REPO_ROOT, code_tar_argv, write_json
 
@@ -254,6 +254,7 @@ def start_api(host: str, run_id: str, network: str) -> str:
     if candidate.id != "base":
         offline = "0"
         cache = "/tmp/candidates"
+    weights.ensure(host, run_id, API_IMAGE)
     skynet.remote(
         host,
         "docker",
@@ -275,6 +276,7 @@ def start_api(host: str, run_id: str, network: str) -> str:
         "all",
         "-v",
         f"{MODEL_VOLUME}:/app/models:ro",
+        *weights.mount_args(run_id),
         "-w",
         "/tmp",
         "-e",
