@@ -623,7 +623,7 @@ Propuesta (decisión del usuario, D1). Manda el falso apoyo (FS): es el riesgo p
 | M04 | Búsqueda en inglés: desglose y examen de texto | M00 | ~1 h | Done (fb2398f, 731a4d4): UniDoc solo texto 89,3 % página@5 |
 | M05 | Ajuste fino del mejor modelo base (condicional) | M03 | ~1-2 h | Done (405db9c): finalista español B1 época 1; D3 en `DECISIONS.md` §3.61 |
 | M06 | Examen de cada idioma, una lectura | M03 o M05 | ~1 h | Done: español pasa (B1), inglés no (§3.62) |
-| M07 | Integración: contrato, `verify_e2e`, Z01, despliegue | M06 y decisión | ~3 h | Blocked: espera la decisión del usuario (§3.62) |
+| M07 | Integración: contrato, `verify_e2e`, Z01, despliegue | M06 y decisión | ~3 h | In progress: adopción aprobada (§3.63) |
 | M08 | Informe final sencillo | Todas | No | Done: `eval/results/m-2026-12-10/m08-informe.md` |
 
 #### M00 Preparación

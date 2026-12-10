@@ -823,3 +823,14 @@ Alternativas para un ciclo nuevo, sin decidir:
 **Pendiente del usuario (M07):** adoptar B1 en español cambia el modelo, el umbral y el contrato (§3.61: sin `contradicted` en español). También hay que aceptar la licencia de los datos de bge-m3. Nada se integra ni se despliega sin su visto bueno.
 
 **Límite conocido:** el recall de resúmenes del español queda en 25 %. Tres de cada cuatro frases verdaderas de un resumen no se confirman. La meta de 40 % de `TASKS.md` M.2 no se cumple con ningún modelo probado.
+
+### 3.63 El usuario adopta B1 en español (2026-12-10)
+
+**Decidido por el usuario (2026-12-10, «Si» a las cuatro preguntas de M07):**
+
+1. El verificador en español pasa a B1 época 1, con umbral de apoyo 0,80116.
+2. El español deja de emitir `contradicted` (§3.61).
+3. Se acepta la licencia de `bge-m3-zeroshot-v2.0` (MIT, datos de entrenamiento con licencias mezcladas).
+4. Se suben a GitHub los commits del ciclo M.
+
+**Sigue pendiente:** el despliegue en Skynet necesita otro visto bueno, después de Z01.
