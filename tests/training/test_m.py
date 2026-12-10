@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any
 
 import pytest
 
-from training import combine_m, finetune_m, select_m
+from eval import inferes
+from training import combine_m, finetune_m, prepare_m, prepare_y, select_m
 
 
 def _row(label: str, entailment: float, contradiction: float = 0.0, **extra: Any) -> dict[str, Any]:
@@ -64,3 +67,44 @@ def test_dos_clases() -> None:
         finetune_m.binary_indices({0: "entailment", 1: "neutral", 2: "contradiction"})
     items = [{"label": "supported"}, {"label": "contradicted"}, {"label": "not_supported"}]
     assert [i["target"] for i in finetune_m.to_binary(items, 0, 1)] == [0, 1, 1]
+
+
+def _inferes_rows() -> list[dict[str, str]]:
+    return [
+        {
+            "ID": f"r{i}",
+            "Premise": f"Premisa número {i} del tema {topic}.",
+            "Hypothesis": f"Hipótesis {i}.",
+            "Label": "ent",
+            "Topic": topic,
+            "Anno_Type": "Manual",
+        }
+        for i, topic in enumerate(["1", "2", *(["6", "10"] * 6)])
+    ]
+
+
+def test_exam_inferes_solo_temas_6_y_10(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(inferes, "load_rows", lambda path, part: _inferes_rows())
+    monkeypatch.setattr(prepare_y, "read_jsonl", lambda path: [])
+    monkeypatch.setattr(prepare_m, "OUT_DIR", tmp_path)
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({"parts": {}, "shared_premises": {}}), encoding="utf-8")
+    monkeypatch.setattr(prepare_m, "MANIFEST", manifest)
+
+    part = prepare_m.exam_inferes()
+
+    rows = [json.loads(line) for line in (tmp_path / "exam_inferes.jsonl").open()]
+    assert part["pairs"] == 12
+    assert {row["topic"] for row in rows} == {"6", "10"}
+    assert all(len(row["premises"]) == 5 for row in rows)
+
+
+def test_exam_inferes_para_si_hay_fuga(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    leaked = {"premises": ["Premisa número 2 del tema 6."]}
+    monkeypatch.setattr(inferes, "load_rows", lambda path, part: _inferes_rows())
+    monkeypatch.setattr(prepare_y, "read_jsonl", lambda path: [leaked])
+    monkeypatch.setattr(prepare_m, "OUT_DIR", tmp_path)
+
+    with pytest.raises(ValueError, match="examen InferES"):
+        prepare_m.exam_inferes()
+    assert not (tmp_path / "exam_inferes.jsonl").exists()

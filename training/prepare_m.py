@@ -7,8 +7,8 @@ de Git en `training/.data/m/`; en Git solo `training/data/manifest_m.json`, sin 
 - `exam_memerag_en`: MEMERAG-en (examen en inglés).
 - `exam_ragtruth`: RAGTruth `test` sin los ids de `info_ragtruth` (examen en inglés).
 
-El examen de frases en español (temas 6 y 10 de InferES `train.csv`) no se escribe
-aquí: se construye en M06 y solo en M06.
+El examen de frases en español (temas 6 y 10 de InferES `train.csv`) solo se escribe
+con `--exam-inferes`, en M06 (orden expresa del usuario del 2026-12-10, D2).
 """
 
 from __future__ import annotations
@@ -20,7 +20,8 @@ import sys
 from pathlib import Path
 from typing import Any, Final
 
-from training import prepare_x, prepare_y
+from eval import inferes
+from training import prepare, prepare_x, prepare_y
 from training.filler import digest
 
 OUT_DIR: Final[Path] = Path("training/.data/m")
@@ -65,13 +66,37 @@ def shared_premises(left: list[Row], right: list[Row]) -> int:
     return len(keys & {prepare_x.text_key(p) for row in right for p in row["premises"]})
 
 
+def exam_inferes() -> dict[str, Any]:
+    """M06: temas 6 y 10 de InferES `train.csv` con la misma forma que `dev_inferes`."""
+    parts = prepare.split(inferes.load_rows(prepare_x.INFERES_CSV, "train"))
+    prepare.check_disjoint(parts)
+    rows = prepare_y.with_fillers(prepare_y.inferes_rows(parts["exam"]))
+    seen = [
+        *prepare_y.read_jsonl(Y_DIR / "train.jsonl"),
+        *prepare_y.read_jsonl(OUT_DIR / "dev_inferes.jsonl"),
+    ]
+    leaks = shared_premises(rows, seen)
+    if leaks:
+        raise ValueError(f"{leaks} textos del examen InferES aparecen en entrenamiento o práctica")
+    prepare_x.write_jsonl(OUT_DIR / "exam_inferes.jsonl", rows)
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    manifest["parts"]["exam_inferes"] = prepare_x.describe(rows)
+    manifest["shared_premises"]["exam_inferes_vs_train_and_practice"] = leaks
+    MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    return manifest["parts"]["exam_inferes"]  # type: ignore[no-any-return]
+
+
 def main() -> None:
     """Copia los ficheros de Y, construye los del inglés y comprueba fugas."""
     import pyarrow.parquet as pq  # type: ignore[import-untyped]
 
     parser = argparse.ArgumentParser(description="M02: datos del ciclo M")
     parser.add_argument("--data-dir", type=Path, default=prepare_x.DEFAULT_DATA_DIR)
+    parser.add_argument("--exam-inferes", action="store_true", help="solo en M06")
     args = parser.parse_args()
+    if args.exam_inferes:
+        sys.stdout.write(json.dumps(exam_inferes(), indent=2) + "\n")
+        return
     data: Path = args.data_dir
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
