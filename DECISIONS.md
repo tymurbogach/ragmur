@@ -858,3 +858,13 @@ Alternativas para un ciclo nuevo, sin decidir:
 - Las etapas de Skynet suben B1 a un volumen propio de cada ejecución (`eval/phase1/weights.py`), de solo lectura. El volumen de `ragmur_deploy` no se toca hasta desplegar.
 - `verify_e2e` construye sus casos con los mismos temas 1 a 5 de InferES. Su mejora con B1 (FS del 4,9 % al 1,6 %, recall del 49 % al 76 %) tampoco es una nota de B1: solo prueba que la cadena completa funciona. El recall de `contradicted` pasa a 0 por diseño (§3.61).
 - Z01 en verde: 15 de 16 etapas en `20261210T193507-9c9d3203` (commit 39a82d9). `search_unidoc` falló porque la caché de PDF ya existía; se borró y pasó en `20261211T020519-f0c9331b` (commit fd835de), con rerank página hit@5 75,2 % y 0 fugas.
+
+### 3.66 Despliegue de B1 en Skynet (2026-12-11)
+
+**Hecho con el visto bueno del usuario («adelante», 2026-12-11):**
+
+- Antes de tocar nada: imágenes `ragmur_deploy-api:pre-m07` y `ragmur_deploy-answer:pre-m07`, y copia del código anterior en `C:\Users\Timur\ragmur-deploy-20261207-pre-m07.tar` (sin `.env`).
+- La carpeta de despliegue recibe el código del commit 3e616c8 (`git archive`); `.env` y `.env.answer` no cambian y no fijan modelo ni umbrales.
+- B1 se copia a `ragmur_deploy_model_data` en `verifiers/es-b1-epoch1`. La huella SHA-256 se comprueba como usuario del servicio.
+- Docker Desktop no lee sus credenciales por SSH. La construcción corre como tarea programada de un solo uso en la sesión abierta de Skynet, y la tarea se borra al terminar.
+- Prueba rápida con clave temporal (ya revocada): documento indexado, búsqueda con un resultado, «El hotel tiene piscina» `supported` 0,991 y «El hotel está en Barcelona» `unsupported` 0,003, sin `contradicted`. El documento se borró. Queda un tenant vacío `m07-check`, porque borrar un tenant exige parar la API.

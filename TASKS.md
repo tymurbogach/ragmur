@@ -623,7 +623,7 @@ Propuesta (decisión del usuario, D1). Manda el falso apoyo (FS): es el riesgo p
 | M04 | Búsqueda en inglés: desglose y examen de texto | M00 | ~1 h | Done (fb2398f, 731a4d4): UniDoc solo texto 89,3 % página@5 |
 | M05 | Ajuste fino del mejor modelo base (condicional) | M03 | ~1-2 h | Done (405db9c): finalista español B1 época 1; D3 en `DECISIONS.md` §3.61 |
 | M06 | Examen de cada idioma, una lectura | M03 o M05 | ~1 h | Done: español pasa (B1), inglés no (§3.62) |
-| M07 | Integración: contrato, `verify_e2e`, Z01, despliegue | M06 y decisión | ~3 h | In progress: Z01 en verde (§3.65); falta el despliegue con visto bueno |
+| M07 | Integración: contrato, `verify_e2e`, Z01, despliegue | M06 y decisión | ~3 h | Done: Z01 en verde y desplegado el 2026-12-11 (§3.65, §3.66) |
 | M08 | Informe final sencillo | Todas | No | Done: `eval/results/m-2026-12-10/m08-informe.md` |
 
 #### M00 Preparación
@@ -740,6 +740,8 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-Ciclo M ejecutado. M07 integra B1 en el servicio (§3.63, §3.64) y Z01 pasa en verde: 15 de 16 etapas en `20261210T193507-9c9d3203` (commit 39a82d9) y `search_unidoc` repetida en `20261211T020519-f0c9331b` (commit fd835de). Informe del ciclo: `eval/results/m-2026-12-10/m08-informe.md`.
+Ciclo M cerrado. B1 verifica el español en el servicio y en el despliegue de Skynet desde el 2026-12-11 (§3.63 a §3.66). El inglés sigue con MiniCheck. Informe del ciclo: `eval/results/m-2026-12-10/m08-informe.md`.
 
-Siguiente: el usuario da o no el visto bueno al despliegue (copiar B1 al volumen de modelos de `ragmur_deploy`, reconstruir la imagen y arrancar) y al push de los commits posteriores a 922273d. Skynet queda limpio de recursos `ragmur-p1-*`; `ragmur_deploy` sigue parado y sin cambios.
+Límites que siguen abiertos: el recall de resúmenes en español es 25 % (meta 40 %) y, en respuestas en español escritas por una IA (MEMERAG-es), el falso apoyo sigue en 36,8 %. Ninguna fase nueva está planificada: el siguiente ciclo lo decide el usuario.
+
+Vuelta atrás del despliegue: imágenes `ragmur_deploy-api:pre-m07` y `ragmur_deploy-answer:pre-m07`, y copia del código en `C:\Users\Timur\ragmur-deploy-20261207-pre-m07.tar` (sin `.env`).
