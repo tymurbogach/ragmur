@@ -98,3 +98,20 @@ def test_sube_y_comprueba_la_huella(tmp_path: Path, monkeypatch: pytest.MonkeyPa
 
 def test_el_servicio_recibe_la_ruta_absoluta_del_montaje() -> None:
     assert weights.service_env() == ["-e", "NLI_MODEL=/tmp/models/verifiers/es-b1-epoch1"]
+
+
+def test_remove_volumes_solo_por_etiqueta(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[str, ...]] = []
+
+    def fake_remote(host: Any, *args: str, timeout: float = 120.0) -> str:
+        calls.append(args)
+        if args[:3] == ("docker", "volume", "ls"):
+            assert f"label={skynet.label('r1')}" in args
+            return "ragmur-p1-r1-weights\nocupado"
+        if args[-1] == "ocupado":
+            raise skynet.SkynetError("en uso")
+        return ""
+
+    monkeypatch.setattr(skynet, "remote", fake_remote)
+    assert skynet.remove_volumes("host", "r1") == ["ocupado"]
+    assert ("docker", "volume", "rm", "ragmur-p1-r1-weights") in calls

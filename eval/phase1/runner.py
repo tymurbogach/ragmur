@@ -573,6 +573,7 @@ def run_worker(run_id: str) -> int:
             entry["state"] = str(result.get("state", "infra_error"))
             status["heartbeat"] = utcnow()
             write_status(status)
+        _remove_run_volumes(status, run_id)
         status["exit_code"] = report_exit(status, expected_stages(status))
         status["status"] = "done"
         status["heartbeat"] = utcnow()
@@ -581,6 +582,17 @@ def run_worker(run_id: str) -> int:
     finally:
         beat.stop()
         release_lock(run_id)
+
+
+def _remove_run_volumes(status: dict[str, Any], run_id: str) -> None:
+    """Al terminar, borra los volúmenes de la ejecución; un fallo solo se anota."""
+    config = status.get("config")
+    host = str(config["ssh_host"]) if isinstance(config, dict) and config.get("ssh_host") else None
+    if host is None:
+        return
+    left = skynet.remove_volumes(host, run_id)
+    if left:
+        status["volumes_left"] = left
 
 
 def _note_tunnels(run_id: str) -> Any:

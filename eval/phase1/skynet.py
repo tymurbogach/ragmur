@@ -295,14 +295,24 @@ def cleanup_run(host: str | None, run_id: str) -> dict[str, int]:
         found["networks"] += 1
         remove_network(host, network)
     remove_network(host, f"{prefix(run_id)}-net")
-    # Volúmenes de la ejecución (los pesos de B1, §3.64), también por etiqueta.
+    remove_volumes(host, run_id)
+    return found
+
+
+def remove_volumes(host: str | None, run_id: str) -> list[str]:
+    """Borra los volúmenes con la etiqueta de la ejecución (los pesos de B1, §3.64).
+
+    Solo filtra por la etiqueta, así que nunca toca el volumen del despliegue.
+    Devuelve los que no se pudieron borrar (por ejemplo, aún en uso).
+    """
     try:
         volumes = remote(host, "docker", "volume", "ls", "-q", "--filter", f"label={label(run_id)}")
     except SkynetError:
-        volumes = ""
+        return []
+    left: list[str] = []
     for name in volumes.split():
         try:
             remote(host, "docker", "volume", "rm", name, timeout=120.0)
         except SkynetError:
-            continue
-    return found
+            left.append(name)
+    return left
