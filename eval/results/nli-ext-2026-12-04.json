@@ -2,11 +2,11 @@
   "date": "2026-12-04",
   "summary": {
     "device": "cuda",
-    "model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
-    "revision": "b5113eb38ab63efdd7f280f8c144ea8b13f978ce",
+    "model": "./models/verifiers/es-b1-epoch1",
+    "revision": "c367452f57f482fb90ca489b7b29c861dcd8c99ad74730090b7dde6e40fa599a",
     "thresholds": {
-      "supported": 0.9,
-      "weak": 0.5,
+      "supported": 0.80116,
+      "weak": 0.52055,
       "contradiction": 0.75,
       "conflict_margin": 0.15
     },
@@ -37,173 +37,173 @@
         "n": 67761,
         "n_supported": 51147,
         "n_not_supported": 16614,
-        "fs": 0.1925,
-        "recall": 0.3886,
-        "wilson_lo": 0.1866,
-        "wilson_hi": 0.1986
+        "fs": 0.1086,
+        "recall": 0.3516,
+        "wilson_lo": 0.104,
+        "wilson_hi": 0.1135
       },
       "by_source": {
         "attributionbench/AttrScore-GenSearch": {
           "n": 240,
           "n_supported": 81,
           "n_not_supported": 159,
-          "fs": 0.044,
-          "recall": 0.4198,
-          "wilson_lo": 0.0215,
-          "wilson_hi": 0.0881
+          "fs": 0.0503,
+          "recall": 0.6173,
+          "wilson_lo": 0.0257,
+          "wilson_hi": 0.0961
         },
         "attributionbench/AttributedQA": {
           "n": 360,
           "n_supported": 208,
           "n_not_supported": 152,
-          "fs": 0.1711,
-          "recall": 0.2115,
-          "wilson_lo": 0.1195,
-          "wilson_hi": 0.2388
+          "fs": 0.4474,
+          "recall": 0.875,
+          "wilson_lo": 0.3706,
+          "wilson_hi": 0.5267
         },
         "attributionbench/BEGIN": {
           "n": 900,
           "n_supported": 218,
           "n_not_supported": 682,
-          "fs": 0.1774,
-          "recall": 0.6514,
-          "wilson_lo": 0.1506,
-          "wilson_hi": 0.2079
+          "fs": 0.0733,
+          "recall": 0.8073,
+          "wilson_lo": 0.0561,
+          "wilson_hi": 0.0954
         },
         "attributionbench/ExpertQA": {
           "n": 1768,
           "n_supported": 1227,
           "n_not_supported": 541,
-          "fs": 0.2292,
-          "recall": 0.313,
-          "wilson_lo": 0.1958,
-          "wilson_hi": 0.2665
+          "fs": 0.1294,
+          "recall": 0.2078,
+          "wilson_lo": 0.1037,
+          "wilson_hi": 0.1603
         },
         "attributionbench/HAGRID": {
           "n": 2047,
           "n_supported": 1568,
           "n_not_supported": 479,
-          "fs": 0.2129,
-          "recall": 0.6122,
-          "wilson_lo": 0.1786,
-          "wilson_hi": 0.2518
+          "fs": 0.2004,
+          "recall": 0.7672,
+          "wilson_lo": 0.167,
+          "wilson_hi": 0.2386
         },
         "attributionbench/LFQA": {
           "n": 521,
           "n_supported": 382,
           "n_not_supported": 139,
-          "fs": 0.2014,
-          "recall": 0.3796,
-          "wilson_lo": 0.1432,
-          "wilson_hi": 0.2757
+          "fs": 0.0072,
+          "recall": 0.3403,
+          "wilson_lo": 0.0013,
+          "wilson_hi": 0.0396
         },
         "attributionbench/Stanford-GenSearch": {
           "n": 2185,
           "n_supported": 1613,
           "n_not_supported": 572,
-          "fs": 0.1661,
-          "recall": 0.5133,
-          "wilson_lo": 0.1378,
-          "wilson_hi": 0.1988
+          "fs": 0.1521,
+          "recall": 0.7092,
+          "wilson_lo": 0.125,
+          "wilson_hi": 0.1838
         },
         "llm-aggrefact/AggreFact-CNN": {
           "n": 1017,
           "n_supported": 901,
           "n_not_supported": 116,
-          "fs": 0.2931,
-          "recall": 0.2997,
-          "wilson_lo": 0.218,
-          "wilson_hi": 0.3815
+          "fs": 0.1466,
+          "recall": 0.313,
+          "wilson_lo": 0.0936,
+          "wilson_hi": 0.2222
         },
         "llm-aggrefact/AggreFact-XSum": {
           "n": 1335,
           "n_supported": 679,
           "n_not_supported": 656,
-          "fs": 0.2927,
-          "recall": 0.4904,
-          "wilson_lo": 0.2592,
-          "wilson_hi": 0.3286
+          "fs": 0.279,
+          "recall": 0.4242,
+          "wilson_lo": 0.246,
+          "wilson_hi": 0.3145
         },
         "llm-aggrefact/ClaimVerify": {
           "n": 2181,
           "n_supported": 1610,
           "n_not_supported": 571,
-          "fs": 0.3363,
-          "recall": 0.4255,
-          "wilson_lo": 0.2987,
-          "wilson_hi": 0.376
+          "fs": 0.0701,
+          "recall": 0.1907,
+          "wilson_lo": 0.0519,
+          "wilson_hi": 0.094
         },
         "llm-aggrefact/ExpertQA": {
           "n": 7475,
           "n_supported": 5912,
           "n_not_supported": 1563,
-          "fs": 0.263,
-          "recall": 0.3429,
-          "wilson_lo": 0.2417,
-          "wilson_hi": 0.2853
+          "fs": 0.0915,
+          "recall": 0.1473,
+          "wilson_lo": 0.0782,
+          "wilson_hi": 0.1068
         },
         "llm-aggrefact/FactCheck-GPT": {
           "n": 3103,
           "n_supported": 642,
           "n_not_supported": 2461,
-          "fs": 0.1227,
+          "fs": 0.0922,
           "recall": 0.5374,
-          "wilson_lo": 0.1103,
-          "wilson_hi": 0.1363
+          "wilson_lo": 0.0814,
+          "wilson_hi": 0.1043
         },
         "llm-aggrefact/Lfqa": {
           "n": 3940,
           "n_supported": 2271,
           "n_not_supported": 1669,
-          "fs": 0.2522,
-          "recall": 0.4628,
-          "wilson_lo": 0.232,
-          "wilson_hi": 0.2736
+          "fs": 0.0641,
+          "recall": 0.476,
+          "wilson_lo": 0.0533,
+          "wilson_hi": 0.0769
         },
         "llm-aggrefact/RAGTruth": {
           "n": 31711,
           "n_supported": 28884,
           "n_not_supported": 2827,
-          "fs": 0.1482,
-          "recall": 0.3692,
-          "wilson_lo": 0.1356,
-          "wilson_hi": 0.1618
+          "fs": 0.092,
+          "recall": 0.3547,
+          "wilson_lo": 0.0819,
+          "wilson_hi": 0.1032
         },
         "llm-aggrefact/Reveal": {
           "n": 3366,
           "n_supported": 785,
           "n_not_supported": 2581,
-          "fs": 0.1991,
-          "recall": 0.8459,
-          "wilson_lo": 0.1842,
-          "wilson_hi": 0.215
+          "fs": 0.1275,
+          "recall": 0.8522,
+          "wilson_lo": 0.1152,
+          "wilson_hi": 0.1409
         },
         "llm-aggrefact/TofuEval-MediaS": {
           "n": 2526,
           "n_supported": 2000,
           "n_not_supported": 526,
-          "fs": 0.2053,
-          "recall": 0.3855,
-          "wilson_lo": 0.173,
-          "wilson_hi": 0.2419
+          "fs": 0.1236,
+          "recall": 0.1715,
+          "wilson_lo": 0.0981,
+          "wilson_hi": 0.1545
         },
         "llm-aggrefact/TofuEval-MeetB": {
           "n": 2379,
           "n_supported": 1940,
           "n_not_supported": 439,
-          "fs": 0.0752,
-          "recall": 0.2536,
-          "wilson_lo": 0.054,
-          "wilson_hi": 0.1037
+          "fs": 0.1093,
+          "recall": 0.2093,
+          "wilson_lo": 0.0835,
+          "wilson_hi": 0.142
         },
         "llm-aggrefact/Wice": {
           "n": 707,
           "n_supported": 226,
           "n_not_supported": 481,
-          "fs": 0.1435,
-          "recall": 0.1726,
-          "wilson_lo": 0.1149,
-          "wilson_hi": 0.1776
+          "fs": 0.0125,
+          "recall": 0.031,
+          "wilson_lo": 0.0057,
+          "wilson_hi": 0.0269
         }
       },
       "by_half": {
@@ -211,273 +211,257 @@
           "n": 34007,
           "n_supported": 25646,
           "n_not_supported": 8361,
-          "fs": 0.196,
-          "recall": 0.3913,
-          "wilson_lo": 0.1877,
-          "wilson_hi": 0.2047
+          "fs": 0.1114,
+          "recall": 0.3519,
+          "wilson_lo": 0.1048,
+          "wilson_hi": 0.1183
         },
         "confirmation": {
           "n": 33754,
           "n_supported": 25501,
           "n_not_supported": 8253,
-          "fs": 0.1889,
-          "recall": 0.3859,
-          "wilson_lo": 0.1806,
-          "wilson_hi": 0.1975
+          "fs": 0.1059,
+          "recall": 0.3514,
+          "wilson_lo": 0.0994,
+          "wilson_hi": 0.1127
         }
       },
       "by_windows": {
         "1": {
-          "n": 29121,
-          "n_supported": 18952,
-          "n_not_supported": 10169,
-          "fs": 0.1857,
-          "recall": 0.4238,
-          "wilson_lo": 0.1782,
-          "wilson_hi": 0.1933
+          "n": 31237,
+          "n_supported": 20618,
+          "n_not_supported": 10619,
+          "fs": 0.1365,
+          "recall": 0.5633,
+          "wilson_lo": 0.1301,
+          "wilson_hi": 0.1431
         },
         "2-3": {
-          "n": 31603,
-          "n_supported": 26598,
-          "n_not_supported": 5005,
-          "fs": 0.1856,
-          "recall": 0.3555,
-          "wilson_lo": 0.1751,
-          "wilson_hi": 0.1966
+          "n": 31502,
+          "n_supported": 26574,
+          "n_not_supported": 4928,
+          "fs": 0.0655,
+          "recall": 0.226,
+          "wilson_lo": 0.059,
+          "wilson_hi": 0.0728
         },
         "4-8": {
-          "n": 6088,
-          "n_supported": 4948,
-          "n_not_supported": 1140,
-          "fs": 0.2456,
-          "recall": 0.4262,
-          "wilson_lo": 0.2215,
-          "wilson_hi": 0.2714
+          "n": 4180,
+          "n_supported": 3369,
+          "n_not_supported": 811,
+          "fs": 0.0345,
+          "recall": 0.1015,
+          "wilson_lo": 0.024,
+          "wilson_hi": 0.0494
         },
         "9+": {
-          "n": 949,
-          "n_supported": 649,
-          "n_not_supported": 300,
-          "fs": 0.3367,
-          "recall": 0.4345,
-          "wilson_lo": 0.2856,
-          "wilson_hi": 0.3919
+          "n": 842,
+          "n_supported": 586,
+          "n_not_supported": 256,
+          "fs": 0.0195,
+          "recall": 0.0375,
+          "wilson_lo": 0.0084,
+          "wilson_hi": 0.0449
         }
       },
       "n_scored": 67761,
       "n_rejected": 0,
-      "n_over_window": 38640,
-      "over_window_share": 0.5702
+      "n_over_window": 36524,
+      "over_window_share": 0.539
     },
     "high_fs_sources": [
       {
+        "source": "attributionbench/AttrScore-GenSearch",
+        "fs": 0.0503,
+        "n": 240,
+        "over_window_share": 0.0,
+        "mean_doc_chars": 351.0,
+        "fs_by_windows": {
+          "1": 0.0503
+        },
+        "cause": "no consta"
+      },
+      {
         "source": "attributionbench/AttributedQA",
-        "fs": 0.1711,
+        "fs": 0.4474,
         "n": 360,
-        "over_window_share": 0.0083,
+        "over_window_share": 0.0028,
         "mean_doc_chars": 607.5,
         "fs_by_windows": {
-          "1": 0.1533
+          "1": 0.4768
         },
         "cause": "no consta"
       },
       {
         "source": "attributionbench/BEGIN",
-        "fs": 0.1774,
+        "fs": 0.0733,
         "n": 900,
-        "over_window_share": 0.1078,
+        "over_window_share": 0.0744,
         "mean_doc_chars": 916.7,
         "fs_by_windows": {
-          "1": 0.314,
-          "2-3": 0.3077
+          "1": 0.2588,
+          "2-3": 0.1786
         },
         "cause": "no consta"
       },
       {
         "source": "attributionbench/ExpertQA",
-        "fs": 0.2292,
+        "fs": 0.1294,
         "n": 1768,
-        "over_window_share": 0.1205,
+        "over_window_share": 0.1154,
         "mean_doc_chars": 2267.9,
         "fs_by_windows": {
-          "1": 0.2803
+          "1": 0.1842
         },
         "cause": "no consta"
       },
       {
         "source": "attributionbench/HAGRID",
-        "fs": 0.2129,
+        "fs": 0.2004,
         "n": 2047,
-        "over_window_share": 0.1065,
+        "over_window_share": 0.0914,
         "mean_doc_chars": 958.3,
         "fs_by_windows": {
-          "1": 0.5059,
-          "2-3": 0.5192
-        },
-        "cause": "no consta"
-      },
-      {
-        "source": "attributionbench/LFQA",
-        "fs": 0.2014,
-        "n": 521,
-        "over_window_share": 0.7697,
-        "mean_doc_chars": 2300.6,
-        "fs_by_windows": {
-          "2-3": 0.3193,
-          "1": 0.4
+          "1": 0.6706,
+          "2-3": 0.7021
         },
         "cause": "no consta"
       },
       {
         "source": "attributionbench/Stanford-GenSearch",
-        "fs": 0.1661,
+        "fs": 0.1521,
         "n": 2185,
-        "over_window_share": 0.0938,
+        "over_window_share": 0.0929,
         "mean_doc_chars": 1192.5,
         "fs_by_windows": {
-          "1": 0.3734,
-          "2-3": 0.4815,
-          "9+": 0.5,
-          "4-8": 0.4321
+          "1": 0.5827,
+          "2-3": 0.5172,
+          "9+": 0.5476,
+          "4-8": 0.5316
         },
         "cause": "no consta"
       },
       {
         "source": "llm-aggrefact/AggreFact-CNN",
-        "fs": 0.2931,
+        "fs": 0.1466,
         "n": 1017,
-        "over_window_share": 0.8486,
+        "over_window_share": 0.7886,
         "mean_doc_chars": 2872.6,
         "fs_by_windows": {
-          "2-3": 0.2603,
-          "4-8": 0.2812
+          "2-3": 0.2949,
+          "4-8": 0.375
         },
         "cause": "muchas ventanas: el FS crece con las ventanas y la fuente excede la ventana más que la media"
       },
       {
         "source": "llm-aggrefact/AggreFact-XSum",
-        "fs": 0.2927,
+        "fs": 0.279,
         "n": 1335,
-        "over_window_share": 0.4202,
+        "over_window_share": 0.3588,
         "mean_doc_chars": 1904.7,
         "fs_by_windows": {
-          "1": 0.3991,
-          "2-3": 0.4183,
-          "4-8": 0.4091
+          "1": 0.384,
+          "2-3": 0.375
         },
         "cause": "no consta"
       },
       {
         "source": "llm-aggrefact/ClaimVerify",
-        "fs": 0.3363,
+        "fs": 0.0701,
         "n": 2181,
-        "over_window_share": 0.8927,
+        "over_window_share": 0.8716,
         "mean_doc_chars": 9707.5,
         "fs_by_windows": {
-          "4-8": 0.4104,
-          "2-3": 0.3234,
-          "9+": 0.4381,
-          "1": 0.4483
+          "2-3": 0.142,
+          "4-8": 0.0725,
+          "9+": 0.1798,
+          "1": 0.2222
         },
         "cause": "documentos largos: media de caracteres muy superior a la global"
       },
       {
         "source": "llm-aggrefact/ExpertQA",
-        "fs": 0.263,
+        "fs": 0.0915,
         "n": 7475,
-        "over_window_share": 0.1551,
+        "over_window_share": 0.1402,
         "mean_doc_chars": 2735.5,
         "fs_by_windows": {
-          "1": 0.3362,
-          "2-3": 0.2903,
-          "4-8": 0.3333,
-          "9+": 0.3125
+          "1": 0.1246,
+          "2-3": 0.1053,
+          "4-8": 0.1538,
+          "9+": 0.0351
         },
         "cause": "no consta"
       },
       {
         "source": "llm-aggrefact/FactCheck-GPT",
-        "fs": 0.1227,
+        "fs": 0.0922,
         "n": 3103,
         "over_window_share": 0.0,
         "mean_doc_chars": 535.4,
         "fs_by_windows": {
-          "1": 0.1227
+          "1": 0.0922
         },
         "cause": "no consta"
       },
       {
         "source": "llm-aggrefact/Lfqa",
-        "fs": 0.2522,
+        "fs": 0.0641,
         "n": 3940,
-        "over_window_share": 0.6259,
+        "over_window_share": 0.45,
         "mean_doc_chars": 1948.6,
         "fs_by_windows": {
-          "2-3": 0.3716,
-          "1": 0.3355
+          "2-3": 0.2977,
+          "1": 0.3621
         },
-        "cause": "muchas ventanas: el FS crece con las ventanas y la fuente excede la ventana más que la media"
+        "cause": "no consta"
       },
       {
         "source": "llm-aggrefact/RAGTruth",
-        "fs": 0.1482,
+        "fs": 0.092,
         "n": 31711,
-        "over_window_share": 0.7853,
+        "over_window_share": 0.7535,
         "mean_doc_chars": 2572.7,
         "fs_by_windows": {
-          "2-3": 0.3541,
-          "4-8": 0.4643,
-          "1": 0.3949
+          "1": 0.2952,
+          "2-3": 0.3503,
+          "4-8": 0.283
         },
-        "cause": "muchas ventanas: el FS crece con las ventanas y la fuente excede la ventana más que la media"
+        "cause": "no consta"
       },
       {
         "source": "llm-aggrefact/Reveal",
-        "fs": 0.1991,
+        "fs": 0.1275,
         "n": 3366,
-        "over_window_share": 0.0021,
+        "over_window_share": 0.0009,
         "mean_doc_chars": 537.5,
         "fs_by_windows": {
-          "1": 0.2696
+          "1": 0.2129
         },
         "cause": "no consta"
       },
       {
         "source": "llm-aggrefact/TofuEval-MediaS",
-        "fs": 0.2053,
+        "fs": 0.1236,
         "n": 2526,
         "over_window_share": 1.0,
         "mean_doc_chars": 4703.6,
         "fs_by_windows": {
-          "4-8": 0.3621,
-          "2-3": 0.3537
+          "2-3": 0.1383,
+          "4-8": 0.0714
         },
-        "cause": "muchas ventanas: el FS crece con las ventanas y la fuente excede la ventana más que la media"
+        "cause": "no consta"
       },
       {
         "source": "llm-aggrefact/TofuEval-MeetB",
-        "fs": 0.0752,
+        "fs": 0.1093,
         "n": 2379,
         "over_window_share": 1.0,
         "mean_doc_chars": 4505.3,
         "fs_by_windows": {
-          "2-3": 0.2082,
-          "4-8": 0.4184
+          "2-3": 0.1875
         },
-        "cause": "muchas ventanas: el FS crece con las ventanas y la fuente excede la ventana más que la media"
-      },
-      {
-        "source": "llm-aggrefact/Wice",
-        "fs": 0.1435,
-        "n": 707,
-        "over_window_share": 0.9788,
-        "mean_doc_chars": 8496.2,
-        "fs_by_windows": {
-          "2-3": 0.1485,
-          "4-8": 0.165,
-          "9+": 0.1268
-        },
-        "cause": "documentos largos: media de caracteres muy superior a la global"
+        "cause": "no consta"
       }
     ],
     "isolation": "no aplica: la etapa no usa tenants (solo pares medidos)"

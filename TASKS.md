@@ -623,7 +623,7 @@ Propuesta (decisión del usuario, D1). Manda el falso apoyo (FS): es el riesgo p
 | M04 | Búsqueda en inglés: desglose y examen de texto | M00 | ~1 h | Done (fb2398f, 731a4d4): UniDoc solo texto 89,3 % página@5 |
 | M05 | Ajuste fino del mejor modelo base (condicional) | M03 | ~1-2 h | Done (405db9c): finalista español B1 época 1; D3 en `DECISIONS.md` §3.61 |
 | M06 | Examen de cada idioma, una lectura | M03 o M05 | ~1 h | Done: español pasa (B1), inglés no (§3.62) |
-| M07 | Integración: contrato, `verify_e2e`, Z01, despliegue | M06 y decisión | ~3 h | In progress: adopción aprobada (§3.63) |
+| M07 | Integración: contrato, `verify_e2e`, Z01, despliegue | M06 y decisión | ~3 h | In progress: Z01 en verde (§3.65); falta el despliegue con visto bueno |
 | M08 | Informe final sencillo | Todas | No | Done: `eval/results/m-2026-12-10/m08-informe.md` |
 
 #### M00 Preparación
@@ -740,6 +740,6 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-Ciclo M ejecutado salvo M07. El español aprueba el examen con B1 (bge-m3 ajustado); el inglés se queda como está (§3.62). Informe: `eval/results/m-2026-12-10/m08-informe.md`.
+Ciclo M ejecutado. M07 integra B1 en el servicio (§3.63, §3.64) y Z01 pasa en verde: 15 de 16 etapas en `20261210T193507-9c9d3203` (commit 39a82d9) y `search_unidoc` repetida en `20261211T020519-f0c9331b` (commit fd835de). Informe del ciclo: `eval/results/m-2026-12-10/m08-informe.md`.
 
-Siguiente: el usuario decide M07 (modelo B1, español sin `contradicted` por §3.61, licencia de bge-m3) y si se hace push. Los commits del ciclo Y ya están en `origin/main`; los 16 del ciclo M siguen sin push. Skynet queda limpio: los contenedores y volúmenes de M e Y se borraron, y `ragmur_deploy` sigue parado y sin cambios.
+Siguiente: el usuario da o no el visto bueno al despliegue (copiar B1 al volumen de modelos de `ragmur_deploy`, reconstruir la imagen y arrancar) y al push de los commits posteriores a 922273d. Skynet queda limpio de recursos `ragmur-p1-*`; `ragmur_deploy` sigue parado y sin cambios.

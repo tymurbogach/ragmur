@@ -856,3 +856,5 @@ Alternativas para un ciclo nuevo, sin decidir:
 - `nli_ext` exigía umbral 0,90 para no publicar cifras con un umbral sin medir. Ahora exige el umbral por defecto del servicio, que está medido (§3.64).
 - El registro de candidatos llama `base` a B1; el modelo anterior queda como `mdeberta`.
 - Las etapas de Skynet suben B1 a un volumen propio de cada ejecución (`eval/phase1/weights.py`), de solo lectura. El volumen de `ragmur_deploy` no se toca hasta desplegar.
+- `verify_e2e` construye sus casos con los mismos temas 1 a 5 de InferES. Su mejora con B1 (FS del 4,9 % al 1,6 %, recall del 49 % al 76 %) tampoco es una nota de B1: solo prueba que la cadena completa funciona. El recall de `contradicted` pasa a 0 por diseño (§3.61).
+- Z01 en verde: 15 de 16 etapas en `20261210T193507-9c9d3203` (commit 39a82d9). `search_unidoc` falló porque la caché de PDF ya existía; se borró y pasó en `20261211T020519-f0c9331b` (commit fd835de), con rerank página hit@5 75,2 % y 0 fugas.

@@ -9,33 +9,32 @@
         "n_not_supported": 2643,
         "false_support": {
           "n": 2643.0,
-          "rate": 0.0488,
-          "wilson_lo": 0.0412,
-          "wilson_hi": 0.0577
+          "rate": 0.0159,
+          "wilson_lo": 0.0118,
+          "wilson_hi": 0.0214
         },
         "recall_support": {
           "n": 1343.0,
-          "rate": 0.4907,
-          "wilson_lo": 0.464,
-          "wilson_hi": 0.5174
+          "rate": 0.7632,
+          "wilson_lo": 0.7397,
+          "wilson_hi": 0.7852
         },
         "recall_contradicted": {
           "n": 650.0,
-          "rate": 0.6385,
-          "wilson_lo": 0.6008,
-          "wilson_hi": 0.6745
+          "rate": 0.0,
+          "wilson_lo": 0.0,
+          "wilson_hi": 0.0059
         },
         "k3_not_supported": {
           "n": 650.0,
-          "rate": 0.9569,
-          "wilson_lo": 0.9384,
-          "wilson_hi": 0.97
+          "rate": 0.9662,
+          "wilson_lo": 0.9493,
+          "wilson_hi": 0.9775
         },
         "verdict_counts": {
-          "supported": 788,
-          "unsupported": 1942,
-          "contradicted": 796,
-          "weak": 460
+          "supported": 1067,
+          "unsupported": 2665,
+          "weak": 254
         }
       },
       "by_half": {
@@ -46,33 +45,32 @@
           "n_not_supported": 1308,
           "false_support": {
             "n": 1308.0,
-            "rate": 0.0474,
-            "wilson_lo": 0.0372,
-            "wilson_hi": 0.0603
+            "rate": 0.0153,
+            "wilson_lo": 0.0099,
+            "wilson_hi": 0.0235
           },
           "recall_support": {
             "n": 667.0,
-            "rate": 0.5112,
-            "wilson_lo": 0.4734,
-            "wilson_hi": 0.549
+            "rate": 0.7826,
+            "wilson_lo": 0.7497,
+            "wilson_hi": 0.8122
           },
           "recall_contradicted": {
             "n": 314.0,
-            "rate": 0.6656,
-            "wilson_lo": 0.6117,
-            "wilson_hi": 0.7155
+            "rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.0121
           },
           "k3_not_supported": {
             "n": 314.0,
-            "rate": 0.9586,
-            "wilson_lo": 0.9305,
-            "wilson_hi": 0.9756
+            "rate": 0.9682,
+            "wilson_lo": 0.9424,
+            "wilson_hi": 0.9826
           },
           "verdict_counts": {
-            "supported": 403,
-            "unsupported": 974,
-            "contradicted": 381,
-            "weak": 217
+            "supported": 542,
+            "unsupported": 1303,
+            "weak": 130
           }
         },
         "confirmation": {
@@ -82,33 +80,32 @@
           "n_not_supported": 1335,
           "false_support": {
             "n": 1335.0,
-            "rate": 0.0502,
-            "wilson_lo": 0.0397,
-            "wilson_hi": 0.0632
+            "rate": 0.0165,
+            "wilson_lo": 0.0109,
+            "wilson_hi": 0.0248
           },
           "recall_support": {
             "n": 676.0,
-            "rate": 0.4704,
-            "wilson_lo": 0.4331,
-            "wilson_hi": 0.5081
+            "rate": 0.7441,
+            "wilson_lo": 0.7099,
+            "wilson_hi": 0.7755
           },
           "recall_contradicted": {
             "n": 336.0,
-            "rate": 0.6131,
-            "wilson_lo": 0.56,
-            "wilson_hi": 0.6636
+            "rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.0113
           },
           "k3_not_supported": {
             "n": 336.0,
-            "rate": 0.9554,
-            "wilson_lo": 0.9277,
-            "wilson_hi": 0.9728
+            "rate": 0.9643,
+            "wilson_lo": 0.9386,
+            "wilson_hi": 0.9795
           },
           "verdict_counts": {
-            "supported": 385,
-            "unsupported": 968,
-            "contradicted": 415,
-            "weak": 243
+            "supported": 525,
+            "unsupported": 1362,
+            "weak": 124
           }
         }
       },
@@ -135,7 +132,7 @@
       "n_missing": 0
     },
     "leaks": [],
-    "limited_429_503": 200,
+    "limited_429_503": 176,
     "pairwise": {
       "device": "cuda",
       "model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
@@ -178,17 +175,17 @@
     "rejected": {},
     "k2_supported": {
       "n": 1343.0,
-      "rate": 0.0521,
-      "wilson_lo": 0.0415,
-      "wilson_hi": 0.0653
+      "rate": 0.0045,
+      "wilson_lo": 0.002,
+      "wilson_hi": 0.0097
     },
     "device": "NVIDIA GeForce RTX 5080",
-    "model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
-    "revision": "b5113eb38ab63efdd7f280f8c144ea8b13f978ce",
-    "commit": "1cf0527b842cac00ccf852da6102e267de630942",
+    "model": "./models/verifiers/es-b1-epoch1",
+    "revision": "c367452f57f482fb90ca489b7b29c861dcd8c99ad74730090b7dde6e40fa599a",
+    "commit": "39a82d9a44ffcf08979ceb04298b656fb9eb6543",
     "n_premises": 1042,
     "mean_claims": 1.004,
     "text_overlap": 540,
-    "elapsed_s": 685.4
+    "elapsed_s": 1000.0
   }
 }

@@ -3,24 +3,24 @@
   "summary": {
     "miracl": {
       "n_passages": 5000,
-      "seconds": 81.6,
-      "passages_per_s": 61.29,
+      "seconds": 82.0,
+      "passages_per_s": 60.97,
       "min_per_1k_passages": 0.27,
-      "min_per_100k": 27.2,
-      "min_per_1M": 271.9
+      "min_per_100k": 27.3,
+      "min_per_1M": 273.4
     },
     "mldr": {
       "n_docs": 300,
       "n_chunks": 7553,
-      "seconds": 43.1,
-      "chunks_per_s": 175.35,
-      "min_per_1k_chunks": 0.1
+      "seconds": 42.9,
+      "chunks_per_s": 175.94,
+      "min_per_1k_chunks": 0.09
     },
     "pdf": {
       "domain": "finance",
       "n_pdfs": 50,
       "n_ok": 50,
-      "seconds_total": 33.4,
+      "seconds_total": 33.5,
       "s_per_pdf": 0.7,
       "mean_pages": 14.6,
       "mean_chunks": 62.7,
@@ -28,24 +28,24 @@
     },
     "latency": {
       "n_queries": 100,
-      "p50_ms": 198.8,
-      "p95_ms": 224.0,
+      "p50_ms": 197.1,
+      "p95_ms": 220.4,
       "n_nli_pairs": 100,
-      "nli_seconds": 0.5,
-      "nli_ms_per_pair": 5.4
+      "nli_seconds": 1.3,
+      "nli_ms_per_pair": 13.3
     },
     "vram": {
-      "host_before_mib": 441,
-      "host_peak_mib": 7536,
-      "torch_peak_mb": 5694.4,
+      "host_before_mib": 779,
+      "host_peak_mib": 9506,
+      "torch_peak_mb": 7243.2,
       "gpu": "NVIDIA GeForce RTX 5080"
     },
     "disk": {
-      "laptop_free_gb": 690.8,
-      "skynet_free_gb": 30.1,
+      "laptop_free_gb": 665.8,
+      "skynet_free_gb": 245.3,
       "skynet_method": "Get-PSDrive",
-      "qdrant_bytes_delta": 922076885,
-      "qdrant_bytes_per_1k_passages": 46057786,
+      "qdrant_bytes_delta": 922094240,
+      "qdrant_bytes_per_1k_passages": 46058653,
       "qdrant_gb_per_100k": 4.61,
       "qdrant_gb_per_1M": 46.06
     },
@@ -71,8 +71,8 @@
         "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
       ],
       "nli": [
-        "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
-        "b5113eb38ab63efdd7f280f8c144ea8b13f978ce"
+        "./models/verifiers/es-b1-epoch1",
+        "c367452f57f482fb90ca489b7b29c861dcd8c99ad74730090b7dde6e40fa599a"
       ]
     },
     "iso": {
@@ -113,7 +113,7 @@
       "full": true,
       "queries_dev": 200,
       "queries_test": 200,
-      "ingest_minutes": 22.9
+      "ingest_minutes": 22.8
     },
     "r05b_r06": {
       "domains": 8,
@@ -124,6 +124,6 @@
     },
     "gpu_hours_total": 2.3,
     "chunks_per_mldr_doc": 25.2,
-    "ms_per_query_p50": 198.8
+    "ms_per_query_p50": 197.1
   }
 }
