@@ -350,3 +350,64 @@ def test_constants_match_preregistration() -> None:
     assert math.isclose(q.B1_SUPPORTED, 0.80116)
     assert math.isclose(q.B1_WEAK, 0.52055)
     assert len(q.INPUT_SHA256) == 9
+
+
+def test_breakdown_crosses_two_fields() -> None:
+    rows = [
+        row(0, "unsupported", 0.99, type="date", **{"class": "negative-swapped"}),
+        row(1, "unsupported", 0.1, type="quantity", **{"class": "negative-swapped"}),
+    ]
+    out = q.breakdown(rows, "type+class", DEPLOYED)
+    assert out["date+negative-swapped"]["false_support"] == 1.0
+    assert out["quantity+negative-swapped"]["false_support"] == 0.0
+
+
+def test_load_set_rejects_metadata_that_misses_rows(tmp_path: Path) -> None:
+    (tmp_path / "x.scores.json").write_text(
+        json.dumps({"rows": [row(0, "supported", 0.9), row(1, "supported", 0.9)]}),
+        encoding="utf-8",
+    )
+    (tmp_path / "x.meta.json").write_text(json.dumps({"r0": {}}), encoding="utf-8")
+    with pytest.raises(ValueError, match="no cubren"):
+        q.load_set(tmp_path, "x", tmp_path)
+
+
+def test_step_exam_end_to_end_on_synthetic_scores(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    exam_root, meta = tmp_path / "exam", tmp_path / "meta"
+    meta.mkdir()
+    sets = _exam()
+    sets[q.EXAM_RAGQUAS] = block(9000, "unsupported", [0.1, 0.99], type="quantity")
+    sets["exam_mface"] = [
+        r | {"system_group": ["human"], "unanimous": n % 2 == 0}
+        for n, r in enumerate(sets["exam_mface"])
+    ]
+    sets["exam_esxnli_a"] = [r | {"gold": "neutral", "genre": "x"} for r in sets["exam_esxnli_a"]]
+    scores: dict[str, str] = {}
+    for model, dtype in ((q.B1, "float32"), (q.B1_FP16, "float16")):
+        (exam_root / model).mkdir(parents=True)
+        for name, rows in sets.items():
+            path = exam_root / model / f"{name}.scores.json"
+            plain = [
+                {k: r[k] for k in ("id", "label", "group", "entailment", "contradiction")}
+                for r in rows
+            ]
+            header = {"dtype": dtype, "max_length": 512, "rows": plain}
+            path.write_text(json.dumps(header), encoding="utf-8")
+            scores[f"{model}/{name}.scores.json"] = q.sha256(path)
+    for name, rows in sets.items():
+        fields = {r["id"]: {k: v for k, v in r.items() if k not in plain[0]} for r in rows}
+        (meta / f"{name}.meta.json").write_text(json.dumps(fields), encoding="utf-8")
+    lock = exam_root / "lock.json"
+    lock.write_text(json.dumps({"runs": 1, "scores": scores}), encoding="utf-8")
+    monkeypatch.setattr(q, "EXAM_LOCK", lock)
+    monkeypatch.setattr(q, "META", meta)
+    monkeypatch.setattr(q, "RESULTS", tmp_path / "results")
+    report = q.step_exam()
+    assert set(report["b1"]) == set(q.EXAM_SETS)
+    assert "unanimous_only" in report["b1"]["exam_mface"]
+    assert "date+negative-swapped" in report["b1"][q.EXAM_BUILT]["by"]["type+class"]
+    assert set(report["context"]) == {q.B1_FP16}
+    assert "q1" not in report
+    assert "sintético" in q.summary("exam", report)

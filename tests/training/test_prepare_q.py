@@ -44,3 +44,28 @@ def test_metadata_keeps_breakdown_fields_and_never_text() -> None:
         "a": {"type": "date", "class": "positive", "subtype": "year", "detail": "verbatim"}
     }
     assert "texto" not in json.dumps(meta)
+
+
+@pytest.mark.parametrize(
+    ("system", "group"),
+    [
+        ("human", "human"),
+        ("xxl-best_rouge", "best_rouge"),
+        ("xxl_positive_only-best_nli", "best_nli"),
+        ("xxl_controlled_multi_nli-best_rouge", "controlled"),
+    ],
+)
+def test_system_group(system: str, group: str) -> None:
+    assert prepare_q.system_group(system) == group
+
+
+def test_write_keeps_metadata_out_of_text(tmp_path: Path) -> None:
+    rows = [{"id": "a", "premises": ["p"], "hypothesis": "h", "meta": {"genre": "x"}}]
+    prepare_q.write(tmp_path, "exam_x", rows)
+    meta = json.loads((tmp_path / "exam_x.meta.json").read_text(encoding="utf-8"))
+    assert meta == {"a": {"genre": "x"}}
+
+
+def test_system_group_rejects_unknown_names() -> None:
+    with pytest.raises(ValueError, match="desconocido"):
+        prepare_q.system_group("xxl-other")

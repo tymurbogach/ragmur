@@ -79,7 +79,7 @@ MAX_RECALL_DROP: Final[float] = 0.05
 BREAKDOWNS: Final[dict[str, tuple[str, ...]]] = {
     "exam_mface": ("system_group", "unanimous"),
     "exam_esxnli_a": ("gold", "genre"),
-    EXAM_BUILT: ("type", "class", "subtype"),
+    EXAM_BUILT: ("type", "class", "subtype", "type+class", "type+subtype"),
     EXAM_RAGQUAS: ("type",),
 }
 
@@ -498,9 +498,15 @@ def breakdown(rows: Sequence[Row], key: str, point: Point) -> dict[str, Any]:
     """Cifras por valor de un campo de metadatos. Una lista cuenta en cada valor."""
     by: dict[str, list[Row]] = {}
     for row in rows:
-        value = row.get(key)
-        for item in value if isinstance(value, list) else [value]:
-            by.setdefault(str(item), []).append(row)
+        values: list[list[str]] = []
+        for part in key.split("+"):
+            value = row.get(part)
+            values.append([str(v) for v in value] if isinstance(value, list) else [str(value)])
+        combos = [""]
+        for options in values:
+            combos = [f"{c}+{o}" if c else o for c in combos for o in options]
+        for combo in combos:
+            by.setdefault(combo, []).append(row)
     return {value: figures(part, point) for value, part in sorted(by.items())}
 
 
@@ -515,14 +521,19 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def load_set(folder: Path, name: str, meta: Path = META) -> tuple[list[Row], dict[str, Any]]:
+def load_set(folder: Path, name: str, meta: Path | None = None) -> tuple[list[Row], dict[str, Any]]:
     """Filas puntuadas con sus metadatos unidos por `id`, y la cabecera sin filas."""
     data = json.loads((folder / f"{name}.scores.json").read_text(encoding="utf-8"))
     rows: list[Row] = data.pop("rows")
-    meta_path = meta / f"{name}.meta.json"
+    meta_path = (meta or META) / f"{name}.meta.json"
+    ids = [r["id"] for r in rows]
+    if len(set(ids)) != len(ids):
+        raise ValueError(f"{name}: ids repetidos en las puntuaciones")
     if meta_path.exists():
         fields = json.loads(meta_path.read_text(encoding="utf-8"))
-        rows = [fields.get(r["id"], {}) | r for r in rows]
+        if set(fields) != set(ids):
+            raise ValueError(f"{name}: los metadatos no cubren las mismas filas")
+        rows = [fields[r["id"]] | r for r in rows]
     return rows, data
 
 
@@ -592,10 +603,42 @@ def step_gate() -> dict[str, Any]:
     return report
 
 
+EXAM_HEADERS: Final[dict[str, tuple[str, int | None]]] = {
+    # modelo: (precisión, ventana) que debe declarar cada fichero de puntuación
+    B1: ("float32", 512),
+    B1_FP16: ("float16", 512),
+}
+
+
+def locked(lock: Mapping[str, Any], model: str) -> bool:
+    """El modelo tiene en el candado los cuatro ficheros del examen."""
+    return all(f"{model}/{s}.scores.json" in lock["scores"] for s in EXAM_SETS)
+
+
+def load_exam_model(model: str, root: Path) -> dict[str, list[Row]]:
+    """Puntuaciones de examen de un modelo, comprobando la cabecera de cada fichero."""
+    out: dict[str, list[Row]] = {}
+    for name in EXAM_SETS:
+        rows, header = load_set(root / model, name)
+        if (
+            model in EXAM_HEADERS
+            and (
+                header.get("dtype"),
+                header.get("max_length"),
+            )
+            != EXAM_HEADERS[model]
+        ):
+            raise ValueError(f"{model}/{name}: cabecera inesperada {header.get('dtype')}")
+        out[name] = rows
+    return out
+
+
 def step_exam() -> dict[str, Any]:
-    lock = check_exam_lock()
+    lock = check_exam_lock(EXAM_LOCK)
     exam_root = EXAM_LOCK.parent
-    current = load_model(B1, EXAM_SETS, exam_root)
+    if not locked(lock, B1):
+        raise RuntimeError("faltan en el candado las puntuaciones de B1")
+    current = load_exam_model(B1, exam_root)
     b1_point = (B1_SUPPORTED, B1_WEAK)
     report: dict[str, Any] = {"lock": {"runs": lock["runs"]}, "b1": {}}
     for name, rows in current.items():
@@ -603,11 +646,16 @@ def step_exam() -> dict[str, Any]:
             "all": figures(rows, b1_point),
             "by": {key: breakdown(rows, key, b1_point) for key in BREAKDOWNS[name]},
         }
+    unanimous = [r for r in current["exam_mface"] if r.get("unanimous") is True]
+    report["b1"]["exam_mface"]["unanimous_only"] = {
+        "all": figures(unanimous, b1_point),
+        "by": {"system_group": breakdown(unanimous, "system_group", b1_point)},
+    }
     context = {B1_FP16: b1_point, MDEBERTA[0]: (MDEBERTA[1], min(0.5, MDEBERTA[1]))}
     report["context"] = {
-        model: {n: figures(r, point) for n, r in load_model(model, EXAM_SETS, exam_root).items()}
+        model: {n: figures(r, point) for n, r in load_exam_model(model, exam_root).items()}
         for model, point in context.items()
-        if (exam_root / model).exists()
+        if locked(lock, model)
     }
     gate_file = RESULTS / "q05-puerta.json"
     if gate_file.exists():
@@ -615,7 +663,9 @@ def step_exam() -> dict[str, Any]:
         if decided.get("examine_q1"):
             chosen = decided["chosen"]
             point = tuple(decided["epochs"][chosen]["point"])
-            candidate = load_model(chosen, EXAM_SETS, exam_root)
+            if not locked(lock, chosen):
+                raise RuntimeError(f"faltan en el candado las puntuaciones de {chosen}")
+            candidate = load_exam_model(chosen, exam_root)
             report["q1"] = {
                 "epoch": chosen,
                 "point": point,
@@ -627,6 +677,10 @@ def step_exam() -> dict[str, Any]:
 
 def _percent(value: float) -> str:
     return "n/a" if not math.isfinite(value) else f"{value * 100:.1f} %".replace(".", ",")
+
+
+def _interval(bounds: Sequence[float]) -> str:
+    return f"[{_percent(bounds[0])}; {_percent(bounds[1])}]"
 
 
 def summary(step: str, report: Mapping[str, Any]) -> str:
@@ -649,12 +703,28 @@ def summary(step: str, report: Mapping[str, Any]) -> str:
         lines.append(f"- Época elegida: {report['chosen'] or 'ninguna pasa la puerta'}.")
         lines.append(f"- Q1 va al examen: {'sí' if report['examine_q1'] else 'no'}.")
     else:
+        lines += [
+            "B1 desplegado (0,80116 y `weak` 0,52055). Intervalos de Wilson al 95 %.",
+            "",
+            "| Conjunto | Recall | FS | Apoyadas / no apoyadas |",
+            "|---|---|---|---|",
+        ]
         for name, part in report["b1"].items():
             fig = part["all"]
+            mark = " (sintético)" if name in (EXAM_BUILT, EXAM_RAGQUAS) else ""
             lines.append(
-                f"- B1 en {name}: recall {_percent(fig['recall'])},"
-                f" FS {_percent(fig['false_support'])}"
+                f"| {name}{mark} | {_percent(fig['recall'])} {_interval(fig['recall_95'])}"
+                f" | {_percent(fig['false_support'])} {_interval(fig['false_support_95'])}"
+                f" | {fig['supported']} / {fig['not_supported']} |"
             )
+        lines.append("")
+        for model, sets in report["context"].items():
+            text = ", ".join(
+                f"{n}: recall {_percent(f['recall'])}, FS {_percent(f['false_support'])}"
+                for n, f in sets.items()
+            )
+            lines.append(f"- Contexto, {model}: {text}.")
+        lines.append("- Límite: los rellenos de mFACE son de BBC Mundo y pueden apoyar por azar.")
         if "q1" in report:
             lines.append(f"- Q1 se adopta: {'sí' if report['q1']['adoption']['adopt'] else 'no'}.")
     return "\n".join(lines) + "\n"
