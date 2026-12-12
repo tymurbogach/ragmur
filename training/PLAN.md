@@ -16,6 +16,7 @@ El modelo es seguro pero prudente con frases cortas en español.
 ## Lo que ya se sabe (y limita lo que se puede esperar)
 
 1. **El modelo base ya vio mucho español.** Su ficha dice que se entrenó con `multilingual-NLI-26lang-2mil7` (2,7 millones de pares traducidos, con español), XNLI, MNLI, ANLI, FEVER, LingNLI y WANLI. Entrenarlo otra vez con `xnli_es` o `esxnli` aporta poco: casi todo eso ya lo vio. La receta del ciclo vigilante (`eval/results/vigilante-2026-11-26.md`) usaba esos datos y queda **descartada** por este motivo.
+   Aclaración (2026-12-12, ciclo Q): este punto habla de mDeBERTa, la base del primer plan. `bge-m3-zeroshot-v2.0`, la base de B1, no vio XNLI ni esXNLI.
 2. **Lo único nuevo y del mismo tipo que el examen que falló** son las frases de InferES, escritas en español nativo por anotadores humanos. Los temas 1 a 5 de `train.csv` ya son la práctica del proyecto.
 3. **Umbrales y rasgos baratos ya se probaron** (§3.35 de `DECISIONS.md`): ninguno separa los falsos apoyos de los apoyos correctos. No queda margen sin cambiar el modelo.
 4. **La medida que más importa para el producto** es la de documentos reales (EU, fragmentos de 800 caracteres), donde el recall ya es 0,76. InferES son frases sueltas. Mejorar InferES sin mover EU no mejora el servicio.
@@ -327,3 +328,128 @@ M03 activa M05 en español: el finalista Y1 reconoce el 23 % de las verdades en 
 - Elección: cada época de cada brazo entra en la lista de M03 con las mismas reglas de M02. El finalista en español es el de mayor nota entre los elegibles, Y1 incluido.
 - Inglés: los puntos B se puntúan también en la práctica inglesa solo como información. El finalista inglés quedó fijado en M03.
 - Si gana un punto B, el español deja de emitir `contradicted` salvo que se mantenga mDeBERTa para eso (D3, se decide con las cifras).
+
+## Ciclo Q: exámenes nuevos en español (preinscrito el 2026-12-12, antes de puntuar)
+
+Este apartado fija todas las reglas del ciclo Q antes de que ningún modelo puntúe nada. El programa `training/select_q.py` aplica estas reglas y calcula cada decisión. Ninguna persona ni ningún LLM decide. Plan completo: `TASKS.md`, «Ciclo Q».
+
+Términos:
+
+- **FS (falso apoyo)**: parte de las frases no apoyadas que el modelo marca como apoyadas.
+- **Recall**: parte de las frases apoyadas que el modelo marca como apoyadas.
+- **PE (precisión equilibrada)**: la media de recall y (1 − FS).
+- **Grupo**: las filas que comparten origen. Un artículo de mFACE, un `promptID` de esXNLI, un artículo de Wikipedia o una respuesta de RAGQuAS.
+
+### Lo desplegado es la referencia
+
+- B1 en `float32`, con apoyo 0,80116 y `weak` 0,52055 (§3.64). Son los pesos `es-b1-epoch1`, con SHA-256 `c367452f…599a`.
+- El veredicto usa la regla de `/verify` (`apply_verdict`): contradicción 0,75 y margen 0,15. «Apoyada» significa veredicto `supported`.
+
+### Entradas fijadas (SHA-256)
+
+| Fichero | SHA-256 |
+|---|---|
+| `q/constructed/train_quantities.jsonl` | `dea38dca520a04b6af7c75eadbc8d47bfb638e144c03a282961bdfa53bdb75d5` |
+| `q/constructed/practice.jsonl` | `d513bf715eec6e11b6bb559c9813c2318158d2653c265e83c59b5697c4046f0f` |
+| `q/constructed/exam.jsonl` | `3e60f1647caf9a085d2d4c7c520803d9709b37d33621887ac6a96f0b0d9cd5c2` |
+| `q/constructed/ragquas_exam.jsonl` | `a1f697e3a2d2fbba5224483502cc75860f706f268343a557c584a0187229fe41` |
+| `mface/mface_annotated_data.csv` | `23d84ead1d1d651c858413ee9248e79e52d3b9b39e1ad975f0c18f7877b4d715` |
+| `esxnli/esxnli.tsv` | `e5a4ac15738511c8d021f66046234482bf57013b861ae536a86d08bef4ac3ffd` |
+| `training/.data/m/dev_seahorse.jsonl` | `e9e157f79c949f1a2ab384ee6dab3c31dbb4358514eb455e67785a358c10fefc` |
+| `training/.data/m/dev_inferes.jsonl` | `df0e353a7bed7ed5421c67ac5eec1cb2661770ace1ecd70d972343b41d57f254` |
+| `training/.data/m/exam_memerag_es.jsonl` | `e255aba36aad04b08dd62265c0666004702bd9ad02c4d641ba14c46069aa2f53` |
+
+Los ficheros de `q/` y de `mface/`, `esxnli/` están bajo `~/.local/share/ragmur/` (fuera de Git). `select_q.INPUT_SHA256` guarda los mismos valores.
+
+### Conjuntos
+
+- **Práctica (decide)**: SEAHORSE `validation` (`dev_seahorse`), InferES `confirmation` (`dev_inferes`), MEMERAG-es (`exam_memerag_es`, ya leído: solo veta) y construidos de práctica (`practice_constructed`, cantidades y fechas).
+- **Examen (una lectura, Q06)**: mFACE-es (`exam_mface`, 626 pares), esXNLI mitad A (`exam_esxnli_a`, 1.208 pares), construidos de examen (`exam_constructed`, 4.000) y RAGQuAS (`exam_ragquas`, 36, informativo).
+- **Protocolo (igual que M06)**: en mFACE, el artículo entero es la premisa, en ventanas de 512 con solape 50, y vale el máximo. El resumen entero es una sola frase. Cada fila lleva 4 rellenos de otros artículos de mFACE. En esXNLI, la premisa más 4 rellenos de otras premisas. Se cuentan las frases rechazadas por longitud.
+- La preparación de Q04 escribe junto a cada conjunto un fichero `<conjunto>.meta.json` (id → tipo, clase, sistema, género…), sin texto.
+
+### Umbrales de un candidato
+
+- **Apoyo**: el umbral más bajo con FS ≤ 10 % en SEAHORSE `validation` y FS ≤ 5 % en InferES `confirmation` (regla «Umbral y elección» del ciclo M).
+- **`weak`**: el más bajo con FS ≤ 25 % en esos dos conjuntos, contando `weak` o más como aceptada (regla de §3.64). Nunca pasa del umbral de apoyo.
+- Los dos se redondean hacia arriba a 5 decimales, como en §3.64. Así el redondeo nunca sube el FS.
+- MEMERAG-es y los construidos no fijan umbrales: solo vetan.
+
+### Candidatos (lista cerrada)
+
+1. B1 `float32` (desplegado).
+2. B1 `float16`.
+3. Q1, solo si se entrena y pasa su puerta.
+4. mDeBERTa `b5113eb` con 0,90 y regla D7, en `float32`, solo en Q06 y solo como contexto.
+
+### `float16`
+
+Se adopta solo si cumple las cuatro condiciones en **cada** conjunto de práctica. Los construidos cuentan como dos conjuntos, cantidades y fechas:
+
+1. Los veredictos (`supported`, `weak`, `unsupported`, `contradicted`) coinciden en al menos el 99,5 % de las filas.
+2. El número de falsos apoyos no sube, con 0,80116 y 0,52055. Un solo cambio neto hacia «apoyada» basta para rechazar.
+3. El percentil 99 de |Δ apoyo| es ≤ 0,01.
+4. El p95 de latencia baja al menos un 20 %. Se mide en pares alternos (`float32`, `float16`, `float32`…) tras un calentamiento. El runner de Q04 lo escribe en `training/.out/q/latency_ab.json`.
+
+### Inutilidad (antes de entrenar)
+
+Q1 solo se entrena si el FS de B1 desplegado en los construidos de práctica es ≥ 15 % en fechas **y** ≥ 10 % en cantidades. Si no, Q05 se cierra sin entrenar.
+
+### Receta de Q1
+
+- Punto de partida: los pesos desplegados de B1 (`es-b1-epoch1`).
+- `training.finetune_m`: tasa 1e-5, lote 16, longitud 512, semilla 13, 2 épocas. Se guarda un punto tras cada época (`q1-e1`, `q1-e2`).
+- Datos: el brazo de B1 entero (7.607 pares, ya con sus copias de relleno) más los construidos de entrenamiento **solo de cantidades** (un fragmento por fila, con sus copias neutras), hasta 7.607 pares contadas las copias.
+- Las fechas no entrenan: son el tipo reservado para medir si lo aprendido se transfiere.
+
+### Puerta de Q1 (práctica, cada época con su propio umbral, contra B1 desplegado)
+
+- El recall no baja más de 5 puntos en SEAHORSE `validation`, InferES `confirmation`, MEMERAG-es y positivos difíciles de práctica.
+- El FS de MEMERAG-es no sube más de 5 puntos.
+- El FS en fechas de práctica baja al menos 5 puntos.
+- El FS en fechas con valor intercambiado también baja (baja estricta).
+- Época: entre las que pasan la puerta, la de mayor PE media en SEAHORSE `validation` e InferES `confirmation`. En empate, la época 1.
+
+### Viabilidad (práctica)
+
+- d es la parte de filas en que Q1 y B1 difieren en «apoyada». Se mide en negativos (para FS) y en positivos (para recall).
+- Semianchura esperada: 1,96 · √(d / n) · √(1 + (m − 1) · ρ). ρ es la correlación intraclase ICC(1) de esas diferencias dentro de cada grupo, recortada a [0, 1].
+- mFACE: d y ρ de SEAHORSE `validation`, m = 7, n = 337 negativos y 289 positivos. Límite: 3 puntos.
+- esXNLI A: d y ρ de InferES `confirmation`, m = 3 (tres hipótesis por premisa), n = 805 negativos y 403 positivos. Límite: 2 puntos.
+- Si FS o recall pasa de su límite en algún examen, Q1 no se examina.
+
+### Adopción de Q1 (examen, todas las condiciones)
+
+- **(a)** En fechas construidas de examen, el FS de Q1 baja frente a B1. Se usa McNemar exacto de una cola, p < 0,05, con un caso por artículo. Además, el FS en fechas con valor intercambiado también baja.
+- **(b)** El FS no sube: la cota superior del intervalo al 95 % de la diferencia (Q1 − B1) es ≤ +3 puntos en esXNLI A y ≤ +4 puntos en mFACE-es.
+- **(c)** El recall no baja: la cota inferior de la diferencia es ≥ −5 puntos en esXNLI A, mFACE-es y positivos difíciles construidos.
+- **(d)** El FS de Q1 en mFACE-es y esXNLI A juntos no supera el de B1 (estimación puntual).
+
+### Estadística
+
+- Intervalo de Wilson al 95 % para cada proporción.
+- Diferencias: remuestreo emparejado por grupo, con 10.000 réplicas y semilla 20261212. Cada réplica sortea grupos y calcula los dos modelos sobre la misma muestra. El intervalo va del percentil 2,5 al 97,5.
+
+### Informe
+
+- mFACE: FS y recall por grupo de sistema (humano, mT5 `best_rouge`, mT5 `best_nli`, `controlled`) y también solo con etiquetas unánimes.
+- esXNLI A: FS de `neutral` y de `contradiction` por separado, y cifras por género.
+- Construidos: tabla aparte marcada «sintético», por tipo, clase y subtipo (años o día con mes; ausente o intercambiado).
+- Límite anotado: los rellenos de mFACE son de BBC Mundo y pueden apoyar por azar.
+- Las cifras de B1 se publican siempre, se adopte algo o no.
+
+### Una sola lectura del examen
+
+- El runner de Q06 crea `training/.out/q/exam/lock.json` antes de puntuar. Guarda `runs` y el SHA-256 de cada fichero de puntuación que escribe.
+- El runner se niega a puntuar si el candado ya existe. Solo se repite si falló antes de escribir ninguna puntuación.
+- `select_q exam` se niega si falta el candado, si `runs` no es 1 o si un fichero cambió.
+
+### Decisiones fijadas al escribir este apartado
+
+Estos detalles no estaban fijados en `TASKS.md`. En cada caso se eligió la opción más prudente:
+
+- Redondeo hacia arriba a 5 decimales de los dos umbrales.
+- En `float16`, los construidos cuentan como dos conjuntos (cantidades y fechas). Así la regla es más estricta.
+- En la viabilidad de esXNLI, m = 3 y ρ medida en InferES `confirmation`. ρ nunca baja de 0.
+- En empate de PE entre épocas gana la primera: menos entrenamiento.
+- Q1 parte de los pesos desplegados (`es-b1-epoch1`), no de otra época de M05.
