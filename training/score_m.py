@@ -5,6 +5,7 @@ Igual que `training.score_x`, con tres opciones más:
 - `--kind minicheck`: usa la clase del verificador en inglés del servicio.
 - `--max-length N`: ventana más larga para modelos de contexto largo (bge-m3).
 - `--joined`: une los fragmentos de una frase en un solo texto antes de puntuar.
+- `--dtype float16`: pesos en media precisión, solo con CUDA (ciclo Q, `NLI_DTYPE`).
 
 Guarda también la memoria máxima de la GPU y la latencia p95 por frase de una muestra
 puntuada de una en una, como la pide `/verify`.
@@ -19,21 +20,36 @@ import math
 import sys
 import time
 from pathlib import Path
-from typing import Any, Final
+from typing import TYPE_CHECKING, Any, Final
 
 import torch
 
 from training import score_x
+
+if TYPE_CHECKING:
+    from ragmur.core.config import NliDtype
 
 logger = logging.getLogger(__name__)
 
 JOIN: Final[str] = "\n\n"
 
 
+DTYPES: Final[tuple[str, ...]] = ("float32", "float16")
+
+
 def load(
-    kind: str, model: str, revision: str, max_length: int | None, tokenizer: str | None = None
+    kind: str,
+    model: str,
+    revision: str,
+    max_length: int | None,
+    tokenizer: str | None = None,
+    dtype: NliDtype = "float32",
 ) -> score_x.Verifier:
-    """El verificador del servicio sobre un modelo local o del caché."""
+    """El verificador del servicio sobre un modelo local o del caché.
+
+    `dtype` sigue el mismo camino que `NLI_DTYPE` en el servicio. MiniCheck se
+    queda en su carga actual y no acepta `float16`.
+    """
     from ragmur.core.config import get_settings
     from ragmur.verification.minicheck import MiniCheckVerifier
     from ragmur.verification.nli import NliVerifier
@@ -41,9 +57,11 @@ def load(
     settings = get_settings()
     device, cache = settings.resolved_device, settings.model_cache_dir
     if kind == "minicheck":
+        if dtype != "float32":
+            raise ValueError("--dtype float16 only applies to --kind nli")
         return MiniCheckVerifier(model, revision, device, cache, max_windows=100_000)
     verifier = NliVerifier(
-        model, revision, device, cache, max_windows=100_000, tokenizer_name=tokenizer
+        model, revision, device, cache, max_windows=100_000, tokenizer_name=tokenizer, dtype=dtype
     )
     if max_length is not None:
         limit = int(getattr(verifier.model.config, "max_position_embeddings", 512)) - 2
@@ -75,8 +93,8 @@ def latency(verifier: score_x.Verifier, rows: list[dict[str, Any]], count: int) 
     }
 
 
-def main() -> None:
-    """Puntúa cada fichero y escribe `<nombre>.scores.json` con memoria y latencia."""
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Opciones de la línea de órdenes."""
     parser = argparse.ArgumentParser(description="M03: puntúa un candidato")
     parser.add_argument("inputs", nargs="+", type=Path)
     parser.add_argument("--output", type=Path, required=True)
@@ -90,9 +108,22 @@ def main() -> None:
     parser.add_argument("--joined", action="store_true")
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--latency", type=int, default=200, help="frases para medir p95")
-    args = parser.parse_args()
+    parser.add_argument(
+        "--dtype", choices=DTYPES, default="float32", help="precisión de los pesos (NLI_DTYPE)"
+    )
+    args = parser.parse_args(argv)
+    if args.kind == "minicheck" and args.dtype != "float32":
+        parser.error("--dtype float16 only applies to --kind nli")
+    return args
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Puntúa cada fichero y escribe `<nombre>.scores.json` con memoria y latencia."""
+    args = parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    verifier = load(args.kind, args.model, args.revision, args.max_length, args.tokenizer)
+    verifier = load(
+        args.kind, args.model, args.revision, args.max_length, args.tokenizer, args.dtype
+    )
     args.output.mkdir(parents=True, exist_ok=True)
     for path in args.inputs:
         rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
@@ -110,6 +141,7 @@ def main() -> None:
             "kind": args.kind,
             "max_length": getattr(verifier, "max_length", None),
             "joined": args.joined,
+            "dtype": args.dtype,
             "seconds": seconds,
             "latency": timing,
             "peak_gib": round(peak, 2),

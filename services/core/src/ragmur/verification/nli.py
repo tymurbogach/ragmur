@@ -15,13 +15,28 @@ contradicción vale siempre 0,0 porque el modelo nunca contradice.
 import hashlib
 import logging
 from pathlib import Path
+from typing import Final
 
 import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-from ragmur.core.config import Settings, is_local_model
+from ragmur.core.config import NliDtype, Settings, is_local_model
 
 logger = logging.getLogger(__name__)
+
+TORCH_DTYPES: Final[dict[NliDtype, torch.dtype]] = {
+    "float32": torch.float32,
+    "float16": torch.float16,
+}
+
+
+def _probabilities(logits: torch.Tensor) -> torch.Tensor:
+    """Softmax en `float32`, sea cual sea la precisión del modelo.
+
+    Con pesos en `float16` el softmax en media precisión redondea las
+    probabilidades cerca de los umbrales; por eso se convierte antes.
+    """
+    return torch.softmax(logits.float(), dim=-1)
 
 
 def _negated(label: str, name: str) -> bool:
@@ -78,13 +93,24 @@ class NliVerifier:
         max_windows: int = 2000,
         tokenizer_name: str | None = None,
         tokenizer_revision: str | None = None,
+        dtype: NliDtype = "float32",
     ) -> None:
+        if dtype not in TORCH_DTYPES:
+            raise ValueError(f"Unsupported NLI dtype: {dtype}")
+        # Se comprueba antes de leer los pesos: en CPU, `float16` es lento o no
+        # está implementado para todas las operaciones.
+        if dtype == "float16" and not device.startswith("cuda"):
+            raise ValueError(f"NLI_DTYPE=float16 requires a CUDA device, got {device!r}")
+        torch_dtype = TORCH_DTYPES[dtype]
         if is_local_model(model_name):
             if tokenizer_name is not None:
                 raise ValueError("a local NLI model must ship its own tokenizer")
-            self._load_local(Path(model_name), revision)
+            self._load_local(Path(model_name), revision, torch_dtype)
         else:
-            self._load_hub(model_name, revision, cache_dir, tokenizer_name, tokenizer_revision)
+            self._load_hub(
+                model_name, revision, cache_dir, tokenizer_name, tokenizer_revision, torch_dtype
+            )
+        self.dtype = dtype
         self.model.to(device)
         self.model.eval()
         self.device = device
@@ -107,14 +133,21 @@ class NliVerifier:
         self.max_length = min(int(position_embeddings), 512)
         self.max_windows = max_windows
 
-    def _load_local(self, folder: Path, sha256: str) -> None:
-        """Carga una carpeta del disco tras comprobar la huella de sus pesos."""
+    def _load_local(self, folder: Path, sha256: str, dtype: torch.dtype) -> None:
+        """Carga una carpeta del disco tras comprobar la huella de sus pesos.
+
+        La huella cubre solo `model.safetensors`; `config.json` no queda cubierto.
+        """
         check_local_weights(folder, sha256)
         self.tokenizer = AutoTokenizer.from_pretrained(
             str(folder), local_files_only=True, trust_remote_code=False
         )
         self.model = AutoModelForSequenceClassification.from_pretrained(
-            str(folder), local_files_only=True, trust_remote_code=False, use_safetensors=True
+            str(folder),
+            local_files_only=True,
+            trust_remote_code=False,
+            use_safetensors=True,
+            dtype=dtype,
         )
         self.safetensors = True
 
@@ -125,8 +158,14 @@ class NliVerifier:
         cache_dir: Path,
         tokenizer_name: str | None,
         tokenizer_revision: str | None,
+        dtype: torch.dtype,
     ) -> None:
-        """Carga un repositorio de Hugging Face con revisión fijada."""
+        """Carga un repositorio de Hugging Face con revisión fijada.
+
+        `dtype` se pasa siempre: sin él, `transformers` 5 usa el `dtype` de
+        `config.json` y algunos modelos (mDeBERTa `b5113eb`) se guardaron en
+        `float16`.
+        """
         tokenizer_repo = tokenizer_name or model_name
         tokenizer_rev = tokenizer_revision or revision
         self.tokenizer = AutoTokenizer.from_pretrained(
@@ -142,6 +181,7 @@ class NliVerifier:
                 cache_dir=str(cache_dir / "hub"),
                 trust_remote_code=False,
                 use_safetensors=True,
+                dtype=dtype,
             )
             self.safetensors = True
         except OSError:
@@ -157,6 +197,7 @@ class NliVerifier:
                 revision=revision,
                 cache_dir=str(cache_dir / "hub"),
                 trust_remote_code=False,
+                dtype=dtype,
             )
             self.safetensors = False
 
@@ -218,7 +259,7 @@ class NliVerifier:
                 batch_ids = input_ids[start : start + batch_size].to(self.device)
                 batch_mask = attention_mask[start : start + batch_size].to(self.device)
                 logits = self.model(input_ids=batch_ids, attention_mask=batch_mask).logits
-                probs = torch.softmax(logits, dim=-1).cpu().tolist()
+                probs = _probabilities(logits).cpu().tolist()
                 for row in probs:
                     window_ents.append(float(row[self.entailment_index]))
                     if self.contradiction_index is None:
@@ -238,6 +279,10 @@ class NliVerifier:
 
 def load_verifier(settings: Settings) -> NliVerifier:
     """Carga el modelo NLI una vez al arrancar."""
+    logger.info(
+        "cargando verificador NLI",
+        extra={"nli_model": settings.nli_model, "nli_dtype": settings.nli_dtype},
+    )
     return NliVerifier(
         settings.nli_model,
         settings.nli_revision,
@@ -246,4 +291,5 @@ def load_verifier(settings: Settings) -> NliVerifier:
         settings.verify_max_windows,
         settings.nli_tokenizer,
         settings.nli_tokenizer_revision,
+        settings.nli_dtype,
     )

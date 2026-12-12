@@ -868,3 +868,12 @@ Alternativas para un ciclo nuevo, sin decidir:
 - B1 se copia a `ragmur_deploy_model_data` en `verifiers/es-b1-epoch1`. La huella SHA-256 se comprueba como usuario del servicio.
 - Docker Desktop no lee sus credenciales por SSH. La construcción corre como tarea programada de un solo uso en la sesión abierta de Skynet, y la tarea se borra al terminar.
 - Prueba rápida con clave temporal (ya revocada): documento indexado, búsqueda con un resultado, «El hotel tiene piscina» `supported` 0,991 y «El hotel está en Barcelona» `unsupported` 0,003, sin `contradicted`. El documento se borró. Queda un tenant vacío `m07-check`, porque borrar un tenant exige parar la API.
+
+### 3.67 Precisión del verificador fijada por configuración (ciclo Q, 2026-12-12)
+
+**Decidido:** `NLI_DTYPE` fija la precisión del verificador multilingüe: `float32` por defecto, `float16` solo con CUDA. Las puntuaciones pasan a `float32` antes del softmax.
+
+**Consecuencia:** B1 no cambia (su `config.json` ya dice `float32`). mDeBERTa (`b5113eb`) declara `float16` y hasta ahora cargaba así, también en CPU: sus cifras antiguas (umbral 0,90, R07, R08) son de `float16`. Desde Q02 carga en `float32`. Para reproducir aquellas cifras exactas hace falta `NLI_DTYPE=float16` en CUDA. En Q06 mDeBERTa solo da contexto y se marca como `float32`.
+
+**Descartado:** dejar que el `config.json` decida la precisión. Ese fichero no entra en la huella SHA-256 y permitía `float16` en CPU.
+

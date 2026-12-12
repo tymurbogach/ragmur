@@ -747,7 +747,7 @@ No es meta: el recall de resúmenes (25 %). Q no mide errores de respuestas de I
 |---|---|---|---|---|
 | Q00 | Fuentes: mFACE fijado, cargadores sellados de mFACE-es y esXNLI, mitades de esXNLI, primera pasada anti-fuga | — | No | Done: mFACE-es 626 pares (289/337, 96 artículos), esXNLI A 1.208 (403/805), B 1.281 sellada; 3 pares fuera por fuga. Puerta 1114 passed, 4 skipped; revisión `VERDICT: OK` |
 | Q01 | Casos construidos (cifras y fechas), cubos de Wikipedia, negativos de RAGQuAS y segunda pasada anti-fuga | Q00 | No | Pending |
-| Q02 | Ajuste `NLI_DTYPE` en `core` (por defecto `float32`) con tests | — | No | Pending |
+| Q02 | Ajuste `NLI_DTYPE` en `core` (por defecto `float32`) con tests | — | No | Done: `NLI_DTYPE` en el servicio y en `score_m --dtype`; mDeBERTa pasa de `float16` a `float32` (§3.67). Puerta 1129 passed, 4 skipped; revisión `VERDICT: OK` |
 | Q03 | Preinscripción en `training/PLAN.md` | Q00, Q01, Q02 | No | Pending |
 | Q04 | Práctica en Skynet: B1 y B1 `float16`; decisiones de `float16` y de inutilidad | Q03 | ~1 h | Pending |
 | Q05 | Entrenamiento de Q1 y puerta de práctica (solo si Q04 no lo descarta) | Q04 | ~1-2 h | Pending |
@@ -864,6 +864,6 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-Ciclo Q en marcha (`run all`, orden del usuario del 2026-12-12). Q00 hecho; Q02 escrito y revisado en un worktree, pendiente de integrar. Siguiente: Q01, casos construidos. Antes, el ciclo M quedó cerrado: B1 verifica el español en el servicio y en Skynet desde el 2026-12-11 (§3.63 a §3.66).
+Ciclo Q en marcha (`run all`, orden del usuario del 2026-12-12). Q00 y Q02 hechos. Siguiente: Q01, casos construidos. Antes, el ciclo M quedó cerrado: B1 verifica el español en el servicio y en Skynet desde el 2026-12-11 (§3.63 a §3.66).
 
 Vuelta atrás del despliegue de M07: imágenes `ragmur_deploy-api:pre-m07` y `ragmur_deploy-answer:pre-m07`, y copia del código en `C:\Users\Timur\ragmur-deploy-20261207-pre-m07.tar` (sin `.env`).

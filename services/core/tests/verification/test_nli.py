@@ -337,3 +337,133 @@ def test_local_model_needs_sha256_revision() -> None:
     revision = "b5113eb38ab63efdd7f280f8c144ea8b13f978ce"
     hub = _settings(nli_model="MoritzLaurer/x", nli_revision=revision)
     assert hub.nli_revision.startswith("b5113eb")
+
+
+def test_nli_dtype_defaults_to_float32() -> None:
+    """Sin `NLI_DTYPE`, el verificador sigue en `float32`."""
+    assert _settings().nli_dtype == "float32"
+    assert _settings(nli_dtype="float16").nli_dtype == "float16"
+
+
+def test_nli_dtype_rejects_invalid_value(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Un valor no válido en el entorno falla al construir la configuración."""
+    monkeypatch.setenv("NLI_DTYPE", "bfloat16")
+    with pytest.raises(ValidationError, match="nli_dtype"):
+        _settings()
+    with pytest.raises(ValidationError):
+        _settings(nli_dtype="half")
+
+
+def test_nli_dtype_env_is_read(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("NLI_DTYPE", "float16")
+    assert _settings().nli_dtype == "float16"
+
+
+def test_float16_on_cpu_fails_before_loading(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """`float16` sin CUDA falla con un error claro antes de leer pesos."""
+    tok_mock = Mock()
+    model_mock = Mock()
+    monkeypatch.setattr("ragmur.verification.nli.AutoTokenizer.from_pretrained", tok_mock)
+    monkeypatch.setattr(
+        "ragmur.verification.nli.AutoModelForSequenceClassification.from_pretrained",
+        model_mock,
+    )
+    with pytest.raises(ValueError, match="float16 requires a CUDA device"):
+        NliVerifier("modelo/falso", "rev-falsa", "cpu", tmp_path, dtype="float16")
+    # Carpeta sin pesos: si comprobara la huella antes, el error sería otro.
+    with pytest.raises(ValueError, match="float16 requires a CUDA device"):
+        NliVerifier(str(tmp_path / "falta"), "0" * 64, "cpu", tmp_path, dtype="float16")
+    tok_mock.assert_not_called()
+    model_mock.assert_not_called()
+
+
+def test_hub_load_forwards_dtype(monkeypatch: pytest.MonkeyPatch) -> None:
+    """La precisión llega a `from_pretrained` en la carga desde Hugging Face."""
+    _, _, model_mock = _custom_verifier(
+        monkeypatch, {0: "contradiction", 1: "entailment", 2: "neutral"}, [[0.1, 2.0, 0.1]]
+    )
+    assert model_mock.call_args.kwargs["dtype"] is torch.float32
+
+
+def test_hub_load_forwards_float16_on_cuda(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Con CUDA se admite `float16`; también en la carga sin `safetensors`."""
+    model = Mock()
+    model.config = SimpleNamespace(
+        id2label={0: "contradiction", 1: "entailment", 2: "neutral"},
+        max_position_embeddings=512,
+    )
+    monkeypatch.setattr(
+        "ragmur.verification.nli.AutoTokenizer.from_pretrained", Mock(return_value=Mock())
+    )
+    from_pretrained = Mock(side_effect=[OSError("sin safetensors"), model])
+    monkeypatch.setattr(
+        "ragmur.verification.nli.AutoModelForSequenceClassification.from_pretrained",
+        from_pretrained,
+    )
+    verifier = NliVerifier("modelo/falso", "rev-falsa", "cuda", Path("/tmp"), dtype="float16")
+    assert verifier.dtype == "float16"
+    assert [call.kwargs["dtype"] for call in from_pretrained.call_args_list] == [
+        torch.float16,
+        torch.float16,
+    ]
+    model.to.assert_called_once_with("cuda")
+
+
+def test_local_load_forwards_dtype(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """La precisión llega a `from_pretrained` en la carga de una carpeta local."""
+    folder, digest = _local_folder(tmp_path)
+    _, _, model_mock = _custom_verifier(
+        monkeypatch,
+        {0: "entailment", 1: "not_entailment"},
+        [[2.0, 0.1]],
+        model_name=str(folder),
+        revision=digest,
+    )
+    assert model_mock.call_args.kwargs["dtype"] is torch.float32
+    verifier = NliVerifier(str(folder), digest, "cuda:0", tmp_path, dtype="float16")
+    assert model_mock.call_args.kwargs["dtype"] is torch.float16
+    assert verifier.dtype == "float16"
+
+
+def test_load_verifier_passes_settings_dtype(monkeypatch: pytest.MonkeyPatch) -> None:
+    """El servicio construye el verificador con `settings.nli_dtype`."""
+    from ragmur.verification import nli
+
+    built = Mock()
+    monkeypatch.setattr(nli, "NliVerifier", built)
+    settings = _settings(nli_dtype="float16", embedding_device="cpu")
+    nli.load_verifier(settings)
+    assert built.call_args.args[-1] == "float16"
+
+
+def test_probabilities_cast_float16_logits_to_float32() -> None:
+    """El softmax se calcula en `float32` aunque el modelo dé `float16`."""
+    from ragmur.verification.nli import _probabilities
+
+    logits = torch.tensor([[0.1, 2.0, -1.5], [9.0, -9.0, 0.0]], dtype=torch.float16)
+    probs = _probabilities(logits)
+    assert probs.dtype == torch.float32
+    expected = torch.softmax(logits.to(torch.float32), dim=-1)
+    assert torch.equal(probs, expected)
+
+
+def test_score_pairs_casts_float16_logits(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`score_pairs` pasa los logits a `float32` antes del softmax."""
+    verifier = _verifier(monkeypatch)
+    half = torch.tensor([[0.1, 2.0, 0.1]], dtype=torch.float16)
+    verifier.model.return_value = SimpleNamespace(logits=half)
+    seen: list[torch.dtype] = []
+    real_softmax = torch.softmax
+
+    def spy(tensor: torch.Tensor, dim: int) -> torch.Tensor:
+        seen.append(tensor.dtype)
+        return real_softmax(tensor, dim=dim)
+
+    monkeypatch.setattr("ragmur.verification.nli.torch.softmax", spy)
+    ((ent, contra),) = verifier.score_pairs(["premisa"], ["hipótesis"], batch_size=8)
+    assert seen == [torch.float32]
+    expected = real_softmax(half.float(), dim=-1)[0]
+    assert ent == float(expected[1])
+    assert contra == float(expected[0])

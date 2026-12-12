@@ -13,6 +13,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 LOCAL_MODEL_PREFIXES: Final[tuple[str, ...]] = ("/", "./", "../")
 SHA256_PATTERN: Final[re.Pattern[str]] = re.compile(r"[0-9a-f]{64}")
 
+# Precisión del verificador NLI multilingüe. `float16` solo se admite con CUDA.
+NliDtype = Literal["float32", "float16"]
+
 
 def is_local_model(name: str) -> bool:
     """Dice si el modelo es una carpeta del disco y no un repositorio de Hugging Face."""
@@ -100,6 +103,9 @@ class Settings(BaseSettings):
     # `eval/phase1/candidates.py`. Si se da uno, se exige el otro.
     nli_tokenizer: str | None = None
     nli_tokenizer_revision: str | None = None
+    # Precisión de los pesos del verificador multilingüe (ciclo Q). `float16` exige
+    # CUDA; las puntuaciones pasan a `float32` antes del softmax en ambos casos.
+    nli_dtype: NliDtype = "float32"
     # Verificador de hechos en inglés (MiniCheck, MIT). Con `None` se desactiva y
     # todo se verifica con el modelo multilingüe. La revisión está fijada.
     nli_en_model: str | None = "lytang/MiniCheck-RoBERTa-Large"

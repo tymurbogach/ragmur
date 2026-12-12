@@ -73,7 +73,7 @@ Si no se cumple, el modelo nuevo se descarta y se anota el resultado: el límite
 
 ## Notas técnicas de P2
 
-- El punto de control base declara `float16` y `transformers` 5.22 lo carga así, también en el servicio. El entrenamiento fuerza `float32`. En P4 el modelo nuevo se mide por el mismo camino de carga que usa `/verify`, y se anota el tipo de dato con que corre cada modelo.
+- El punto de control base declara `float16` y `transformers` 5.22 lo cargaba así, también en el servicio. Desde Q02 (2026-12-12) la precisión la fija `NLI_DTYPE` (`float32` por defecto), no el `config.json`. El entrenamiento fuerza `float32`. En P4 el modelo nuevo se mide por el mismo camino de carga que usa `/verify`, y se anota el tipo de dato con que corre cada modelo.
 - La métrica de elección de época usa solo la probabilidad de entailment. La medida con la regla D7 llega en P4.
 - Con 7 % de pares neutrales en entrenamiento (108 de 1.571), el modelo casi no aprende a separar neutral de apoyo. Si P3 muestra que sube el falso apoyo, el remedio es ponderar la clase neutral. No se añade antes de verlo.
 
