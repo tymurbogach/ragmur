@@ -708,6 +708,130 @@ Fuera de este ciclo: avisar en `answer` de las frases no verificadas. Es fase 2 
 - Aceptado en la ronda 1: Docker de Skynet como requisito previo; análisis sin GPU primero; umbral único por idioma sobre práctica común; grupos solo con lo que ve `/verify`; `trust_remote_code` como bloqueo; desglose de UniDoc y fusión a 30; MEMERAG-en como examen en inglés; no llamar «Z» al ciclo.
 - Respuesta del usuario (2026-12-10): «adelante, ya inicié docker. Te dejo en modo automático, no pares hasta mejorarlo, toma decisiones». Se aplica la recomendación de cada fila: D1 sí; D2 sí (orden expresa de abrir los temas 6 y 10 de InferES `train.csv` en M06, y solo en M06); D4 no. D3 y D5 los decide el orquestador con las cifras de M03 y M04, por escrito en `DECISIONS.md`, sin desplegar nada sin visto bueno.
 
+## Ciclo Q: exámenes nuevos y limpios para el verificador en español (plan, 2026-12-12)
+
+Orden del usuario (2026-12-12): «quiero 2 y 3, el 4 también, pero yo no voy a hacer nada. Crea plan y ejecútalo en modo automático. Te dejo al mando». El 2 es esXNLI, el 3 es mFACE y el 4 son casos construidos sin etiquetado a mano. El ciclo se llama Q porque N01-N03 ya existen. La orden abre `esxnli` y `eswiki_corpus` solo para evaluar y construir casos; las notas antiguas de §3 y R00a que los reservaban quedan sustituidas para este ciclo.
+
+### Q.1 Punto de partida
+
+- B1 está desplegado (§3.66). Su nota sale del examen M06: falso apoyo (FS) en resúmenes 7,1 %, recall 25,2 %; frases sueltas FS 4,0 %, recall 47,8 %.
+- Todos los exámenes limpios en español están leídos. MEMERAG-es (respuestas de IA, FS 36,8 %) ya está leído: en Q es práctica y solo veta.
+- Investigación (2026-12-12; Q00 la copia a `eval/results/q-2026-12-12/q00-fuentes.md`):
+  - **mFACE-es**: 700 filas (100 artículos de XLSum `test` × 7 sistemas), tres hablantes nativos, pregunta q2 «¿todo el resumen se atribuye al artículo?». 4 artículos están también en SEAHORSE `test` (examen M06): fuera. Quedan 96 artículos y **628 pares puntuables (289 apoyados, 339 no) más 4 empates fuera**. CC BY-NC-SA 4.0. `e2e_nli_score` es salida de un modelo: nunca es etiqueta. Mismo dominio que SEAHORSE (BBC Mundo): es un examen con **filas nuevas, no un dominio nuevo**. La investigación ya vio agregados de etiquetas (media de q2 por sistema, unanimidad): no usan ningún modelo y se anotan aquí.
+  - **esXNLI**: 2.490 pares escritos de origen en español (830 por clase, 5 géneros), una etiqueta por par. Sin licencia declarada: solo se evalúa.
+  - **bge-m3-zeroshot-v2.0** (base de B1) se entrenó solo con NLI en inglés y sintéticos: no vio XNLI ni esXNLI. B1 se entrenó con SEAHORSE e InferES (datos de Y1); RAGTruth era del brazo B2.
+  - **RAGQuAS**: 50 respuestas distintas, sin etiquetas de apoyo y con señales de redacción asistida. Solo da negativos construidos, informativos.
+  - Antes del plan se vieron por error dos filas de esXNLI. No decide nada.
+
+### Q.2 Objetivo
+
+1. **Siempre**: cifras limpias de B1 en exámenes nuevos. Se publican pase lo que pase.
+2. **Condicional**: un candidato Q1 que baje el FS en frases con una cifra o fecha cambiada, sin empeorar lo demás. Solo se entrena si B1 falla de verdad en ese caso (regla de inutilidad de Q04).
+3. B1 en `float16` si da los mismos veredictos y va bastante más rápido.
+
+No es meta: el recall de resúmenes (25 %). Q no mide errores de respuestas de IA del tipo MEMERAG: el informe no puede decir que ese riesgo baja.
+
+### Q.3 Reglas del ciclo
+
+- Valen `AGENTS.md` y M.3: Docker del portátil prohibido; Skynet con recursos `ragmur-p1-q-<fecha>-*`, comprobación de juego antes y durante cada trabajo de GPU, órdenes cortadas antes de 2 h; ningún LLM crea etiquetas ni decide; datos no comerciales fuera de Git.
+- **Sellado**: los exámenes solo muestran recuentos y esquemas hasta Q06. Ningún script imprime filas de examen. Q06 tiene guarda de una sola lectura (como `run_m.exam()`); solo se repite si falla antes de escribir ninguna puntuación.
+- **Reserva para el futuro**: la mitad B de esXNLI (por hash de `promptID`) y un cuarto cubo de Wikipedia quedan sellados y no se leen en Q. Tras Q06, mFACE y la mitad A de esXNLI quedan leídos.
+- Toda regla va a `training/PLAN.md` con commit **antes** de puntuar (Q03).
+- Comparación siempre contra lo desplegado: B1 en `float32` con 0,80116 y `weak` 0,52055.
+- Cambiar el modelo, la precisión o los umbrales del servicio y desplegar piden el visto bueno del usuario (Q07). El push también.
+- Agentes: orquestador, crítico y escritores son Claude (OpenCode no se usa con datos de evaluación, M.6). Límite: una sola familia de modelos.
+
+### Q.4 Fases
+
+| ID | Qué | Depende de | GPU | Estado |
+|---|---|---|---|---|
+| Q00 | Fuentes: mFACE fijado, cargadores sellados de mFACE-es y esXNLI, mitades de esXNLI, primera pasada anti-fuga | — | No | Pending |
+| Q01 | Casos construidos (cifras y fechas), cubos de Wikipedia, negativos de RAGQuAS y segunda pasada anti-fuga | Q00 | No | Pending |
+| Q02 | Ajuste `NLI_DTYPE` en `core` (por defecto `float32`) con tests | — | No | Pending |
+| Q03 | Preinscripción en `training/PLAN.md` | Q00, Q01, Q02 | No | Pending |
+| Q04 | Práctica en Skynet: B1 y B1 `float16`; decisiones de `float16` y de inutilidad | Q03 | ~1 h | Pending |
+| Q05 | Entrenamiento de Q1 y puerta de práctica (solo si Q04 no lo descarta) | Q04 | ~1-2 h | Pending |
+| Q06 | Examen, una lectura | Q04, Q05 | ~1 h | Pending |
+| Q07 | Integración condicional: valores por defecto, Z01 y despliegue con visto bueno | Q06 y usuario | ~3 h | Pending |
+| Q08 | Informe sencillo para un junior | Todas | No | Pending |
+
+Pruebas comunes: la puerta compartida de §5 antes de cada commit (base 2026-12-12 en `ee17761`: llamada 1 en verde; llamada 2 con 1.095 passed y 4 skipped, 56 s). Las fases de GPU añaden su ejecución en Skynet y 0 restos `ragmur-p1-*`.
+
+#### Q00 Fuentes y sellado
+
+- Descargar el CSV de mFACE con SHA-256 fijado a `~/.local/share/ragmur/external-benchmarks/mface/`; registrarlo en `eval/external/registry.py`.
+- mFACE-es: filas `es`; etiqueta por mayoría de q2 (sí = apoyada); empates fuera; duplicados (mismo artículo y resumen) unidos; los 4 artículos de SEAHORSE `test` fuera; grupo = artículo; se guarda el sistema y si la etiqueta es unánime.
+- esXNLI-es: `entailment` = apoyada; `neutral` y `contradiction` = no apoyada; se guarda la clase original y el género; grupo = `promptID`; mitades A y B por hash de `promptID`. Solo A se puede leer en Q.
+- Pasada anti-fuga 1, por contención de tejas de 80 caracteres (`training/prepare_y.shared_sources`) y por hash: textos de examen contra todo lo que vio B1 (SEAHORSE `train` y `validation`, InferES, RAGTruth `train`, rellenos de M e Y) y contra la práctica. Un solape quita la fila del examen y se cuenta.
+- Criterio: tests con mini-ficheros inventados; el anti-fuga falla con un solape sembrado; recuentos por clase tras el filtro; ningún script imprime texto de examen.
+
+#### Q01 Casos construidos
+
+- Módulo puro `eval/construct.py`, sin dependencias nuevas. Solo dos tipos: **cantidades** (números que no son años) y **fechas** (años, y día con mes). Sin nombres propios: haría falta un reconocedor de entidades (dependencia nueva).
+- Valores comparados ya interpretados, no como texto: `1.500`, `1500` y `mil quinientos` son el mismo valor. Cambio mínimo: 20 % en cantidades; en años, 2 años o más, dentro de 1000-2100; en día con mes, otro mes (palabra) o el día movido 3 o más, siempre una fecha válida. Se excluyen los valores dentro de marcadores de comparación o aproximación, como clase de patrones con tests: `más de`, `más del`, `menos de`, `menos del`, `al menos`, `como mínimo`, `como máximo`, `hasta`, `unos`, `cerca de`, `alrededor de`, `en torno a`, `por encima de`, `por debajo de`, `superior a`, `inferior a`, `casi`, `aproximadamente`, `hacia`, `antes de`, `después de`, `desde`, `a partir de`, `a finales de`, `a principios de`, `a mediados de`, `década`, `siglo` y los extremos de `entre … y …`.
+- Dos clases de negativos, mitad y mitad: **valor ausente** (el valor nuevo no está en ningún fragmento) y **valor intercambiado** (el valor nuevo sale del mismo fragmento, en otro sitio). Se informan aparte.
+- Positivos: la frase original, y **positivos difíciles** que conservan la etiqueta (cifra a palabra, solo enteros menores de 1.000.000 con un conversor propio y probado; `1.500` a `1500`; otro formato de fecha). La regla «copia literal = apoyada» falla en ellos.
+- Wikipedia en español (`eswiki_corpus`) partida **por título** en cuatro cubos por hash: entrenamiento, práctica, examen y reserva sellada. **Un caso por artículo** en práctica y examen. Recuentos fijos por tipo (cantidades, fechas): práctica 600 negativos (300 ausentes, 300 intercambiados), 300 positivos y 300 positivos difíciles; examen 1.000 negativos (500 y 500), 500 positivos y 500 positivos difíciles. Si no hay artículos suficientes, se informa el número real. Práctica y examen llevan el fragmento y 4 rellenos de su cubo; entrenamiento lleva un solo fragmento.
+- RAGQuAS: las 50 respuestas únicas, sin caracteres invisibles. Solo se cambian valores que también aparecen en sus contextos. Negativos informativos; grupo = respuesta. Se informan sus recuentos por tipo; con pocos casos de fechas su dirección puede quedar sin definir, y así se dirá.
+- Pasada anti-fuga 2: los textos de examen y de práctica (mFACE, esXNLI, RAGQuAS, MEMERAG-es, SEAHORSE, InferES) contra los cubos de Wikipedia, por contención de tejas, y por hash exacto de la frase normalizada en los textos de menos de 80 caracteres (premisas cortas de esXNLI). Se quitan los **artículos** de Wikipedia que coinciden; las filas de examen no cambian.
+- Criterio: tests de propiedades por regla (una sola diferencia, valor interpretado distinto, exclusiones, positivos difíciles iguales en valor, cubos sin títulos compartidos); recuentos por tipo, clase y motivo de exclusión.
+
+#### Q02 `NLI_DTYPE`
+
+- Ajuste de `pydantic-settings` `NLI_DTYPE` (`float32` por defecto, `float16` solo con CUDA). Las puntuaciones se pasan a `float32` antes del softmax. `training.score_m` usa la misma opción.
+- No cambia ningún valor por defecto ni el contrato. Nota en `ARCHITECTURE.md`. La huella SHA-256 sigue cubriendo `model.safetensors`; se anota que `config.json` no la cubre.
+- Criterio: tests del ajuste (valor no válido falla al arrancar; `float16` sin CUDA falla con un error claro; la conversión ocurre).
+
+#### Q03 Preinscripción
+
+- **Umbrales**: soporte con la regla de `training/PLAN.md` «Umbral y elección» (el más bajo que cumple las metas de M en **SEAHORSE `validation` (FS ≤ 10 %) e InferES `confirmation` (FS ≤ 5 %)**); `weak` con la regla de §3.64 sobre esos dos. MEMERAG-es y los construidos no fijan umbrales: solo vetan.
+- **Protocolo (igual que M06)**: mFACE, artículo entero como premisa en ventanas de 512 con solape 50 y máximo, resumen entero como una frase, 4 rellenos de otros artículos de mFACE. esXNLI, premisa más 4 rellenos de otras premisas. Se cuentan las frases rechazadas por longitud.
+- **Candidatos, lista cerrada**: B1 (`float32`, desplegado); B1 `float16`; Q1 (si se entrena); mDeBERTa `b5113eb` con 0,90 y regla D7, solo en Q06 como contexto.
+- **`float16` se adopta** si en **cada** conjunto de práctica: coincidencia de los tres veredictos ≥ 99,5 %; el FS no sube con 0,80116 y 0,52055; percentil 99 de |Δ puntuación| ≤ 0,01; y el p95 de latencia, medido en pares alternos con calentamiento, baja al menos un 20 %. La regla del FS es estricta a propósito: un solo cambio neto hacia «apoyada» en un conjunto basta para rechazar `float16`.
+- **Inutilidad (antes de entrenar)**: Q1 solo se entrena si el FS de B1 en los construidos de práctica es ≥ 15 % en fechas y ≥ 10 % en cantidades.
+- **Receta de Q1**: desde B1, con la receta de M05 (`finetune_m`, tasa 1e-5, lote 16, longitud 512, semilla 13) y un plan de **2 épocas**, guardando el punto tras cada una; datos = brazo de B1 entero (7.607 pares, ya con sus copias de relleno) + construidos de entrenamiento **solo de cantidades**, de un solo fragmento, con sus copias neutras de `filler_rows`, hasta 7.607 pares **contadas las copias**. Las fechas quedan fuera del entrenamiento: son el tipo reservado. Se elige la época 1 o la 2 por la PE media de M en SEAHORSE `validation` e InferES `confirmation` entre las que pasan la puerta. Referencia: B1 época 2 de M05.
+- **Puerta de Q1 (práctica)**: recall en SEAHORSE `validation`, InferES `confirmation`, MEMERAG-es y positivos difíciles de práctica no baja más de 5 puntos frente a B1; FS de MEMERAG-es no sube más de 5 puntos; FS en construidos de **fechas** de práctica baja al menos 5 puntos, y el FS de las fechas con valor intercambiado también baja.
+- **Viabilidad (práctica)**: con la discordancia d entre Q1 y B1 medida en SEAHORSE `validation` (negativos para FS, positivos para recall) y en InferES `confirmation`, la semianchura esperada es 1,96 · √(d / n) · √(1 + (m − 1) · ρ), con n filas del examen, m filas por grupo (7 en mFACE) y ρ la correlación de discordancias dentro de un artículo medida en SEAHORSE `validation`. Debe ser ≤ 3 puntos en mFACE (FS y recall) y ≤ 2 puntos en esXNLI A. Si no, Q1 no se examina.
+- **Regla de adopción de Q1** (todas, en el examen):
+  - (a) FS en construidos de **fechas** de examen más bajo que B1: McNemar exacto de una cola, p < 0,05, un caso por artículo; y el FS de las fechas con valor intercambiado también más bajo. Se informa por años frente a día con mes y por ausente frente a intercambiado.
+  - (b) FS no sube: cota superior de la diferencia ≤ +3 puntos en esXNLI A y ≤ +4 puntos en mFACE-es.
+  - (c) recall no baja: cota inferior ≥ −5 puntos en esXNLI A, en mFACE-es y en los positivos difíciles construidos.
+  - (d) el FS de Q1 sobre mFACE-es y esXNLI A juntos no supera el de B1 (estimación puntual). Prioridad del usuario: ningún falso apoyo de más en datos etiquetados por personas.
+- **Estadística**: intervalos de Wilson por conjunto e intervalo por remuestreo **emparejado por grupo** (10.000 réplicas, semilla 20261212; grupos: artículo de mFACE, `promptID` de esXNLI, artículo de Wikipedia, respuesta de RAGQuAS).
+- **Informe**: FS de mFACE por grupo de sistema (humano, mT5 `best_rouge`, mT5 `best_nli` y `controlled`) y también con solo etiquetas unánimes; esXNLI con FS de `neutral` y de `contradiction` aparte, y por género; construidos en tabla aparte, marcada «sintético». Límite anotado: los rellenos de mFACE son de BBC Mundo y pueden apoyar por azar.
+- Criterio: sección Q en `training/PLAN.md` con commit antes de cualquier puntuación.
+
+#### Q04 Práctica en Skynet
+
+- Puntuar B1 `float32` y B1 `float16` en SEAHORSE `validation`, InferES `confirmation`, MEMERAG-es y construidos de práctica (cantidades y fechas), por `training.score_m`, con latencia y memoria de GPU.
+- Criterio: tabla por candidato y conjunto; decisión escrita sobre `float16` y sobre la inutilidad, según Q03.
+
+#### Q05 Entrenamiento de Q1 (condicional)
+
+- Solo si Q04 no lo descarta. Receta, elección de época, puerta y viabilidad de Q03, sin cambios.
+- Criterio: Q1 con umbral fijado y puerta cumplida, o descartado por escrito.
+
+#### Q06 Examen
+
+- Una lectura de mFACE-es, esXNLI A y construidos de examen (Wikipedia, cantidades y fechas, y RAGQuAS) con B1 `float32`, B1 `float16` (informativo), mDeBERTa (contexto) y Q1 si pasó su puerta. Q1 se examina en `float32`, frente a B1 `float32`. Si se adoptan los dos, Q07 comprueba Q1 en `float16` con la regla de equivalencia en la práctica.
+- Criterio: informe con cada condición de Q03 cumplida o no, y cifras limpias de B1.
+
+#### Q07 Integración (solo si algo se adopta)
+
+- `float16` o Q1 como valor por defecto, `ARCHITECTURE.md` y `DECISIONS.md` en el mismo commit, Z01 completo en verde y despliegue con visto bueno del usuario. Si nada se adopta, Q07 se cierra sin cambios.
+
+#### Q08 Informe
+
+- `eval/results/q-2026-12-12/q08-informe.md` para un junior: cifras limpias de B1, qué se adoptó y qué queda.
+
+### Q.5 Debate del plan
+
+- Ronda 1 (crítico Claude, una sola familia): 3 bloqueos y 11 mayores, todos aceptados.
+  - Bloqueos: la ganancia se medía con el mismo generador que entrena (ahora tipo reservado, intercambios en el fragmento y positivos difíciles); el umbral era ambiguo (ahora solo SEAHORSE e InferES lo fijan); el margen de mFACE era inalcanzable (ahora +4 puntos y comprobación de viabilidad).
+  - Mayores: segunda pasada anti-fuga por tejas y Wikipedia por título; puerta con recall; reglas de valores interpretados y exclusiones; sin nombres propios; RAGQuAS con 50 respuestas únicas; un caso por artículo y McNemar de una cola; regla de inutilidad; `NLI_DTYPE` como fase propia y regla de `float16` por conjunto; protocolo de M06 fijado; receta de Q1 fijada; mitad B de esXNLI sellada; informe por sistema y por clase.
+  - Opción elegida (ronda 1): la intermedia (Q1 condicionado a la inutilidad), no la mínima: el usuario pidió también la opción 4 como mejora, no solo como medida.
+- Ronda 2: sin bloqueos; 19 hallazgos de la ronda 1 resueltos y 6 en parte. 7 mayores nuevos, todos aceptados: (a) también en fechas con valor intercambiado; inutilidad por tipo (fechas ≥ 15 %, cantidades ≥ 10 %); viabilidad con efecto de grupo, límite 3 puntos y también para recall; margen de esXNLI A a +3; puerta con positivos difíciles; plan de 2 épocas; condición (d) de FS conjunto. Menores aceptados: lista de marcadores ampliada, reglas de fechas, recuentos fijos, conversor de cifras propio, hash exacto para textos cortos, FS estricto en `float16` a propósito, RAGQuAS informativo con recuentos. Corrección: B1 no vio RAGTruth (era B2). Fin del debate: ninguna ronda deja bloqueos ni mayores abiertos.
+
 ## 8. Completed phases
 
 | Phase | Outcome | Verification | Commit |
@@ -740,8 +864,6 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-Ciclo M cerrado. B1 verifica el español en el servicio y en el despliegue de Skynet desde el 2026-12-11 (§3.63 a §3.66). El inglés sigue con MiniCheck. Informe del ciclo: `eval/results/m-2026-12-10/m08-informe.md`.
+Ciclo Q en marcha (`run all`, orden del usuario del 2026-12-12). Siguiente: Q00, fuentes y sellado. Antes, el ciclo M quedó cerrado: B1 verifica el español en el servicio y en Skynet desde el 2026-12-11 (§3.63 a §3.66).
 
-Límites que siguen abiertos: el recall de resúmenes en español es 25 % (meta 40 %) y, en respuestas en español escritas por una IA (MEMERAG-es), el falso apoyo sigue en 36,8 %. Ninguna fase nueva está planificada: el siguiente ciclo lo decide el usuario.
-
-Vuelta atrás del despliegue: imágenes `ragmur_deploy-api:pre-m07` y `ragmur_deploy-answer:pre-m07`, y copia del código en `C:\Users\Timur\ragmur-deploy-20261207-pre-m07.tar` (sin `.env`).
+Vuelta atrás del despliegue de M07: imágenes `ragmur_deploy-api:pre-m07` y `ragmur_deploy-answer:pre-m07`, y copia del código en `C:\Users\Timur\ragmur-deploy-20261207-pre-m07.tar` (sin `.env`).
