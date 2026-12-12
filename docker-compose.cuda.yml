@@ -6,4 +6,6 @@ services:
         INSTALL_CUDA: 'true'
     environment:
       EMBEDDING_DEVICE: cuda
+      # Mismos veredictos que float32 y p95 más de un 50 % más bajo (ciclo Q, §3.68).
+      NLI_DTYPE: float16
     gpus: all

@@ -103,6 +103,9 @@ def nli_container_env() -> list[str]:
         extra += ["-e", f"NLI_MODEL={model}"]
         if revision:
             extra += ["-e", f"NLI_REVISION={revision}"]
+    else:
+        # Sin candidato ni modelo, la etapa mide lo desplegado, con su precisión.
+        extra += weights.deploy_dtype_env()
     return extra
 
 

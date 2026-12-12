@@ -418,9 +418,11 @@ def test_contenedor_recibe_modelo_solo_con_variable(
     monkeypatch.delenv("RAGMUR_NLI_REVISION", raising=False)
     nli.start_api("skynet-ts", "run1", "red1")
     assert "NLI_MODEL" not in " ".join(llamadas[-1])
+    assert "NLI_DTYPE=float16" in " ".join(llamadas[-1])
     monkeypatch.setenv("RAGMUR_NLI_MODEL", "candidato/modelo")
     nli.start_api("skynet-ts", "run1", "red1")
     assert "NLI_MODEL=candidato/modelo" in " ".join(llamadas[-1])
+    assert "NLI_DTYPE" not in " ".join(llamadas[-1])
     assert "NLI_REVISION" not in " ".join(llamadas[-1])
     monkeypatch.setenv("RAGMUR_NLI_REVISION", "rev-falsa")
     nli.start_api("skynet-ts", "run1", "red1")
@@ -456,6 +458,7 @@ def test_candidato_viaja_al_contenedor_y_descarga_dentro(
     assert "NLI_TOKENIZER_REVISION=c23d21b" in texto
     assert "HF_HUB_OFFLINE=0" in texto
     assert "MODEL_CACHE_DIR=/tmp/candidates" in texto
+    assert "NLI_DTYPE" not in texto
     assert ":ro" in texto
     monkeypatch.setenv("RAGMUR_NLI_CANDIDATE", "C4")
     nli.start_api("skynet-ts", "run1", "red1")

@@ -23,6 +23,8 @@ MOUNT: Final[str] = "/tmp/models/verifiers"
 LOCAL_ENV: Final[str] = "RAGMUR_VERIFIER_DIR"
 DEFAULT_LOCAL: Final[Path] = Path.home() / ".local/share/ragmur/models/verifier-b1-epoch1"
 UPLOAD_SECONDS: Final[float] = 3600.0
+# Precisión desplegada del verificador en Skynet (`docker-compose.cuda.yml`, §3.68).
+DEPLOY_NLI_DTYPE: Final[str] = "float16"
 
 
 def expected_sha256() -> str:
@@ -62,7 +64,12 @@ def service_env() -> list[str]:
     Ese contenedor no mide candidatos: la variable solo cambia dónde están los
     mismos pesos, con la misma huella.
     """
-    return ["-e", f"NLI_MODEL={MOUNT}/{FOLDER}"]
+    return ["-e", f"NLI_MODEL={MOUNT}/{FOLDER}", *deploy_dtype_env()]
+
+
+def deploy_dtype_env() -> list[str]:
+    """La precisión del despliegue, para las etapas que miden el verificador por defecto."""
+    return ["-e", f"NLI_DTYPE={DEPLOY_NLI_DTYPE}"]
 
 
 def _remote_sha256(host: str | None, run_id: str, image: str) -> str | None:
@@ -157,4 +164,14 @@ def ensure(host: str | None, run_id: str, image: str) -> None:
         raise skynet.SkynetError("los pesos de B1 subidos no tienen la huella fijada")
 
 
-__all__ = ["FOLDER", "MOUNT", "ensure", "expected_sha256", "mount_args", "service_env", "volume"]
+__all__ = [
+    "DEPLOY_NLI_DTYPE",
+    "FOLDER",
+    "MOUNT",
+    "deploy_dtype_env",
+    "ensure",
+    "expected_sha256",
+    "mount_args",
+    "service_env",
+    "volume",
+]

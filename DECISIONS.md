@@ -877,3 +877,14 @@ Alternativas para un ciclo nuevo, sin decidir:
 
 **Descartado:** dejar que el `config.json` decida la precisión. Ese fichero no entra en la huella SHA-256 y permitía `float16` en CPU.
 
+### 3.68 B1 en `float16` en el despliegue con GPU (ciclo Q, 2026-12-12)
+
+**Decidido (visto bueno del usuario, 2026-12-12):**
+
+- `docker-compose.cuda.yml` fija `NLI_DTYPE=float16`. El valor por defecto del código sigue en `float32`, porque `float16` falla al arrancar sin CUDA.
+- Motivo: la regla preinscrita de Q03 se cumple en los cinco conjuntos de práctica. Mismos falsos apoyos, entre 99,8 % y 100 % de veredictos iguales, p99 de |Δ| ≤ 0,003 y p95 entre un 50 % y un 63 % más bajo (`eval/results/q-2026-12-12/q04-practica.md`).
+- El examen Q06 lo confirma solo como información: entre 99,9 % y 100 % de veredictos iguales, y las mismas cifras.
+- Z01 mide lo desplegado: el servicio completo y la etapa `nli` sin candidato llevan `NLI_DTYPE=float16` (`eval/phase1/weights.DEPLOY_NLI_DTYPE`). Los candidatos se siguen midiendo en `float32`.
+- Umbrales sin cambios: 0,80116 y `weak` 0,52055.
+
+**Descartado:** cambiar el valor por defecto del código a `float16`. Rompería el arranque en CPU (portátil, tests e imagen sin CUDA).

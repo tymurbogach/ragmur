@@ -97,7 +97,12 @@ def test_sube_y_comprueba_la_huella(tmp_path: Path, monkeypatch: pytest.MonkeyPa
 
 
 def test_el_servicio_recibe_la_ruta_absoluta_del_montaje() -> None:
-    assert weights.service_env() == ["-e", "NLI_MODEL=/tmp/models/verifiers/es-b1-epoch1"]
+    assert weights.service_env() == [
+        "-e",
+        "NLI_MODEL=/tmp/models/verifiers/es-b1-epoch1",
+        "-e",
+        "NLI_DTYPE=float16",
+    ]
 
 
 def test_remove_volumes_solo_por_etiqueta(monkeypatch: pytest.MonkeyPatch) -> None:
