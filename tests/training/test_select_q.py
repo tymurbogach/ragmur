@@ -130,9 +130,9 @@ def _practice(
     }
     sets[q.MEMERAG] = part(5000, recall, "supported") + part(5500, memerag_fs, "unsupported")
     sets[q.PRACTICE_BUILT] = (
-        part(7000, date_fs, "unsupported", "date", "negative-absent")
-        + part(7200, swapped_fs, "unsupported", "date", "negative-swapped")
-        + part(7400, hard_recall, "supported", "date", "hard-positive")
+        part(7000, date_fs, "unsupported", "date", "absent")
+        + part(7200, swapped_fs, "unsupported", "date", "swapped")
+        + part(7400, hard_recall, "supported", "date", "hard")
     )
     return sets
 
@@ -259,9 +259,9 @@ def _exam(
         for i, name in enumerate(q.EXAM_HUMAN)
     }
     sets[q.EXAM_BUILT] = (
-        part(5000, date_fs, "unsupported", "date", "negative-absent")
-        + part(5200, swapped_fs, "unsupported", "date", "negative-swapped")
-        + part(5400, hard_recall, "supported", "date", "hard-positive")
+        part(5000, date_fs, "unsupported", "date", "absent")
+        + part(5200, swapped_fs, "unsupported", "date", "swapped")
+        + part(5400, hard_recall, "supported", "date", "hard")
     )
     return sets
 
@@ -354,12 +354,12 @@ def test_constants_match_preregistration() -> None:
 
 def test_breakdown_crosses_two_fields() -> None:
     rows = [
-        row(0, "unsupported", 0.99, type="date", **{"class": "negative-swapped"}),
-        row(1, "unsupported", 0.1, type="quantity", **{"class": "negative-swapped"}),
+        row(0, "unsupported", 0.99, type="date", **{"class": "swapped"}),
+        row(1, "unsupported", 0.1, type="quantity", **{"class": "swapped"}),
     ]
     out = q.breakdown(rows, "type+class", DEPLOYED)
-    assert out["date+negative-swapped"]["false_support"] == 1.0
-    assert out["quantity+negative-swapped"]["false_support"] == 0.0
+    assert out["date+swapped"]["false_support"] == 1.0
+    assert out["quantity+swapped"]["false_support"] == 0.0
 
 
 def test_load_set_rejects_metadata_that_misses_rows(tmp_path: Path) -> None:
@@ -407,7 +407,20 @@ def test_step_exam_end_to_end_on_synthetic_scores(
     report = q.step_exam()
     assert set(report["b1"]) == set(q.EXAM_SETS)
     assert "unanimous_only" in report["b1"]["exam_mface"]
-    assert "date+negative-swapped" in report["b1"][q.EXAM_BUILT]["by"]["type+class"]
+    assert "date+swapped" in report["b1"][q.EXAM_BUILT]["by"]["type+class"]
     assert set(report["context"]) == {q.B1_FP16}
     assert "q1" not in report
     assert "sintético" in q.summary("exam", report)
+
+
+def test_class_names_match_the_case_builder() -> None:
+    import inspect
+
+    from eval.construct import perturb
+
+    source = inspect.getsource(q)
+    for name in ('"swapped"', '"hard"'):
+        assert name in source
+    assert {"swapped", "hard"} <= set(perturb.CLASSES)
+    assert '"negative-swapped"' not in source
+    assert '"hard-positive"' not in source

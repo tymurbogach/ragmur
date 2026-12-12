@@ -361,8 +361,8 @@ def gate(
     recall_sets = {
         **{n: (candidate[n], current[n]) for n in (*TARGETS, MEMERAG)},
         "hard_positive": (
-            _with(candidate[PRACTICE_BUILT], **{"class": "hard-positive"}),
-            _with(current[PRACTICE_BUILT], **{"class": "hard-positive"}),
+            _with(candidate[PRACTICE_BUILT], **{"class": "hard"}),
+            _with(current[PRACTICE_BUILT], **{"class": "hard"}),
         ),
     }
     for name, (new, old) in recall_sets.items():
@@ -374,7 +374,7 @@ def gate(
     checks["memerag_fs"] = rise <= GATE_MAX_MEMERAG_FS_RISE + 1e-12
     for name, fields in (
         ("dates", {"type": "date"}),
-        ("dates_swapped", {"type": "date", "class": "negative-swapped"}),
+        ("dates_swapped", {"type": "date", "class": "swapped"}),
     ):
         old_fs = rate(negatives(_with(current[PRACTICE_BUILT], **fields)), old_point)
         new_fs = rate(negatives(_with(candidate[PRACTICE_BUILT], **fields)), point)
@@ -456,8 +456,8 @@ def adoption(
         for n, o in zip(dates_new, dates_old, strict=True)
     )
     p_value = mcnemar_one_sided(better, worse)
-    swapped_new = rate(_with(dates_new, **{"class": "negative-swapped"}), point)
-    swapped_old = rate(_with(dates_old, **{"class": "negative-swapped"}), old_point)
+    swapped_new = rate(_with(dates_new, **{"class": "swapped"}), point)
+    swapped_old = rate(_with(dates_old, **{"class": "swapped"}), old_point)
     out["a"] = {
         "discordant_better": better,
         "discordant_worse": worse,
@@ -476,8 +476,8 @@ def adoption(
     recall_sets = {
         **{n: (candidate[n], current[n]) for n in EXAM_HUMAN},
         "hard_positive": (
-            _with(candidate[EXAM_BUILT], **{"class": "hard-positive"}),
-            _with(current[EXAM_BUILT], **{"class": "hard-positive"}),
+            _with(candidate[EXAM_BUILT], **{"class": "hard"}),
+            _with(current[EXAM_BUILT], **{"class": "hard"}),
         ),
     }
     for name, (new, old) in recall_sets.items():
