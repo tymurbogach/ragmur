@@ -1,0 +1,190 @@
+{
+  "b1_thresholds_from_practice": [
+    0.80116,
+    0.52055
+  ],
+  "b1_deployed": [
+    0.80116,
+    0.52055
+  ],
+  "b1_figures": {
+    "dev_seahorse": {
+      "recall": 0.23711340206185566,
+      "recall_95": [
+        0.2085291984645293,
+        0.26828763203027883
+      ],
+      "false_support": 0.07792207792207792,
+      "false_support_95": [
+        0.0581627532331882,
+        0.10365535355892208
+      ],
+      "balanced_accuracy": 0.5795956620698889,
+      "supported": 776,
+      "not_supported": 539,
+      "rejected_by_length": 2
+    },
+    "dev_inferes": {
+      "recall": 0.6757164404223228,
+      "recall_95": [
+        0.6391602119695936,
+        0.7102481032884826
+      ],
+      "false_support": 0.04943820224719101,
+      "false_support_95": [
+        0.03703158855218178,
+        0.06571771289004244
+      ],
+      "balanced_accuracy": 0.8131391190875659,
+      "supported": 663,
+      "not_supported": 890,
+      "rejected_by_length": 0
+    },
+    "exam_memerag_es": {
+      "recall": 0.6972972972972973,
+      "recall_95": [
+        0.6486532758235977,
+        0.7418864607921241
+      ],
+      "false_support": 0.3675675675675676,
+      "false_support_95": [
+        0.3014414394509983,
+        0.4390818350817318
+      ],
+      "balanced_accuracy": 0.6648648648648648,
+      "supported": 370,
+      "not_supported": 185,
+      "rejected_by_length": 0
+    },
+    "practice_constructed:date": {
+      "recall": 0.785,
+      "recall_95": [
+        0.7503688232532185,
+        0.8160048747497016
+      ],
+      "false_support": 0.041666666666666664,
+      "false_support_95": [
+        0.02837953071156377,
+        0.06078557483929593
+      ],
+      "balanced_accuracy": 0.8716666666666667,
+      "supported": 600,
+      "not_supported": 600,
+      "rejected_by_length": 0
+    },
+    "practice_constructed:quantity": {
+      "recall": 0.8416666666666667,
+      "recall_95": [
+        0.8102947051970146,
+        0.8686913070287083
+      ],
+      "false_support": 0.06333333333333334,
+      "false_support_95": [
+        0.04648686348679297,
+        0.08573589161984428
+      ],
+      "balanced_accuracy": 0.8891666666666668,
+      "supported": 600,
+      "not_supported": 600,
+      "rejected_by_length": 0
+    }
+  },
+  "futility": {
+    "date": {
+      "false_support": 0.041666666666666664,
+      "minimum": 0.15,
+      "fails": false
+    },
+    "quantity": {
+      "false_support": 0.06333333333333334,
+      "minimum": 0.1,
+      "fails": false
+    },
+    "train_q1": false
+  },
+  "float16": {
+    "sets": {
+      "dev_seahorse": {
+        "agreement": 0.9977186311787072,
+        "false_support_count": {
+          "float16": 42,
+          "float32": 42
+        },
+        "p99_delta": 0.0025491088628768893,
+        "latency_gain": 0.6327189294399564,
+        "checks": {
+          "agreement": true,
+          "false_support_not_higher": true,
+          "p99_delta": true,
+          "latency_gain": true
+        },
+        "pass": true
+      },
+      "dev_inferes": {
+        "agreement": 1.0,
+        "false_support_count": {
+          "float16": 44,
+          "float32": 44
+        },
+        "p99_delta": 0.0017066597938537626,
+        "latency_gain": 0.5034291458576294,
+        "checks": {
+          "agreement": true,
+          "false_support_not_higher": true,
+          "p99_delta": true,
+          "latency_gain": true
+        },
+        "pass": true
+      },
+      "exam_memerag_es": {
+        "agreement": 1.0,
+        "false_support_count": {
+          "float16": 68,
+          "float32": 68
+        },
+        "p99_delta": 0.001635038852691654,
+        "latency_gain": 0.6100126179639376,
+        "checks": {
+          "agreement": true,
+          "false_support_not_higher": true,
+          "p99_delta": true,
+          "latency_gain": true
+        },
+        "pass": true
+      },
+      "practice_constructed:date": {
+        "agreement": 1.0,
+        "false_support_count": {
+          "float16": 25,
+          "float32": 25
+        },
+        "p99_delta": 0.0027733522653579706,
+        "latency_gain": 0.6126239902982464,
+        "checks": {
+          "agreement": true,
+          "false_support_not_higher": true,
+          "p99_delta": true,
+          "latency_gain": true
+        },
+        "pass": true
+      },
+      "practice_constructed:quantity": {
+        "agreement": 1.0,
+        "false_support_count": {
+          "float16": 38,
+          "float32": 38
+        },
+        "p99_delta": 0.0017119711637496946,
+        "latency_gain": 0.6126239902982464,
+        "checks": {
+          "agreement": true,
+          "false_support_not_higher": true,
+          "p99_delta": true,
+          "latency_gain": true
+        },
+        "pass": true
+      }
+    },
+    "adopt": true
+  }
+}

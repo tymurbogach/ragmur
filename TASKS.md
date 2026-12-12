@@ -749,8 +749,8 @@ No es meta: el recall de resúmenes (25 %). Q no mide errores de respuestas de I
 | Q01 | Casos construidos (cifras y fechas), cubos de Wikipedia, negativos de RAGQuAS y segunda pasada anti-fuga | Q00 | No | Done: práctica 2.400, examen 4.000 (300 y 500 por tipo y clase), entrenamiento 7.602 pares solo de cantidades, RAGQuAS 36 negativos de 25 respuestas; fuera por fuga 34/37/29 artículos. Revisión: `VERDICT: BLOCKED` dos veces («años menores de 1000 tipados como cantidades»; después, «años entre comillas en plantillas romanas»), reparado y confirmado `VERDICT: OK`. Resto conocido: 2 décadas con apóstrofo («años '60»). Puerta 1397 passed, 4 skipped |
 | Q02 | Ajuste `NLI_DTYPE` en `core` (por defecto `float32`) con tests | — | No | Done: `NLI_DTYPE` en el servicio y en `score_m --dtype`; mDeBERTa pasa de `float16` a `float32` (§3.67). Puerta 1129 passed, 4 skipped; revisión `VERDICT: OK` |
 | Q03 | Preinscripción en `training/PLAN.md` | Q00, Q01, Q02 | No | Done: sección «Ciclo Q» en `training/PLAN.md` con 9 entradas fijadas por SHA-256; `training/select_q.py` (`practice`, `gate`, `exam`, candado de una lectura) con 36 tests. Hecho en modo ligero, sin revisor (decisión del usuario); la revisión única va antes de Q06. Puerta 1433 passed, 4 skipped |
-| Q04 | Práctica en Skynet: B1 y B1 `float16`; decisiones de `float16` y de inutilidad | Q03 | ~1 h | Pending |
-| Q05 | Entrenamiento de Q1 y puerta de práctica (solo si Q04 no lo descarta) | Q04 | ~1-2 h | Pending |
+| Q04 | Práctica en Skynet: B1 y B1 `float16`; decisiones de `float16` y de inutilidad | Q03 | ~1 h | Done: `select_q practice` reproduce los umbrales desplegados (0,80116 y 0,52055). `float16` pasa en los 5 conjuntos (mismos falsos apoyos, 99,8-100 % de veredictos iguales, p99 \|Δ\| ≤ 0,003, p95 entre 50 % y 63 % más bajo). Inutilidad: FS de B1 en fechas 4,2 % y en cantidades 6,3 %, por debajo de 15 % y 10 %: Q1 no se entrena. Skynet `ragmur-p1-q-20261212`, RTX 5080. Puerta 1438 passed, 4 skipped |
+| Q05 | Entrenamiento de Q1 y puerta de práctica (solo si Q04 no lo descarta) | Q04 | ~1-2 h | Done sin entrenar: la regla de inutilidad de Q04 lo descarta. B1 ya rechaza casi todas las cifras y fechas cambiadas |
 | Q06 | Examen, una lectura | Q04, Q05 | ~1 h | Pending |
 | Q07 | Integración condicional: valores por defecto, Z01 y despliegue con visto bueno | Q06 y usuario | ~3 h | Pending |
 | Q08 | Informe sencillo para un junior | Todas | No | Pending |
@@ -864,6 +864,6 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-Ciclo Q en marcha (`run all`, orden del usuario del 2026-12-12). Q00 a Q03 hechos. Desde Q03, modo ligero (orden del usuario): el orquestador escribe y solo pide una revisión antes del examen. Siguiente: Q04, práctica en Skynet. Antes, el ciclo M quedó cerrado: B1 verifica el español en el servicio y en Skynet desde el 2026-12-11 (§3.63 a §3.66).
+Ciclo Q en marcha (`run all`, orden del usuario del 2026-12-12). Q00 a Q05 hechos (Q05 sin entrenar por la regla de inutilidad). Desde Q03, modo ligero (orden del usuario): el orquestador escribe y solo pide una revisión antes del examen. Siguiente: Q06, examen de una lectura. Antes, el ciclo M quedó cerrado: B1 verifica el español en el servicio y en Skynet desde el 2026-12-11 (§3.63 a §3.66).
 
 Vuelta atrás del despliegue de M07: imágenes `ragmur_deploy-api:pre-m07` y `ragmur_deploy-answer:pre-m07`, y copia del código en `C:\Users\Timur\ragmur-deploy-20261207-pre-m07.tar` (sin `.env`).
