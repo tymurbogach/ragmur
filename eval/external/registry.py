@@ -19,10 +19,14 @@ import hashlib
 import json
 import os
 import sys
+from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
 
 CHUNK_SIZE = 1 << 20  # Trozos de 1 MiB al calcular el hash.
+# Conjuntos del ciclo Q: `ensure()` sin `names` no los exige (cada cargador los
+# comprueba con `ensure_file`), así preparar una etapa R no los necesita.
+Q_DATASETS: frozenset[str] = frozenset({"mface", "esxnli", "eswiki-corpus", "ragquas"})
 
 
 class RegistryError(Exception):
@@ -432,6 +436,93 @@ REGISTRY: tuple[ExternalFile, ...] = (
         sha256="e5a4ac15738511c8d021f66046234482bf57013b861ae536a86d08bef4ac3ffd",
         source="github.com/artetxem/esxnli (commit b03a5a4), descargado 2026-12-03",
     ),
+    # Ciclo Q (Q01): Wikipedia en español de MessIRve (casos construidos) y
+    # RAGQuAS (negativos construidos). Solo se leen con `ensure_file`.
+    ExternalFile(
+        dataset_id="eswiki-corpus",
+        relative_path="eswiki_corpus/data/corpus-00000-of-00011.parquet",
+        language="es",
+        sha256="83c51c6a8b858d249baadf3939e79af9c4a9330e747c7f44a3a2dba431bb08f9",
+        source="HF MessIRve corpus (eswiki 2024-04-01, revisión fe9f26a), descargado 2026-12-03",
+    ),
+    ExternalFile(
+        dataset_id="eswiki-corpus",
+        relative_path="eswiki_corpus/data/corpus-00001-of-00011.parquet",
+        language="es",
+        sha256="6ddc6fcc09a7aab9bdc63f8bef20a4cf484c53e1896c7d587e6587877326dd28",
+        source="HF MessIRve corpus (eswiki 2024-04-01, revisión fe9f26a), descargado 2026-12-03",
+    ),
+    ExternalFile(
+        dataset_id="eswiki-corpus",
+        relative_path="eswiki_corpus/data/corpus-00002-of-00011.parquet",
+        language="es",
+        sha256="02d2fcb81afc816fdb1e6b8e37502d04c3be979c983e01be3944b7f77e99541a",
+        source="HF MessIRve corpus (eswiki 2024-04-01, revisión fe9f26a), descargado 2026-12-03",
+    ),
+    ExternalFile(
+        dataset_id="eswiki-corpus",
+        relative_path="eswiki_corpus/data/corpus-00003-of-00011.parquet",
+        language="es",
+        sha256="32f6081e9a562dbe58900e123623820db318f32e3724dc7b653bdeacb5091f39",
+        source="HF MessIRve corpus (eswiki 2024-04-01, revisión fe9f26a), descargado 2026-12-03",
+    ),
+    ExternalFile(
+        dataset_id="eswiki-corpus",
+        relative_path="eswiki_corpus/data/corpus-00004-of-00011.parquet",
+        language="es",
+        sha256="46b2606719ce45f270bb87e44f0d1aba8c522fcdd2abfd9dcfcf451c97ab7e03",
+        source="HF MessIRve corpus (eswiki 2024-04-01, revisión fe9f26a), descargado 2026-12-03",
+    ),
+    ExternalFile(
+        dataset_id="eswiki-corpus",
+        relative_path="eswiki_corpus/data/corpus-00005-of-00011.parquet",
+        language="es",
+        sha256="43c63b133669d6b626502f2e1baf881790178583676f5beb373bd65bc5fd79f8",
+        source="HF MessIRve corpus (eswiki 2024-04-01, revisión fe9f26a), descargado 2026-12-03",
+    ),
+    ExternalFile(
+        dataset_id="eswiki-corpus",
+        relative_path="eswiki_corpus/data/corpus-00006-of-00011.parquet",
+        language="es",
+        sha256="4226ad5e42e3423b440f602a199a6435297567d15e82ecb1ca35e34b0107d92d",
+        source="HF MessIRve corpus (eswiki 2024-04-01, revisión fe9f26a), descargado 2026-12-03",
+    ),
+    ExternalFile(
+        dataset_id="eswiki-corpus",
+        relative_path="eswiki_corpus/data/corpus-00007-of-00011.parquet",
+        language="es",
+        sha256="d52ca9e4f7f58836b21f2bb9a13cf0832603973065f107e30415dd03cfe16318",
+        source="HF MessIRve corpus (eswiki 2024-04-01, revisión fe9f26a), descargado 2026-12-03",
+    ),
+    ExternalFile(
+        dataset_id="eswiki-corpus",
+        relative_path="eswiki_corpus/data/corpus-00008-of-00011.parquet",
+        language="es",
+        sha256="a8f2afdba72e08d9b308f9f16db197d8ca3febaacf45f730c7b933862777f86d",
+        source="HF MessIRve corpus (eswiki 2024-04-01, revisión fe9f26a), descargado 2026-12-03",
+    ),
+    ExternalFile(
+        dataset_id="eswiki-corpus",
+        relative_path="eswiki_corpus/data/corpus-00009-of-00011.parquet",
+        language="es",
+        sha256="4f0180a88805f8201ef6efa60f9f16030ed9b10757bd48aea44ca952e0e627e9",
+        source="HF MessIRve corpus (eswiki 2024-04-01, revisión fe9f26a), descargado 2026-12-03",
+    ),
+    ExternalFile(
+        dataset_id="eswiki-corpus",
+        relative_path="eswiki_corpus/data/corpus-00010-of-00011.parquet",
+        language="es",
+        sha256="7e12b7d0d5a58ddcaee27d5b8c4cd6eaab9d7b73c00f2ea71f5bc094884ab91e",
+        source="HF MessIRve corpus (eswiki 2024-04-01, revisión fe9f26a), descargado 2026-12-03",
+    ),
+    # RAGQuAS (CC BY-NC-SA 4.0): ya lo leía `es_pdf_sample`; el ciclo Q fija su hash.
+    ExternalFile(
+        dataset_id="ragquas",
+        relative_path="ragquas/data/test-00000-of-00001.parquet",
+        language="es",
+        sha256="5a272dd41677a908cdd0ca28f637219107cb84c9d8709cf11a77ef35c4e2fa86",
+        source="HF IIC RAGQuAS (test, revisión 55eb523), descargado 2026-12-04",
+    ),
 )
 
 
@@ -455,11 +546,16 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def verify(root: Path | None = None) -> list[str]:
-    """Comprueba el registro; devuelve la lista de problemas (vacía si todo bien)."""
+def verify(root: Path | None = None, names: Collection[str] | None = None) -> list[str]:
+    """Comprueba el registro; devuelve la lista de problemas (vacía si todo bien).
+
+    `names` limita la comprobación a esos `dataset_id`; sin él se revisa todo.
+    """
     base = root if root is not None else default_root()
     problems: list[str] = []
     for entry in REGISTRY:
+        if names is not None and entry.dataset_id not in names:
+            continue
         path = base / entry.relative_path
         if not path.is_file():
             problems.append(f"missing: {entry.relative_path}")
@@ -472,9 +568,19 @@ def verify(root: Path | None = None) -> list[str]:
     return problems
 
 
-def ensure(root: Path | None = None) -> None:
-    """Falla con RegistryError si falta un fichero o un hash no coincide."""
-    problems = verify(root)
+def r_datasets() -> frozenset[str]:
+    """Conjuntos del ciclo R: todo el registro salvo los del ciclo Q."""
+    return frozenset(entry.dataset_id for entry in REGISTRY) - Q_DATASETS
+
+
+def ensure(root: Path | None = None, names: Collection[str] | None = None) -> None:
+    """Falla con RegistryError si falta un fichero o un hash no coincide.
+
+    Sin `names` comprueba los conjuntos del ciclo R (`r_datasets()`): las etapas
+    R no necesitan los ficheros del ciclo Q, que sus cargadores comprueban uno
+    a uno con `ensure_file`. Con `names` comprueba solo esos `dataset_id`.
+    """
+    problems = verify(root, r_datasets() if names is None else names)
     if problems:
         raise RegistryError("; ".join(problems))
 

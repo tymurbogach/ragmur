@@ -83,3 +83,31 @@ def test_ensure_raises_on_problems(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     )
     with pytest.raises(RegistryError, match=r"missing: falta\.txt"):
         registry.ensure(tmp_path)
+
+
+def test_ensure_without_names_skips_q_datasets(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Preparar una etapa R no exige los ficheros del ciclo Q (Q01)."""
+    r_entry = _entry(tmp_path, "r.txt", b"r")
+    missing_q = ExternalFile(
+        dataset_id="mface",
+        relative_path="mface/falta.csv",
+        language="multi",
+        sha256="0" * 64,
+        source="fichero inventado para el test",
+    )
+    monkeypatch.setattr(registry, "REGISTRY", (r_entry, missing_q))
+    registry.ensure(tmp_path)
+    assert registry.r_datasets() == {"fake-set"}
+    with pytest.raises(RegistryError, match=r"missing: mface/falta\.csv"):
+        registry.ensure(tmp_path, names={"mface"})
+    assert registry.verify(tmp_path, names={"fake-set"}) == []
+    assert registry.verify(tmp_path) == ["missing: mface/falta.csv"]
+
+
+def test_q_datasets_are_registered() -> None:
+    ids = {entry.dataset_id for entry in registry.REGISTRY}
+    assert ids >= registry.Q_DATASETS
+    eswiki = [e for e in registry.REGISTRY if e.dataset_id == "eswiki-corpus"]
+    assert len(eswiki) == 11

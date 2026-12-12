@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -15,7 +16,7 @@ from eval.external.esxnli import EsxnliPair
 from eval.external.leak_check import ExamIndex, Haystack
 from eval.external.mface import MfacePair
 
-from eval.external import leak_check
+from eval.external import esxnli, leak_check, mface
 from training import prepare_y
 
 LONG_EXAM = (
@@ -81,7 +82,8 @@ def test_hits_split_over_sources_count_as_multiple() -> None:
     index.add("long", LONG_EXAM)
     index.scan("a", " ".join(shingles[:2]))
     index.scan("b", " ".join(shingles[2:3]))
-    assert index.matches() == {"long": {"multiple/shingle"}}
+    # El texto visto «b» (una sola teja) está entero dentro del texto de examen.
+    assert index.matches() == {"long": {"multiple/shingle", "b/reverse-shingle"}}
 
 
 def _mface(pair_id: str, doc_id: str, article: str, summary: str) -> MfacePair:
@@ -130,7 +132,9 @@ def test_filter_exams_drops_seeded_overlaps_and_keeps_clean_rows() -> None:
     )
     # El artículo d1 coincide: caen sus dos pares. d3 sale por SEAHORSE test.
     assert [pair.pair_id for pair in mface_kept] == ["m3"]
+    # El texto visto es casi entero el artículo: también coincide al revés.
     assert summary["mface"]["dropped_pairs_by_reason"] == {
+        "b1-train:seahorse/reverse-shingle": 2,
         "b1-train:seahorse/shingle": 2,
         "seahorse-test/shingle": 1,
     }
@@ -177,3 +181,93 @@ def test_iter_haystack_checks_manifest_and_deduplicates(tmp_path: Path) -> None:
     manifest.write_text(json.dumps({"parts": {"train": {"ids_sha256": "0" * 64}}}))
     with pytest.raises(ValueError, match="no coincide"):
         list(leak_check.iter_haystack(haystack))
+
+
+# --- Q01: dirección inversa, NFKC, consulta sin estado, Q_HAYSTACKS y CLI ------
+
+
+def test_reverse_direction_catches_a_seen_text_inside_an_exam_text() -> None:
+    index = ExamIndex()
+    index.add("exam", f"{UNRELATED} {LONG_CLEAN} {LONG_EXAM}")
+    index.scan("train", LONG_CLEAN)
+    assert index.matches() == {"exam": {"train/reverse-shingle"}}
+
+
+def test_reverse_short_text_matches_only_a_whole_exam_sentence() -> None:
+    index = ExamIndex()
+    index.add("exam", f"{UNRELATED} El gato inventado duerme en casa. {UNRELATED}")
+    index.scan("practice", SHORT_EXAM)
+    assert index.matches() == {"exam": {"practice/reverse-exact"}}
+    other = ExamIndex()
+    other.add("exam", f"{UNRELATED} Dicen que el gato inventado duerme en casa siempre.")
+    other.scan("practice", SHORT_EXAM)
+    assert other.matches() == {}
+
+
+def test_letters_are_nfkc_normalised() -> None:
+    fullwidth = "".join(chr(ord(ch) + 0xFEE0) if "!" <= ch <= "~" else ch for ch in SHORT_EXAM)
+    assert fullwidth != SHORT_EXAM
+    assert leak_check.q_letters(fullwidth) == leak_check.q_letters(SHORT_EXAM)
+    index = ExamIndex()
+    index.add("short", fullwidth)
+    index.scan("train", SHORT_EXAM)
+    assert index.matches() == {"short": {"train/exact", "train/reverse-exact"}}
+
+
+def test_query_is_stateless_and_reports_directions() -> None:
+    index = ExamIndex()
+    index.add("long", LONG_EXAM)
+    index.add("short", SHORT_EXAM)
+    found = index.query(f"{UNRELATED} {LONG_EXAM} {SHORT_EXAM}")
+    assert found == {"long": {"shingle"}, "short": {"exact"}}
+    assert index.query(LONG_EXAM, forward=False) == {"long": {"reverse-shingle"}}
+    assert index.query(UNRELATED) == {}
+    assert index.matches() == {}
+
+
+def test_q_haystacks_cover_b1_training_and_m_practice() -> None:
+    labels = {h.label: h for h in leak_check.Q_HAYSTACKS}
+    assert set(labels) == {
+        "b1-train",
+        "practice:seahorse-validation",
+        "practice:inferes-confirmation",
+        "practice:memerag-es",
+    }
+    assert labels["b1-train"].by_source and labels["b1-train"].manifest == leak_check.MANIFEST_Y
+    for label in ("practice:seahorse-validation", "practice:inferes-confirmation"):
+        assert labels[label].manifest == leak_check.MANIFEST_M
+    for haystack in leak_check.Q_HAYSTACKS:
+        assert haystack.path.parent == leak_check.TRAINING_DATA
+        assert haystack.path.name == f"{haystack.part}.jsonl"
+    assert leak_check.Q_HAYSTACKS[1:] == leak_check.PRACTICE_HAYSTACKS
+
+
+def test_cli_q_exams_writes_the_summary(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake = leak_check.QExams(mface=[], esxnli_a=[], summary={"leak_pass_1": {"ok": 1}})
+    monkeypatch.setattr(leak_check, "q_exams", lambda: fake)
+    target = tmp_path / "out" / "q.json"
+    assert leak_check.main(["--q-exams", "--summary", str(target)]) == 0
+    written = json.loads(target.read_text(encoding="utf-8"))
+    assert written["leak_pass_1"] == {"ok": 1} and "seconds" in written
+    assert json.loads(capsys.readouterr().out)["leak_pass_1"] == {"ok": 1}
+
+
+def test_cli_summary_needs_q_exams() -> None:
+    with pytest.raises(SystemExit):
+        leak_check.main(["--summary", "x.json"])
+
+
+def test_q2_texts_reads_exam_and_practice_texts(monkeypatch: pytest.MonkeyPatch) -> None:
+    pairs = [_mface("m1", "d1", LONG_EXAM, "Resumen uno."), _mface("m2", "d1", LONG_EXAM, "Dos.")]
+    monkeypatch.setattr(mface, "_load_pairs", lambda root=None: (pairs, None))
+    es = [_esxnli("e1", "p1", "Premisa.", "Hipótesis uno."), _esxnli("e2", "p1", "Premisa.", "H.")]
+    monkeypatch.setattr(esxnli, "_exam_pairs", lambda root=None: es)
+    sources = Counter(source for source, _ in leak_check.q2_texts(practice=()))
+    assert sources == {
+        "mface-article": 1,
+        "mface-summary": 2,
+        "esxnli-a-premise": 1,
+        "esxnli-a-hypothesis": 2,
+    }

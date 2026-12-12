@@ -82,6 +82,11 @@ def root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return tmp_path
 
 
+def test_half_salt_is_pinned() -> None:
+    # Cambiar la sal cambia las mitades: la B dejaría de estar sellada.
+    assert esxnli.HALF_SALT == "ragmur-q-2026-12-12:esxnli:"
+
+
 def test_half_is_a_salted_sha256_of_the_prompt() -> None:
     for prompt in PROMPTS:
         digest = hashlib.sha256(f"{esxnli.HALF_SALT}{prompt}".encode()).hexdigest()
@@ -91,7 +96,7 @@ def test_half_is_a_salted_sha256_of_the_prompt() -> None:
 
 
 def test_exam_pairs_map_labels_and_keep_fields(root: Path) -> None:
-    pairs = esxnli.exam_pairs(root)
+    pairs = esxnli._exam_pairs(root)
     assert pairs
     assert {pair.half for pair in pairs} == {"A"}
     for pair in pairs:
@@ -102,7 +107,7 @@ def test_exam_pairs_map_labels_and_keep_fields(root: Path) -> None:
 
 
 def test_halves_are_disjoint_by_prompt_and_keep_prompts_whole(root: Path) -> None:
-    half_a = esxnli.exam_pairs(root)
+    half_a = esxnli._exam_pairs(root)
     half_b = esxnli.reserve_pairs(root, allow_reserve=True)
     prompts_a = {pair.prompt_id for pair in half_a}
     prompts_b = {pair.prompt_id for pair in half_b}
@@ -121,7 +126,7 @@ def test_half_b_is_guarded(root: Path) -> None:
 
 def test_counts_by_half_and_class(root: Path) -> None:
     counts = esxnli.counts(root)
-    prompts_a = len({pair.prompt_id for pair in esxnli.exam_pairs(root)})
+    prompts_a = len({pair.prompt_id for pair in esxnli._exam_pairs(root)})
     assert counts["A"]["prompts"] == prompts_a
     assert counts["A"]["entailment"] == counts["A"]["neutral"] == prompts_a
     assert counts["A"]["unsupported"] == 2 * prompts_a

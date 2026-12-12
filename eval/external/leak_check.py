@@ -402,9 +402,18 @@ Q_HAYSTACKS: Final[tuple[Haystack, ...]] = (
 )
 
 
+def q_letters(text: str) -> str:
+    """Letras del texto tras NFKC, como `prepare_y._letters` (Q01).
+
+    NFKC une variantes de un mismo carácter (ligaduras, espacios duros, anchos
+    completos) antes de quitar lo que no es letra ni cifra.
+    """
+    return _letters(unicodedata.normalize("NFKC", text))
+
+
 def exact_key(text: str) -> str:
     """SHA-256 de las letras del texto (sin longitud mínima); vacía si no quedan letras."""
-    letters = _letters(text)
+    letters = q_letters(text)
     return hashlib.sha256(letters.encode("utf-8")).hexdigest() if letters else ""
 
 
@@ -416,6 +425,20 @@ def sampled_shingles(letters: str) -> set[str]:
     return {letters[k : k + SHINGLE] for k in range(0, len(letters) - SHINGLE + 1, step)}
 
 
+def reverse_needed(sampled: int) -> int:
+    """Tejas muestreadas de un texto visto que deben estar en UN texto de examen.
+
+    Todas menos una (todas si hay tres o menos): el texto visto está casi entero
+    dentro del texto de examen, no solo un trozo que se solapa.
+    """
+    return sampled if sampled <= SHINGLE_HITS else sampled - 1
+
+
+def _window_id(window: str) -> int:
+    """Huella estable de 8 bytes de una teja (índice inverso, menos memoria)."""
+    return int.from_bytes(hashlib.blake2b(window.encode("utf-8"), digest_size=8).digest(), "big")
+
+
 def _pieces(text: str) -> Iterator[str]:
     """El texto entero y cada frase de cada línea, con el divisor del servicio."""
     yield text
@@ -425,12 +448,21 @@ def _pieces(text: str) -> Iterator[str]:
 
 
 class ExamIndex:
-    """Índice del lado del examen: tejas muestreadas y huellas exactas.
+    """Índice del lado del examen: tejas muestreadas, huellas exactas e índice inverso.
 
-    Un texto largo (80 letras o más) coincide si al menos `min(SHINGLE_HITS, n)`
-    de sus `n` tejas muestreadas aparecen en lo visto: con 80 u 81 letras solo
-    hay una o dos tejas y el mínimo de tres sería inalcanzable. Un texto corto
-    coincide si su huella exacta es la de un texto o una frase de lo visto.
+    Dirección directa (texto de examen dentro de lo visto): un texto largo (80
+    letras o más) coincide si al menos `min(SHINGLE_HITS, n)` de sus `n` tejas
+    muestreadas aparecen en lo visto: con 80 u 81 letras solo hay una o dos tejas
+    y el mínimo de tres sería inalcanzable. Un texto corto coincide si su huella
+    exacta es la de un texto o una frase de lo visto.
+
+    Dirección inversa (texto visto dentro de un texto de examen, Q01): se
+    guardan todas las tejas de cada texto de examen. Un texto visto largo
+    coincide si `reverse_needed(n)` de sus `n` tejas muestreadas (todas menos
+    una) están en un mismo texto de examen. Un texto visto corto solo coincide si es igual a una
+    frase entera del examen, nunca como subcadena.
+
+    Todo se compara sobre las letras tras NFKC (`q_letters`).
     """
 
     def __init__(self) -> None:
@@ -439,12 +471,21 @@ class ExamIndex:
         self._short: dict[str, list[str]] = {}
         self._found: dict[str, dict[str, set[str]]] = {}
         self._exact: dict[str, set[str]] = {}
+        self._windows: dict[int, list[str]] = {}
+        self._exam_pieces: dict[str, list[str]] = {}
+        self._reverse: dict[str, set[str]] = {}
 
     def add(self, key: str, text: str) -> None:
         """Registra un texto de examen bajo una clave (un id, nunca el texto)."""
-        letters = _letters(text)
+        letters = q_letters(text)
         if not letters:
             return
+        for piece in _pieces(text):
+            piece_key = exact_key(piece)
+            if piece_key:
+                keys = self._exam_pieces.setdefault(piece_key, [])
+                if not keys or keys[-1] != key:
+                    keys.append(key)
         if len(letters) < SHINGLE:
             self._short.setdefault(exact_key(text), []).append(key)
             return
@@ -452,6 +493,10 @@ class ExamIndex:
         self._needed[key] = min(SHINGLE_HITS, len(shingles))
         for shingle in shingles:
             self._shingles.setdefault(shingle, []).append(key)
+        for start in range(len(letters) - SHINGLE + 1):
+            owners = self._windows.setdefault(_window_id(letters[start : start + SHINGLE]), [])
+            if not owners or owners[-1] != key:
+                owners.append(key)
 
     @property
     def sizes(self) -> dict[str, int]:
@@ -461,24 +506,79 @@ class ExamIndex:
             "short_texts": sum(len(keys) for keys in self._short.values()),
         }
 
-    def scan(self, source: str, text: str) -> None:
-        """Compara un texto ya visto con el índice y anota los aciertos por fuente."""
+    def _forward_exact(self, text: str) -> set[str]:
+        """Claves de textos cortos de examen iguales al texto o a una de sus frases."""
+        found: set[str] = set()
         if self._short:
             for piece in _pieces(text):
-                for key in self._short.get(exact_key(piece), ()):
-                    self._exact.setdefault(key, set()).add(source)
-        letters = _letters(text)
-        if not self._shingles or len(letters) < SHINGLE:
-            return
+                found.update(self._short.get(exact_key(piece), ()))
+        return found
+
+    def _forward_windows(self, letters: str) -> dict[str, set[str]]:
+        """Tejas muestreadas de cada texto de examen que aparecen en estas letras."""
+        found: dict[str, set[str]] = {}
         shingles = self._shingles
+        if not shingles or len(letters) < SHINGLE:
+            return found
         for start in range(len(letters) - SHINGLE + 1):
             window = letters[start : start + SHINGLE]
             if window in shingles:
                 for key in shingles[window]:
-                    self._found.setdefault(key, {}).setdefault(source, set()).add(window)
+                    found.setdefault(key, set()).add(window)
+        return found
+
+    def _reverse_keys(self, text: str, letters: str) -> tuple[set[str], set[str]]:
+        """(por tejas, exactas): textos de examen que contienen este texto visto."""
+        if len(letters) < SHINGLE:
+            if not letters:
+                return set(), set()
+            return set(), set(self._exam_pieces.get(exact_key(text), ()))
+        shingles = sampled_shingles(letters)
+        needed = reverse_needed(len(shingles))
+        hits: Counter[str] = Counter()
+        for shingle in shingles:
+            hits.update(set(self._windows.get(_window_id(shingle), ())))
+        return {key for key, count in hits.items() if count >= needed}, set()
+
+    def scan(self, source: str, text: str) -> None:
+        """Compara un texto ya visto con el índice y anota los aciertos por fuente."""
+        for key in self._forward_exact(text):
+            self._exact.setdefault(key, set()).add(source)
+        letters = q_letters(text)
+        for key, windows in self._forward_windows(letters).items():
+            self._found.setdefault(key, {}).setdefault(source, set()).update(windows)
+        by_shingle, by_exact = self._reverse_keys(text, letters)
+        for key in by_shingle:
+            self._reverse.setdefault(key, set()).add(f"{source}/reverse-shingle")
+        for key in by_exact:
+            self._reverse.setdefault(key, set()).add(f"{source}/reverse-exact")
+
+    def query(
+        self, text: str, *, forward: bool = True, reverse: bool = True
+    ) -> dict[str, set[str]]:
+        """Claves de examen que coinciden con UN texto visto, sin acumular estado.
+
+        Motivos: `shingle`, `exact`, `reverse-shingle` y `reverse-exact`. Sirve
+        para decidir texto a texto (pasada anti-fuga 2, artículos de Wikipedia).
+        """
+        reasons: dict[str, set[str]] = {}
+        letters = q_letters(text)
+        if forward:
+            for key in self._forward_exact(text):
+                reasons.setdefault(key, set()).add("exact")
+            for key, windows in self._forward_windows(letters).items():
+                if len(windows) >= self._needed[key]:
+                    reasons.setdefault(key, set()).add("shingle")
+        if reverse:
+            by_shingle, by_exact = self._reverse_keys(text, letters)
+            for key in by_shingle:
+                reasons.setdefault(key, set()).add("reverse-shingle")
+            for key in by_exact:
+                reasons.setdefault(key, set()).add("reverse-exact")
+        return reasons
 
     def matches(self) -> dict[str, set[str]]:
-        """Clave → motivos (`fuente/shingle`, `fuente/exact` o `multiple/shingle`)."""
+        """Clave → motivos (`fuente/shingle`, `fuente/exact`, `multiple/shingle` o inversos)."""
         reasons: dict[str, set[str]] = {
             key: {f"{source}/exact" for source in sources} for key, sources in self._exact.items()
         }
@@ -491,6 +591,8 @@ class ExamIndex:
                 hit = {"multiple/shingle"}
             if hit:
                 reasons.setdefault(key, set()).update(hit)
+        for key, found in self._reverse.items():
+            reasons.setdefault(key, set()).update(found)
         return reasons
 
 
@@ -648,12 +750,12 @@ def q_exams(
     Es la única vía para obtener las filas de examen del ciclo Q: los recuentos
     del informe y las filas que se puntúen salen de la misma función.
     """
-    mface_pairs, mface_counts = mface.load_pairs(root)
-    seahorse_articles, seahorse_join = seahorse_test_articles()
+    mface_pairs, mface_counts = mface._load_pairs(root)
+    seahorse_articles, seahorse_join = seahorse_test_articles(root)
     by_text = check_seahorse_test(mface.load_articles(root), seahorse_articles)
     fixed = mface.SEAHORSE_TEST_DOCS
     extra = frozenset(by_text - fixed)
-    es_pairs = esxnli.exam_pairs(root)
+    es_pairs = esxnli._exam_pairs(root)
 
     def _seen() -> Iterator[tuple[str, str]]:
         for haystack in haystacks:
@@ -692,6 +794,37 @@ def q_exams(
     }
     logger.info("anti-fuga Q: mface %d pares, esxnli A %d pares", len(mface_kept), len(es_kept))
     return QExams(mface=mface_kept, esxnli_a=es_kept, summary=summary)
+
+
+# --- Pasada anti-fuga 2 del ciclo Q (Q01) -------------------------------------
+
+PRACTICE_HAYSTACKS: Final[tuple[Haystack, ...]] = Q_HAYSTACKS[1:]
+
+
+def q2_texts(
+    root: Path | None = None, *, practice: tuple[Haystack, ...] = PRACTICE_HAYSTACKS
+) -> Iterator[tuple[str, str]]:
+    """(fuente, texto) de exámenes y práctica del ciclo Q para la pasada anti-fuga 2.
+
+    Textos de mFACE-es (artículos y resúmenes), de la mitad A de esXNLI-es
+    (premisas e hipótesis) y de la práctica del ciclo M (SEAHORSE `validation`,
+    InferES `confirmation` y MEMERAG-es, con su manifiesto comprobado). Se toman
+    ANTES de la pasada 1: un conjunto mayor es más prudente. Solo sirven para
+    calcular huellas: sin etiquetas, no se pueden puntuar. La mitad B de esXNLI
+    no se lee.
+    """
+    mface_pairs, _ = mface._load_pairs(root)
+    for _, article in sorted({(pair.doc_id, pair.article) for pair in mface_pairs}):
+        yield "mface-article", article
+    for pair in mface_pairs:
+        yield "mface-summary", pair.summary
+    es_pairs = esxnli._exam_pairs(root)
+    for _, premise in sorted({(pair.prompt_id, pair.premise) for pair in es_pairs}):
+        yield "esxnli-a-premise", premise
+    for es_pair in es_pairs:
+        yield "esxnli-a-hypothesis", es_pair.hypothesis
+    for haystack in practice:
+        yield from iter_haystack(haystack)
 
 
 def main(argv: list[str] | None = None) -> int:

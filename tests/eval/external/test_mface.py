@@ -6,6 +6,7 @@ import csv
 from hashlib import sha256
 from pathlib import Path
 
+import pyarrow.csv as pa_csv  # type: ignore[import-untyped]
 import pytest
 from eval.external.registry import ExternalFile, RegistryError
 
@@ -110,13 +111,26 @@ def test_row_label_majority_and_tie() -> None:
     assert mface.row_label(0.5000000001) == "tie"
 
 
-def test_iter_rows_reads_spanish_only_with_multiline_text(tmp_path: Path) -> None:
+def test_iter_rows_reads_spanish_only_with_multiline_text(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     path = tmp_path / "m.csv"
     _write_csv(path, ROWS)
+    read: list[list[str]] = []
+    real_open = pa_csv.open_csv
+
+    def _spy(*args: object, **kwargs: object) -> object:
+        options = kwargs["convert_options"]
+        read.append(list(options.include_columns))  # type: ignore[attr-defined]
+        return real_open(*args, **kwargs)
+
+    monkeypatch.setattr(pa_csv, "open_csv", _spy)
     rows = list(mface.iter_rows(path))
     assert [row.row_id for row in rows] == [str(n) for n in range(1, 9)]
     assert rows[0].article == ARTICLE
-    assert not hasattr(rows[0], "e2e_nli_score")
+    # Solo se convierten las columnas de la lista cerrada: ninguna puntuación de modelo.
+    assert read == [list(mface.COLUMNS)]
+    assert not any(column.startswith(("e2e_nli", "rouge")) for column in read[0])
 
 
 def test_build_pairs_labels_merges_and_drops(tmp_path: Path) -> None:
@@ -164,10 +178,10 @@ def test_load_pairs_checks_the_pinned_hash(tmp_path: Path, monkeypatch: pytest.M
         source="fichero inventado para el test",
     )
     monkeypatch.setattr(registry, "REGISTRY", (entry,))
-    pairs, _ = mface.load_pairs(tmp_path)
+    pairs, _ = mface._load_pairs(tmp_path)
     assert len(pairs) == 3
     assert set(mface.load_articles(tmp_path)) == {"1", "3214"}
 
     (tmp_path / mface.RELATIVE_PATH).write_bytes(content + b"\n")
     with pytest.raises(RegistryError, match="hash mismatch"):
-        mface.load_pairs(tmp_path)
+        mface._load_pairs(tmp_path)

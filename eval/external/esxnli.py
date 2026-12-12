@@ -19,6 +19,10 @@ examen en el ciclo Q. La mitad B es reserva sellada: su lector exige
 `allow_reserve=True` y nada del ciclo Q lo llama.
 
 El fichero no declara licencia: solo evaluación privada, nunca en Git.
+Acceso: el único accesor de las filas de examen es
+`eval.external.leak_check.q_exams`. `_exam_pairs` es interna (filas antes del
+filtro anti-fuga) y solo la usan `q_exams` y la pasada anti-fuga 2 (Q01).
+
 Sellado: este módulo nunca imprime ni registra textos; solo recuentos.
 """
 
@@ -105,8 +109,12 @@ def _path(root: Path | None) -> Path:
     return ensure_file(RELATIVE_PATH, root if root is not None else default_root())
 
 
-def exam_pairs(root: Path | None = None) -> list[EsxnliPair]:
-    """Mitad A, la única que el ciclo Q puede leer (antes de la pasada anti-fuga)."""
+def _exam_pairs(root: Path | None = None) -> list[EsxnliPair]:
+    """Mitad A ANTES de la pasada anti-fuga: interna, no es el examen.
+
+    El único acceso a las filas de examen es `eval.external.leak_check.q_exams`.
+    Q06 no debe llamar aquí.
+    """
     pairs = [pair for pair in _iter_pairs(_path(root)) if pair.half == "A"]
     logger.info("esxnli-es: %d pares en la mitad A", len(pairs))
     return pairs

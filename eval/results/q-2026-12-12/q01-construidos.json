@@ -1,0 +1,647 @@
+{
+  "generator": {
+    "commit": "7e742cbb37a7c7fd3b133db7a547dfa79e703d3a",
+    "dirty": true,
+    "command": "uv run python -m eval.construct build --summary eval/results/q-2026-12-12/q01-construidos.json",
+    "note": "commit is the base HEAD; dirty=true means the generator was not yet committed. A rebuild after the commit gives the same output sha256."
+  },
+  "sources": [
+    {
+      "dataset_id": "eswiki-corpus",
+      "file": "eswiki_corpus/data/corpus-00000-of-00011.parquet",
+      "sha256": "83c51c6a8b858d249baadf3939e79af9c4a9330e747c7f44a3a2dba431bb08f9"
+    },
+    {
+      "dataset_id": "eswiki-corpus",
+      "file": "eswiki_corpus/data/corpus-00001-of-00011.parquet",
+      "sha256": "6ddc6fcc09a7aab9bdc63f8bef20a4cf484c53e1896c7d587e6587877326dd28"
+    },
+    {
+      "dataset_id": "eswiki-corpus",
+      "file": "eswiki_corpus/data/corpus-00002-of-00011.parquet",
+      "sha256": "02d2fcb81afc816fdb1e6b8e37502d04c3be979c983e01be3944b7f77e99541a"
+    },
+    {
+      "dataset_id": "eswiki-corpus",
+      "file": "eswiki_corpus/data/corpus-00003-of-00011.parquet",
+      "sha256": "32f6081e9a562dbe58900e123623820db318f32e3724dc7b653bdeacb5091f39"
+    },
+    {
+      "dataset_id": "eswiki-corpus",
+      "file": "eswiki_corpus/data/corpus-00004-of-00011.parquet",
+      "sha256": "46b2606719ce45f270bb87e44f0d1aba8c522fcdd2abfd9dcfcf451c97ab7e03"
+    },
+    {
+      "dataset_id": "eswiki-corpus",
+      "file": "eswiki_corpus/data/corpus-00005-of-00011.parquet",
+      "sha256": "43c63b133669d6b626502f2e1baf881790178583676f5beb373bd65bc5fd79f8"
+    },
+    {
+      "dataset_id": "eswiki-corpus",
+      "file": "eswiki_corpus/data/corpus-00006-of-00011.parquet",
+      "sha256": "4226ad5e42e3423b440f602a199a6435297567d15e82ecb1ca35e34b0107d92d"
+    },
+    {
+      "dataset_id": "eswiki-corpus",
+      "file": "eswiki_corpus/data/corpus-00007-of-00011.parquet",
+      "sha256": "d52ca9e4f7f58836b21f2bb9a13cf0832603973065f107e30415dd03cfe16318"
+    },
+    {
+      "dataset_id": "eswiki-corpus",
+      "file": "eswiki_corpus/data/corpus-00008-of-00011.parquet",
+      "sha256": "a8f2afdba72e08d9b308f9f16db197d8ca3febaacf45f730c7b933862777f86d"
+    },
+    {
+      "dataset_id": "eswiki-corpus",
+      "file": "eswiki_corpus/data/corpus-00009-of-00011.parquet",
+      "sha256": "4f0180a88805f8201ef6efa60f9f16030ed9b10757bd48aea44ca952e0e627e9"
+    },
+    {
+      "dataset_id": "eswiki-corpus",
+      "file": "eswiki_corpus/data/corpus-00010-of-00011.parquet",
+      "sha256": "7e12b7d0d5a58ddcaee27d5b8c4cd6eaab9d7b73c00f2ea71f5bc094884ab91e"
+    },
+    {
+      "dataset_id": "ragquas",
+      "file": "ragquas/data/test-00000-of-00001.parquet",
+      "sha256": "5a272dd41677a908cdd0ca28f637219107cb84c9d8709cf11a77ef35c4e2fa86"
+    }
+  ],
+  "buckets": {
+    "rule": "sha256(salt + title) mod 4 -> train, practice, exam, reserve",
+    "salt": "ragmur-q-2026-12-12:eswiki-title:",
+    "reserve": "only the title is hashed; its text is never processed or written"
+  },
+  "quotas": {
+    "practice_per_type_and_class": 300,
+    "exam_per_type_and_class": 500,
+    "absent_margin": {
+      "practice": 20,
+      "exam": 30
+    },
+    "train_pool_per_class": 1300,
+    "train_cap_including_filler_copies": 7607
+  },
+  "scan": {
+    "rows_read": 800000,
+    "row_groups_read": 800,
+    "articles_by_bucket": {
+      "exam": 8317,
+      "practice": 8302,
+      "reserve": 8384,
+      "train": 8075
+    },
+    "outcome": {
+      "exam:case": 4060,
+      "exam:no_case": 1725,
+      "exam:skipped_full": 2503,
+      "practice:case": 2440,
+      "practice:no_case": 1302,
+      "practice:skipped_full": 4522,
+      "train:case": 5200,
+      "train:no_case": 2841,
+      "unfilled": 0
+    }
+  },
+  "exclusions_wikipedia": {
+    "alternative": 1621,
+    "ambiguous_comma": 790,
+    "approx_symbol": 508,
+    "attached": 39898,
+    "date_like": 35,
+    "decimal_point": 1773,
+    "eligible": 206253,
+    "entre": 11603,
+    "era_sentence": 138,
+    "identifier": 3017,
+    "invalid_date": 23,
+    "leading_zero": 117,
+    "malformed": 148,
+    "marker:a finales de": 684,
+    "marker:a finales del": 36,
+    "marker:a lo sumo": 3,
+    "marker:a mediados de": 253,
+    "marker:a mediados del": 17,
+    "marker:a partir de": 1209,
+    "marker:a partir del": 188,
+    "marker:a principios de": 538,
+    "marker:a principios del": 33,
+    "marker:al menos": 519,
+    "marker:alrededor de": 1129,
+    "marker:alrededor del": 341,
+    "marker:antes de": 221,
+    "marker:antes del": 47,
+    "marker:aprox.": 9,
+    "marker:aproximadamente": 1376,
+    "marker:casi": 789,
+    "marker:cerca de": 636,
+    "marker:cerca del": 127,
+    "marker:comienzos de": 166,
+    "marker:comienzos del": 18,
+    "marker:como mucho": 2,
+    "marker:como máximo": 9,
+    "marker:como mínimo": 14,
+    "marker:cuando menos": 1,
+    "marker:desde": 4371,
+    "marker:después de": 518,
+    "marker:después del": 35,
+    "marker:década": 3198,
+    "marker:décadas": 174,
+    "marker:en torno a": 150,
+    "marker:en torno al": 67,
+    "marker:excede": 4,
+    "marker:exceden": 4,
+    "marker:excedía": 3,
+    "marker:finales de": 190,
+    "marker:finales del": 13,
+    "marker:fines de": 211,
+    "marker:fines del": 13,
+    "marker:hacia": 703,
+    "marker:hasta": 5320,
+    "marker:inferior a": 54,
+    "marker:inferior al": 17,
+    "marker:inferiores a": 45,
+    "marker:los años": 1213,
+    "marker:mayor de": 100,
+    "marker:mayores de": 167,
+    "marker:mediados de": 100,
+    "marker:mediados del": 6,
+    "marker:menor de": 75,
+    "marker:menores de": 117,
+    "marker:menos de": 456,
+    "marker:menos del": 99,
+    "marker:más de": 3977,
+    "marker:más del": 321,
+    "marker:más o menos": 13,
+    "marker:máximo de": 24,
+    "marker:mínimo de": 21,
+    "marker:por debajo de": 105,
+    "marker:por debajo del": 11,
+    "marker:por encima de": 96,
+    "marker:por encima del": 7,
+    "marker:por lo menos": 69,
+    "marker:principios de": 144,
+    "marker:principios del": 7,
+    "marker:ronda": 47,
+    "marker:rondaba": 8,
+    "marker:rondan": 23,
+    "marker:roza": 2,
+    "marker:rozaba": 1,
+    "marker:siglo": 30,
+    "marker:siglos": 3,
+    "marker:sobrepasa": 7,
+    "marker:sobrepasaba": 3,
+    "marker:sobrepasan": 17,
+    "marker:sobrepasó": 2,
+    "marker:supera": 72,
+    "marker:superaba": 19,
+    "marker:superan": 95,
+    "marker:superaron": 11,
+    "marker:superior a": 90,
+    "marker:superior al": 37,
+    "marker:superiores a": 78,
+    "marker:superó": 30,
+    "marker:un máximo de": 105,
+    "marker:un mínimo de": 48,
+    "marker:unas": 645,
+    "marker:unos": 2562,
+    "name_number": 4868,
+    "ordinal": 3311,
+    "postposed": 837,
+    "range": 4832,
+    "trailing:aprox.": 1,
+    "trailing:aproximadamente": 18,
+    "trailing:como máximo": 2,
+    "trailing:como mínimo": 3,
+    "trailing:o menos": 10,
+    "trailing:o más": 293,
+    "trailing:y pico": 1,
+    "trailing:y tantos": 2,
+    "word_list": 282,
+    "year_like": 7619,
+    "year_like_short": 7154,
+    "year_outside_range": 1902
+  },
+  "leak_pass_2": {
+    "index": {
+      "long_texts": 17606,
+      "short_texts": 6595
+    },
+    "texts_by_source": {
+      "b1-train:inferes": 1813,
+      "b1-train:seahorse": 13480,
+      "esxnli-a-hypothesis": 1209,
+      "esxnli-a-premise": 403,
+      "mface-article": 96,
+      "mface-summary": 628,
+      "practice:inferes-confirmation": 1833,
+      "practice:memerag-es": 1790,
+      "practice:seahorse-validation": 2718,
+      "ragquas-answer": 50,
+      "ragquas-context": 181
+    },
+    "dropped_articles_by_bucket": {
+      "exam": 29,
+      "practice": 37,
+      "train": 34
+    },
+    "dropped_by_bucket_and_reason": {
+      "exam": {
+        "b1-train:inferes/shingle": 2,
+        "practice:inferes-confirmation/shingle": 1,
+        "practice:memerag-es/exact": 1,
+        "practice:memerag-es/reverse-exact": 1,
+        "practice:memerag-es/reverse-shingle": 22,
+        "practice:memerag-es/shingle": 27
+      },
+      "practice": {
+        "b1-train:inferes/exact": 1,
+        "b1-train:inferes/shingle": 3,
+        "b1-train:seahorse/reverse-exact": 4,
+        "practice:inferes-confirmation/reverse-shingle": 1,
+        "practice:inferes-confirmation/shingle": 3,
+        "practice:memerag-es/reverse-exact": 1,
+        "practice:memerag-es/reverse-shingle": 28,
+        "practice:memerag-es/shingle": 30,
+        "practice:seahorse-validation/reverse-exact": 2
+      },
+      "train": {
+        "b1-train:inferes/exact": 1,
+        "b1-train:inferes/reverse-shingle": 1,
+        "b1-train:inferes/shingle": 2,
+        "mface-summary/exact": 1,
+        "practice:inferes-confirmation/exact": 1,
+        "practice:inferes-confirmation/reverse-shingle": 1,
+        "practice:inferes-confirmation/shingle": 2,
+        "practice:memerag-es/reverse-exact": 1,
+        "practice:memerag-es/reverse-shingle": 23,
+        "practice:memerag-es/shingle": 31
+      }
+    },
+    "method": {
+      "shingle_letters": 80,
+      "shingle_hits": 3,
+      "short_text_rule": "exact sha256 of NFKC letters when fewer than 80 letters",
+      "directions": "exam text inside article; article paragraph inside exam text"
+    }
+  },
+  "train": {
+    "per_class": 1260,
+    "available_per_class": {
+      "positive": 1300,
+      "hard": 1300,
+      "absent": 1300,
+      "swapped": 1300
+    },
+    "base_rows": 5040,
+    "filler_copies": 2567,
+    "total_pairs": 7607,
+    "cap_including_copies": 7607,
+    "counts": {
+      "by_type_class": {
+        "quantity:absent": 1260,
+        "quantity:hard": 1260,
+        "quantity:positive": 1260,
+        "quantity:swapped": 1260
+      },
+      "by_type_subtype_class": {
+        "quantity:decimal:absent": 95,
+        "quantity:decimal:positive": 79,
+        "quantity:decimal:swapped": 104,
+        "quantity:integer:absent": 1165,
+        "quantity:integer:hard": 1260,
+        "quantity:integer:positive": 1181,
+        "quantity:integer:swapped": 1156
+      },
+      "by_type_label": {
+        "quantity:supported": 2520,
+        "quantity:unsupported": 2520
+      },
+      "by_detail": {
+        "quantity:absent:factor:1/2": 61,
+        "quantity:absent:factor:1/3": 52,
+        "quantity:absent:factor:13/10": 106,
+        "quantity:absent:factor:2": 119,
+        "quantity:absent:factor:2/5": 52,
+        "quantity:absent:factor:3": 130,
+        "quantity:absent:factor:3/2": 110,
+        "quantity:absent:factor:3/4": 69,
+        "quantity:absent:factor:3/5": 64,
+        "quantity:absent:factor:4": 140,
+        "quantity:absent:factor:5/2": 139,
+        "quantity:absent:factor:5/4": 56,
+        "quantity:absent:factor:7/10": 60,
+        "quantity:absent:factor:8/5": 102,
+        "quantity:hard:digits>grouped": 16,
+        "quantity:hard:digits>words": 429,
+        "quantity:hard:grouped>digits": 29,
+        "quantity:hard:words>digits": 779,
+        "quantity:hard:words>grouped": 7,
+        "quantity:positive:verbatim": 1260,
+        "quantity:swapped:paragraph": 1260
+      },
+      "rows": {
+        "total": 5040,
+        "groups": 5040
+      }
+    }
+  },
+  "practice": {
+    "counts": {
+      "by_type_class": {
+        "date:absent": 300,
+        "date:hard": 300,
+        "date:positive": 300,
+        "date:swapped": 300,
+        "quantity:absent": 300,
+        "quantity:hard": 300,
+        "quantity:positive": 300,
+        "quantity:swapped": 300
+      },
+      "by_type_subtype_class": {
+        "date:daymonth:absent": 42,
+        "date:daymonth:hard": 300,
+        "date:daymonth:positive": 47,
+        "date:daymonth:swapped": 24,
+        "date:year:absent": 258,
+        "date:year:positive": 253,
+        "date:year:swapped": 276,
+        "quantity:decimal:absent": 18,
+        "quantity:decimal:positive": 14,
+        "quantity:decimal:swapped": 26,
+        "quantity:integer:absent": 282,
+        "quantity:integer:hard": 300,
+        "quantity:integer:positive": 286,
+        "quantity:integer:swapped": 274
+      },
+      "by_type_label": {
+        "date:supported": 600,
+        "date:unsupported": 600,
+        "quantity:supported": 600,
+        "quantity:unsupported": 600
+      },
+      "by_detail": {
+        "date:absent:daymonth:day": 29,
+        "date:absent:daymonth:month": 13,
+        "date:absent:delta:-10": 7,
+        "date:absent:delta:-11": 10,
+        "date:absent:delta:-12": 9,
+        "date:absent:delta:-13": 10,
+        "date:absent:delta:-14": 10,
+        "date:absent:delta:-15": 10,
+        "date:absent:delta:-2": 9,
+        "date:absent:delta:-3": 8,
+        "date:absent:delta:-4": 15,
+        "date:absent:delta:-5": 9,
+        "date:absent:delta:-6": 6,
+        "date:absent:delta:-7": 10,
+        "date:absent:delta:-8": 11,
+        "date:absent:delta:-9": 10,
+        "date:absent:delta:10": 9,
+        "date:absent:delta:11": 3,
+        "date:absent:delta:12": 16,
+        "date:absent:delta:13": 6,
+        "date:absent:delta:14": 9,
+        "date:absent:delta:15": 4,
+        "date:absent:delta:2": 11,
+        "date:absent:delta:3": 14,
+        "date:absent:delta:4": 8,
+        "date:absent:delta:5": 6,
+        "date:absent:delta:6": 10,
+        "date:absent:delta:7": 8,
+        "date:absent:delta:8": 11,
+        "date:absent:delta:9": 9,
+        "date:hard:day>digits": 1,
+        "date:hard:day>words": 187,
+        "date:hard:long>slash": 112,
+        "date:positive:verbatim": 300,
+        "date:swapped:paragraph": 300,
+        "quantity:absent:factor:1/2": 4,
+        "quantity:absent:factor:1/3": 9,
+        "quantity:absent:factor:13/10": 22,
+        "quantity:absent:factor:2": 46,
+        "quantity:absent:factor:2/5": 8,
+        "quantity:absent:factor:3": 36,
+        "quantity:absent:factor:3/2": 21,
+        "quantity:absent:factor:3/4": 13,
+        "quantity:absent:factor:3/5": 8,
+        "quantity:absent:factor:4": 44,
+        "quantity:absent:factor:5/2": 30,
+        "quantity:absent:factor:5/4": 15,
+        "quantity:absent:factor:7/10": 12,
+        "quantity:absent:factor:8/5": 32,
+        "quantity:hard:digits>words": 97,
+        "quantity:hard:grouped>digits": 3,
+        "quantity:hard:words>digits": 196,
+        "quantity:hard:words>grouped": 4,
+        "quantity:positive:verbatim": 300,
+        "quantity:swapped:paragraph": 300
+      },
+      "rows": {
+        "total": 2400,
+        "groups": 2400
+      }
+    },
+    "absent_recheck": {
+      "dropped_no_absent_value": 14,
+      "kept": 514,
+      "reselected": 86,
+      "surplus_not_used": 26
+    }
+  },
+  "exam": {
+    "counts": {
+      "by_type_class": {
+        "date:absent": 500,
+        "date:hard": 500,
+        "date:positive": 500,
+        "date:swapped": 500,
+        "quantity:absent": 500,
+        "quantity:hard": 500,
+        "quantity:positive": 500,
+        "quantity:swapped": 500
+      },
+      "by_type_subtype_class": {
+        "date:daymonth:absent": 103,
+        "date:daymonth:hard": 500,
+        "date:daymonth:positive": 107,
+        "date:daymonth:swapped": 32,
+        "date:year:absent": 397,
+        "date:year:positive": 393,
+        "date:year:swapped": 468,
+        "quantity:decimal:absent": 31,
+        "quantity:decimal:positive": 32,
+        "quantity:decimal:swapped": 38,
+        "quantity:integer:absent": 469,
+        "quantity:integer:hard": 500,
+        "quantity:integer:positive": 468,
+        "quantity:integer:swapped": 462
+      },
+      "by_type_label": {
+        "date:supported": 1000,
+        "date:unsupported": 1000,
+        "quantity:supported": 1000,
+        "quantity:unsupported": 1000
+      },
+      "by_detail": {
+        "date:absent:daymonth:day": 77,
+        "date:absent:daymonth:month": 26,
+        "date:absent:delta:-10": 15,
+        "date:absent:delta:-11": 13,
+        "date:absent:delta:-12": 15,
+        "date:absent:delta:-13": 16,
+        "date:absent:delta:-14": 16,
+        "date:absent:delta:-15": 8,
+        "date:absent:delta:-2": 15,
+        "date:absent:delta:-3": 17,
+        "date:absent:delta:-4": 11,
+        "date:absent:delta:-5": 13,
+        "date:absent:delta:-6": 12,
+        "date:absent:delta:-7": 14,
+        "date:absent:delta:-8": 16,
+        "date:absent:delta:-9": 19,
+        "date:absent:delta:10": 18,
+        "date:absent:delta:11": 16,
+        "date:absent:delta:12": 10,
+        "date:absent:delta:13": 12,
+        "date:absent:delta:14": 15,
+        "date:absent:delta:15": 15,
+        "date:absent:delta:2": 14,
+        "date:absent:delta:3": 17,
+        "date:absent:delta:4": 11,
+        "date:absent:delta:5": 10,
+        "date:absent:delta:6": 10,
+        "date:absent:delta:7": 19,
+        "date:absent:delta:8": 13,
+        "date:absent:delta:9": 17,
+        "date:hard:day>digits": 3,
+        "date:hard:day>words": 293,
+        "date:hard:long>slash": 203,
+        "date:hard:slash>long": 1,
+        "date:positive:verbatim": 500,
+        "date:swapped:paragraph": 500,
+        "quantity:absent:factor:1/2": 13,
+        "quantity:absent:factor:1/3": 12,
+        "quantity:absent:factor:13/10": 33,
+        "quantity:absent:factor:2": 56,
+        "quantity:absent:factor:2/5": 23,
+        "quantity:absent:factor:3": 67,
+        "quantity:absent:factor:3/2": 32,
+        "quantity:absent:factor:3/4": 21,
+        "quantity:absent:factor:3/5": 18,
+        "quantity:absent:factor:4": 67,
+        "quantity:absent:factor:5/2": 64,
+        "quantity:absent:factor:5/4": 29,
+        "quantity:absent:factor:7/10": 24,
+        "quantity:absent:factor:8/5": 41,
+        "quantity:hard:digits>grouped": 4,
+        "quantity:hard:digits>words": 178,
+        "quantity:hard:grouped>digits": 19,
+        "quantity:hard:words>digits": 295,
+        "quantity:hard:words>grouped": 4,
+        "quantity:positive:verbatim": 500,
+        "quantity:swapped:paragraph": 500
+      },
+      "rows": {
+        "total": 4000,
+        "groups": 4000
+      }
+    },
+    "absent_recheck": {
+      "dropped_no_absent_value": 11,
+      "kept": 843,
+      "reselected": 157,
+      "surplus_not_used": 49
+    }
+  },
+  "ragquas": {
+    "rows": 201,
+    "unique_answers": 50,
+    "answers_with_differing_contexts": 0,
+    "exclusions": {
+      "alternative": 5,
+      "ambiguous_comma": 1,
+      "attached": 25,
+      "decimal_point": 1,
+      "eligible": 67,
+      "entre": 2,
+      "identifier": 1,
+      "marker:al menos": 1,
+      "marker:aproximadamente": 4,
+      "marker:desde": 1,
+      "marker:hasta": 4,
+      "marker:menor de": 1,
+      "marker:menores de": 1,
+      "marker:más de": 1,
+      "marker:unos": 2,
+      "name_number": 1,
+      "not_in_contexts": 6,
+      "ordinal": 1,
+      "postposed": 1,
+      "range": 2,
+      "year_like": 3,
+      "year_like_short": 5
+    },
+    "counts": {
+      "by_type_class": {
+        "date:absent": 4,
+        "date:swapped": 1,
+        "quantity:absent": 23,
+        "quantity:swapped": 8
+      },
+      "by_type_subtype_class": {
+        "date:daymonth:absent": 1,
+        "date:year:absent": 3,
+        "date:year:swapped": 1,
+        "quantity:decimal:absent": 1,
+        "quantity:integer:absent": 22,
+        "quantity:integer:swapped": 8
+      },
+      "by_type_label": {
+        "date:unsupported": 5,
+        "quantity:unsupported": 31
+      },
+      "by_detail": {
+        "date:absent:daymonth:day": 1,
+        "date:absent:delta:-11": 1,
+        "date:absent:delta:-5": 1,
+        "date:absent:delta:-8": 1,
+        "date:swapped:paragraph": 1,
+        "quantity:absent:factor:1/2": 2,
+        "quantity:absent:factor:13/10": 3,
+        "quantity:absent:factor:2": 2,
+        "quantity:absent:factor:2/5": 2,
+        "quantity:absent:factor:3": 2,
+        "quantity:absent:factor:3/2": 1,
+        "quantity:absent:factor:3/5": 1,
+        "quantity:absent:factor:4": 3,
+        "quantity:absent:factor:5/2": 2,
+        "quantity:absent:factor:5/4": 3,
+        "quantity:absent:factor:8/5": 2,
+        "quantity:swapped:paragraph": 8
+      },
+      "rows": {
+        "total": 36,
+        "groups": 25
+      }
+    }
+  },
+  "outputs": {
+    "train_quantities.jsonl": {
+      "rows": 5040,
+      "sha256": "dea38dca520a04b6af7c75eadbc8d47bfb638e144c03a282961bdfa53bdb75d5"
+    },
+    "practice.jsonl": {
+      "rows": 2400,
+      "sha256": "d513bf715eec6e11b6bb559c9813c2318158d2653c265e83c59b5697c4046f0f"
+    },
+    "exam.jsonl": {
+      "rows": 4000,
+      "sha256": "3e60f1647caf9a085d2d4c7c520803d9709b37d33621887ac6a96f0b0d9cd5c2"
+    },
+    "ragquas_exam.jsonl": {
+      "rows": 36,
+      "sha256": "a1f697e3a2d2fbba5224483502cc75860f706f268343a557c584a0187229fe41"
+    }
+  }
+}

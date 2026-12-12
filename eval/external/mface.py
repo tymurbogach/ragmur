@@ -25,6 +25,10 @@ Los 4 artículos que también están en SEAHORSE `test` (examen M06) se quitan
 por su `doc_id`. `eval.external.leak_check --q-exams` lo comprueba además por
 contención de texto.
 
+Acceso: el único accesor de las filas de examen es
+`eval.external.leak_check.q_exams`. `_load_pairs` es interna (filas antes del
+filtro anti-fuga) y solo la usan `q_exams` y la pasada anti-fuga 2 (Q01).
+
 Sellado: este módulo nunca imprime ni registra textos; solo recuentos.
 """
 
@@ -221,11 +225,12 @@ def build_pairs(
     return kept, counts
 
 
-def load_pairs(root: Path | None = None) -> tuple[list[MfacePair], MfaceCounts]:
-    """Pares de mFACE-es antes de la pasada anti-fuga, con el hash comprobado.
+def _load_pairs(root: Path | None = None) -> tuple[list[MfacePair], MfaceCounts]:
+    """Pares de mFACE-es ANTES de la pasada anti-fuga, con el hash comprobado.
 
-    La lista final del examen sale de `eval.external.leak_check.q_exams`, que
-    además quita lo que coincide con lo que B1 vio o con la práctica.
+    Interna a propósito (guion bajo): no es el examen. El único acceso a las
+    filas de examen es `eval.external.leak_check.q_exams`, que además quita lo
+    que coincide con lo que B1 vio o con la práctica. Q06 no debe llamar aquí.
     """
     path = ensure_file(RELATIVE_PATH, root if root is not None else default_root())
     pairs, counts = build_pairs(iter_rows(path))
