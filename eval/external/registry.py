@@ -412,6 +412,26 @@ REGISTRY: tuple[ExternalFile, ...] = (
         sha256="c2ad02c5461402e643cb363e7ae562b7bba4a3f5a4e7a5149707365c82848580",
         source="HF vectara/open_ragbench (pdf/arxiv), descargado 2026-12-03",
     ),
+    # Ciclo Q (Q00): exámenes nuevos del verificador en español. Sellados: solo
+    # recuentos hasta Q06. mFACE, CC BY-NC-SA 4.0; esXNLI, sin licencia declarada
+    # (solo evaluación privada). Ninguno entra en Git.
+    ExternalFile(
+        dataset_id="mface",
+        relative_path="mface/mface_annotated_data.csv",
+        language="multi",
+        sha256="23d84ead1d1d651c858413ee9248e79e52d3b9b39e1ad975f0c18f7877b4d715",
+        source=(
+            "google-research/mface (Google Drive 1fsIK2pLMnzeIYlVH3j4APVBdxz-Zu6V0), "
+            "descargado 2026-12-12"
+        ),
+    ),
+    ExternalFile(
+        dataset_id="esxnli",
+        relative_path="esxnli/esxnli.tsv",
+        language="es",
+        sha256="e5a4ac15738511c8d021f66046234482bf57013b861ae536a86d08bef4ac3ffd",
+        source="github.com/artetxem/esxnli (commit b03a5a4), descargado 2026-12-03",
+    ),
 )
 
 
@@ -457,6 +477,27 @@ def ensure(root: Path | None = None) -> None:
     problems = verify(root)
     if problems:
         raise RegistryError("; ".join(problems))
+
+
+def ensure_file(relative_path: str, root: Path | None = None) -> Path:
+    """Comprueba un solo fichero del registro y devuelve su ruta absoluta.
+
+    Falla con RegistryError si la ruta no está registrada, si falta o si su
+    hash no coincide. Los cargadores de exámenes la usan antes de leer.
+    """
+    base = root if root is not None else default_root()
+    entries = [entry for entry in REGISTRY if entry.relative_path == relative_path]
+    if not entries:
+        raise RegistryError(f"not registered: {relative_path}")
+    path = base / relative_path
+    if not path.is_file():
+        raise RegistryError(f"missing: {relative_path}")
+    actual = _sha256(path)
+    if actual != entries[0].sha256:
+        raise RegistryError(
+            f"hash mismatch: {relative_path} (expected {entries[0].sha256}, got {actual})"
+        )
+    return path
 
 
 def main(argv: list[str] | None = None) -> int:

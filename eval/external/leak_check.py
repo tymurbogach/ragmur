@@ -16,11 +16,23 @@ temas 6 y 10 de `train.csv` (reserva que nunca se usa), `eval/eu_nli_test.yaml`,
 las reservas quemadas de `eval/check_nli_leak.py` (`BURNT_GLOBS`) y la
 partición `reserve` de XQuAD-es.
 
+Pasada anti-fuga 1 del ciclo Q (`--q-exams`, Q00): la dirección contraria.
+Los textos de examen nuevos (artículos y resúmenes de mFACE-es, premisas e
+hipótesis de la mitad A de esXNLI-es) se comparan con todo lo que B1 vio al
+entrenar (`train.jsonl` de Y, copiado en `training/.data/m/`) y con la
+práctica del ciclo M (SEAHORSE `validation`, InferES `confirmation` y
+MEMERAG-es). Método: contención de tejas de 80 letras como
+`training.prepare_y.shared_sources` y, para textos de menos de 80 letras,
+hash exacto del texto normalizado contra cada texto y cada frase de lo visto.
+Una coincidencia quita la fila del examen y se cuenta por motivo. No es una
+puerta: es un filtro. Tarda más que `--fast`, por eso tiene su propia orden.
+
 Uso:
 
 ```sh
 uv run python -m eval.external.leak_check          # pasada completa
 uv run python -m eval.external.leak_check --fast  # sin corpus (puerta)
+uv run python -m eval.external.leak_check --q-exams --summary RUTA.json  # Q00
 ```
 """
 
@@ -30,20 +42,25 @@ import argparse
 import csv
 import glob
 import hashlib
+import json
 import logging
 import sys
 import time
 import unicodedata
-from collections.abc import Iterable
+from collections import Counter
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Final
+from typing import Any, Final
 
 import yaml  # type: ignore[import-untyped]
+from training.prepare_y import SHINGLE, SHINGLE_HITS, _letters
 
 from eval.check_nli_leak import BURNT_GLOBS
-from eval.external import loaders
-from eval.external.registry import default_root
+from eval.external import esxnli, loaders, mface
+from eval.external.registry import REGISTRY, default_root
+from ragmur.verification.splitter import _split_sentences
+from training import prepare_x
 
 logger = logging.getLogger(__name__)
 
@@ -336,15 +353,378 @@ def find_overlaps(
     return sorted(checker.offenders), stats
 
 
+# --- Pasada anti-fuga 1 del ciclo Q (Q00) -------------------------------------
+
+TRAINING_DATA: Final[Path] = REPO_ROOT / "training" / ".data" / "m"
+MANIFEST_Y: Final[Path] = REPO_ROOT / "training" / "data" / "manifest_y.json"
+MANIFEST_M: Final[Path] = REPO_ROOT / "training" / "data" / "manifest_m.json"
+SEAHORSE_TEST_SOURCE: Final[str] = "seahorse-test"
+
+
+@dataclass(frozen=True, slots=True)
+class Haystack:
+    """Un fichero de lo ya visto (entrenamiento o práctica), fijado por su manifiesto.
+
+    `by_source` separa el motivo por la fuente de cada fila (`seahorse`,
+    `inferes`, `ragtruth`) en el entrenamiento, que mezcla fuentes.
+    """
+
+    label: str
+    path: Path
+    manifest: Path
+    part: str
+    by_source: bool = False
+
+
+Q_HAYSTACKS: Final[tuple[Haystack, ...]] = (
+    # B1 = brazo Y1 de M05: filas `seahorse` e `inferes` de este fichero, más sus
+    # copias de relleno, que son trozos del inicio de esas mismas premisas. Se
+    # recorre entero (también `ragtruth`, del brazo B2): cuesta poco y es más prudente.
+    Haystack("b1-train", TRAINING_DATA / "train.jsonl", MANIFEST_Y, "train", by_source=True),
+    Haystack(
+        "practice:seahorse-validation",
+        TRAINING_DATA / "dev_seahorse.jsonl",
+        MANIFEST_M,
+        "dev_seahorse",
+    ),
+    Haystack(
+        "practice:inferes-confirmation",
+        TRAINING_DATA / "dev_inferes.jsonl",
+        MANIFEST_M,
+        "dev_inferes",
+    ),
+    Haystack(
+        "practice:memerag-es",
+        TRAINING_DATA / "exam_memerag_es.jsonl",
+        MANIFEST_M,
+        "exam_memerag_es",
+    ),
+)
+
+
+def exact_key(text: str) -> str:
+    """SHA-256 de las letras del texto (sin longitud mínima); vacía si no quedan letras."""
+    letters = _letters(text)
+    return hashlib.sha256(letters.encode("utf-8")).hexdigest() if letters else ""
+
+
+def sampled_shingles(letters: str) -> set[str]:
+    """Tejas de `SHINGLE` letras con el paso de `prepare_y.shared_sources` (unas nueve)."""
+    if len(letters) < SHINGLE:
+        return set()
+    step = max(1, (len(letters) - SHINGLE) // 8)
+    return {letters[k : k + SHINGLE] for k in range(0, len(letters) - SHINGLE + 1, step)}
+
+
+def _pieces(text: str) -> Iterator[str]:
+    """El texto entero y cada frase de cada línea, con el divisor del servicio."""
+    yield text
+    for line in text.splitlines():
+        if line.strip():
+            yield from _split_sentences(line)
+
+
+class ExamIndex:
+    """Índice del lado del examen: tejas muestreadas y huellas exactas.
+
+    Un texto largo (80 letras o más) coincide si al menos `min(SHINGLE_HITS, n)`
+    de sus `n` tejas muestreadas aparecen en lo visto: con 80 u 81 letras solo
+    hay una o dos tejas y el mínimo de tres sería inalcanzable. Un texto corto
+    coincide si su huella exacta es la de un texto o una frase de lo visto.
+    """
+
+    def __init__(self) -> None:
+        self._needed: dict[str, int] = {}
+        self._shingles: dict[str, list[str]] = {}
+        self._short: dict[str, list[str]] = {}
+        self._found: dict[str, dict[str, set[str]]] = {}
+        self._exact: dict[str, set[str]] = {}
+
+    def add(self, key: str, text: str) -> None:
+        """Registra un texto de examen bajo una clave (un id, nunca el texto)."""
+        letters = _letters(text)
+        if not letters:
+            return
+        if len(letters) < SHINGLE:
+            self._short.setdefault(exact_key(text), []).append(key)
+            return
+        shingles = sampled_shingles(letters)
+        self._needed[key] = min(SHINGLE_HITS, len(shingles))
+        for shingle in shingles:
+            self._shingles.setdefault(shingle, []).append(key)
+
+    @property
+    def sizes(self) -> dict[str, int]:
+        """Textos largos y cortos registrados."""
+        return {
+            "long_texts": len(self._needed),
+            "short_texts": sum(len(keys) for keys in self._short.values()),
+        }
+
+    def scan(self, source: str, text: str) -> None:
+        """Compara un texto ya visto con el índice y anota los aciertos por fuente."""
+        if self._short:
+            for piece in _pieces(text):
+                for key in self._short.get(exact_key(piece), ()):
+                    self._exact.setdefault(key, set()).add(source)
+        letters = _letters(text)
+        if not self._shingles or len(letters) < SHINGLE:
+            return
+        shingles = self._shingles
+        for start in range(len(letters) - SHINGLE + 1):
+            window = letters[start : start + SHINGLE]
+            if window in shingles:
+                for key in shingles[window]:
+                    self._found.setdefault(key, {}).setdefault(source, set()).add(window)
+
+    def matches(self) -> dict[str, set[str]]:
+        """Clave → motivos (`fuente/shingle`, `fuente/exact` o `multiple/shingle`)."""
+        reasons: dict[str, set[str]] = {
+            key: {f"{source}/exact" for source in sources} for key, sources in self._exact.items()
+        }
+        for key, by_source in self._found.items():
+            needed = self._needed[key]
+            hit = {
+                f"{source}/shingle" for source, found in by_source.items() if len(found) >= needed
+            }
+            if not hit and len(set().union(*by_source.values())) >= needed:
+                hit = {"multiple/shingle"}
+            if hit:
+                reasons.setdefault(key, set()).update(hit)
+        return reasons
+
+
+def _ids_sha256(ids: Iterable[str]) -> str:
+    """Huella de los ids como `training.prepare_x.describe`."""
+    return hashlib.sha256("\n".join(sorted(ids)).encode()).hexdigest()
+
+
+def iter_haystack(haystack: Haystack) -> Iterator[tuple[str, str]]:
+    """(fuente, texto) de premisas e hipótesis, tras comprobar la huella del manifiesto.
+
+    Falla si el fichero no es el que el manifiesto describe: entonces no sería
+    lo que B1 vio o lo que se practicó.
+    """
+    manifest = json.loads(haystack.manifest.read_text(encoding="utf-8"))
+    expected = manifest["parts"][haystack.part]["ids_sha256"]
+    rows: list[dict[str, Any]] = []
+    with haystack.path.open(encoding="utf-8") as handle:
+        rows = [json.loads(line) for line in handle]
+    found = _ids_sha256(str(row["id"]) for row in rows)
+    if found != expected:
+        raise ValueError(f"{haystack.path} no coincide con {haystack.manifest} ({haystack.part})")
+    seen: set[bytes] = set()
+    for row in rows:
+        source = f"{haystack.label}:{row['source']}" if haystack.by_source else haystack.label
+        for text in (*row["premises"], row["hypothesis"]):
+            digest = hashlib.sha1(f"{source}\x00{text}".encode()).digest()
+            if digest in seen:
+                continue
+            seen.add(digest)
+            yield source, str(text)
+
+
+def seahorse_test_articles(data_root: Path | None = None) -> tuple[list[str], dict[str, int]]:
+    """Artículos XLSum de SEAHORSE `test` (examen M06), por la regla de línea de prepare_x."""
+    base = data_root if data_root is not None else prepare_x.DEFAULT_DATA_DIR
+    rows = prepare_x.read_seahorse(base / "seahorse" / "test.tsv")
+    wanted = {row["gem_id"] for row in rows if row["gem_id"].startswith("xlsum_spanish-")}
+    found = prepare_x.xlsum_articles(base / "xlsum_es", wanted)
+    return [article for article, _ in found.values()], {
+        "xlsum_gem_ids": len(wanted),
+        "articles_joined": len(found),
+    }
+
+
+def _labels(items: Iterable[str]) -> dict[str, int]:
+    counts = Counter(items)
+    return {name: counts[name] for name in sorted(counts)} | {"total": sum(counts.values())}
+
+
+@dataclass(frozen=True, slots=True)
+class QExams:
+    """Exámenes del ciclo Q tras la pasada 1, y sus recuentos (sin texto)."""
+
+    mface: list[mface.MfacePair]
+    esxnli_a: list[esxnli.EsxnliPair]
+    summary: dict[str, Any]
+
+
+def filter_exams(
+    mface_pairs: list[mface.MfacePair],
+    esxnli_pairs: list[esxnli.EsxnliPair],
+    seen: Iterable[tuple[str, str]],
+    *,
+    extra_docs: frozenset[str] = frozenset(),
+) -> tuple[list[mface.MfacePair], list[esxnli.EsxnliPair], dict[str, Any]]:
+    """Quita las filas de examen que coinciden con lo visto y cuenta cada motivo.
+
+    `extra_docs` son artículos de mFACE que la comprobación de SEAHORSE `test`
+    encontró por texto fuera de la lista fija: se quitan con ese motivo.
+    """
+    index = ExamIndex()
+    for doc_id in sorted({pair.doc_id for pair in mface_pairs}):
+        article = next(pair.article for pair in mface_pairs if pair.doc_id == doc_id)
+        index.add(f"mface:article:{doc_id}", article)
+    for pair in mface_pairs:
+        index.add(f"mface:summary:{pair.pair_id}", pair.summary)
+    for prompt_id in sorted({pair.prompt_id for pair in esxnli_pairs}):
+        premise = next(pair.premise for pair in esxnli_pairs if pair.prompt_id == prompt_id)
+        index.add(f"esxnli:premise:{prompt_id}", premise)
+    for es_pair in esxnli_pairs:
+        index.add(f"esxnli:hypothesis:{es_pair.pair_id}", es_pair.hypothesis)
+    texts_scanned: Counter[str] = Counter()
+    for source, text in seen:
+        index.scan(source, text)
+        texts_scanned[source] += 1
+    matched = index.matches()
+    for doc_id in extra_docs:
+        matched.setdefault(f"mface:article:{doc_id}", set()).add(f"{SEAHORSE_TEST_SOURCE}/shingle")
+
+    mface_kept: list[mface.MfacePair] = []
+    mface_reasons: Counter[str] = Counter()
+    for pair in mface_pairs:
+        reasons = matched.get(f"mface:article:{pair.doc_id}", set()) | matched.get(
+            f"mface:summary:{pair.pair_id}", set()
+        )
+        if reasons:
+            mface_reasons.update(reasons)
+        else:
+            mface_kept.append(pair)
+    es_kept: list[esxnli.EsxnliPair] = []
+    es_reasons: Counter[str] = Counter()
+    for es_pair in esxnli_pairs:
+        reasons = matched.get(f"esxnli:premise:{es_pair.prompt_id}", set()) | matched.get(
+            f"esxnli:hypothesis:{es_pair.pair_id}", set()
+        )
+        if reasons:
+            es_reasons.update(reasons)
+        else:
+            es_kept.append(es_pair)
+    summary: dict[str, Any] = {
+        "index": index.sizes,
+        "texts_scanned": dict(sorted(texts_scanned.items())),
+        "matched_exam_texts": {
+            "mface_articles": sum(1 for key in matched if key.startswith("mface:article:")),
+            "mface_summaries": sum(1 for key in matched if key.startswith("mface:summary:")),
+            "esxnli_premises": sum(1 for key in matched if key.startswith("esxnli:premise:")),
+            "esxnli_hypotheses": sum(1 for key in matched if key.startswith("esxnli:hypothesis:")),
+        },
+        "mface": {
+            "dropped_pairs": len(mface_pairs) - len(mface_kept),
+            "dropped_pairs_by_reason": dict(sorted(mface_reasons.items())),
+            "kept": _labels(pair.label for pair in mface_kept),
+            "kept_unanimous": _labels(pair.label for pair in mface_kept if pair.unanimous),
+            "kept_articles": len({pair.doc_id for pair in mface_kept}),
+        },
+        "esxnli_a": {
+            "dropped_pairs": len(esxnli_pairs) - len(es_kept),
+            "dropped_pairs_by_reason": dict(sorted(es_reasons.items())),
+            "kept": _labels(pair.label for pair in es_kept),
+            "kept_by_gold_label": _labels(pair.gold_label for pair in es_kept),
+            "kept_prompts": len({pair.prompt_id for pair in es_kept}),
+        },
+    }
+    return mface_kept, es_kept, summary
+
+
+def check_seahorse_test(articles: dict[str, str], seahorse_articles: Iterable[str]) -> set[str]:
+    """`doc_id` de mFACE cuyo artículo coincide por tejas con un artículo de SEAHORSE `test`."""
+    index = ExamIndex()
+    for doc_id, article in articles.items():
+        index.add(doc_id, article)
+    for article in seahorse_articles:
+        index.scan(SEAHORSE_TEST_SOURCE, article)
+    return set(index.matches())
+
+
+def q_exams(
+    root: Path | None = None,
+    *,
+    haystacks: tuple[Haystack, ...] = Q_HAYSTACKS,
+) -> QExams:
+    """Pasada anti-fuga 1 del ciclo Q: los exámenes limpios y sus recuentos.
+
+    Es la única vía para obtener las filas de examen del ciclo Q: los recuentos
+    del informe y las filas que se puntúen salen de la misma función.
+    """
+    mface_pairs, mface_counts = mface.load_pairs(root)
+    seahorse_articles, seahorse_join = seahorse_test_articles()
+    by_text = check_seahorse_test(mface.load_articles(root), seahorse_articles)
+    fixed = mface.SEAHORSE_TEST_DOCS
+    extra = frozenset(by_text - fixed)
+    es_pairs = esxnli.exam_pairs(root)
+
+    def _seen() -> Iterator[tuple[str, str]]:
+        for haystack in haystacks:
+            yield from iter_haystack(haystack)
+
+    mface_kept, es_kept, leak = filter_exams(mface_pairs, es_pairs, _seen(), extra_docs=extra)
+    summary: dict[str, Any] = {
+        "sources": [
+            {"dataset_id": e.dataset_id, "file": e.relative_path, "sha256": e.sha256}
+            for e in REGISTRY
+            if e.relative_path in (mface.RELATIVE_PATH, esxnli.RELATIVE_PATH)
+        ],
+        "method": {
+            "shingle_letters": SHINGLE,
+            "shingle_hits": SHINGLE_HITS,
+            "short_text_rule": f"exact sha256 of letters when fewer than {SHINGLE} letters",
+            "haystacks": [
+                {"label": h.label, "file": str(h.path.relative_to(REPO_ROOT)), "part": h.part}
+                for h in haystacks
+            ],
+        },
+        "mface": mface_counts.as_dict(),
+        "seahorse_test_check": {
+            **seahorse_join,
+            "mface_docs_matched_by_text": len(by_text),
+            "fixed_docs": len(fixed),
+            "fixed_docs_confirmed_by_text": len(by_text & fixed),
+            "extra_docs_found_by_text": len(extra),
+            "agrees_with_fixed_list": by_text == fixed,
+        },
+        "esxnli": {
+            "half_salt": esxnli.HALF_SALT,
+            "by_half": esxnli.counts(root),
+        },
+        "leak_pass_1": leak,
+    }
+    logger.info("anti-fuga Q: mface %d pares, esxnli A %d pares", len(mface_kept), len(es_kept))
+    return QExams(mface=mface_kept, esxnli_a=es_kept, summary=summary)
+
+
 def main(argv: list[str] | None = None) -> int:
     """Punto de entrada: 0 en verde, 1 listando ids ofensores."""
     parser = argparse.ArgumentParser(description="Control anti-fuga de conjuntos externos.")
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
         "--fast",
         action="store_true",
         help="solo consultas, afirmaciones e ids (sin pasajes del corpus)",
     )
+    mode.add_argument(
+        "--q-exams",
+        action="store_true",
+        help="pasada anti-fuga 1 del ciclo Q: exámenes nuevos contra lo que vio B1",
+    )
+    parser.add_argument(
+        "--summary", type=Path, help="con --q-exams: escribe aquí los recuentos en JSON"
+    )
     args = parser.parse_args(argv)
+
+    if args.q_exams:
+        started = time.monotonic()
+        result = q_exams()
+        summary = result.summary | {"seconds": round(time.monotonic() - started, 1)}
+        text = json.dumps(summary, indent=2, ensure_ascii=False) + "\n"
+        if args.summary is not None:
+            args.summary.parent.mkdir(parents=True, exist_ok=True)
+            args.summary.write_text(text, encoding="utf-8")
+        sys.stdout.write(text)
+        return 0
+    if args.summary is not None:
+        parser.error("--summary solo vale con --q-exams")
 
     sealed = load_sealed()
     offenders, stats = find_overlaps(sealed, include_corpus=not args.fast)

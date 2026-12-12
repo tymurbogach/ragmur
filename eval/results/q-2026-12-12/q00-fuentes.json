@@ -1,0 +1,173 @@
+{
+  "sources": [
+    {
+      "dataset_id": "mface",
+      "file": "mface/mface_annotated_data.csv",
+      "sha256": "23d84ead1d1d651c858413ee9248e79e52d3b9b39e1ad975f0c18f7877b4d715"
+    },
+    {
+      "dataset_id": "esxnli",
+      "file": "esxnli/esxnli.tsv",
+      "sha256": "e5a4ac15738511c8d021f66046234482bf57013b861ae536a86d08bef4ac3ffd"
+    }
+  ],
+  "method": {
+    "shingle_letters": 80,
+    "shingle_hits": 3,
+    "short_text_rule": "exact sha256 of letters when fewer than 80 letters",
+    "haystacks": [
+      {
+        "label": "b1-train",
+        "file": "training/.data/m/train.jsonl",
+        "part": "train"
+      },
+      {
+        "label": "practice:seahorse-validation",
+        "file": "training/.data/m/dev_seahorse.jsonl",
+        "part": "dev_seahorse"
+      },
+      {
+        "label": "practice:inferes-confirmation",
+        "file": "training/.data/m/dev_inferes.jsonl",
+        "part": "dev_inferes"
+      },
+      {
+        "label": "practice:memerag-es",
+        "file": "training/.data/m/exam_memerag_es.jsonl",
+        "part": "exam_memerag_es"
+      }
+    ]
+  },
+  "mface": {
+    "stages": {
+      "rows": {
+        "supported": 334,
+        "tie": 4,
+        "unsupported": 362,
+        "total": 700
+      },
+      "pairs": {
+        "supported": 297,
+        "tie": 4,
+        "unsupported": 356,
+        "total": 657
+      },
+      "without_ties_and_conflicts": {
+        "supported": 297,
+        "unsupported": 356,
+        "total": 653
+      },
+      "without_seahorse_test_docs": {
+        "supported": 289,
+        "unsupported": 339,
+        "total": 628
+      }
+    },
+    "duplicate_rows_merged": 43,
+    "articles": {
+      "all": 100,
+      "excluded_seahorse_test": 4,
+      "kept": 96
+    }
+  },
+  "seahorse_test_check": {
+    "xlsum_gem_ids": 326,
+    "articles_joined": 326,
+    "mface_docs_matched_by_text": 4,
+    "fixed_docs": 4,
+    "fixed_docs_confirmed_by_text": 4,
+    "extra_docs_found_by_text": 0,
+    "agrees_with_fixed_list": true
+  },
+  "esxnli": {
+    "half_salt": "ragmur-q-2026-12-12:esxnli:",
+    "by_half": {
+      "A": {
+        "entailment": 403,
+        "neutral": 403,
+        "contradiction": 403,
+        "supported": 403,
+        "unsupported": 806,
+        "total": 1209,
+        "prompts": 403,
+        "genre:celebrity": 252,
+        "genre:consumer": 243,
+        "genre:economy": 255,
+        "genre:literature": 237,
+        "genre:newspaper": 222
+      },
+      "B": {
+        "entailment": 427,
+        "neutral": 427,
+        "contradiction": 427,
+        "supported": 427,
+        "unsupported": 854,
+        "total": 1281,
+        "prompts": 427,
+        "genre:celebrity": 246,
+        "genre:consumer": 255,
+        "genre:economy": 243,
+        "genre:literature": 261,
+        "genre:newspaper": 276
+      }
+    }
+  },
+  "leak_pass_1": {
+    "index": {
+      "long_texts": 780,
+      "short_texts": 1556
+    },
+    "texts_scanned": {
+      "b1-train:inferes": 1813,
+      "b1-train:ragtruth": 46678,
+      "b1-train:seahorse": 13480,
+      "practice:inferes-confirmation": 1833,
+      "practice:memerag-es": 1790,
+      "practice:seahorse-validation": 2718
+    },
+    "matched_exam_texts": {
+      "mface_articles": 0,
+      "mface_summaries": 2,
+      "esxnli_premises": 0,
+      "esxnli_hypotheses": 1
+    },
+    "mface": {
+      "dropped_pairs": 2,
+      "dropped_pairs_by_reason": {
+        "b1-train:seahorse/exact": 1,
+        "b1-train:seahorse/shingle": 1,
+        "practice:seahorse-validation/shingle": 1
+      },
+      "kept": {
+        "supported": 289,
+        "unsupported": 337,
+        "total": 626
+      },
+      "kept_unanimous": {
+        "supported": 133,
+        "unsupported": 145,
+        "total": 278
+      },
+      "kept_articles": 96
+    },
+    "esxnli_a": {
+      "dropped_pairs": 1,
+      "dropped_pairs_by_reason": {
+        "b1-train:seahorse/exact": 1
+      },
+      "kept": {
+        "supported": 403,
+        "unsupported": 805,
+        "total": 1208
+      },
+      "kept_by_gold_label": {
+        "contradiction": 402,
+        "entailment": 403,
+        "neutral": 403,
+        "total": 1208
+      },
+      "kept_prompts": 403
+    }
+  },
+  "seconds": 7.1
+}
