@@ -49,4 +49,4 @@ contaminación).
 
 ## Coste
 
-Ingesta: 1586.6 s; índice en disco: 1235681825 bytes (Qdrant desechable, borrado al terminar). Dispositivo: cuda (NVIDIA GeForce RTX 5080); commit fd835ded1ea3e7636e532e61b56b6b966dbc27a3.
+Ingesta: 1585.8 s; índice en disco: 1237097127 bytes (Qdrant desechable, borrado al terminar). Dispositivo: cuda (NVIDIA GeForce RTX 5080); commit 36ac845f4bb4f353dbb9cfab567506c110b5261f.

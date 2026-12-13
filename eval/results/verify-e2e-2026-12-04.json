@@ -33,8 +33,8 @@
         },
         "verdict_counts": {
           "supported": 1067,
-          "unsupported": 2665,
-          "weak": 254
+          "unsupported": 2666,
+          "weak": 253
         }
       },
       "by_half": {
@@ -104,8 +104,8 @@
           },
           "verdict_counts": {
             "supported": 525,
-            "unsupported": 1362,
-            "weak": 124
+            "unsupported": 1363,
+            "weak": 123
           }
         }
       },
@@ -132,7 +132,7 @@
       "n_missing": 0
     },
     "leaks": [],
-    "limited_429_503": 176,
+    "limited_429_503": 169,
     "pairwise": {
       "device": "cuda",
       "model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
@@ -182,10 +182,10 @@
     "device": "NVIDIA GeForce RTX 5080",
     "model": "./models/verifiers/es-b1-epoch1",
     "revision": "c367452f57f482fb90ca489b7b29c861dcd8c99ad74730090b7dde6e40fa599a",
-    "commit": "39a82d9a44ffcf08979ceb04298b656fb9eb6543",
+    "commit": "36ac845f4bb4f353dbb9cfab567506c110b5261f",
     "n_premises": 1042,
     "mean_claims": 1.004,
     "text_overlap": 540,
-    "elapsed_s": 1000.0
+    "elapsed_s": 1055.5
   }
 }

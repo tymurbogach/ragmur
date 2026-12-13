@@ -3,17 +3,17 @@
   "summary": {
     "miracl": {
       "n_passages": 5000,
-      "seconds": 82.0,
-      "passages_per_s": 60.97,
+      "seconds": 81.8,
+      "passages_per_s": 61.12,
       "min_per_1k_passages": 0.27,
       "min_per_100k": 27.3,
-      "min_per_1M": 273.4
+      "min_per_1M": 272.7
     },
     "mldr": {
       "n_docs": 300,
       "n_chunks": 7553,
-      "seconds": 42.9,
-      "chunks_per_s": 175.94,
+      "seconds": 43.0,
+      "chunks_per_s": 175.67,
       "min_per_1k_chunks": 0.09
     },
     "pdf": {
@@ -28,24 +28,24 @@
     },
     "latency": {
       "n_queries": 100,
-      "p50_ms": 197.1,
-      "p95_ms": 220.4,
+      "p50_ms": 197.4,
+      "p95_ms": 220.1,
       "n_nli_pairs": 100,
       "nli_seconds": 1.3,
       "nli_ms_per_pair": 13.3
     },
     "vram": {
-      "host_before_mib": 779,
-      "host_peak_mib": 9506,
-      "torch_peak_mb": 7243.2,
+      "host_before_mib": 2177,
+      "host_peak_mib": 10926,
+      "torch_peak_mb": 7302.2,
       "gpu": "NVIDIA GeForce RTX 5080"
     },
     "disk": {
-      "laptop_free_gb": 665.8,
-      "skynet_free_gb": 245.3,
+      "laptop_free_gb": 666.9,
+      "skynet_free_gb": 237.7,
       "skynet_method": "Get-PSDrive",
-      "qdrant_bytes_delta": 922094240,
-      "qdrant_bytes_per_1k_passages": 46058653,
+      "qdrant_bytes_delta": 922048025,
+      "qdrant_bytes_per_1k_passages": 46056345,
       "qdrant_gb_per_100k": 4.61,
       "qdrant_gb_per_1M": 46.06
     },
@@ -71,7 +71,7 @@
         "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
       ],
       "nli": [
-        "./models/verifiers/es-b1-epoch1",
+        "/app/models/verifiers/es-b1-epoch1",
         "c367452f57f482fb90ca489b7b29c861dcd8c99ad74730090b7dde6e40fa599a"
       ]
     },
@@ -124,6 +124,6 @@
     },
     "gpu_hours_total": 2.3,
     "chunks_per_mldr_doc": 25.2,
-    "ms_per_query_p50": 197.1
+    "ms_per_query_p50": 197.4
   }
 }

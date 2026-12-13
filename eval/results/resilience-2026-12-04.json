@@ -36,7 +36,7 @@
       {
         "name": "paused-qdrant-503",
         "expected": "search y verify responden 503, nunca 500 ni cuelgue",
-        "observed": "search=_ObservedCall(status=503, latency_s=5.7, saw_500=False, hung=False) verify=_ObservedCall(status=503, latency_s=5.0, saw_500=False, hung=False) documents=_ObservedCall(status=200, latency_s=0.0, saw_500=False, hung=False) colgados=[]",
+        "observed": "search=_ObservedCall(status=503, latency_s=5.6, saw_500=False, hung=False) verify=_ObservedCall(status=503, latency_s=5.0, saw_500=False, hung=False) documents=_ObservedCall(status=200, latency_s=0.0, saw_500=False, hung=False) colgados=[]",
         "verdict": "pass"
       },
       {
@@ -63,13 +63,13 @@
       {
         "name": "cut-qdrant-stop",
         "expected": "parado: 503 sin 500; rearrancado con volumen: search 200 y lo indexado visible",
-        "observed": "parado=_ObservedCall(status=503, latency_s=6.2, saw_500=False, hung=False) rearrancado=_ObservedCall(status=200, latency_s=0.6, saw_500=False, hung=False)",
+        "observed": "parado=_ObservedCall(status=503, latency_s=6.3, saw_500=False, hung=False) rearrancado=_ObservedCall(status=200, latency_s=0.6, saw_500=False, hung=False)",
         "verdict": "pass"
       },
       {
         "name": "cut-postgres-stop",
         "expected": "parado: 503 sin 500; rearrancado con volumen: search 200",
-        "observed": "parado=_ObservedCall(status=503, latency_s=2.6, saw_500=False, hung=False) rearrancado=_ObservedCall(status=200, latency_s=1.7, saw_500=False, hung=False)",
+        "observed": "parado=_ObservedCall(status=503, latency_s=2.5, saw_500=False, hung=False) rearrancado=_ObservedCall(status=200, latency_s=1.8, saw_500=False, hung=False)",
         "verdict": "pass"
       },
       {
@@ -101,6 +101,6 @@
     "n_fail": 0,
     "leaks": [],
     "deploy_equal": true,
-    "elapsed_s": 240.5
+    "elapsed_s": 234.8
   }
 }

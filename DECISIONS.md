@@ -888,3 +888,11 @@ Alternativas para un ciclo nuevo, sin decidir:
 - Umbrales sin cambios: 0,80116 y `weak` 0,52055.
 
 **Descartado:** cambiar el valor por defecto del código a `float16`. Rompería el arranque en CPU (portátil, tests e imagen sin CUDA).
+
+**Despliegue (2026-12-13):**
+
+- Z01 en verde sobre 36ac845: 16 de 17 etapas en `20261212T234629-885559f0` y `search_unidoc` en `20261213T063422-66cb9927`. `search_unidoc` falló antes por una muestra de PDF a medias; se borró y pasó.
+- Durante Z01 se paró `ragmur_deploy-api-1` (y `answer`) con `docker stop`: el servicio desplegado y el de prueba no caben juntos en la GPU.
+- Antes de construir: imágenes `ragmur_deploy-api:pre-q07` y `ragmur_deploy-answer:pre-q07`, y copia del código en `C:\Users\Timur\ragmur-deploy-20261207-pre-q07.tar` (sin `.env`).
+- Construcción con tarea programada de un solo uso, como en §3.66. El registro de arranque dice `nli_dtype: float16`.
+- Prueba rápida con clave temporal (revocada): «El hotel tiene piscina» `supported` 0,994; «El hotel está en Barcelona» `unsupported` 0,004. El documento se borró.
