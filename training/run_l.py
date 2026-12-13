@@ -1,7 +1,8 @@
 """Lanza el ciclo L en Skynet con la maquinaria de `run_x` (contenedor sin red).
 
 Pasos: `prepare` (en el portátil: escribe la práctica en `training/.data/l`), `up` (contenedor
-y código), `practice` (L01: mDeBERTa en `float16` sobre la práctica) y `down`.
+y código), `practice` (L01: mDeBERTa en `float16` sobre la práctica), `exam` (L04: esXNLI B, una
+lectura con candado) y `down`.
 Los pasos de GPU corren en WSL de Skynet con `scripts/skynet-job.sh`.
 
 B1 ya tiene sus puntuaciones de práctica en `float16` (Q04, `training/.out/q/b1-fp16`).
@@ -17,7 +18,7 @@ from pathlib import Path
 from typing import Final
 
 from eval.phase1 import skynet
-from training import prepare_l, run_q, run_x
+from training import prepare_l, run_q, run_x, select_l
 
 logger = logging.getLogger(__name__)
 
@@ -83,10 +84,27 @@ def practice() -> None:
     score(MDEBERTA_TAG, "float16", sets, run_q.MDEBERTA, None, L.local_out)
 
 
+def exam(lock: Path = select_l.EXAM_LOCK) -> None:
+    """L04: una lectura de esXNLI B con B1 y mDeBERTa en `float16`, con candado.
+
+    El candado se crea antes de puntuar y anota la huella de cada fichero traído. Si ya
+    hay alguna puntuación del examen, se niega (`run_q.open_lock`).
+    """
+    run_q.open_lock(lock)
+    examined = (
+        ("b1-fp16", (run_q.B1_MODEL, run_q.B1_SHA256), 512),
+        (MDEBERTA_TAG, run_q.MDEBERTA, None),
+    )
+    if tuple(tag for tag, _, _ in examined) != select_l.EXAM_MODELS:
+        raise RuntimeError("los modelos del examen no son los preinscritos")
+    for tag, model, window in examined:
+        score(tag, "float16", (select_l.EXAM_SET,), model, window, lock.parent, lock)
+
+
 def main() -> int:
     """Ejecuta un paso."""
     parser = argparse.ArgumentParser(description="Ciclo L en Skynet")
-    parser.add_argument("step", choices=("prepare", "up", "code", "practice", "down"))
+    parser.add_argument("step", choices=("prepare", "up", "code", "practice", "exam", "down"))
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     os.environ["DOCKER_HOST"] = "unix:///nonexistent"
@@ -103,6 +121,11 @@ def main() -> int:
         elif args.step == "practice":
             run_x.send_code(L)
             practice()
+        elif args.step == "exam":
+            if not (DATA / f"{select_l.EXAM_SET}.jsonl").is_file():
+                raise SystemExit("falta el examen: ejecuta antes `prepare_l exam`")
+            run_x.send_code(L)
+            exam()
         else:
             run_x.down(L)
     except run_x.GameRunningError as exc:

@@ -862,13 +862,13 @@ Orden del usuario del 2026-12-13: atacar los puntos débiles antes de cerrar la 
 
 | ID | Qué | Depende de | GPU | Estado |
 |---|---|---|---|---|
-| L00 | Director de pruebas en el Ubuntu (WSL) de Skynet, dentro de `tmux` | — | No | Done: `scripts/skynet-job.sh` (`sync`, `data`, `start`, `status`, `log`, `fetch`). Un trabajo de prueba siguió vivo 3 minutos sin sesiones del portátil. WSL entra por SSH al propio Windows con una clave propia (visto bueno del usuario); documentado en homelab (`skynet/README.md`, a2fd57c). Puerta 1453 passed, 4 skipped |
-| L01 | Puntuaciones de práctica de mDeBERTa en `float16` | L00 | ~20 min | Done para Q04 desde WSL (salida 0, 0 restos); se añaden los 3 exámenes de Q06 como práctica |
+| L00 | Director de pruebas en el Ubuntu (WSL) de Skynet, dentro de `tmux` | — | No | Done: `scripts/skynet-job.sh` (`sync`, `data`, `start`, `status`, `log`, `fetch`). Un trabajo de prueba siguió vivo 3 minutos sin sesiones del portátil; L01 corrió entero desde WSL. Z01 (`eval.phase1`) aún no: falta copiar ~30 GB de datos a WSL y probar una etapa. WSL entra por SSH al propio Windows con una clave propia (visto bueno del usuario); documentado en homelab (`skynet/README.md`, a2fd57c). Puerta 1453 passed, 4 skipped |
+| L01 | Puntuaciones de práctica de mDeBERTa en `float16` | L00 | ~20 min | Done desde WSL: 7 conjuntos (Q04 y Q06), salida 0, 0 restos; p95 por par de 11 a 52 ms, pico 1,26 GiB |
 | L02 | Preinscripción en `training/PLAN.md` y `training/select_l.py` | L01 sin leer resultados | No | Done: «Ciclo L» en `training/PLAN.md`, `select_l.py` y `prepare_l.py` con tests, antes de mirar L01 |
-| L03 | Práctica: elegir el veto o parar por inutilidad | L02 | No | Pending |
-| L04 | Revisión única y examen esXNLI B, una lectura | L03 | ~10 min | Pending |
-| L05 | Integración condicional: veto en `/verify`, Z01 y despliegue con visto bueno | L04 y usuario | ~3 h | Pending |
-| L06 | Informe para junior y límite de MEMERAG documentado | Todas | No | Pending |
+| L03 | Práctica: elegir el veto o parar por inutilidad | L02 | No | Done: inutilidad. `v` = 0,02 baja el FS neutral de esXNLI A de 13,2 % a 12,7 % (mínimo 3 puntos). Con `v` = 0,5 baja a 8,9 % pero pierde 37,9 puntos de recall en construidos (`eval/results/l-2026-12-13/l03-practica.md`) |
+| L04 | Revisión única y examen esXNLI B, una lectura | L03 | ~10 min | Done sin leer: la inutilidad de L03 lo descarta. esXNLI B sigue sellada |
+| L05 | Integración condicional: veto en `/verify`, Z01 y despliegue con visto bueno | L04 y usuario | ~3 h | Done sin cambios: nada que adoptar |
+| L06 | Informe para junior y límite de MEMERAG documentado | Todas | No | Done: `eval/results/l-2026-12-13/l06-informe.md`; límite en `ARCHITECTURE.md` (limitación 5) y `DECISIONS.md` §3.69 |
 
 #### L00 Director en Skynet
 
@@ -927,6 +927,6 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-Ciclo L en marcha (orden del usuario del 2026-12-13, opciones «0 + A»): siguiente fase L00. Antes, el ciclo Q quedó cerrado el 2026-12-13: B1 medido en tres exámenes nuevos y desplegado en `float16` (informe `eval/results/q-2026-12-12/q08-informe.md`). El ciclo M dejó B1 en el servicio desde el 2026-12-11 (§3.63 a §3.66).
+Ciclo L cerrado el 2026-12-13 (opciones «0 + A» del usuario): las puntuaciones corren en WSL de Skynet (Z01 aún no); la doble llave con mDeBERTa no pasa la práctica (inutilidad) y el servicio no cambia. Informe: `eval/results/l-2026-12-13/l06-informe.md`. Siguiente: decisión del usuario sobre cerrar la fase 1. Antes, el ciclo Q quedó cerrado el 2026-12-13: B1 medido en tres exámenes nuevos y desplegado en `float16` (informe `eval/results/q-2026-12-12/q08-informe.md`). El ciclo M dejó B1 en el servicio desde el 2026-12-11 (§3.63 a §3.66).
 
 Vuelta atrás del despliegue de M07: imágenes `ragmur_deploy-api:pre-m07` y `ragmur_deploy-answer:pre-m07`, y copia del código en `C:\Users\Timur\ragmur-deploy-20261207-pre-m07.tar` (sin `.env`).

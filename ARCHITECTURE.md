@@ -612,6 +612,7 @@ Limitaciones asumidas:
 2. El contexto del modelo es limitado (~512 tokens); los fragmentos largos se recorren por ventanas conservando la puntuación máxima.
 3. Los chunks difieren de las premisas de los conjuntos NLI; los umbrales se calibran en desarrollo y se evalúan con datos reservados.
 4. Una frase con referencia anafórica puede producir falsos `unsupported`. Concatenar la frase anterior es una hipótesis que debe evaluarse.
+5. **Errores en respuestas escritas por una IA.** En MEMERAG-es (respuestas de IA juzgadas por expertos), B1 da por apoyadas el 36,8 % de las frases que no lo están. En frases sueltas y resúmenes el falso apoyo es mucho menor (4 % a 9 %). No hay examen limpio en español para medir una mejora (`DECISIONS.md` §3.58 y §3.69). Por eso `supported` en `/v1/answer` es una señal, no una garantía: un cliente que necesite certeza debe revisar la cita.
 
 La fase 2 añade `verifier=llm` como alternativa y mide el grado de acuerdo entre ambos. Esa comparación es un resultado del proyecto.
 

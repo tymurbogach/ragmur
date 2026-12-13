@@ -896,3 +896,13 @@ Alternativas para un ciclo nuevo, sin decidir:
 - Antes de construir: imágenes `ragmur_deploy-api:pre-q07` y `ragmur_deploy-answer:pre-q07`, y copia del código en `C:\Users\Timur\ragmur-deploy-20261207-pre-q07.tar` (sin `.env`).
 - Construcción con tarea programada de un solo uso, como en §3.66. El registro de arranque dice `nli_dtype: float16`.
 - Prueba rápida con clave temporal (revocada): «El hotel tiene piscina» `supported` 0,994; «El hotel está en Barcelona» `unsupported` 0,004. El documento se borró.
+
+### 3.69 El falso apoyo en respuestas de IA queda como límite conocido de la fase 1 (decisión del usuario, 2026-12-13)
+
+**Decidido:** antes de cerrar la fase 1 se ataca solo el punto débil de las frases neutrales (ciclo L, doble llave con mDeBERTa). El falso apoyo del 36,8 % en MEMERAG-es (respuestas de IA) queda documentado como límite (`ARCHITECTURE.md`, «Verificación por NLI», limitación 5).
+
+**Motivo:** no hay examen limpio en español para ese caso. MEMERAG-es ya se usó como veto en M y como práctica en Q. PsiloQA, la traducción de RAGTruth de LettuceDetect y MultiWikiQHalluA tienen etiquetas puestas por una IA (regla 2 y §3.57). Mu-SHROOM parece no traer documento fuente (sin confirmar en sus ficheros). El usuario no marcará frases a mano para crear uno.
+
+**Opciones medidas en la búsqueda del 2026-12-13 y descartadas:** HHEM-2.1-open (solo inglés; la versión multilingüe es de pago), Bespoke-MiniCheck-7B (inglés y LLM), Granite Guardian (LLM), comprobar que la cifra aparece en el texto (los fallos de cifras ya la tienen en el fragmento) y ponderar la clase neutral (empeoró en §3.52). Quedan para el futuro: un detector de alucinaciones en español (LettuceDetect EuroBERT; los mmBERT de Alexandra Institute, con español y licencia sin confirmar) y un verificador LLM en `answer` (tarea 2.3), los dos con un examen propio.
+
+**Consecuencia:** en `/v1/answer`, `supported` es una señal y no una garantía.
