@@ -453,3 +453,46 @@ Estos detalles no estaban fijados en `TASKS.md`. En cada caso se eligió la opci
 - En la viabilidad de esXNLI, m = 3 y ρ medida en InferES `confirmation`. ρ nunca baja de 0.
 - En empate de PE entre épocas gana la primera: menos entrenamiento.
 - Q1 parte de los pesos desplegados (`es-b1-epoch1`), no de otra época de M05.
+
+## Ciclo L: doble llave contra las frases neutrales (preinscrito el 2026-12-13, antes de mirar L01)
+
+L01 ya puntuó en Skynet la práctica de Q04 con mDeBERTa, pero sus resultados no se miran hasta que este apartado está en un commit. Las reglas son código en `training/select_l.py`; aquí van en palabras.
+
+### Qué se mide
+
+- **Regla:** una frase es «apoyada» si B1 `float16` la apoya con 0,80116 y `weak` 0,52055, **y** la probabilidad de implicación de mDeBERTa `float16` (`b5113eb`) llega a `v`. Esa probabilidad es el máximo entre fragmentos, como la da `score_m`.
+- **Rejilla de `v`:** 0,001; 0,002; 0,005; 0,01; 0,02; 0,05; 0,1; 0,2; 0,3; 0,5.
+- **Comparación:** siempre contra B1 `float16` solo, lo desplegado.
+- Con una llave más, el FS no puede subir y el recall no puede subir: la pregunta es cuánto recall cuesta bajar el FS de neutrales.
+
+### Práctica (L03)
+
+- **Puntuaciones:** B1 `float16` de Q04 (`training/.out/q/b1-fp16`) y de Q06 (`training/.out/q/exam/b1-fp16`); mDeBERTa `float16` de L01 (`training/.out/l/mdeberta-fp16`).
+- **Guardas de recall:** `dev_seahorse`, `dev_inferes`, `practice_constructed` (Q04) y `exam_esxnli_a`, `exam_mface`, `exam_constructed` (Q06, ya leídos: en L son práctica). En cada guarda, el recall baja como mucho 3 puntos frente a B1 solo.
+- **Objetivo:** el FS de las frases `neutral` de esXNLI A (13,4 % con B1 en Q06).
+- **Elección:** entre los `v` que cumplen todas las guardas, el de menor FS neutral en esXNLI A; a igualdad, el menor `v`.
+- **Inutilidad:** si ningún `v` cumple, o si la bajada del FS neutral en esXNLI A no llega a 3 puntos, el ciclo para y el examen no se lee.
+- MEMERAG-es solo informa.
+
+### Examen (L04, una lectura)
+
+- **Conjunto:** la mitad B de esXNLI (1.281 pares: 427 de cada clase, 427 `promptID`), sellada desde Q00.
+- **Anti-fuga antes de puntuar:** contra lo que vio B1 (`leak_check.Q_HAYSTACKS`, como Q00) y contra XNLI-es entero (`train`, `validation` y `test`), porque mDeBERTa vio XNLI. Las filas que coinciden por tejas o por hash salen del examen y se cuentan en `eval/results/l-2026-12-13/l04-fuentes.json`.
+- **Protocolo de Q06:** la premisa y 4 rellenos de otros grupos (`prepare_y.with_fillers`).
+- **Candado de una lectura:** `training/.out/l/exam/lock.json`, como Q06, con B1 `float16` y mDeBERTa `float16`.
+- **Adopción**, las dos condiciones:
+  - **(a)** El FS de neutrales baja al menos 2 puntos, y McNemar exacto de una cola sobre las neutrales da p < 0,05.
+  - **(b)** El recall baja como mucho 3 puntos.
+- **Viabilidad:** 427 neutrales, una por grupo. Con FS cercano al 13 %, el intervalo de Wilson mide unos ±3,2 puntos; la comparación es emparejada (mismas filas), así que McNemar detecta la bajada.
+- Se publican siempre el FS global, el de `contradiction`, el recall y la latencia p95 de mDeBERTa.
+
+### Integración (L05), solo con adopción y visto bueno
+
+- En el servicio, una frase vetada pasa de `supported` a `weak`, no a `unsupported`: mDeBERTa solo duda, no contradice. Sigue sin emitirse `contradicted` (D3, §3.61).
+- Z01 completo y despliegue con vuelta atrás, como Q07.
+
+### Decisiones fijadas al escribir este apartado
+
+- Los exámenes de Q06 entran como práctica y guardas: ya se leyeron una vez y su decisión está cerrada.
+- La rejilla empieza en 0,001 porque mDeBERTa da probabilidades muy bajas a casi todo lo que no implica.
+- El límite de recall de 3 puntos es el mismo en práctica y en examen.

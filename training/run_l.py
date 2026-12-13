@@ -1,7 +1,7 @@
 """Lanza el ciclo L en Skynet con la maquinaria de `run_x` (contenedor sin red).
 
 Pasos: `prepare` (en el portátil: escribe la práctica en `training/.data/l`), `up` (contenedor
-y código), `practice` (L01: mDeBERTa en `float16` sobre la práctica de Q04) y `down`.
+y código), `practice` (L01: mDeBERTa en `float16` sobre la práctica) y `down`.
 Los pasos de GPU corren en WSL de Skynet con `scripts/skynet-job.sh`.
 
 B1 ya tiene sus puntuaciones de práctica en `float16` (Q04, `training/.out/q/b1-fp16`).
@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Final
 
 from eval.phase1 import skynet
-from training import prepare_q, run_q, run_x
+from training import prepare_l, run_q, run_x
 
 logger = logging.getLogger(__name__)
 
@@ -77,8 +77,10 @@ def score(
 
 
 def practice() -> None:
-    """L01: mDeBERTa en `float16`, con su ventana de siempre, sobre la práctica de Q04."""
-    score(MDEBERTA_TAG, "float16", run_q.PRACTICE, run_q.MDEBERTA, None, L.local_out)
+    """L01: mDeBERTa en `float16`, con su ventana de siempre, sobre la práctica de Q04 y los
+    tres exámenes de Q06, que en L son práctica."""
+    sets = (*run_q.PRACTICE, *prepare_l.Q06_AS_PRACTICE)
+    score(MDEBERTA_TAG, "float16", sets, run_q.MDEBERTA, None, L.local_out)
 
 
 def main() -> int:
@@ -90,7 +92,7 @@ def main() -> int:
     os.environ["DOCKER_HOST"] = "unix:///nonexistent"
     try:
         if args.step == "prepare":
-            counts = prepare_q.practice(data=DATA)
+            counts = prepare_l.practice(data=DATA)
             logger.info("práctica preparada: %s", json.dumps(counts))
         elif args.step == "up":
             if not DATA.is_dir():

@@ -862,9 +862,9 @@ Orden del usuario del 2026-12-13: atacar los puntos débiles antes de cerrar la 
 
 | ID | Qué | Depende de | GPU | Estado |
 |---|---|---|---|---|
-| L00 | Director de pruebas en el Ubuntu (WSL) de Skynet, dentro de `tmux` | — | No | Pending |
-| L01 | Puntuaciones de práctica de mDeBERTa en `float16` | L00 | ~20 min | Pending |
-| L02 | Preinscripción en `training/PLAN.md` y `training/select_l.py` | L01 sin leer resultados | No | Pending |
+| L00 | Director de pruebas en el Ubuntu (WSL) de Skynet, dentro de `tmux` | — | No | Done: `scripts/skynet-job.sh` (`sync`, `data`, `start`, `status`, `log`, `fetch`). Un trabajo de prueba siguió vivo 3 minutos sin sesiones del portátil. WSL entra por SSH al propio Windows con una clave propia (visto bueno del usuario); documentado en homelab (`skynet/README.md`, a2fd57c). Puerta 1453 passed, 4 skipped |
+| L01 | Puntuaciones de práctica de mDeBERTa en `float16` | L00 | ~20 min | Done para Q04 desde WSL (salida 0, 0 restos); se añaden los 3 exámenes de Q06 como práctica |
+| L02 | Preinscripción en `training/PLAN.md` y `training/select_l.py` | L01 sin leer resultados | No | Done: «Ciclo L» en `training/PLAN.md`, `select_l.py` y `prepare_l.py` con tests, antes de mirar L01 |
 | L03 | Práctica: elegir el veto o parar por inutilidad | L02 | No | Pending |
 | L04 | Revisión única y examen esXNLI B, una lectura | L03 | ~10 min | Pending |
 | L05 | Integración condicional: veto en `/verify`, Z01 y despliegue con visto bueno | L04 y usuario | ~3 h | Pending |
