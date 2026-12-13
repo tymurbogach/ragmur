@@ -35,6 +35,7 @@ Reglas fijadas antes de mirar nada (`training/PLAN.md`, «Ciclo L», commit 161d
 - La mitad B de esXNLI sigue sellada y sin leer: queda para un ciclo futuro.
 - El código del examen (`prepare_l exam`, `run_l exam`, `select_l exam`) queda escrito, sin usar. `run_l exam` y `select_l` tienen tests; `prepare_l exam` no.
 - El falso apoyo en respuestas de IA (36,8 % en MEMERAG-es) queda como límite documentado (`DECISIONS.md` §3.69 y `ARCHITECTURE.md`).
+- El usuario cierra la mejora de la fase 1 con estos dos límites (§3.70).
 
 ## Lo que sí quedó
 

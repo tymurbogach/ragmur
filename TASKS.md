@@ -868,7 +868,7 @@ Orden del usuario del 2026-12-13: atacar los puntos débiles antes de cerrar la 
 | L03 | Práctica: elegir el veto o parar por inutilidad | L02 | No | Done: inutilidad. `v` = 0,02 baja el FS neutral de esXNLI A de 13,2 % a 12,7 % (mínimo 3 puntos). Con `v` = 0,5 baja a 8,9 % pero pierde 37,9 puntos de recall en construidos (`eval/results/l-2026-12-13/l03-practica.md`) |
 | L04 | Revisión única y examen esXNLI B, una lectura | L03 | ~10 min | Done sin leer: la inutilidad de L03 lo descarta. esXNLI B sigue sellada |
 | L05 | Integración condicional: veto en `/verify`, Z01 y despliegue con visto bueno | L04 y usuario | ~3 h | Done sin cambios: nada que adoptar |
-| L06 | Informe para junior y límite de MEMERAG documentado | Todas | No | Done: `eval/results/l-2026-12-13/l06-informe.md`; límite en `ARCHITECTURE.md` (limitación 5) y `DECISIONS.md` §3.69 |
+| L06 | Informe para junior y límite de MEMERAG documentado | Todas | No | Done: `eval/results/l-2026-12-13/l06-informe.md`; límite en `ARCHITECTURE.md` (limitación 6) y `DECISIONS.md` §3.69 |
 
 #### L00 Director en Skynet
 
@@ -927,6 +927,6 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-Ciclo L cerrado el 2026-12-13 (opciones «0 + A» del usuario): las puntuaciones corren en WSL de Skynet (Z01 aún no); la doble llave con mDeBERTa no pasa la práctica (inutilidad) y el servicio no cambia. Informe: `eval/results/l-2026-12-13/l06-informe.md`. Siguiente: decisión del usuario sobre cerrar la fase 1. Antes, el ciclo Q quedó cerrado el 2026-12-13: B1 medido en tres exámenes nuevos y desplegado en `float16` (informe `eval/results/q-2026-12-12/q08-informe.md`). El ciclo M dejó B1 en el servicio desde el 2026-12-11 (§3.63 a §3.66).
+Ciclo L cerrado el 2026-12-13 (opciones «0 + A» del usuario): las puntuaciones corren en WSL de Skynet (Z01 aún no); la doble llave con mDeBERTa no pasa la práctica (inutilidad) y el servicio no cambia. Informe: `eval/results/l-2026-12-13/l06-informe.md`. El usuario cierra la mejora de la fase 1 con dos límites documentados (§3.70). Siguiente: ninguna fase pendiente. Antes, el ciclo Q quedó cerrado el 2026-12-13: B1 medido en tres exámenes nuevos y desplegado en `float16` (informe `eval/results/q-2026-12-12/q08-informe.md`). El ciclo M dejó B1 en el servicio desde el 2026-12-11 (§3.63 a §3.66).
 
 Vuelta atrás del despliegue de M07: imágenes `ragmur_deploy-api:pre-m07` y `ragmur_deploy-answer:pre-m07`, y copia del código en `C:\Users\Timur\ragmur-deploy-20261207-pre-m07.tar` (sin `.env`).
