@@ -832,6 +832,69 @@ Pruebas comunes: la puerta compartida de §5 antes de cada commit (base 2026-12-
   - Opción elegida (ronda 1): la intermedia (Q1 condicionado a la inutilidad), no la mínima: el usuario pidió también la opción 4 como mejora, no solo como medida.
 - Ronda 2: sin bloqueos; 19 hallazgos de la ronda 1 resueltos y 6 en parte. 7 mayores nuevos, todos aceptados: (a) también en fechas con valor intercambiado; inutilidad por tipo (fechas ≥ 15 %, cantidades ≥ 10 %); viabilidad con efecto de grupo, límite 3 puntos y también para recall; margen de esXNLI A a +3; puerta con positivos difíciles; plan de 2 épocas; condición (d) de FS conjunto. Menores aceptados: lista de marcadores ampliada, reglas de fechas, recuentos fijos, conversor de cifras propio, hash exacto para textos cortos, FS estricto en `float16` a propósito, RAGQuAS informativo con recuentos. Corrección: B1 no vio RAGTruth (era B2). Fin del debate: ninguna ronda deja bloqueos ni mayores abiertos.
 
+## Ciclo L: doble llave contra las frases neutrales (plan, 2026-12-13)
+
+Orden del usuario del 2026-12-13: atacar los puntos débiles antes de cerrar la fase 1, con las opciones «0 + A». El 37 % de MEMERAG (errores en respuestas de IA) no se ataca: queda documentado como límite, porque no hay examen limpio en español y el usuario no marcará frases.
+
+### L.1 Punto de partida
+
+- B1 en `float16`, umbrales 0,80116 y `weak` 0,52055 (§3.68).
+- Punto débil N: en esXNLI A, B1 da por buenas el 13,4 % de las frases neutrales (FS global 8,7 %). mDeBERTa, el modelo anterior, da 5,0 % de FS global allí, pero solo 16,7 % de recall en cifras construidas y 45,1 % de FS en mFACE. Por eso no vale como sustituto, solo como segunda llave.
+- Riesgo de dejar el portátil a cargo: un reinicio o un corte de red mata al director de las pruebas largas.
+
+### L.2 Objetivo
+
+1. Las pruebas largas corren en Skynet sin depender del portátil.
+2. Bajar el FS de frases neutrales con una segunda llave: «apoyada» solo si B1 la apoya **y** mDeBERTa no la veta. Sin perder más recall del que fija la preinscripción.
+3. Documentar el límite de MEMERAG (§3.58) como límite conocido de la fase 1.
+
+### L.3 Reglas del ciclo
+
+- Valen Q.3 y `AGENTS.md`: Docker del portátil prohibido; recursos `ragmur-p1-l-<fecha>-*`; comprobación de juego antes de usar la GPU; ningún LLM crea etiquetas ni decide; datos no comerciales fuera de Git; ningún script imprime filas de examen.
+- **Examen único y limpio:** la mitad B de esXNLI (1.281 pares, sellada desde Q00). Una lectura con candado, como Q06. Los exámenes de Q ya leídos solo dan contexto.
+- Toda regla va a `training/PLAN.md` con commit **antes** de puntuar la práctica nueva (L02).
+- mDeBERTa (`b5113eb`) es un modelo ya conocido: no es dependencia nueva. Volver a cargarlo en el servicio deshace en parte D3 (§3.61): sigue sin emitir `contradicted`, solo veta.
+- Cambiar el servicio, desplegar y hacer push piden el visto bueno del usuario.
+- Modo ligero: sin críticos ni escritores; una sola revisión externa antes de leer el examen.
+- Cambiar la configuración de Windows o de WSL en Skynet (por ejemplo `.wslconfig`) pide visto bueno.
+
+### L.4 Fases
+
+| ID | Qué | Depende de | GPU | Estado |
+|---|---|---|---|---|
+| L00 | Director de pruebas en el Ubuntu (WSL) de Skynet, dentro de `tmux` | — | No | Pending |
+| L01 | Puntuaciones de práctica de mDeBERTa en `float16` | L00 | ~20 min | Pending |
+| L02 | Preinscripción en `training/PLAN.md` y `training/select_l.py` | L01 sin leer resultados | No | Pending |
+| L03 | Práctica: elegir el veto o parar por inutilidad | L02 | No | Pending |
+| L04 | Revisión única y examen esXNLI B, una lectura | L03 | ~10 min | Pending |
+| L05 | Integración condicional: veto en `/verify`, Z01 y despliegue con visto bueno | L04 y usuario | ~3 h | Pending |
+| L06 | Informe para junior y límite de MEMERAG documentado | Todas | No | Pending |
+
+#### L00 Director en Skynet
+
+- Clonar el repositorio en WSL (`~/Projects/ragmur`), `uv sync`, y copiar desde el portátil solo los datos del ciclo (`~/.local/share/ragmur/q`, `training/.data`, `esxnli`).
+- Docker desde WSL usa el motor de Docker Desktop de Skynet. Probar primero sin `RAGMUR_TEST_SSH_HOST`; si un camino solo funciona por SSH, documentarlo.
+- Script `scripts/skynet-job.sh` (`start <nombre> -- <orden>`, `status`, `log`): lanza la orden en `tmux` dentro de WSL con su registro en fichero.
+- Criterio: un trabajo de prueba sigue vivo tras cerrar la conexión SSH del portátil durante 3 minutos. Si WSL se apaga al quedar sin sesiones, se pide visto bueno para la solución (por ejemplo `instanceIdleTimeout` en `.wslconfig`).
+
+#### L01 Práctica de mDeBERTa
+
+- Puntuar mDeBERTa en `float16` (la precisión que tendría en el servicio) sobre los conjuntos de práctica de Q04: `dev_seahorse`, `dev_inferes`, `exam_memerag_es` y `practice_constructed`. B1 `float16` ya tiene sus puntuaciones (Q04).
+- Solo se guardan las puntuaciones; los resultados se miran en L03, después de la preinscripción.
+
+#### L02 Preinscripción
+
+- Regla: «apoyada» si B1 ≥ 0,80116 **y** la probabilidad de implicación de mDeBERTa ≥ `v`. `v` sale de una rejilla fija.
+- Elección de `v` en la práctica, la restricción de recall por conjunto, la regla de inutilidad, las condiciones de adopción en esXNLI B (FS de neutrales y global, McNemar de una cola, recall), la viabilidad y la guarda de latencia: se fijan aquí, con números, antes de mirar L01.
+- Comprobación de contaminación: esXNLI B contra XNLI-es (mDeBERTa vio XNLI), por tejas, como Q00.
+
+#### L03 a L06
+
+- L03: `select_l practice` calcula `v` o declara inutilidad. Con inutilidad, el ciclo salta a L06 sin leer el examen.
+- L04: una revisión externa del código de examen; después, una lectura de esXNLI B con candado y `select_l exam`.
+- L05: solo si se adopta y con visto bueno: el veto en `core` (configurable, apagado por defecto en CPU si hace falta), `ARCHITECTURE.md`, `DECISIONS.md`, Z01 completo y despliegue con vuelta atrás.
+- L06: `eval/results/l-2026-12-13/l06-informe.md`; el límite de MEMERAG en `ARCHITECTURE.md` y `DECISIONS.md`.
+
 ## 8. Completed phases
 
 | Phase | Outcome | Verification | Commit |
@@ -864,6 +927,6 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-Ciclo Q en marcha (`run all`, orden del usuario del 2026-12-12). Ciclo Q cerrado el 2026-12-13: B1 medido en tres exámenes nuevos y desplegado en `float16` (Q05 sin entrenar por la regla de inutilidad). Desde Q03, modo ligero (orden del usuario). Informe: `eval/results/q-2026-12-12/q08-informe.md`. Siguiente: ninguna fase pendiente. Antes, el ciclo M quedó cerrado: B1 verifica el español en el servicio y en Skynet desde el 2026-12-11 (§3.63 a §3.66).
+Ciclo L en marcha (orden del usuario del 2026-12-13, opciones «0 + A»): siguiente fase L00. Antes, el ciclo Q quedó cerrado el 2026-12-13: B1 medido en tres exámenes nuevos y desplegado en `float16` (informe `eval/results/q-2026-12-12/q08-informe.md`). El ciclo M dejó B1 en el servicio desde el 2026-12-11 (§3.63 a §3.66).
 
 Vuelta atrás del despliegue de M07: imágenes `ragmur_deploy-api:pre-m07` y `ragmur_deploy-answer:pre-m07`, y copia del código en `C:\Users\Timur\ragmur-deploy-20261207-pre-m07.tar` (sin `.env`).
