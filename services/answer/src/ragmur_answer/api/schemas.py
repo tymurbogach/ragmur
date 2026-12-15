@@ -58,6 +58,8 @@ class ClaimOut(BaseModel):
     score: float | None
     best_chunk_id: str | None
     nli_verdict: Verdict | None = None
+    # `true` si la política `remove` quitó la frase de `answer`.
+    removed: bool = False
 
 
 class VerificationOut(BaseModel):

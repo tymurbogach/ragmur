@@ -25,7 +25,8 @@ from ragmur_answer.client.core import (
     Verification,
 )
 from ragmur_answer.core.config import LLMSettings
-from ragmur_answer.generation.generator import generate, strip_citations
+from ragmur_answer.generation.generator import cited_numbers, generate, strip_citations
+from ragmur_answer.generation.policy import remove_sentences
 from ragmur_answer.llm.provider import (
     LLMAuthError,
     LLMConfigError,
@@ -100,6 +101,22 @@ async def _llm_verification(
     return VerificationOut(summary=summary, claims=claims), status
 
 
+def _remove_unsupported(text: str, verification: VerificationOut | None) -> str:
+    """Política `remove`: fuera las frases rechazadas y las que quedaron sin juzgar."""
+    if verification is None:
+        return ""
+    bad = {
+        index
+        for index, claim in enumerate(verification.claims)
+        if claim.verdict not in ("supported", "weak")
+    }
+    for index in bad:
+        verification.claims[index].removed = True
+    if not bad:
+        return text
+    return remove_sentences(text, [claim.text for claim in verification.claims], bad)
+
+
 @router.get("/health")
 async def health() -> dict[str, str]:
     """El proceso está vivo (no comprueba `core`)."""
@@ -124,6 +141,9 @@ async def answer(
     """Busca, redacta con el LLM y verifica cada frase contra los fragmentos usados."""
     started = time.monotonic()
     timings: dict[str, float] = {}
+    remove = resources.settings.answer_unsupported_policy == "remove"
+    if remove and not body.verify:
+        raise HTTPException(status_code=422, detail="Verification is mandatory on this service")
     verifier = body.verifier or resources.settings.answer_verifier
     top_k = body.top_k or resources.settings.answer_top_k
     document_ids = [str(item) for item in body.document_ids] if body.document_ids else None
@@ -207,9 +227,14 @@ async def answer(
         except CoreError:
             status = "unavailable"
         timings["verification"] = _ms(step)
+    text = generated.text
+    if remove and text is not None:
+        text = _remove_unsupported(text, verification) or None
+        kept = set(cited_numbers(text or "", len(generated.used)))
+        citations = [citation for citation in citations if citation.number in kept]
     timings["total"] = _ms(started)
     return AnswerResponse(
-        answer=generated.text,
+        answer=text,
         abstained=generated.abstained,
         citations=citations,
         verification_status=status,

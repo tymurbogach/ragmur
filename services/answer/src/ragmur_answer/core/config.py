@@ -74,6 +74,9 @@ class Settings(LLMSettings):
     # Clave del verificador cuando va a otro destino que el redactor. La del redactor
     # nunca se envía a otro proveedor.
     llm_verifier_api_key: SecretStr | None = None
+    # Frases `unsupported` o `contradicted`: `mark` las deja con su veredicto y
+    # `remove` las quita del texto. Con `remove` nada sale sin verificar.
+    answer_unsupported_policy: Literal["mark", "remove"] = "mark"
     llm_verifier_max_claims: int = Field(default=20, ge=1, le=100)
     llm_verifier_timeout_seconds: float = Field(default=120, gt=0, allow_inf_nan=False)
 

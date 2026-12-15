@@ -12,7 +12,7 @@ from ragmur_answer.llm.provider import Completion, complete
 
 _CITATION = re.compile(r"\[(\d{1,3})\]")
 # Marcador de cita con su espacio previo: `[1]`, `[1, 2]`, `[3-4]`, `[1][2]`.
-_MARKER = re.compile(r"\s*\[\d{1,3}(?:\s*[,\u2013-]\s*\d{1,3})*\]")
+MARKER = re.compile(r"\s*\[\d{1,3}(?:\s*[,\u2013-]\s*\d{1,3})*\]")
 
 
 @dataclass(frozen=True)
@@ -43,7 +43,7 @@ def strip_citations(text: str) -> str:
     documento (en una prueba, apoyo 0,997 sin marcador y 0,826 con él). El usuario
     sigue recibiendo la respuesta con sus citas.
     """
-    return _MARKER.sub("", text).strip()
+    return MARKER.sub("", text).strip()
 
 
 async def generate(
