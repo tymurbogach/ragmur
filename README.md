@@ -118,6 +118,11 @@ Para usar otro volumen, define `OLLAMA_VOLUME` en `.env`.
 `/ready` solo comprueba que hay un modelo configurado, no que Ollama responda.
 Tras 5 minutos sin peticiones el modelo libera la GPU; la siguiente espera a que vuelva a cargar.
 Para parar todo sin borrar datos usa `$C stop`, y `$C start` para volver.
+
+Cada frase de la respuesta la verifica `core` (`ANSWER_VERIFIER=nli`, por defecto). Con `llm` la
+juzga un modelo de lenguaje; se midió y no mejora a `core` (`DECISIONS.md` §3.72).
+Con `ANSWER_UNSUPPORTED_POLICY=remove`, las frases sin respaldo se quitan del texto; por defecto
+solo se marcan.
 El servicio publica la API solo en la interfaz local; configura los secretos antes de arrancar.
 Elimina un original con `DELETE /v1/documents/{id}`. Todas estas rutas requieren `X-API-Key`.
 La aplicación usa una sola instancia escritora para cada base de datos y directorio de almacenamiento.
