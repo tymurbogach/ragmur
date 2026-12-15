@@ -944,11 +944,11 @@ Orden del usuario del 2026-12-15: preparar la tarea 2.3 del roadmap, el modo `ve
 |---|---|---|---|---|
 | H00 | Datos: mitades A y B de MEMERAG-es con huella; MEMERAG-en y RAGTruth `test` de referencia | — | No | Done: `eval/external/memerag.py` lee las filas que puntuó B1. A: 125 preguntas, 291 frases, 93 sin respaldo. B: 125, 264 y 92. Políticas de datos en H.6. Puerta 1464 passed, 4 skipped |
 | H01 | Modo `verifier=llm` en `answer` con tests (LLM simulado) | H00 | No | Done: `verification/judge.py` y `claims.py`; la respuesta suma `verifier` y `nli_verdict` (para H05). Puerta 1482 passed, 4 skipped. Humo con frases inventadas: 3 de 3 etiquetas correctas en `gpt-oss-120b` (Groq), `gemini-3.8-flash` y los tres modelos de OpenCode Go; `qwen3.8-27b` en Groq paró por cuota. Gemini tardó 51 s en 3 frases por cuota |
-| H02 | Preinscripción: candidatos, prompt congelado, reglas de elección, adopción e inutilidad | H01 | No | Pending |
-| H03 | Práctica desde cyberdyne: candidatos remotos sobre la mitad A y guardas | H02 | No | Pending |
+| H02 | Preinscripción: candidatos, prompt congelado, reglas de elección, adopción e inutilidad | H01 | No | Done: `training/PLAN.md`; revisión de Codex y re-chequeo |
+| H03 | Práctica sobre la mitad A (locales en Skynet y referencias remotas) y guardas del elegido | H02 | ~1 h | Pending |
 | H04 | Revisión única y examen sobre la mitad B, una lectura | H03 | No | Pending |
 | H05 | Acuerdo NLI frente a LLM en el golden set con `/v1/answer` real | H03 y Skynet libre | ~20 min | Pending |
-| H06 | Política `mark` o `remove` para frases sin respaldo (casilla de 2.3) | H01 | No | Pending |
+| H06 | Política `mark` o `remove` para frases sin respaldo (casilla de 2.3) | H01 | No | Done: `generation/policy.py`, `ANSWER_UNSUPPORTED_POLICY`; con `remove` falla cerrado |
 | H07 | Documentos, roadmap y despliegue con visto bueno | H04, H05 | ~30 min | Pending |
 | H08 | Informe para junior | Todas | No | Pending |
 
@@ -968,27 +968,22 @@ Orden del usuario del 2026-12-15: preparar la tarea 2.3 del roadmap, el modo `ve
 
 #### H02 Preinscripción
 
-- Candidatos (decisión D1): `qwen3.5:4b` (el redactor; no ocupa memoria nueva), `gemma4:e4b` (sustituiría al redactor en los dos papeles) y `gemma4:12b` (solo referencia: no cabe con `core`).
-- **Viabilidad antes de fijar números, como en L.** Con unas 92 frases sin respaldo por mitad y un FS cerca del 37 %, el intervalo de Wilson al 95 % mide unos ±10 puntos. H02 calcula la mejora mínima que la mitad B puede detectar con McNemar. Si esa mejora es mayor que cualquier ganancia realista, el ciclo se declara solo informativo antes de puntuar.
-- Elección en la mitad A: el menor FS entre los candidatos desplegables con recall ≥ el de B1 menos 5 puntos. Si ninguno baja el FS de B1 más que la mejora mínima detectable, inutilidad: el modo se queda construido, no se adopta y la mitad B no se lee.
-- Adopción en la mitad B (números exactos se fijan aquí): FS por debajo del de B1 con McNemar de una cola p < 0,05, recall que no baja más de 5 puntos, y guardas sin empeorar (EU dev, construidos de cifras y fechas, esXNLI A).
-- Latencia: p95 por respuesta de 5 frases medido y con tope fijado aquí.
-- Acuerdo: kappa de Cohen (mide cuánto coinciden dos jueces descontando lo que coincidirían por azar) sobre dos clases: apoyada o no. `core` da cuatro veredictos y el LLM tres. Se fija aquí, antes de ver datos, que `weak` cuenta como «no apoyada», igual que hace `answer`. Intervalo por remuestreo. En inglés el NLI de referencia es MiniCheck, que es binario y nunca da `contradicted`.
+Las reglas viven solo en `training/PLAN.md`, «Ciclo H, H02»: candidatos locales, referencias remotas, pruebas por pregunta, probabilidad de aprobar, guardas y examen. Revisada por Codex antes de medir. Código: `training/select_h.py`.
 
 #### H03 a H08
 
-- H03: `select_h practice` sobre la mitad A y las guardas, desde cyberdyne contra los proveedores remotos permitidos para MEMERAG. Las filas de B1 ya existen (Q04): no hace falta `core` ni GPU. Con reanudación por si una cuota diaria corta. Resultado: un candidato o inutilidad.
-- H04: una revisión externa del código de examen y una lectura de la mitad B con `select_h exam`. Con inutilidad en H03, no se lee.
-- H05: las 27 preguntas del golden set por `/v1/answer` real con `verifier=llm`; acuerdo por frase con el verificador de `core`. El golden set es sobre todo inglés, así que el acuerdo será casi todo con MiniCheck; se publica separado por idioma. Aviso: unas 50 frases dan un intervalo ancho, y coincidir no significa acertar.
+- H03: `select_h practice` sobre la mitad A. Candidatos locales con Ollama en Skynet (contenedor `ragmur-p2-h-20261215-ollama`, volumen `ragmur_ollama_eval`) y referencias remotas, todo orquestado desde cyberdyne y con reanudación. Las filas de B1 ya existen (Q04): no hace falta `core`. Después, `select_h guards` solo para el elegido. Resultado: un candidato o inutilidad.
+- H04: una revisión externa del código de examen y una lectura de la mitad B con `select_h exam` (el elegido y la referencia remota descriptiva). Con inutilidad en H03, no se lee.
+- H05: las preguntas del golden set por `/v1/answer` real con `verifier=llm`, desde un `answer` temporal con el código actual que apunta al `core` desplegado; acuerdo por frase con el verificador de `core`. El golden set es sobre todo inglés, así que el acuerdo será casi todo con MiniCheck; se publica separado por idioma. Aviso: pocas frases dan un intervalo ancho, y coincidir no significa acertar.
 - H06: `ANSWER_UNSUPPORTED_POLICY=mark|remove`. `remove` quita del texto las frases `unsupported` o `contradicted` y sus citas. Por defecto `mark` (lo de hoy).
-- H07: `ARCHITECTURE.md`, `DECISIONS.md`, casillas del roadmap; despliegue en Skynet con vuelta atrás si el usuario lo aprueba.
+- H07: `ARCHITECTURE.md`, `DECISIONS.md`, casillas del roadmap; el despliegue se prepara y **no se ejecuta** sin visto bueno del usuario.
 - H08: `eval/results/h-<fecha>/h08-informe.md`, en español sencillo.
 
 ### H.6 Decisiones para el usuario
 
 Respuestas del usuario del 2026-12-15: D1 modelos locales para afinar, sin gastar tokens; D4 paquete `ragmur_answer/verification/` (se añade a la regla 5); D5 `mark` por defecto. D3 queda en `nli` por defecto.
 
-- **D1 y D6 Candidatos y dónde corre (usuario, 2026-12-15).** Sin GPU de Skynet: el usuario juega. Todo se orquesta desde cyberdyne con modelos remotos gratuitos o muy baratos que ya tiene: OpenCode Go (suscripción), Gemini (dos claves), OpenRouter (`:free`), Groq, Mistral, NVIDIA y Muse Spark 1.3. Cada llamada pasa por `ragmur_answer/llm/provider.py` (LiteLLM). Las claves se leen del entorno o del almacén de OpenCode, nunca se imprimen ni van a Git.
+- **D1 y D6 Candidatos y dónde corre (usuario, 2026-12-15).** Primera respuesta: sin GPU de Skynet porque el usuario jugaba. Más tarde, el mismo día: «Skynet está libre con Docker abierto», así que la GPU se usa. Para las referencias remotas: Todo se orquesta desde cyberdyne con modelos remotos gratuitos o muy baratos que ya tiene: OpenCode Go (suscripción), Gemini (dos claves), OpenRouter (`:free`), Groq, Mistral, NVIDIA y Muse Spark 1.3. Cada llamada pasa por `ragmur_answer/llm/provider.py` (LiteLLM). Las claves se leen del entorno o del almacén de OpenCode, nunca se imprimen ni van a Git.
 - **Regla de datos para estos proveedores.** MEMERAG pide que nadie entrene con él. Los modelos `free`, `contributor` y los niveles gratuitos que usan lo recibido para entrenar (Muse Spark §3.53; Gemini y OpenRouter gratuitos, por confirmar) solo reciben datos sintéticos o del propio repositorio: sirven para afinar código y prompt. MEMERAG (mitades A y B) va solo a proveedores cuya política diga que no entrenan con la API. H00 comprueba esa política en la fuente de cada proveedor y la anota aquí.
 - **Políticas comprobadas en H00 (2026-12-15), con las páginas oficiales:**
 
@@ -1001,10 +996,10 @@ Respuestas del usuario del 2026-12-15: D1 modelos locales para afinar, sin gasta
 | OpenRouter `:free` | Depende del proveedor final; no consta | No consta | No | openrouter.ai/privacy |
 | Mistral, NVIDIA y modelos `-free` de Zen | No consta, o sí según el modelo | No consta | No | NVIDIA sin comprobar |
 
-- **Lista provisional** (se fija en H02): Groq `openai/gpt-oss-120b` y `qwen/qwen3.8-27b`; OpenCode Go `qwen3.8-flash`, `deepseek-v4.1-flash` y `glm-5.3-flash`; Gemini `gemini-3.8-flash`. La latencia medida incluye la red y no representa el despliegue.
-- **D7 Pendiente.** ¿Puede un modelo remoto ser el verificador en producción? H02 elige el menor FS entre candidatos «desplegables». Si la respuesta es no, los remotos solo afinan el prompt y los candidatos locales se miden con Ollama cuando Skynet esté libre.
+- **Lista fijada en H02** (`training/PLAN.md`): elegibles locales `qwen3.5:4b`, `qwen3.5:9b`, `gemma4:e4b` y sus combinaciones con B1; referencias remotas en Groq, OpenCode Go y Gemini. La latencia remota incluye la red y no representa el despliegue.
+- **D7 Decidida el 2026-12-15 bajo delegación del usuario («toma las mejores decisiones»).** Ningún verificador remoto entra en producción: los documentos no salen de las máquinas del usuario. Los remotos son referencia, incluida una lectura descriptiva en la mitad B. El usuario puede cambiarlo.
 - **Línea base comprobada:** `training/.out/q/b1-fp16/exam_memerag_es.scores.json` tiene las 555 filas con los mismos ids; con `entailment` ≥ 0,80116 da FS 36,8 % y recall 69,7 %.
-- **Ajustes por candidato:** H02 fija `max_tokens`, `think`, reintentos y temperatura de cada uno con valores que el servicio pueda configurar. Falta en el servicio un `max_tokens` y un `think` propios del verificador: se añaden si D7 es sí.
+- **Ajustes por candidato:** H02 fija `max_tokens`, `think`, reintentos y temperatura de cada uno con valores que el servicio pueda configurar. El verificador usa `max_tokens` y `think` del redactor: con D7 en local, los candidatos se miden con esos valores (1024 y apagado).
 - **Requisitos para H02 (revisión de H00):** porcentaje mínimo de respuestas legibles (98 %) para ser elegible; recuento de llamadas frente a la cuota real de cada proveedor; muestra fija de RAGTruth; ids de modelo congelados y versión devuelta anotada; caché por modelo, huella del prompt y fila; y H04 antes del 2026-12-31 (caduca el acuerdo de retención cero de DeepSeek).
 - **Para H07:** las condiciones de Gemini exigen el servicio de pago si la aplicación se ofrece a usuarios del Espacio Económico Europeo.
 - **D2 Examen (usuario, 2026-12-15).** Se parte MEMERAG-es: la mitad A es práctica y la mitad B es el examen del LLM, con una sola lectura (`DECISIONS.md` §3.71). El usuario acepta también la regla de datos por proveedor.
@@ -1044,7 +1039,7 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 Ciclo L cerrado el 2026-12-13 (opciones «0 + A» del usuario): las puntuaciones corren en WSL de Skynet (Z01 aún no); la doble llave con mDeBERTa no pasa la práctica (inutilidad) y el servicio no cambia. Informe: `eval/results/l-2026-12-13/l06-informe.md`. El usuario cierra la mejora de la fase 1 con dos límites documentados (§3.70).
 
-2026-12-15: plan del ciclo H (tarea 2.3, modo `verifier=llm` en `answer`). D1 a D6 resueltas (H.6). H00 y H01 hechas. Siguiente: el usuario decide D7 y después H02 (preinscripción).
+2026-12-15: plan del ciclo H (tarea 2.3, modo `verifier=llm` en `answer`). D1 a D7 resueltas (H.6). H00, H01 y H02 hechas. Siguiente: H03 (práctica). Orden del usuario: ejecutar todo el ciclo en automático; sin push, sin despliegue y sin cambiar el valor por defecto.
 
 Antes del ciclo L, el ciclo Q quedó cerrado el 2026-12-13: B1 medido en tres exámenes nuevos y desplegado en `float16` (informe `eval/results/q-2026-12-12/q08-informe.md`). El ciclo M dejó B1 en el servicio desde el 2026-12-11 (§3.63 a §3.66).
 

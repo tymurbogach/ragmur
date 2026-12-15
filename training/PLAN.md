@@ -511,3 +511,51 @@ Las reglas de práctica, adopción e inutilidad se fijan en H02, antes de la pri
 
 - **Referencias en inglés, no deciden:** `exam_memerag_en.jsonl` (387 frases, `1dca0bc228c3e570…`) y `exam_ragtruth.jsonl` (3.981, `17060a347056d84e…`).
 
+### H02. Preinscripción (2026-12-15, antes de la primera llamada a un LLM sobre datos)
+
+Revisada dos veces por Codex (`gpt-6-luna`) antes de medir nada. Código de la regla, fijado en el mismo commit: `training/select_h.py` (ejecución) y `training/stats_h.py` (estadística).
+
+**Qué se decide.** Si un LLM juzga mejor que B1 las frases de respuestas de IA en español. «Mejor» significa menos falso apoyo (FS: frases sin respaldo que el verificador da por apoyadas) sin perder más de 5 puntos de recall (frases respaldadas que reconoce).
+
+**D7, decidida bajo delegación del usuario (2026-12-15, se puede cambiar).** Ningún verificador remoto entra en producción: los fragmentos de los documentos no salen de las máquinas del usuario. Los modelos remotos son solo referencia.
+
+**Referencia B1.** `float16`, umbral de `entailment` 0,80116. En la mitad A: FS 31,2 % (29 de 93), recall 70,2 % (139 de 198). La mitad B no se calcula antes del examen.
+
+**Candidatos elegibles.** Locales, Ollama 0.40.14 en Skynet, `OLLAMA_CONTEXT_LENGTH=8192`, una petición a la vez, `think=false`, `max_tokens` 1024, temperatura 0, sin semilla, prompt congelado (`PROMPT_SHA256` de `verification/judge.py`):
+
+| Id | Verificador | Coste en el despliegue |
+|---|---|---|
+| L1 | `qwen3.5:4b` | Ninguno: es el redactor |
+| L2 | `qwen3.5:9b` | Sustituiría al redactor en los dos papeles (como redactor: 80,8 % de acierto frente a 88,9 %, §3.54) |
+| L3 | `gemma4:e4b` | Sustituiría al redactor en los dos papeles (como redactor: 83,8 %) |
+| D1, D2, D3 | «B1 y L*n*»: apoyada solo si B1 y el LLM dicen apoyada | El del L*n*. El servicio no aplica hoy esta conjunción: si gana, se construye antes de adoptar |
+
+`max_tokens` y `think` se fijan con los ajustes del redactor en el servicio (no hay ajustes propios del verificador). El runner anota la versión de Ollama, la huella de cada modelo y el contexto cargado.
+
+Los D no piden llamadas nuevas: se calculan con las mismas salidas. Cambiar de redactor es decisión del usuario.
+
+**Referencias remotas** (nunca elegibles): Groq `openai/gpt-oss-120b` y `qwen/qwen3.8-27b`; OpenCode Go `qwen3.8-flash`, `deepseek-v4.1-flash` y `glm-5.3-flash`; `gemini-3.8-flash`. `max_tokens` 4096 porque razonan. Una que no complete las filas por cuota se publica como incompleta, sin cifra de conjunto.
+
+**Frase ilegible o error.** Una respuesta ilegible cuenta como no apoyada. Un candidato con menos del 98 % de respuestas legibles no es elegible. Una llamada con error de red o de cuota no es una respuesta: se reintenta al reanudar. Cada llamada anota sus tokens de entrada; si alguna llega a 7.900 en un modelo local, la ejecución es inválida (contexto truncado).
+
+**Estadística.** Las frases de una misma pregunta no son independientes, así que la unidad es la pregunta.
+
+- **FS:** pide las dos cosas.
+  1. Prueba exacta de cambio de signo, de una cola, p < 0,05. Para cada pregunta, `d` = frases sin respaldo que B1 apoya menos las que apoya el candidato. La hipótesis nula es que dentro de cada pregunta los dos verificadores son intercambiables; entonces cada `d` puede tener cualquiera de los dos signos.
+  2. Límite superior de una cola al 95 % de la diferencia de FS (candidato menos B1), por remuestreo de preguntas, por debajo de 0. No depende de la hipótesis de intercambio.
+- **Recall:** límite inferior de una cola al 95 % de la diferencia (candidato menos B1), por remuestreo de preguntas (10.000 muestras, semilla `20261215`). Pasa si es ≥ −5 puntos.
+- **Probabilidad de aprobar:** 2.000 muestras de 125 preguntas de la mitad A, con reemplazo. En cada una se aplican las tres condiciones (con 1.000 remuestras; semillas fijas en `stats_h.py`). La probabilidad es la fracción que aprueba todas. La mitad B tiene 125 preguntas y 92 frases sin respaldo, como la A (93).
+
+**Elección (mitad A).** Es elegible quien cumple: 98 % legible, FS menor que el de B1 y recall ≥ 65,2 % (el de B1 menos 5 puntos) y probabilidad de aprobar ≥ 80 %. Gana el de menor FS; a igualdad, el de más recall y, después, el más barato (L1, L3, L2; un L antes que su D). Si nadie es elegible: inutilidad. El modo queda construido, no se adopta nada y la mitad B no se lee.
+
+**Guardas (solo el elegido, antes del examen).** Frente a B1, el FS no sube más de 2 puntos y el recall no baja más de 5 en cada uno: EU dev (233 pares), construidos de práctica de cifras y fechas (2.400) y esXNLI A (1.208). Si falla, la mitad B no se lee. No se prueba con el siguiente candidato.
+
+**Referencia remota descriptiva.** Antes del examen se elige en A el remoto completo, 98 % legible y con recall ≥ 65,2 %, de menor FS, y se fija con commit. Se puntúa en la misma lectura de B, marcado como descriptivo. Nunca adopta nada.
+
+**Examen (mitad B, una lectura con candado).** El elegido pasa si cumple las tres condiciones frente a B1 en la mitad B y 98 % legible. Se publican Wilson al 95 %, el valor p, el límite del recall y el kappa frente a B1. Las premisas son las de MEMERAG; en producción el juez recibe los fragmentos que leyó el redactor.
+
+**Latencia.** p95 de verificar una respuesta de 5 frases en Skynet con `core` en marcha: 10 s como máximo.
+
+**Acuerdo (tarea 2.5).** Kappa de Cohen sobre dos clases, apoyada o no; `weak` cuenta como no apoyada. Intervalo al 95 % por remuestreo de preguntas. Sobre la mitad A y, en H05, sobre respuestas reales del golden set.
+
+**Pasar no cambia el servicio.** El valor por defecto sigue en `nli`. Cambiarlo, o cambiar el redactor, pide el visto bueno del usuario.

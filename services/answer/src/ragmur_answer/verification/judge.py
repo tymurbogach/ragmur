@@ -51,6 +51,8 @@ class Judgement:
     verdict: LLMVerdict
     legible: bool
     model: str
+    prompt_tokens: int = 0
+    latency_ms: float = 0.0
 
 
 def build_messages(sentence: str, premises: Sequence[str]) -> list[ChatMessage]:
@@ -85,5 +87,9 @@ async def judge_sentence(
     )
     label = parse_label(completion.text)
     return Judgement(
-        verdict=label or "unsupported", legible=label is not None, model=completion.model
+        verdict=label or "unsupported",
+        legible=label is not None,
+        model=completion.model,
+        prompt_tokens=completion.prompt_tokens,
+        latency_ms=completion.latency_ms,
     )
