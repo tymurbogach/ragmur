@@ -42,6 +42,14 @@ def test_core_does_not_import_answer_or_llm_sdks() -> None:
     assert offenders == []
 
 
+def test_answer_domain_does_not_import_the_api_or_fastapi() -> None:
+    domain = ("client", "generation", "llm", "verification")
+    for package in domain:
+        for path, roots in _scan(ANSWER_SRC / "ragmur_answer" / package).items():
+            assert "fastapi" not in roots, path
+            assert "ragmur_answer.api" not in path.read_text(encoding="utf-8"), path
+
+
 def _closure(packages: dict[str, dict[str, object]], start: str) -> set[str]:
     seen: set[str] = set()
     pending = [start]

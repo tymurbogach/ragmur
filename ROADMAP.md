@@ -431,7 +431,7 @@ cabecera de sesión. El banco usa modelo local fijo; Go solo para humo puntual.
 
 - [x] `POST /v1/answer` — recupera, redacta con el LLM configurado, verifica y devuelve respuesta con citas (servicio `answer`, ciclo W)
 - [ ] Toda afirmación clasificada `unsupported` o `contradicted` se marca o se elimina según política configurable
-- [ ] Modo `verifier=nli|llm`
+- [x] Modo `verifier=nli|llm` (`services/answer`, `verification/`; sin medir: ver ciclo H en `TASKS.md`)
 - [ ] Métrica de acuerdo entre verificador NLI y verificador LLM sobre el golden set
 - [x] Delimitación explícita del contexto recuperado en el prompt (`<fragmento>`, `generation/prompt.py`)
 - [ ] Validar que cada cita referencia evidencia autorizada del contexto enviado; declarar conflicto y ausencia de evidencia. Hecho: un `[n]` que no existe se descarta y sin evidencia la respuesta se abstiene. Falta: declarar conflicto entre fuentes

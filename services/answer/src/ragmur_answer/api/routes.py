@@ -8,7 +8,7 @@ import time
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse
 
-from ragmur_answer.api.deps import ApiKeyDep, ResourcesDep, require_admin
+from ragmur_answer.api.deps import ApiKeyDep, Resources, ResourcesDep, require_admin
 from ragmur_answer.api.schemas import (
     AnswerRequest,
     AnswerResponse,
@@ -18,7 +18,13 @@ from ragmur_answer.api.schemas import (
     LLMConfigOut,
     VerificationOut,
 )
-from ragmur_answer.client.core import CoreError, CoreRejectedError, CoreUnavailableError
+from ragmur_answer.client.core import (
+    CoreError,
+    CoreRejectedError,
+    CoreUnavailableError,
+    Verification,
+)
+from ragmur_answer.core.config import LLMSettings
 from ragmur_answer.generation.generator import generate, strip_citations
 from ragmur_answer.llm.provider import (
     LLMAuthError,
@@ -29,6 +35,7 @@ from ragmur_answer.llm.provider import (
     LLMTimeout,
 )
 from ragmur_answer.llm.runtime import ModelNotAllowedError
+from ragmur_answer.verification.claims import judge_claims
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -43,6 +50,54 @@ def _error(status: int, code: str, detail: str, retry_after: float | None = None
 
 def _ms(start: float) -> float:
     return round((time.monotonic() - start) * 1000, 1)
+
+
+def _nli_verification(result: Verification) -> tuple[VerificationOut, str]:
+    """Los veredictos de `core`, sin cambios."""
+    claims = [
+        ClaimOut(
+            text=claim.text,
+            verdict=claim.verdict,
+            score=claim.score,
+            best_chunk_id=claim.best_chunk_id,
+        )
+        for claim in result.claims
+    ]
+    return VerificationOut(summary=result.summary, claims=claims), "ok"
+
+
+async def _llm_verification(
+    result: Verification,
+    premises: list[str],
+    resources: Resources,
+    llm_settings: LLMSettings,
+) -> tuple[VerificationOut | None, str]:
+    """Juzga con el LLM las frases que cortó `core`."""
+    judgements = await judge_claims(
+        [claim.text for claim in result.claims],
+        premises,
+        settings=resources.llm.verifier(llm_settings),
+        max_claims=resources.settings.llm_verifier_max_claims,
+        timeout_seconds=resources.settings.llm_verifier_timeout_seconds,
+    )
+    if result.claims and all(judgement is None for judgement in judgements):
+        return None, "unavailable"
+    claims = [
+        ClaimOut(
+            text=claim.text,
+            verdict=None if judgement is None else judgement.verdict,
+            score=None,
+            best_chunk_id=None,
+            nli_verdict=claim.verdict,
+        )
+        for claim, judgement in zip(result.claims, judgements, strict=True)
+    ]
+    summary = dict.fromkeys(("supported", "weak", "unsupported", "contradicted"), 0)
+    for claim_out in claims:
+        if claim_out.verdict is not None:
+            summary[claim_out.verdict] += 1
+    status = "partial" if any(judgement is None for judgement in judgements) else "ok"
+    return VerificationOut(summary=summary, claims=claims), status
 
 
 @router.get("/health")
@@ -69,6 +124,7 @@ async def answer(
     """Busca, redacta con el LLM y verifica cada frase contra los fragmentos usados."""
     started = time.monotonic()
     timings: dict[str, float] = {}
+    verifier = body.verifier or resources.settings.answer_verifier
     top_k = body.top_k or resources.settings.answer_top_k
     document_ids = [str(item) for item in body.document_ids] if body.document_ids else None
 
@@ -96,6 +152,7 @@ async def answer(
             abstained=True,
             citations=[],
             verification_status="skipped",
+            verifier=verifier,
             verification=None,
             provider=provider,
             timings_ms=timings,
@@ -139,19 +196,12 @@ async def answer(
             result = await resources.core.verify(
                 api_key, verifiable, [chunk.chunk_id for chunk in generated.used], body.owner_id
             )
-            verification = VerificationOut(
-                summary=result.summary,
-                claims=[
-                    ClaimOut(
-                        text=claim.text,
-                        verdict=claim.verdict,
-                        score=claim.score,
-                        best_chunk_id=claim.best_chunk_id,
-                    )
-                    for claim in result.claims
-                ],
-            )
-            status = "ok"
+            if verifier == "llm":
+                verification, status = await _llm_verification(
+                    result, [chunk.text for chunk in generated.used], resources, llm_settings
+                )
+            else:
+                verification, status = _nli_verification(result)
         except CoreRejectedError:
             status = "rejected"
         except CoreError:
@@ -163,6 +213,7 @@ async def answer(
         abstained=generated.abstained,
         citations=citations,
         verification_status=status,
+        verifier=verifier,
         verification=verification,
         provider=generated.completion.model,
         timings_ms=timings,

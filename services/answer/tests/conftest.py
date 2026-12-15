@@ -47,7 +47,18 @@ def llm(monkeypatch: pytest.MonkeyPatch) -> FakeLLM:
 
 
 @pytest.fixture
-async def client(settings: Settings, core: FakeCore, llm: FakeLLM) -> AsyncIterator[AsyncClient]:
+def judge(monkeypatch: pytest.MonkeyPatch) -> FakeLLM:
+    """LLM simulado del verificador, separado del que redacta."""
+    fake = FakeLLM()
+    fake.text = "SUPPORTED"
+    monkeypatch.setattr("ragmur_answer.verification.judge.complete", fake)
+    return fake
+
+
+@pytest.fixture
+async def client(
+    settings: Settings, core: FakeCore, llm: FakeLLM, judge: FakeLLM
+) -> AsyncIterator[AsyncClient]:
     app = create_app()
     core_client = CoreClient(
         settings.core_url, settings.core_timeout_seconds, httpx.MockTransport(core.handler)

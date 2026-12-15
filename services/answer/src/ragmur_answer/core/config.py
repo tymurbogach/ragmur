@@ -1,8 +1,9 @@
 """Configuración del servicio `answer` (pydantic-settings, variables de entorno)."""
 
 from functools import lru_cache
+from typing import Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -64,6 +65,28 @@ class Settings(LLMSettings):
     # Tope de texto de fragmentos que viaja al LLM, en caracteres.
     answer_context_chars: int = Field(default=12000, ge=500)
     log_level: str = "INFO"
+    # Quién da el veredicto de cada frase si la petición no lo dice. `nli` es el
+    # verificador de `core`; `llm` juzga cada frase con un modelo de lenguaje.
+    answer_verifier: Literal["nli", "llm"] = "nli"
+    # Modelo que verifica en modo `llm`. Sin valor, el mismo que redacta. Debe estar
+    # en la lista permitida: recibe los fragmentos de los documentos.
+    llm_verifier_model: str | None = None
+    llm_verifier_max_claims: int = Field(default=20, ge=1, le=100)
+    llm_verifier_timeout_seconds: float = Field(default=120, gt=0, allow_inf_nan=False)
+
+    @field_validator("llm_verifier_model", mode="before")
+    @classmethod
+    def empty_verifier_model_is_none(cls, value: object) -> object:
+        """Una variable vacía deja que verifique el modelo que redacta."""
+        return None if value == "" else value
+
+    @model_validator(mode="after")
+    def verifier_model_is_allowed(self) -> "Settings":
+        """El modelo verificador obedece la misma lista que el redactor."""
+        allowed = [self.llm_model, *self.llm_allowed_models]
+        if self.llm_verifier_model is not None and self.llm_verifier_model not in allowed:
+            raise ValueError("LLM_VERIFIER_MODEL must be LLM_MODEL or one of LLM_ALLOWED_MODELS")
+        return self
 
     @field_validator("admin_token", mode="before")
     @classmethod

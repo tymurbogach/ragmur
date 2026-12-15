@@ -518,7 +518,7 @@ Igual que `/search` pero con router agéntico. Añade a la respuesta:
 Cabecera `X-API-Key` del cliente: `answer` la reenvía a `core` y no la valida. Solo usa `POST /v1/search` y `POST /v1/verify`.
 
 ```json
-{ "query": "¿Cuál es el plazo de entrega?", "top_k": 5, "owner_id": "u_4471", "document_ids": ["uuid"], "verify": true }
+{ "query": "¿Cuál es el plazo de entrega?", "top_k": 5, "owner_id": "u_4471", "document_ids": ["uuid"], "verify": true, "verifier": "nli" }
 ```
 
 ```json
@@ -530,6 +530,7 @@ Cabecera `X-API-Key` del cliente: `answer` la reenvía a `core` y no la valida. 
       "locator": { "type": "page", "start": 4, "end": 4 } }
   ],
   "verification_status": "ok",
+  "verifier": "nli",
   "verification": { "summary": { "supported": 1, "weak": 0, "unsupported": 0, "contradicted": 0 },
                     "claims": [ { "text": "...", "verdict": "supported", "score": 0.94, "best_chunk_id": "uuid-1" } ] },
   "provider": "ollama/qwen3:8b",
@@ -542,6 +543,10 @@ Cabecera `X-API-Key` del cliente: `answer` la reenvía a `core` y no la valida. 
 - `answer` conserva los marcadores `[n]` en el texto que devuelve, pero manda a `/v1/verify` el texto sin ellos. Con el marcador pegado, el verificador puntúa peor una frase idéntica a la del documento (apoyo 0,826 frente a 0,997 en una prueba) y la baja de `supported` a `weak`. Por eso `claims[].text` no lleva marcadores. Un cliente que llame a `/v1/verify` directamente debe quitarlos antes de enviar el texto.
 - La verificación usa todos los fragmentos que viajaron al LLM. Si `core` no puede verificar, la respuesta sale igual con `verification_status` en `unavailable` o `rejected`: no se pierde una generación ya pagada.
 - Errores: los 4xx de `core` (401, 429 con `Retry-After`...) pasan tal cual; `core` caído da `502 core_unavailable`; sin modelo `503 llm_not_configured`; plazo `504 llm_timeout`; cuota `429 llm_rate_limited`; resto `502 llm_unavailable` sin detalle del proveedor.
+- `verifier` elige quién da el veredicto de cada frase; sin él vale `ANSWER_VERIFIER` (por defecto `nli`). La respuesta lo devuelve.
+- Modo `llm`: `core` sigue cortando las frases con `/v1/verify`. Después `answer` hace una llamada al LLM por frase, con los fragmentos usados (`verification/judge.py`). Cada `claims[]` trae `verdict` (`supported`, `unsupported` o `contradicted`; nunca `weak`), `score: null`, `best_chunk_id: null` y `nli_verdict`, el veredicto de `core`. El `summary` cuenta solo los veredictos del LLM.
+- En modo `llm`, una respuesta del modelo que no es una etiqueta válida cuenta como `unsupported`. Un error del LLM o el plazo `LLM_VERIFIER_TIMEOUT_SECONDS` paran las llamadas: las frases sin juzgar llevan `verdict: null` y `verification_status` es `partial`, o `unavailable` si no se juzgó ninguna. El tope es `LLM_VERIFIER_MAX_CLAIMS`. La respuesta redactada no se pierde.
+- El modelo verificador es `LLM_VERIFIER_MODEL` o, sin valor, el que redacta. Debe estar en la lista permitida: recibe el texto de los fragmentos.
 - Coste de cuota: cada llamada consume al menos dos peticiones de `core` (búsqueda y verificación) del límite por clave.
 - El contenido de los fragmentos viaja entre `<fragmento>` y se declara dato, no instrucciones (defensa básica contra inyección desde documentos).
 - Cuerpo máximo 64 KiB por `Content-Length` (413).

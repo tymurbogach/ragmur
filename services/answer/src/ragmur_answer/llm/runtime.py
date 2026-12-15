@@ -56,11 +56,21 @@ class LLMRuntime:
         """Activa `model` si está permitido; la siguiente petición ya lo usa."""
         if model not in self.allowed():
             raise ModelNotAllowedError(model)
-        if model in self._settings.llm_model_bases:
-            api_base: str | None = self._settings.llm_model_bases[model]
-        elif model == self._settings.llm_model:
-            api_base = self._settings.llm_api_base
-        else:
-            api_base = None
-        self._active = ActiveLLM(model, api_base)
+        self._active = ActiveLLM(model, self._api_base(model))
         return self._active
+
+    def verifier(self, active: LLMSettings) -> LLMSettings:
+        """Ajustes del verificador: `LLM_VERIFIER_MODEL` o el modelo de `active`."""
+        model = self._settings.llm_verifier_model
+        if model is None:
+            return active
+        return self._settings.model_copy(
+            update={"llm_model": model, "llm_api_base": self._api_base(model)}
+        )
+
+    def _api_base(self, model: str) -> str | None:
+        if model in self._settings.llm_model_bases:
+            return self._settings.llm_model_bases[model]
+        if model == self._settings.llm_model:
+            return self._settings.llm_api_base
+        return None

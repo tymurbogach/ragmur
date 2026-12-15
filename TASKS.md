@@ -943,7 +943,7 @@ Orden del usuario del 2026-12-15: preparar la tarea 2.3 del roadmap, el modo `ve
 | ID | Qué | Depende de | GPU | Estado |
 |---|---|---|---|---|
 | H00 | Datos: mitades A y B de MEMERAG-es con huella; MEMERAG-en y RAGTruth `test` de referencia | — | No | Done: `eval/external/memerag.py` lee las filas que puntuó B1. A: 125 preguntas, 291 frases, 93 sin respaldo. B: 125, 264 y 92. Políticas de datos en H.6. Puerta 1464 passed, 4 skipped |
-| H01 | Modo `verifier=llm` en `answer` con tests (LLM simulado) | H00 | No | Pending |
+| H01 | Modo `verifier=llm` en `answer` con tests (LLM simulado) | H00 | No | Done: `verification/judge.py` y `claims.py`; la respuesta suma `verifier` y `nli_verdict` (para H05). Puerta 1482 passed, 4 skipped. Humo con frases inventadas: 3 de 3 etiquetas correctas en `gpt-oss-120b` (Groq), `gemini-3.8-flash` y los tres modelos de OpenCode Go; `qwen3.8-27b` en Groq paró por cuota. Gemini tardó 51 s en 3 frases por cuota |
 | H02 | Preinscripción: candidatos, prompt congelado, reglas de elección, adopción e inutilidad | H01 | No | Pending |
 | H03 | Práctica desde cyberdyne: candidatos remotos sobre la mitad A y guardas | H02 | No | Pending |
 | H04 | Revisión única y examen sobre la mitad B, una lectura | H03 | No | Pending |
@@ -1002,6 +1002,8 @@ Respuestas del usuario del 2026-12-15: D1 modelos locales para afinar, sin gasta
 | Mistral, NVIDIA y modelos `-free` de Zen | No consta, o sí según el modelo | No consta | No | NVIDIA sin comprobar |
 
 - **Lista provisional** (se fija en H02): Groq `openai/gpt-oss-120b` y `qwen/qwen3.8-27b`; OpenCode Go `qwen3.8-flash`, `deepseek-v4.1-flash` y `glm-5.3-flash`; Gemini `gemini-3.8-flash`. La latencia medida incluye la red y no representa el despliegue.
+- **D7 Pendiente.** ¿Puede un modelo remoto ser el verificador en producción? H02 elige el menor FS entre candidatos «desplegables». Si la respuesta es no, los remotos solo afinan el prompt y los candidatos locales se miden con Ollama cuando Skynet esté libre.
+- **Requisitos para H02 (revisión de H00):** porcentaje mínimo de respuestas legibles (98 %) para ser elegible; recuento de llamadas frente a la cuota real de cada proveedor; muestra fija de RAGTruth; ids de modelo congelados y versión devuelta anotada; caché por modelo, huella del prompt y fila; y H04 antes del 2026-12-31 (caduca el acuerdo de retención cero de DeepSeek).
 - **Para H07:** las condiciones de Gemini exigen el servicio de pago si la aplicación se ofrece a usuarios del Espacio Económico Europeo.
 - **D2 Examen (usuario, 2026-12-15).** Se parte MEMERAG-es: la mitad A es práctica y la mitad B es el examen del LLM, con una sola lectura (`DECISIONS.md` §3.71). El usuario acepta también la regla de datos por proveedor.
 - **Límites de este modo.** Las cuotas gratuitas cortan por día: H03 puede repartirse en varios días con reanudación. H05 necesita `core` real con B1: espera a que Skynet esté libre, porque el Docker del portátil sigue prohibido (L.3). Un verificador remoto en el servicio desplegado manda documentos de los usuarios fuera; eso se decide en H07, no aquí.
@@ -1040,7 +1042,7 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 Ciclo L cerrado el 2026-12-13 (opciones «0 + A» del usuario): las puntuaciones corren en WSL de Skynet (Z01 aún no); la doble llave con mDeBERTa no pasa la práctica (inutilidad) y el servicio no cambia. Informe: `eval/results/l-2026-12-13/l06-informe.md`. El usuario cierra la mejora de la fase 1 con dos límites documentados (§3.70).
 
-2026-12-15: plan del ciclo H (tarea 2.3, modo `verifier=llm` en `answer`). D1 a D6 resueltas (H.6). H00 hecha. Siguiente: H01 (código del modo `verifier=llm` en `answer`, sin llamadas a proveedores).
+2026-12-15: plan del ciclo H (tarea 2.3, modo `verifier=llm` en `answer`). D1 a D6 resueltas (H.6). H00 y H01 hechas. Siguiente: el usuario decide D7 y después H02 (preinscripción).
 
 Antes del ciclo L, el ciclo Q quedó cerrado el 2026-12-13: B1 medido en tres exámenes nuevos y desplegado en `float16` (informe `eval/results/q-2026-12-12/q08-informe.md`). El ciclo M dejó B1 en el servicio desde el 2026-12-11 (§3.63 a §3.66).
 

@@ -20,6 +20,8 @@ class AnswerRequest(BaseModel):
     owner_id: str | None = Field(default=None, max_length=OWNER_ID_MAX_LENGTH)
     document_ids: list[UUID] | None = Field(default=None, min_length=1, max_length=100)
     verify: bool = True
+    # Sin valor vale `ANSWER_VERIFIER` del servicio.
+    verifier: Literal["nli", "llm"] | None = None
 
     @model_validator(mode="after")
     def validate_request(self) -> AnswerRequest:
@@ -41,13 +43,21 @@ class Citation(BaseModel):
     locator: dict[str, Any]
 
 
+Verdict = Literal["supported", "weak", "unsupported", "contradicted"]
+
+
 class ClaimOut(BaseModel):
-    """Veredicto de una frase de la respuesta."""
+    """Veredicto de una frase de la respuesta.
+
+    En modo `llm`, `verdict` es `None` si la frase quedó sin juzgar, no hay `score`
+    ni `best_chunk_id`, y `nli_verdict` trae el veredicto de `core` para la misma frase.
+    """
 
     text: str
-    verdict: Literal["supported", "weak", "unsupported", "contradicted"]
-    score: float
+    verdict: Verdict | None
+    score: float | None
     best_chunk_id: str | None
+    nli_verdict: Verdict | None = None
 
 
 class VerificationOut(BaseModel):
@@ -63,9 +73,11 @@ class AnswerResponse(BaseModel):
     answer: str | None
     abstained: bool
     citations: list[Citation]
-    # `ok`: verificada; `skipped`: no se pidió o no hay respuesta;
-    # `unavailable` o `rejected`: `core` no pudo verificar y la respuesta sale sin veredicto.
-    verification_status: Literal["ok", "skipped", "unavailable", "rejected"]
+    # `ok`: verificada; `partial`: el LLM verificador dejó frases sin juzgar;
+    # `skipped`: no se pidió o no hay respuesta; `unavailable` o `rejected`: no se
+    # pudo verificar y la respuesta sale sin veredicto.
+    verification_status: Literal["ok", "partial", "skipped", "unavailable", "rejected"]
+    verifier: Literal["nli", "llm"]
     verification: VerificationOut | None
     provider: str | None
     timings_ms: dict[str, float]
