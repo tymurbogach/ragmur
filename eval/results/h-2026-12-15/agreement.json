@@ -1,0 +1,47 @@
+{
+  "questions": 27,
+  "abstained": 3,
+  "unjudged": 0,
+  "not_located": 0,
+  "all": {
+    "sentences": 25,
+    "both_supported": 23,
+    "only_core": 1,
+    "only_llm": 1,
+    "neither": 0,
+    "agreement": 0.92,
+    "kappa": -0.04166666666666643,
+    "kappa_95": [
+      -0.10619469026548604,
+      0.0
+    ]
+  },
+  "es": {
+    "sentences": 11,
+    "both_supported": 10,
+    "only_core": 1,
+    "only_llm": 0,
+    "neither": 0,
+    "agreement": 0.9090909090909091,
+    "kappa": 0.0,
+    "kappa_95": [
+      0.0,
+      0.0
+    ]
+  },
+  "en": {
+    "sentences": 14,
+    "both_supported": 13,
+    "only_core": 0,
+    "only_llm": 1,
+    "neither": 0,
+    "agreement": 0.9285714285714286,
+    "kappa": 0.0,
+    "kappa_95": [
+      0.0,
+      0.0
+    ]
+  },
+  "verification_p50_ms": 290.3,
+  "verification_p95_ms": 436.3
+}

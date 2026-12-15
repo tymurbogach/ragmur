@@ -947,7 +947,7 @@ Orden del usuario del 2026-12-15: preparar la tarea 2.3 del roadmap, el modo `ve
 | H02 | Preinscripción: candidatos, prompt congelado, reglas de elección, adopción e inutilidad | H01 | No | Done: `training/PLAN.md`; revisión de Codex y re-chequeo |
 | H03 | Práctica sobre la mitad A (locales en Skynet y referencias remotas) y guardas del elegido | H02 | ~1 h | Done: inutilidad (§3.72). Nadie llega al 80 % de probabilidad de aprobar; sin guardas. Referencias remotas solo informativas |
 | H04 | Revisión única y examen sobre la mitad B, una lectura | H03 | No | No se ejecuta: inutilidad en H03. La mitad B sigue sellada |
-| H05 | Acuerdo NLI frente a LLM en el golden set con `/v1/answer` real | H03 y Skynet libre | ~20 min | Pending |
+| H05 | Acuerdo NLI frente a LLM en el golden set con `/v1/answer` real | H03 y Skynet libre | ~20 min | Done: 25 frases, 92 % de acuerdo, kappa sin valor (casi todo apoyado); `eval/results/h-2026-12-15/agreement.json` |
 | H06 | Política `mark` o `remove` para frases sin respaldo (casilla de 2.3) | H01 | No | Done: `generation/policy.py`, `ANSWER_UNSUPPORTED_POLICY`; con `remove` falla cerrado |
 | H07 | Documentos, roadmap y despliegue con visto bueno | H04, H05 | ~30 min | Pending |
 | H08 | Informe para junior | Todas | No | Pending |

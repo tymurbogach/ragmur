@@ -432,7 +432,7 @@ cabecera de sesión. El banco usa modelo local fijo; Go solo para humo puntual.
 - [x] `POST /v1/answer` — recupera, redacta con el LLM configurado, verifica y devuelve respuesta con citas (servicio `answer`, ciclo W)
 - [x] Toda afirmación clasificada `unsupported` o `contradicted` se marca o se elimina según política configurable (`ANSWER_UNSUPPORTED_POLICY`)
 - [x] Modo `verifier=nli|llm` (`services/answer`, `verification/`; medido en el ciclo H: no mejora a B1 y no se adopta, `DECISIONS.md` §3.72)
-- [ ] Métrica de acuerdo entre verificador NLI y verificador LLM sobre el golden set
+- [x] Métrica de acuerdo entre verificador NLI y verificador LLM sobre el golden set (25 frases: 92 % de acuerdo; kappa sin valor porque casi todas salen apoyadas. En MEMERAG-es, mitad A: kappa 0,47; `DECISIONS.md` §3.72)
 - [x] Delimitación explícita del contexto recuperado en el prompt (`<fragmento>`, `generation/prompt.py`)
 - [ ] Validar que cada cita referencia evidencia autorizada del contexto enviado; declarar conflicto y ausencia de evidencia. Hecho: un `[n]` que no existe se descarta y sin evidencia la respuesta se abstiene. Falta: declarar conflicto entre fuentes
 
@@ -450,7 +450,7 @@ cabecera de sesión. El banco usa modelo local fijo; Go solo para humo puntual.
 
 - [ ] Subconjunto del golden set marcado como **consultas difíciles**: aquellas en las que la búsqueda directa recupera poco y el router debe dispararse
 - [ ] Evaluación comparada: recall@10 de `/search` frente a `/query`, sobre el golden set completo y sobre el subconjunto difícil
-- [ ] Cifra de acuerdo NLI vs LLM documentada
+- [x] Cifra de acuerdo NLI vs LLM documentada (ciclo H, §3.72)
 - [ ] README actualizado con ambas mejoras medidas
 
 **Nota.** El conjunto de 1.7 incluye aciertos, fallos y negativas.

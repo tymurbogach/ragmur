@@ -948,4 +948,6 @@ Alternativas para un ciclo nuevo, sin decidir:
 
 **Qué se aprende:** con este prompt, los modelos pequeños solos son más indulgentes que B1. «B1 y `gemma4:e4b`» baja el falso apoyo, pero estos datos no bastan para darlo por probado. Es la hipótesis de partida de un ciclo futuro, no un resultado.
 
+**Acuerdo (tarea 2.5).** En la mitad A, B1 y `qwen3.5:4b` tienen un kappa de 0,47. En respuestas reales del golden set (27 preguntas, 3 abstenciones, 25 frases) coinciden en 23 (92 %). El kappa de ese conjunto es cercano a 0 porque casi todas las frases salen apoyadas, así que no informa. Coincidir no significa acertar: esas respuestas no tienen etiquetas humanas.
+
 **D7 (decidida bajo delegación del usuario, 2026-12-15):** ningún verificador remoto entra en producción, porque los fragmentos de los documentos saldrían de sus máquinas. El usuario puede cambiarlo.
