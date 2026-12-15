@@ -957,9 +957,9 @@ Alternativas para un ciclo nuevo, sin decidir:
 | `qwen3.8-27b` (Groq) | sin puntuar: la cuota diaria no llegó | | |
 | `gemini-3.8-flash` | incompleto: 12 de 291 frases (86 s por llamada) | | |
 
-Los dos primeros bajan el falso apoyo 12 puntos con el mismo recall que B1. Son cifras de práctica, sin examen, con latencia de 15 a 45 s en el percentil 95 por la red, y esos modelos pudieron ver MEMERAG al entrenar. La mitad B sigue sellada: si el usuario cambia D7, un examen limpio de uno de ellos sigue siendo posible, con reglas fijadas antes.
+Los dos primeros bajan el falso apoyo 12 puntos con una baja de 0,5 puntos de recall frente a B1. Son cifras de práctica, sin examen, con latencia de 15 a 45 s en el percentil 95 por la red, y esos modelos pudieron ver MEMERAG al entrenar. La mitad B sigue sellada: si el usuario cambia D7, un examen limpio de uno de ellos sigue siendo posible, con reglas fijadas antes.
 
-**Qué se aprende:** con este prompt, los modelos pequeños solos son más indulgentes que B1. «B1 y `gemma4:e4b`» baja el falso apoyo, pero estos datos no bastan para darlo por probado. Es la hipótesis de partida de un ciclo futuro, no un resultado.
+**Qué se aprende:** con este prompt, los modelos pequeños solos son más indulgentes que B1. «B1 y `gemma4:e4b`» baja el falso apoyo unos 9 puntos, pero estos datos no bastan para darlo por probado. Es la hipótesis de partida de un ciclo futuro, no un resultado.
 
 **Acuerdo (tarea 2.5).** En la mitad A, B1 y `qwen3.5:4b` tienen un kappa de 0,47. En respuestas reales del golden set (27 preguntas, 3 abstenciones, 25 frases) coinciden en 23 (92 %). El kappa de ese conjunto es cercano a 0 porque casi todas las frases salen apoyadas, así que no informa. Coincidir no significa acertar: esas respuestas no tienen etiquetas humanas.
 

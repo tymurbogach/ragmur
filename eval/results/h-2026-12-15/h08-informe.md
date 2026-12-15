@@ -4,7 +4,7 @@ Fecha: 2026-12-15. Escrito para Tymur, sin jerga: lo que no se explica aquí est
 
 ## Qué se quería saber
 
-`answer` escribe una respuesta con un modelo de lenguaje (LLM) y después un verificador revisa cada frase contra los documentos. Hoy revisa `core`, con un modelo llamado B1. B1 tiene un fallo conocido: da por buenas el 37 % de las frases que la IA se inventa (falso apoyo, FS). La pregunta: ¿un LLM revisando cada frase lo hace mejor?
+`answer` escribe una respuesta con un modelo de lenguaje (LLM) y después un verificador revisa cada frase contra los documentos. Hoy revisa `core`, con un modelo llamado B1. B1 tiene un fallo conocido: en una medición anterior (`DECISIONS.md` §3.69) dio por buenas el 37 % de las frases que la IA se inventa (falso apoyo, FS). El recall es el porcentaje de frases buenas que el verificador reconoce como buenas. La pregunta: ¿un LLM revisando cada frase lo hace mejor?
 
 ## Qué se hizo
 
@@ -30,7 +30,7 @@ En la mitad A, B1 deja pasar el 31,2 % de las frases inventadas y reconoce el 70
 
 **Conclusión según las reglas: no hay candidato.** Los modelos locales pequeños son más indulgentes que B1, no menos. Por eso no se abrió la mitad B y no se adopta nada. El servicio de producción no cambia.
 
-La pista más prometedora es «B1 y `gemma4:e4b`»: baja el falso apoyo diez puntos y casi no pierde recall. Falta un ciclo nuevo, con reglas nuevas, para probarlo. No se retocó nada tras ver los resultados.
+La pista más prometedora es «B1 y `gemma4:e4b`»: baja el falso apoyo unos nueve puntos y pierde dos de recall. Falta un ciclo nuevo, con reglas nuevas, para probarlo. No se retocó nada tras ver los resultados.
 
 ### Referencia con modelos remotos (no pueden ser verificador, ver abajo)
 
@@ -40,7 +40,7 @@ La pista más prometedora es «B1 y `gemma4:e4b`»: baja el falso apoyo diez pun
 | `deepseek-v4.1-flash` | 19,4 % | 69,7 % |
 | `glm-5.3-flash` | 34,4 % | 81,8 % |
 
-Los dos primeros bajan el falso apoyo doce puntos sin perder recall. Es lo mejor que se ha medido, pero con tres avisos: es práctica y no examen; tardan de 15 a 45 segundos por frase en el peor caso (por la red); y pueden haber visto estos datos al entrenar. `gpt-oss-120b`, `qwen3.8-27b` y Gemini no terminaron por límites de cuota.
+Los dos primeros bajan el falso apoyo doce puntos con una baja de 0,5 puntos de recall. Es lo mejor que se ha medido, pero con tres avisos: es práctica y no examen; tardan de 15 a 45 segundos por frase en el peor caso (por la red); y pueden haber visto estos datos al entrenar. `gpt-oss-120b` (Groq) se quedó en 104 de 291 frases por la cuota; `qwen3.8-27b` (Groq) no llegó a puntuarse por la cuota diaria; Gemini hizo 12 frases porque cada llamada tardaba 86 segundos.
 
 ### Acuerdo entre B1 y el LLM (tarea 2.5)
 
