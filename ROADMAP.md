@@ -15,6 +15,8 @@
 Las tareas 1.1 a 1.8 están completadas. La tarea **1.7** tiene línea base en desarrollo, prueba reservada y comparación BM25 con 35 documentos y 27 consultas. La tarea **1.8** cerró el 2026-11-18 con 303 etiquetas NLI revisadas (dev 233 + test 70), umbrales calibrados 0.75/0.5/0.75 y matriz reservada publicada. La tarea **1.9** tiene despliegue endurecido en Skynet con el tenant de corpus público (10 documentos, 1395 puntos, imagen no-root, medición GPU 2026-11-19 en `benchmarks/load-gpu-2026-11-19.md`); la restauración aislada de una copia de Skynet se verificó el 2026-11-16 (`eval/skynet_reverify_2026-11-16.md`, runbook `docs/runbook-backup-restore.md`); la demo pública está descartada a petición del usuario (2026-11-19, `DECISIONS.md` 3.33).
 Las dependencias previstas en el diseño todavía requieren la aprobación de la regla 9 antes de incorporarse.
 
+Fase 2 (revisado el 2026-12-15): la fase 1 está cerrada (`DECISIONS.md` §3.70). Hechos 2.1a, el modelo local de 2.1b y el núcleo de 2.3 (`/v1/answer` con cambio de modelo global en caliente). Siguiente: el modo `verifier=llm` de 2.3, plan en `TASKS.md` («Ciclo H»).
+
 ## Estado final del sistema
 
 Para evitar malentendidos durante la construcción: **el destino del proyecto es un servicio que recibe una pregunta y devuelve una respuesta redactada, citada y verificada, con el LLM ejecutándose dentro de Ragmur.**
@@ -385,10 +387,10 @@ Los modelos se conservan en caché y los originales en `STORAGE_DIR`; ambos dire
 
 ### 2.1a Proveedor mínimo (G02)
 
-- [ ] LiteLLM como interfaz única sobre Ollama, OpenAI, Anthropic y Gemini
-- [ ] `Settings` con `llm_model`, `llm_api_key`, `llm_api_base`, `llm_extra_headers`, `llm_timeout_seconds`, `llm_max_tokens` y `llm_max_retries`; sin valores de proveedor hardcodeados (solo el valor por defecto; ver 2.1c)
-- [ ] `llm/provider.py` como única puerta a cualquier LLM (regla 7), con errores propios y reintentos acotados
-- [ ] Tests: ningún import de SDK fuera de `llm/provider.py`; unitarios con LiteLLM simulado; smoke real marcado `llm_live`
+- [x] LiteLLM como interfaz única sobre Ollama, OpenAI, Anthropic y Gemini
+- [x] `Settings` con `llm_model`, `llm_api_key`, `llm_api_base`, `llm_extra_headers`, `llm_timeout_seconds`, `llm_max_tokens` y `llm_max_retries`; sin valores de proveedor hardcodeados (solo el valor por defecto; ver 2.1c)
+- [x] `llm/provider.py` como única puerta a cualquier LLM (regla 7), con errores propios y reintentos acotados. Desde el ciclo W vive en `services/answer/src/ragmur_answer/llm/provider.py`
+- [x] Tests: ningún import de SDK fuera de `llm/provider.py`; unitarios con LiteLLM simulado; smoke real marcado `llm_live`
 
 **Nota.** Versión fijada `litellm==1.108.2` en `uv.lock`; justificación en `DECISIONS.md` 3.34.
 Esa versión no trae `opencode_go/`: OpenCode Go va por `openai/` con `api_base` y
@@ -396,19 +398,19 @@ cabecera de sesión. El banco usa modelo local fijo; Go solo para humo puntual.
 
 ### 2.1b Banco de pruebas con lectores (G03–G05)
 
-- [ ] XQuAD-es primero: EM y F1 del lector sobre la caché de recuperación fijada
+- [ ] XQuAD-es primero: EM y F1 del lector sobre la caché de recuperación fijada. Hecho: piloto de 100 preguntas `dev` (G04) y comparación de 4 modelos sobre 100 preguntas `dev` (`eval/results/answer-compare-2026-12-07.md`). Falta: la mitad `dev` completa (G05a)
 - [ ] NoMIRACL-es: mide abstención, no EM
 - [ ] SciFact como lector NLI sobre etiquetas humanas
-- [ ] Modelo local fijado (LM Studio u Ollama en la 5080)
+- [x] Modelo local fijado (LM Studio u Ollama en la 5080): `ollama_chat/qwen3.5:4b` en Skynet (`DECISIONS.md` §3.55)
 
 ### 2.1c Configuración por tenant y operación (pendiente)
 
 - [ ] Tabla `llm_configs`: proveedor y modelo por tenant
-- [ ] Lista permitida de `provider/model`: llegan desde la API y determinan a quién se factura
+- [ ] Lista permitida de `provider/model`: llegan desde la API y determinan a quién se factura. Hecho: lista global (`LLM_MODEL` más `LLM_ALLOWED_MODELS`). Falta: por tenant
 - [ ] Tabla de uso: tokens y coste por petición y por tenant
 - [ ] Definir esquema y migración de uso y presupuestos al abrir la fase; reservar presupuesto antes de llamadas concurrentes
 - [ ] Presupuesto por tenant con corte al superarlo
-- [ ] `PUT /v1/config/llm` — cambio de proveedor y modelo sin reiniciar el servicio
+- [x] `PUT /v1/config/llm` — cambio de proveedor y modelo sin reiniciar el servicio. Global; por tenant depende de `llm_configs`
 - [ ] Fallback configurable ante fallo del proveedor primario
 - [ ] Fallback remoto solo si la política del tenant autoriza enviar documentos fuera del servicio
 - [ ] Timeout total, cancelación y límites de tokens aplicados también a reintentos y fallback
@@ -427,12 +429,12 @@ cabecera de sesión. El banco usa modelo local fijo; Go solo para humo puntual.
 
 ### 2.3 Generación y verificación integradas
 
-- [ ] `POST /v1/answer` — recupera, redacta con el LLM configurado, verifica y devuelve respuesta con citas
+- [x] `POST /v1/answer` — recupera, redacta con el LLM configurado, verifica y devuelve respuesta con citas (servicio `answer`, ciclo W)
 - [ ] Toda afirmación clasificada `unsupported` o `contradicted` se marca o se elimina según política configurable
 - [ ] Modo `verifier=nli|llm`
 - [ ] Métrica de acuerdo entre verificador NLI y verificador LLM sobre el golden set
-- [ ] Delimitación explícita del contexto recuperado en el prompt
-- [ ] Validar que cada cita referencia evidencia autorizada del contexto enviado; declarar conflicto y ausencia de evidencia
+- [x] Delimitación explícita del contexto recuperado en el prompt (`<fragmento>`, `generation/prompt.py`)
+- [ ] Validar que cada cita referencia evidencia autorizada del contexto enviado; declarar conflicto y ausencia de evidencia. Hecho: un `[n]` que no existe se descarta y sin evidencia la respuesta se abstiene. Falta: declarar conflicto entre fuentes
 
 **Nota sobre inyección de prompt.** El contenido ingerido llega al LLM, así que un documento con instrucciones incrustadas puede manipular la redacción. **La verificación NLI no protege de esto:** una respuesta manipulada puede ser enteramente `supported` por los chunks citados. Se documenta como riesgo asumido y se mitiga parcialmente delimitando el contexto en el prompt.
 

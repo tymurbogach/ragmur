@@ -895,6 +895,105 @@ Orden del usuario del 2026-12-13: atacar los puntos débiles antes de cerrar la 
 - L05: solo si se adopta y con visto bueno: el veto en `core` (configurable, apagado por defecto en CPU si hace falta), `ARCHITECTURE.md`, `DECISIONS.md`, Z01 completo y despliegue con vuelta atrás.
 - L06: `eval/results/l-2026-12-13/l06-informe.md`; el límite de MEMERAG en `ARCHITECTURE.md` y `DECISIONS.md`.
 
+## Ciclo H: verificador LLM en `answer` (plan, 2026-12-15)
+
+Orden del usuario del 2026-12-15: preparar la tarea 2.3 del roadmap, el modo `verifier=llm`. H viene de *hallucination*: el objetivo es detectar frases que la IA escribe sin respaldo. El ciclo solo toca `services/answer` y `eval/`. `core` y `/v1/verify` no cambian, así que no hace falta repetir Z01.
+
+### H.1 Punto de partida
+
+- `/v1/answer` funciona en Skynet con `ollama_chat/qwen3.5:4b` como redactor (§3.55). Hoy solo verifica con `core`, que elige el verificador por idioma (`verification/language.py`): B1 en `float16` para español y MiniCheck 0,9582 para inglés (§3.62).
+- Límite que motiva el ciclo: en MEMERAG-es (respuestas de IA juzgadas por expertos), B1 da por apoyadas el 36,8 % de las frases sin respaldo (§3.69, limitación 6). Recall 69,7 % (Q04).
+- Medidas previas con un LLM como verificador, siempre frente al NLI anterior (mDeBERTa), nunca frente a B1:
+  - Ciclo V (§3.42): `gemma4:12b` solo dio FS 3,6 % y recall 71,5 % en confirmación (InferES). Ese examen no tenía respuestas de IA.
+  - §3.56: `qwen3.5:4b` como segunda opinión (OR con el NLI) subió el FS de 4,6 % a 9,6 %. Su cifra como verificador único no se miró.
+- Instrumentos que se reutilizan: `eval/phase1/llm_verify.py` (V05, prompt congelado), `eval/second_opinion.py`, `scripts/skynet-job.sh` (L00) y las filas de B1 de Q04.
+- Memoria de la tarjeta (RTX 5080, 16 GB): `core` con B1 ocupa ~7,5 GB y `qwen3.5:4b` ~4,1 GB más (§3.54). Un segundo modelo de 5 GB ya no cabe a la vez.
+
+### H.2 Objetivo
+
+1. Construir el modo `verifier=llm` en `answer`: cada frase de la respuesta se juzga con un LLM contra los fragmentos que usó el redactor.
+2. Medir ese modo con etiquetas humanas en respuestas de IA: contra B1 en español (MEMERAG-es) y, como referencia, contra MiniCheck en inglés (MEMERAG-en y RAGTruth `test`).
+3. Publicar la cifra de acuerdo entre los dos verificadores (tarea 2.5): sobre MEMERAG-es y sobre respuestas reales del golden set.
+4. El modo por defecto sigue siendo `nli`. Cambiarlo pide pasar la preinscripción y el visto bueno del usuario.
+
+### H.3 Reglas del ciclo
+
+- Valen `AGENTS.md` y L.3: comprobación de juego antes de usar la GPU; recursos `ragmur-p2-h-<fecha>-*`; trabajos largos desde WSL con `scripts/skynet-job.sh`; datos no comerciales fuera de Git; ningún script imprime filas de examen.
+- Regla 2: la respuesta correcta sale de las etiquetas de MEMERAG y RAGTruth, puestas por personas. El LLM es el sistema bajo prueba. La nota la calcula un programa. Las cifras se publican aparte de las de fase 1.
+- Regla 7: toda llamada pasa por `ragmur_answer/llm/provider.py`, también en `eval/`.
+- **Examen: cambia lo que dice §3.69 (decisión D2).** §3.69 dice que no hay examen limpio en español para respuestas de IA, porque MEMERAG-es ya sirvió de veto en M y de práctica en Q. Esa lectura sigue siendo cierta para el NLI. Para el LLM es nuevo: ningún LLM ha puntuado MEMERAG en este proyecto (comprobado en `eval/results` y `eval/second_opinion.py` el 2026-12-15). Propuesta: partir MEMERAG-es en dos mitades por `query_id` en H00. La mitad A es práctica y elige modelo. La mitad B se lee una vez, con candado, en H04. Límites declarados: las cifras de B1 en MEMERAG-es ya se conocen (Q04), así que el lado del NLI no es ciego; y los LLM pudieron ver MEMERAG en su entrenamiento.
+- esXNLI B y el cuarto cubo de Wikipedia **siguen sellados**.
+- Todo número de la regla va a `training/PLAN.md` («Ciclo H») con commit antes de la primera llamada al LLM sobre datos (H02).
+- El prompt del verificador queda congelado por su SHA-256 en H02. Si cambia después, la práctica se repite.
+- Un fallo de lectura del LLM (respuesta ilegible, timeout) nunca cuenta como `supported`: falla cerrado.
+- Modo ligero: sin subagentes por fase; una sola revisión externa antes de leer la mitad B.
+- Desplegar, cambiar el valor por defecto y hacer push piden el visto bueno del usuario.
+
+### H.4 Diseño propuesto
+
+- Petición: `verifier: "nli" | "llm"` opcional en `/v1/answer`; sin él vale `ANSWER_VERIFIER` (por defecto `nli`).
+- Frases: `answer` sigue llamando a `/v1/verify`. De ahí salen el corte en frases (`claims[].text`) y el veredicto NLI. Así `answer` no copia el divisor de `core` y no hace falta un endpoint nuevo.
+- Modo `llm`: una llamada al LLM por frase, con la frase y los fragmentos usados entre `<fragmento>`. Respuesta esperada: una etiqueta de `supported`, `unsupported` o `contradicted`. No hay `weak` ni puntuación: `score` pasa a `null` en ese modo (cambio del contrato de `answer`, se anota en `ARCHITECTURE.md`).
+- Modelo verificador: `LLM_VERIFIER_MODEL`, por defecto el mismo que redacta. Debe estar en la lista permitida.
+- Límites: tope de frases por respuesta y plazo total del verificador. Si se agota, las frases restantes quedan sin veredicto LLM y `verification_status` lo dice.
+- La respuesta incluye `verifier` con el modo usado.
+
+### H.5 Fases
+
+| ID | Qué | Depende de | GPU | Estado |
+|---|---|---|---|---|
+| H00 | Datos: mitades A y B de MEMERAG-es con huella; MEMERAG-en y RAGTruth `test` de referencia | — | No | Pending |
+| H01 | Modo `verifier=llm` en `answer` con tests (LLM simulado) | H00 | No | Pending |
+| H02 | Preinscripción: candidatos, prompt congelado, reglas de elección, adopción e inutilidad | H01 | No | Pending |
+| H03 | Práctica desde cyberdyne: candidatos remotos sobre la mitad A y guardas | H02 | No | Pending |
+| H04 | Revisión única y examen sobre la mitad B, una lectura | H03 | No | Pending |
+| H05 | Acuerdo NLI frente a LLM en el golden set con `/v1/answer` real | H03 y Skynet libre | ~20 min | Pending |
+| H06 | Política `mark` o `remove` para frases sin respaldo (casilla de 2.3) | H01 | No | Pending |
+| H07 | Documentos, roadmap y despliegue con visto bueno | H04, H05 | ~30 min | Pending |
+| H08 | Informe para junior | Todas | No | Pending |
+
+#### H00 Datos
+
+- `eval/external/` gana un cargador de MEMERAG-es por frase, igual que el protocolo de `training/PLAN.md` (555 frases, sin las «difícil de decidir», sin marcadores `[n]`).
+- Partición por `query_id`, semilla `20261215`, estratificada por número de frases sin respaldo de cada pregunta (las 185 están en 110 de las 250 preguntas). Así cada mitad recibe unas 92. Se guarda solo la lista de ids y la huella SHA-256 de cada mitad. Un test comprueba que ningún `query_id` cae en las dos.
+- Referencia en inglés: MEMERAG-en (387) y RAGTruth `test`, con el mismo filtro de §3.59.
+- Criterio: huellas en `training/PLAN.md`; ningún script imprime frases.
+
+#### H01 Modo `verifier=llm`
+
+- Código nuevo en `answer`: prompt, lectura estricta de la etiqueta y orquestación por frase. Ubicación: decisión D4.
+- Tests de camino correcto y de error: etiqueta ilegible da «sin respaldo», timeout del LLM, `core` caído, tope de frases, `verifier` inválido da 422, aislamiento por `owner_id` (los fragmentos vienen de `core` con su filtro), imports (regla 7 y regla 5).
+- El instrumento de `eval/` llama a la misma función que el servicio. Así se mide lo que se despliega.
+- Criterio: puerta compartida verde (ruff, format, mypy, pytest).
+
+#### H02 Preinscripción
+
+- Candidatos (decisión D1): `qwen3.5:4b` (el redactor; no ocupa memoria nueva), `gemma4:e4b` (sustituiría al redactor en los dos papeles) y `gemma4:12b` (solo referencia: no cabe con `core`).
+- **Viabilidad antes de fijar números, como en L.** Con unas 92 frases sin respaldo por mitad y un FS cerca del 37 %, el intervalo de Wilson al 95 % mide unos ±10 puntos. H02 calcula la mejora mínima que la mitad B puede detectar con McNemar. Si esa mejora es mayor que cualquier ganancia realista, el ciclo se declara solo informativo antes de puntuar.
+- Elección en la mitad A: el menor FS entre los candidatos desplegables con recall ≥ el de B1 menos 5 puntos. Si ninguno baja el FS de B1 más que la mejora mínima detectable, inutilidad: el modo se queda construido, no se adopta y la mitad B no se lee.
+- Adopción en la mitad B (números exactos se fijan aquí): FS por debajo del de B1 con McNemar de una cola p < 0,05, recall que no baja más de 5 puntos, y guardas sin empeorar (EU dev, construidos de cifras y fechas, esXNLI A).
+- Latencia: p95 por respuesta de 5 frases medido y con tope fijado aquí.
+- Acuerdo: kappa de Cohen (mide cuánto coinciden dos jueces descontando lo que coincidirían por azar) sobre dos clases: apoyada o no. `core` da cuatro veredictos y el LLM tres. Se fija aquí, antes de ver datos, que `weak` cuenta como «no apoyada», igual que hace `answer`. Intervalo por remuestreo. En inglés el NLI de referencia es MiniCheck, que es binario y nunca da `contradicted`.
+
+#### H03 a H08
+
+- H03: `select_h practice` sobre la mitad A y las guardas, desde cyberdyne contra los proveedores remotos permitidos para MEMERAG. Las filas de B1 ya existen (Q04): no hace falta `core` ni GPU. Con reanudación por si una cuota diaria corta. Resultado: un candidato o inutilidad.
+- H04: una revisión externa del código de examen y una lectura de la mitad B con `select_h exam`. Con inutilidad en H03, no se lee.
+- H05: las 27 preguntas del golden set por `/v1/answer` real con `verifier=llm`; acuerdo por frase con el verificador de `core`. El golden set es sobre todo inglés, así que el acuerdo será casi todo con MiniCheck; se publica separado por idioma. Aviso: unas 50 frases dan un intervalo ancho, y coincidir no significa acertar.
+- H06: `ANSWER_UNSUPPORTED_POLICY=mark|remove`. `remove` quita del texto las frases `unsupported` o `contradicted` y sus citas. Por defecto `mark` (lo de hoy).
+- H07: `ARCHITECTURE.md`, `DECISIONS.md`, casillas del roadmap; despliegue en Skynet con vuelta atrás si el usuario lo aprueba.
+- H08: `eval/results/h-<fecha>/h08-informe.md`, en español sencillo.
+
+### H.6 Decisiones para el usuario
+
+Respuestas del usuario del 2026-12-15: D1 modelos locales para afinar, sin gastar tokens; D4 paquete `ragmur_answer/verification/` (se añade a la regla 5); D5 `mark` por defecto. D3 queda en `nli` por defecto.
+
+- **D1 y D6 Candidatos y dónde corre (usuario, 2026-12-15).** Sin GPU de Skynet: el usuario juega. Todo se orquesta desde cyberdyne con modelos remotos gratuitos o muy baratos que ya tiene: OpenCode Go (suscripción), Gemini (dos claves), OpenRouter (`:free`), Groq, Mistral, NVIDIA y Muse Spark 1.3. Cada llamada pasa por `ragmur_answer/llm/provider.py` (LiteLLM). Las claves se leen del entorno o del almacén de OpenCode, nunca se imprimen ni van a Git.
+- **Regla de datos para estos proveedores.** MEMERAG pide que nadie entrene con él. Los modelos `free`, `contributor` y los niveles gratuitos que usan lo recibido para entrenar (Muse Spark §3.53; Gemini y OpenRouter gratuitos, por confirmar) solo reciben datos sintéticos o del propio repositorio: sirven para afinar código y prompt. MEMERAG (mitades A y B) va solo a proveedores cuya política diga que no entrenan con la API. H00 comprueba esa política en la fuente de cada proveedor y la anota aquí.
+- **Lista provisional** (se fija en H02 tras H00): Groq `openai/gpt-oss-120b` y `qwen/qwen3.8-27b`; OpenCode Go `qwen3.8-flash`, `deepseek-v4.1-flash` y `glm-5.3-flash`. La latencia medida incluye la red y no representa el despliegue.
+- **D2 Examen (usuario, 2026-12-15).** Se parte MEMERAG-es: la mitad A es práctica y la mitad B es el examen del LLM, con una sola lectura (`DECISIONS.md` §3.71). El usuario acepta también la regla de datos por proveedor.
+- **Límites de este modo.** Las cuotas gratuitas cortan por día: H03 puede repartirse en varios días con reanudación. H05 necesita `core` real con B1: espera a que Skynet esté libre, porque el Docker del portátil sigue prohibido (L.3). Un verificador remoto en el servicio desplegado manda documentos de los usuarios fuera; eso se decide en H07, no aquí.
+
 ## 8. Completed phases
 
 | Phase | Outcome | Verification | Commit |
@@ -927,6 +1026,10 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 ## 9. Recommended next action
 
-Ciclo L cerrado el 2026-12-13 (opciones «0 + A» del usuario): las puntuaciones corren en WSL de Skynet (Z01 aún no); la doble llave con mDeBERTa no pasa la práctica (inutilidad) y el servicio no cambia. Informe: `eval/results/l-2026-12-13/l06-informe.md`. El usuario cierra la mejora de la fase 1 con dos límites documentados (§3.70). Siguiente: ninguna fase pendiente. Antes, el ciclo Q quedó cerrado el 2026-12-13: B1 medido en tres exámenes nuevos y desplegado en `float16` (informe `eval/results/q-2026-12-12/q08-informe.md`). El ciclo M dejó B1 en el servicio desde el 2026-12-11 (§3.63 a §3.66).
+Ciclo L cerrado el 2026-12-13 (opciones «0 + A» del usuario): las puntuaciones corren en WSL de Skynet (Z01 aún no); la doble llave con mDeBERTa no pasa la práctica (inutilidad) y el servicio no cambia. Informe: `eval/results/l-2026-12-13/l06-informe.md`. El usuario cierra la mejora de la fase 1 con dos límites documentados (§3.70).
+
+2026-12-15: plan del ciclo H (tarea 2.3, modo `verifier=llm` en `answer`). D1 a D6 resueltas (H.6). Siguiente: H00.
+
+Antes del ciclo L, el ciclo Q quedó cerrado el 2026-12-13: B1 medido en tres exámenes nuevos y desplegado en `float16` (informe `eval/results/q-2026-12-12/q08-informe.md`). El ciclo M dejó B1 en el servicio desde el 2026-12-11 (§3.63 a §3.66).
 
 Vuelta atrás del despliegue de M07: imágenes `ragmur_deploy-api:pre-m07` y `ragmur_deploy-answer:pre-m07`, y copia del código en `C:\Users\Timur\ragmur-deploy-20261207-pre-m07.tar` (sin `.env`).

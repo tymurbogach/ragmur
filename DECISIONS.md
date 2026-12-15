@@ -917,3 +917,15 @@ Alternativas para un ciclo nuevo, sin decidir:
 - Respuestas de IA: un 37 % de falso apoyo en MEMERAG-es (§3.69).
 
 **Para el futuro:** la mitad B de esXNLI y el cuarto cubo de Wikipedia siguen sellados y sin leer. Un detector de alucinaciones en español (opción B del ciclo L) es el siguiente candidato si se reabre. Antes de un Z01 lanzado desde WSL hay que copiar allí sus datos (~30 GB) y probar una etapa.
+
+### 3.71 El verificador LLM sí tiene examen en español: la mitad B de MEMERAG-es (decisión del usuario, 2026-12-15)
+
+**Decidido:** para la tarea 2.3, MEMERAG-es se parte en dos mitades por `query_id`. La mitad A es práctica y elige modelo. La mitad B se lee una sola vez.
+
+**Corrige §3.69 solo en parte:** MEMERAG-es sigue sin servir de examen para el NLI, porque fue veto en M y práctica en Q. Ningún LLM lo ha puntuado en este proyecto.
+
+**Límites:** las cifras de B1 en MEMERAG-es ya se conocen, así que el lado NLI de la comparación no es ciego. Los LLM pudieron ver MEMERAG en su entrenamiento. Cada mitad tiene unas 92 frases sin respaldo: el intervalo de Wilson al 95 % mide unos ±10 puntos.
+
+**Datos por proveedor:** MEMERAG solo va a proveedores cuya política diga que no entrenan con lo que reciben por la API. Los niveles gratuitos que entrenan solo reciben datos sintéticos o del propio repositorio. La verificación de cada política está en `TASKS.md` (ciclo H).
+
+**Dónde corre:** desde cyberdyne contra proveedores remotos gratuitos o baratos. La GPU de Skynet queda libre.
