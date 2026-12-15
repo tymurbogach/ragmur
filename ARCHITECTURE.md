@@ -546,7 +546,7 @@ Cabecera `X-API-Key` del cliente: `answer` la reenvía a `core` y no la valida. 
 - `verifier` elige quién da el veredicto de cada frase; sin él vale `ANSWER_VERIFIER` (por defecto `nli`). La respuesta lo devuelve.
 - Modo `llm`: `core` sigue cortando las frases con `/v1/verify`. Después `answer` hace una llamada al LLM por frase, con los fragmentos usados (`verification/judge.py`). Cada `claims[]` trae `verdict` (`supported`, `unsupported` o `contradicted`; nunca `weak`), `score: null`, `best_chunk_id: null` y `nli_verdict`, el veredicto de `core`. El `summary` cuenta solo los veredictos del LLM.
 - En modo `llm`, una respuesta del modelo que no es una etiqueta válida cuenta como `unsupported`. Un error del LLM o el plazo `LLM_VERIFIER_TIMEOUT_SECONDS` paran las llamadas: las frases sin juzgar llevan `verdict: null` y `verification_status` es `partial`, o `unavailable` si no se juzgó ninguna. El tope es `LLM_VERIFIER_MAX_CLAIMS`. La respuesta redactada no se pierde.
-- El modelo verificador es `LLM_VERIFIER_MODEL` o, sin valor, el que redacta. Debe estar en la lista permitida: recibe el texto de los fragmentos.
+- El modelo verificador es `LLM_VERIFIER_MODEL` o, sin valor, el que redacta. Debe estar en la lista permitida: recibe el texto de los fragmentos. Si va a otro proveedor o a otra dirección base que el redactor, usa `LLM_VERIFIER_API_KEY` y no recibe la clave, las cabeceras ni `think` del redactor.
 - Coste de cuota: cada llamada consume al menos dos peticiones de `core` (búsqueda y verificación) del límite por clave.
 - El contenido de los fragmentos viaja entre `<fragmento>` y se declara dato, no instrucciones (defensa básica contra inyección desde documentos).
 - Cuerpo máximo 64 KiB por `Content-Length` (413).

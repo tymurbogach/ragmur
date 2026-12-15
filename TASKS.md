@@ -1003,6 +1003,8 @@ Respuestas del usuario del 2026-12-15: D1 modelos locales para afinar, sin gasta
 
 - **Lista provisional** (se fija en H02): Groq `openai/gpt-oss-120b` y `qwen/qwen3.8-27b`; OpenCode Go `qwen3.8-flash`, `deepseek-v4.1-flash` y `glm-5.3-flash`; Gemini `gemini-3.8-flash`. La latencia medida incluye la red y no representa el despliegue.
 - **D7 Pendiente.** ¿Puede un modelo remoto ser el verificador en producción? H02 elige el menor FS entre candidatos «desplegables». Si la respuesta es no, los remotos solo afinan el prompt y los candidatos locales se miden con Ollama cuando Skynet esté libre.
+- **Línea base comprobada:** `training/.out/q/b1-fp16/exam_memerag_es.scores.json` tiene las 555 filas con los mismos ids; con `entailment` ≥ 0,80116 da FS 36,8 % y recall 69,7 %.
+- **Ajustes por candidato:** H02 fija `max_tokens`, `think`, reintentos y temperatura de cada uno con valores que el servicio pueda configurar. Falta en el servicio un `max_tokens` y un `think` propios del verificador: se añaden si D7 es sí.
 - **Requisitos para H02 (revisión de H00):** porcentaje mínimo de respuestas legibles (98 %) para ser elegible; recuento de llamadas frente a la cuota real de cada proveedor; muestra fija de RAGTruth; ids de modelo congelados y versión devuelta anotada; caché por modelo, huella del prompt y fila; y H04 antes del 2026-12-31 (caduca el acuerdo de retención cero de DeepSeek).
 - **Para H07:** las condiciones de Gemini exigen el servicio de pago si la aplicación se ofrece a usuarios del Espacio Económico Europeo.
 - **D2 Examen (usuario, 2026-12-15).** Se parte MEMERAG-es: la mitad A es práctica y la mitad B es el examen del LLM, con una sola lectura (`DECISIONS.md` §3.71). El usuario acepta también la regla de datos por proveedor.

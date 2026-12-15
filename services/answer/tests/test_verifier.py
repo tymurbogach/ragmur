@@ -51,6 +51,45 @@ def test_verifier_model_takes_its_own_api_base(settings: Settings) -> None:
     assert (verifier.llm_model, verifier.llm_api_base) == ("test/model-b", "http://llm-b.test")
 
 
+@pytest.mark.parametrize(
+    ("verifier_model", "verifier_key", "expected_key", "keeps_headers"),
+    [
+        ("test/model-c", None, "writer-key", True),
+        ("other/model", None, None, False),
+        ("other/model", "verifier-key", "verifier-key", False),
+        ("test/model-b", None, None, False),  # mismo proveedor, otra dirección base
+    ],
+)
+def test_writer_secrets_stay_with_their_destination(
+    settings: Settings,
+    verifier_model: str,
+    verifier_key: str | None,
+    expected_key: str | None,
+    keeps_headers: bool,
+) -> None:
+    own = Settings(
+        _env_file=None,
+        llm_model="test/model-a",
+        llm_api_base="http://llm-a.test",
+        llm_allowed_models=[verifier_model],
+        llm_model_bases={
+            "test/model-b": "http://llm-b.test",
+            "test/model-c": "http://llm-a.test",
+        },
+        llm_api_key="writer-key",
+        llm_extra_headers={"x-secret": "1"},
+        llm_think=False,
+        llm_verifier_model=verifier_model,
+        llm_verifier_api_key=verifier_key,
+    )
+    runtime = LLMRuntime(own)
+    verifier = runtime.verifier(runtime.current())
+    key = verifier.llm_api_key.get_secret_value() if verifier.llm_api_key else None
+    assert key == expected_key
+    assert (verifier.llm_extra_headers == {"x-secret": "1"}) is keeps_headers
+    assert (verifier.llm_think is False) is keeps_headers
+
+
 async def test_llm_verdict_replaces_nli_and_keeps_it_aside(
     client: AsyncClient, core: FakeCore, judge: FakeLLM
 ) -> None:

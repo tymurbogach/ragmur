@@ -71,10 +71,13 @@ class Settings(LLMSettings):
     # Modelo que verifica en modo `llm`. Sin valor, el mismo que redacta. Debe estar
     # en la lista permitida: recibe los fragmentos de los documentos.
     llm_verifier_model: str | None = None
+    # Clave del verificador cuando va a otro destino que el redactor. La del redactor
+    # nunca se envía a otro proveedor.
+    llm_verifier_api_key: SecretStr | None = None
     llm_verifier_max_claims: int = Field(default=20, ge=1, le=100)
     llm_verifier_timeout_seconds: float = Field(default=120, gt=0, allow_inf_nan=False)
 
-    @field_validator("llm_verifier_model", mode="before")
+    @field_validator("llm_verifier_model", "llm_verifier_api_key", mode="before")
     @classmethod
     def empty_verifier_model_is_none(cls, value: object) -> object:
         """Una variable vacía deja que verifique el modelo que redacta."""

@@ -25,6 +25,11 @@ class ActiveLLM:
     api_base: str | None
 
 
+def _provider(model: str | None) -> str:
+    """Prefijo de proveedor de LiteLLM: `groq` en `groq/openai/gpt-oss-120b`."""
+    return (model or "").split("/", 1)[0]
+
+
 class LLMRuntime:
     """Guarda el modelo activo. Cada petición toma una copia al empezar."""
 
@@ -60,13 +65,24 @@ class LLMRuntime:
         return self._active
 
     def verifier(self, active: LLMSettings) -> LLMSettings:
-        """Ajustes del verificador: `LLM_VERIFIER_MODEL` o el modelo de `active`."""
+        """Ajustes del verificador: `LLM_VERIFIER_MODEL` o el modelo de `active`.
+
+        La clave, las cabeceras y `think` del redactor solo se heredan si el
+        verificador va al mismo destino (mismo proveedor y misma dirección base).
+        Si no, se usa `LLM_VERIFIER_API_KEY` y no se envía nada más.
+        """
         model = self._settings.llm_verifier_model
         if model is None:
             return active
-        return self._settings.model_copy(
-            update={"llm_model": model, "llm_api_base": self._api_base(model)}
-        )
+        api_base = self._api_base(model)
+        update: dict[str, object] = {"llm_model": model, "llm_api_base": api_base}
+        if self._settings.llm_verifier_api_key is not None:
+            update["llm_api_key"] = self._settings.llm_verifier_api_key
+        if (_provider(model), api_base) != (_provider(active.llm_model), active.llm_api_base):
+            update["llm_api_key"] = self._settings.llm_verifier_api_key
+            update["llm_extra_headers"] = {}
+            update["llm_think"] = None
+        return active.model_copy(update=update)
 
     def _api_base(self, model: str) -> str | None:
         if model in self._settings.llm_model_bases:
