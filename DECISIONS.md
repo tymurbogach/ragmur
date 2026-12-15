@@ -929,3 +929,23 @@ Alternativas para un ciclo nuevo, sin decidir:
 **Datos por proveedor:** MEMERAG solo va a proveedores cuya política diga que no entrenan con lo que reciben por la API. Los niveles gratuitos que entrenan solo reciben datos sintéticos o del propio repositorio. La verificación de cada política está en `TASKS.md` (ciclo H).
 
 **Dónde corre:** desde cyberdyne contra proveedores remotos gratuitos o baratos. La GPU de Skynet queda libre.
+
+### 3.72 El verificador LLM local no sustituye a B1: inutilidad en la práctica (2026-12-15)
+
+**Medido** en la mitad A de MEMERAG-es (291 frases, 93 sin respaldo), con las reglas de `training/PLAN.md`, «Ciclo H», fijadas en `abf0a84`. FS es el falso apoyo: frases sin respaldo que el verificador da por apoyadas.
+
+| Verificador | FS | Recall | Probabilidad de aprobar el examen |
+|---|---:|---:|---:|
+| B1 (hoy) | 31,2 % | 70,2 % | — |
+| `qwen3.5:4b` | 44,1 % | 79,8 % | 0 % |
+| `qwen3.5:9b` | 49,5 % | 83,3 % | 0 % |
+| `gemma4:e4b` | 57,0 % | 88,9 % | 0 % |
+| B1 y `qwen3.5:4b` | 21,5 % | 64,1 % | 2 % |
+| B1 y `qwen3.5:9b` | 24,7 % | 65,7 % | 7 % |
+| B1 y `gemma4:e4b` | 22,6 % | 68,2 % | 65 % |
+
+**Decidido:** inutilidad. Nadie llega al 80 %. El modo `verifier=llm` queda construido y no se adopta. La mitad B de MEMERAG-es **no se ha leído** y sigue sellada. No se cambia el prompt ni ningún umbral después de ver estas cifras.
+
+**Qué se aprende:** con este prompt, los modelos pequeños solos son más indulgentes que B1. «B1 y `gemma4:e4b`» baja el falso apoyo, pero estos datos no bastan para darlo por probado. Es la hipótesis de partida de un ciclo futuro, no un resultado.
+
+**D7 (decidida bajo delegación del usuario, 2026-12-15):** ningún verificador remoto entra en producción, porque los fragmentos de los documentos saldrían de sus máquinas. El usuario puede cambiarlo.

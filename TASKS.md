@@ -945,8 +945,8 @@ Orden del usuario del 2026-12-15: preparar la tarea 2.3 del roadmap, el modo `ve
 | H00 | Datos: mitades A y B de MEMERAG-es con huella; MEMERAG-en y RAGTruth `test` de referencia | — | No | Done: `eval/external/memerag.py` lee las filas que puntuó B1. A: 125 preguntas, 291 frases, 93 sin respaldo. B: 125, 264 y 92. Políticas de datos en H.6. Puerta 1464 passed, 4 skipped |
 | H01 | Modo `verifier=llm` en `answer` con tests (LLM simulado) | H00 | No | Done: `verification/judge.py` y `claims.py`; la respuesta suma `verifier` y `nli_verdict` (para H05). Puerta 1482 passed, 4 skipped. Humo con frases inventadas: 3 de 3 etiquetas correctas en `gpt-oss-120b` (Groq), `gemini-3.8-flash` y los tres modelos de OpenCode Go; `qwen3.8-27b` en Groq paró por cuota. Gemini tardó 51 s en 3 frases por cuota |
 | H02 | Preinscripción: candidatos, prompt congelado, reglas de elección, adopción e inutilidad | H01 | No | Done: `training/PLAN.md`; revisión de Codex y re-chequeo |
-| H03 | Práctica sobre la mitad A (locales en Skynet y referencias remotas) y guardas del elegido | H02 | ~1 h | Pending |
-| H04 | Revisión única y examen sobre la mitad B, una lectura | H03 | No | Pending |
+| H03 | Práctica sobre la mitad A (locales en Skynet y referencias remotas) y guardas del elegido | H02 | ~1 h | Done: inutilidad (§3.72). Nadie llega al 80 % de probabilidad de aprobar; sin guardas. Referencias remotas solo informativas |
+| H04 | Revisión única y examen sobre la mitad B, una lectura | H03 | No | No se ejecuta: inutilidad en H03. La mitad B sigue sellada |
 | H05 | Acuerdo NLI frente a LLM en el golden set con `/v1/answer` real | H03 y Skynet libre | ~20 min | Pending |
 | H06 | Política `mark` o `remove` para frases sin respaldo (casilla de 2.3) | H01 | No | Done: `generation/policy.py`, `ANSWER_UNSUPPORTED_POLICY`; con `remove` falla cerrado |
 | H07 | Documentos, roadmap y despliegue con visto bueno | H04, H05 | ~30 min | Pending |
@@ -1039,7 +1039,7 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 Ciclo L cerrado el 2026-12-13 (opciones «0 + A» del usuario): las puntuaciones corren en WSL de Skynet (Z01 aún no); la doble llave con mDeBERTa no pasa la práctica (inutilidad) y el servicio no cambia. Informe: `eval/results/l-2026-12-13/l06-informe.md`. El usuario cierra la mejora de la fase 1 con dos límites documentados (§3.70).
 
-2026-12-15: plan del ciclo H (tarea 2.3, modo `verifier=llm` en `answer`). D1 a D7 resueltas (H.6). H00, H01 y H02 hechas. Siguiente: H03 (práctica). Orden del usuario: ejecutar todo el ciclo en automático; sin push, sin despliegue y sin cambiar el valor por defecto.
+2026-12-15: plan del ciclo H (tarea 2.3, modo `verifier=llm` en `answer`). D1 a D7 resueltas (H.6). H00 a H03 y H06 hechas; H03 acaba en inutilidad (§3.72) y H04 no se ejecuta. Siguiente: H05, H07, H08. Orden del usuario: ejecutar todo el ciclo en automático; sin push, sin despliegue y sin cambiar el valor por defecto.
 
 Antes del ciclo L, el ciclo Q quedó cerrado el 2026-12-13: B1 medido en tres exámenes nuevos y desplegado en `float16` (informe `eval/results/q-2026-12-12/q08-informe.md`). El ciclo M dejó B1 en el servicio desde el 2026-12-11 (§3.63 a §3.66).
 

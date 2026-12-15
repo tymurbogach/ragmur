@@ -1,0 +1,10 @@
+{
+  "version": "0.40.14",
+  "digests": {
+    "gemma4:e4b": "dc35e8d9c606",
+    "qwen3.5:9b": "56671c2ab938",
+    "qwen3.5:4b": "d8b0f5e9760c",
+    "gemma3:12b": "b92b218582c5"
+  },
+  "loaded_context": {}
+}
