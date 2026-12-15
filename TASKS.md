@@ -949,8 +949,8 @@ Orden del usuario del 2026-12-15: preparar la tarea 2.3 del roadmap, el modo `ve
 | H04 | Revisión única y examen sobre la mitad B, una lectura | H03 | No | No se ejecuta: inutilidad en H03. La mitad B sigue sellada |
 | H05 | Acuerdo NLI frente a LLM en el golden set con `/v1/answer` real | H03 y Skynet libre | ~20 min | Done: 25 frases, 92 % de acuerdo, kappa sin valor (casi todo apoyado); `eval/results/h-2026-12-15/agreement.json` |
 | H06 | Política `mark` o `remove` para frases sin respaldo (casilla de 2.3) | H01 | No | Done: `generation/policy.py`, `ANSWER_UNSUPPORTED_POLICY`; con `remove` falla cerrado |
-| H07 | Documentos, roadmap y despliegue con visto bueno | H04, H05 | ~30 min | Pending |
-| H08 | Informe para junior | Todas | No | Pending |
+| H07 | Documentos, roadmap y despliegue con visto bueno | H04, H05 | ~30 min | Done en lo documental (README, ARCHITECTURE, DECISIONS §3.72, ROADMAP). Despliegue **no ejecutado**: espera al usuario |
+| H08 | Informe para junior | Todas | No | Done: `eval/results/h-2026-12-15/h08-informe.md` |
 
 #### H00 Datos
 
@@ -1039,7 +1039,7 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 Ciclo L cerrado el 2026-12-13 (opciones «0 + A» del usuario): las puntuaciones corren en WSL de Skynet (Z01 aún no); la doble llave con mDeBERTa no pasa la práctica (inutilidad) y el servicio no cambia. Informe: `eval/results/l-2026-12-13/l06-informe.md`. El usuario cierra la mejora de la fase 1 con dos límites documentados (§3.70).
 
-2026-12-15: plan del ciclo H (tarea 2.3, modo `verifier=llm` en `answer`). D1 a D7 resueltas (H.6). H00 a H03 y H06 hechas; H03 acaba en inutilidad (§3.72) y H04 no se ejecuta. Siguiente: H05, H07, H08. Orden del usuario: ejecutar todo el ciclo en automático; sin push, sin despliegue y sin cambiar el valor por defecto.
+2026-12-15: plan del ciclo H (tarea 2.3, modo `verifier=llm` en `answer`). D1 a D7 resueltas (H.6). Ciclo H cerrado el 2026-12-15 en inutilidad (§3.72; H04 no se ejecuta). Esperan al usuario: D7 (verificador remoto), push y despliegue de `answer`. Orden del usuario: ejecutar todo el ciclo en automático; sin push, sin despliegue y sin cambiar el valor por defecto.
 
 Antes del ciclo L, el ciclo Q quedó cerrado el 2026-12-13: B1 medido en tres exámenes nuevos y desplegado en `float16` (informe `eval/results/q-2026-12-12/q08-informe.md`). El ciclo M dejó B1 en el servicio desde el 2026-12-11 (§3.63 a §3.66).
 
