@@ -942,7 +942,7 @@ Orden del usuario del 2026-12-15: preparar la tarea 2.3 del roadmap, el modo `ve
 
 | ID | Qué | Depende de | GPU | Estado |
 |---|---|---|---|---|
-| H00 | Datos: mitades A y B de MEMERAG-es con huella; MEMERAG-en y RAGTruth `test` de referencia | — | No | Pending |
+| H00 | Datos: mitades A y B de MEMERAG-es con huella; MEMERAG-en y RAGTruth `test` de referencia | — | No | Done: `eval/external/memerag.py` lee las filas que puntuó B1. A: 125 preguntas, 291 frases, 93 sin respaldo. B: 125, 264 y 92. Políticas de datos en H.6. Puerta 1464 passed, 4 skipped |
 | H01 | Modo `verifier=llm` en `answer` con tests (LLM simulado) | H00 | No | Pending |
 | H02 | Preinscripción: candidatos, prompt congelado, reglas de elección, adopción e inutilidad | H01 | No | Pending |
 | H03 | Práctica desde cyberdyne: candidatos remotos sobre la mitad A y guardas | H02 | No | Pending |
@@ -990,7 +990,19 @@ Respuestas del usuario del 2026-12-15: D1 modelos locales para afinar, sin gasta
 
 - **D1 y D6 Candidatos y dónde corre (usuario, 2026-12-15).** Sin GPU de Skynet: el usuario juega. Todo se orquesta desde cyberdyne con modelos remotos gratuitos o muy baratos que ya tiene: OpenCode Go (suscripción), Gemini (dos claves), OpenRouter (`:free`), Groq, Mistral, NVIDIA y Muse Spark 1.3. Cada llamada pasa por `ragmur_answer/llm/provider.py` (LiteLLM). Las claves se leen del entorno o del almacén de OpenCode, nunca se imprimen ni van a Git.
 - **Regla de datos para estos proveedores.** MEMERAG pide que nadie entrene con él. Los modelos `free`, `contributor` y los niveles gratuitos que usan lo recibido para entrenar (Muse Spark §3.53; Gemini y OpenRouter gratuitos, por confirmar) solo reciben datos sintéticos o del propio repositorio: sirven para afinar código y prompt. MEMERAG (mitades A y B) va solo a proveedores cuya política diga que no entrenan con la API. H00 comprueba esa política en la fuente de cada proveedor y la anota aquí.
-- **Lista provisional** (se fija en H02 tras H00): Groq `openai/gpt-oss-120b` y `qwen/qwen3.8-27b`; OpenCode Go `qwen3.8-flash`, `deepseek-v4.1-flash` y `glm-5.3-flash`. La latencia medida incluye la red y no representa el despliegue.
+- **Políticas comprobadas en H00 (2026-12-15), con las páginas oficiales:**
+
+| Proveedor | Entrena con la API | Retención | MEMERAG | Fuente |
+|---|---|---|---|---|
+| Groq | No (contrato 4.2) | No retiene por defecto; registros de abuso hasta 30 días | Sí | console.groq.com/docs/legal/services-agreement |
+| OpenCode Go: `qwen3.8-flash`, `deepseek-v4.1-flash`, `glm-5.3-flash` | La página de Go no lo dice; la de Zen dice que sus proveedores no entrenan | 0 días | Sí | opencode.ai/docs/go y /zen |
+| Gemini, nivel gratuito | No en el Espacio Económico Europeo (el usuario está en España): aplican las condiciones de pago | Registro por tiempo limitado, sin cifra | Sí | aistudio.google.com/docs/terms |
+| Muse Spark `contributor` | Sí | No ZDR | No: solo datos sintéticos | opencode.ai/docs/go |
+| OpenRouter `:free` | Depende del proveedor final; no consta | No consta | No | openrouter.ai/privacy |
+| Mistral, NVIDIA y modelos `-free` de Zen | No consta, o sí según el modelo | No consta | No | NVIDIA sin comprobar |
+
+- **Lista provisional** (se fija en H02): Groq `openai/gpt-oss-120b` y `qwen/qwen3.8-27b`; OpenCode Go `qwen3.8-flash`, `deepseek-v4.1-flash` y `glm-5.3-flash`; Gemini `gemini-3.8-flash`. La latencia medida incluye la red y no representa el despliegue.
+- **Para H07:** las condiciones de Gemini exigen el servicio de pago si la aplicación se ofrece a usuarios del Espacio Económico Europeo.
 - **D2 Examen (usuario, 2026-12-15).** Se parte MEMERAG-es: la mitad A es práctica y la mitad B es el examen del LLM, con una sola lectura (`DECISIONS.md` §3.71). El usuario acepta también la regla de datos por proveedor.
 - **Límites de este modo.** Las cuotas gratuitas cortan por día: H03 puede repartirse en varios días con reanudación. H05 necesita `core` real con B1: espera a que Skynet esté libre, porque el Docker del portátil sigue prohibido (L.3). Un verificador remoto en el servicio desplegado manda documentos de los usuarios fuera; eso se decide en H07, no aquí.
 
@@ -1028,7 +1040,7 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 Ciclo L cerrado el 2026-12-13 (opciones «0 + A» del usuario): las puntuaciones corren en WSL de Skynet (Z01 aún no); la doble llave con mDeBERTa no pasa la práctica (inutilidad) y el servicio no cambia. Informe: `eval/results/l-2026-12-13/l06-informe.md`. El usuario cierra la mejora de la fase 1 con dos límites documentados (§3.70).
 
-2026-12-15: plan del ciclo H (tarea 2.3, modo `verifier=llm` en `answer`). D1 a D6 resueltas (H.6). Siguiente: H00.
+2026-12-15: plan del ciclo H (tarea 2.3, modo `verifier=llm` en `answer`). D1 a D6 resueltas (H.6). H00 hecha. Siguiente: H01 (código del modo `verifier=llm` en `answer`, sin llamadas a proveedores).
 
 Antes del ciclo L, el ciclo Q quedó cerrado el 2026-12-13: B1 medido en tres exámenes nuevos y desplegado en `float16` (informe `eval/results/q-2026-12-12/q08-informe.md`). El ciclo M dejó B1 en el servicio desde el 2026-12-11 (§3.63 a §3.66).
 

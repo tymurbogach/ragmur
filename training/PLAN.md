@@ -496,3 +496,18 @@ L01 ya puntuó en Skynet la práctica de Q04 con mDeBERTa, pero sus resultados n
 - Los exámenes de Q06 entran como práctica y guardas: ya se leyeron una vez y su decisión está cerrada.
 - La rejilla empieza en 0,001 porque mDeBERTa da probabilidades muy bajas a casi todo lo que no implica.
 - El límite de recall de 3 puntos es el mismo en práctica y en examen.
+
+## Ciclo H: verificador LLM en `answer`
+
+Las reglas de práctica, adopción e inutilidad se fijan en H02, antes de la primera llamada a un LLM sobre datos. Este apartado fija ya los datos (H00, 2026-12-15). Plan: `TASKS.md`, «Ciclo H».
+
+- **Filas:** `training/.data/m/exam_memerag_es.jsonl`, las que ya puntuó B1 (`e255aba36aad04b0…`): 555 frases, 250 preguntas.
+- **Reparto:** por pregunta, estratificado por frases sin respaldo, semilla `20261215` (`eval/external/memerag.py`).
+
+| Mitad | Uso | Preguntas | Frases | Sin respaldo | SHA-256 |
+|---|---|---:|---:|---:|---|
+| A | Práctica | 125 | 291 | 93 | `25f636ee2cb41b8458c3ae70c1212a01d7ca8bd16712b6ce12c5cd236233d89b` |
+| B | Examen, una lectura | 125 | 264 | 92 | `99b15f3af45cea3e69adac38a7af0a5061b7a3879ca9dc464dd252e0ef650a9e` |
+
+- **Referencias en inglés, no deciden:** `exam_memerag_en.jsonl` (387 frases, `1dca0bc228c3e570…`) y `exam_ragtruth.jsonl` (3.981, `17060a347056d84e…`).
+
