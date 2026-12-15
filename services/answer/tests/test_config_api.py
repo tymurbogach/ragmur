@@ -1,5 +1,6 @@
 """`GET/PUT /v1/config/llm`: cambio de modelo en caliente con lista permitida."""
 
+import pytest
 from httpx import AsyncClient
 from services.answer.tests.support import FakeLLM
 
@@ -53,3 +54,56 @@ def test_runtime_swap_back_restores_the_configured_base(settings: Settings) -> N
     runtime.swap("test/model-b")
     runtime.swap("test/model-a")
     assert runtime.current().llm_api_base == "http://llm-a.test"
+
+
+@pytest.mark.parametrize(
+    ("model", "keeps_secrets"),
+    [
+        ("test/model-c", True),  # mismo proveedor y misma dirección base
+        ("test/model-b", False),  # mismo proveedor, otra dirección base
+        ("other/model", False),  # otro proveedor
+    ],
+)
+def test_swap_never_takes_the_secrets_to_another_destination(
+    model: str, keeps_secrets: bool
+) -> None:
+    runtime = LLMRuntime(
+        Settings(
+            _env_file=None,
+            llm_model="test/model-a",
+            llm_api_base="http://llm-a.test",
+            llm_allowed_models=[model],
+            llm_model_bases={
+                "test/model-b": "http://llm-b.test",
+                "test/model-c": "http://llm-a.test",
+            },
+            llm_api_key="writer-key",
+            llm_extra_headers={"x-secret": "1"},
+            llm_think=False,
+        )
+    )
+    runtime.swap(model)
+    current = runtime.current()
+    assert (current.llm_api_key is not None) is keeps_secrets
+    assert (current.llm_extra_headers == {"x-secret": "1"}) is keeps_secrets
+    assert (current.llm_think is False) is keeps_secrets
+    runtime.swap("test/model-a")
+    assert runtime.current().llm_api_key is not None
+
+
+def test_verifier_keeps_the_writer_secrets_after_the_writer_moves_away() -> None:
+    """El verificador va al destino configurado: ahí la clave sigue siendo válida."""
+    runtime = LLMRuntime(
+        Settings(
+            _env_file=None,
+            llm_model="test/model-a",
+            llm_api_base="http://llm-a.test",
+            llm_allowed_models=["other/model"],
+            llm_api_key="writer-key",
+            llm_verifier_model="test/model-a",
+        )
+    )
+    runtime.swap("other/model")
+    verifier = runtime.verifier(runtime.current())
+    assert verifier.llm_api_key is not None
+    assert verifier.llm_api_key.get_secret_value() == "writer-key"

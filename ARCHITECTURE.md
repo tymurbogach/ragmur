@@ -559,7 +559,7 @@ Cabecera `Authorization: Bearer <ADMIN_TOKEN>`. Sin `ADMIN_TOKEN` configurado, a
 { "model": "ollama/qwen3:8b" }
 ```
 
-Solo activa un modelo de la lista permitida (`LLM_MODEL` más `LLM_ALLOWED_MODELS`); otro da 422. La dirección base sale de `LLM_MODEL_BASES` y la clave del entorno: ninguna llega por la API, porque deciden a dónde viajan los textos y a quién se factura. Vale desde la siguiente petición, sin reinicio. La configuración es global; por tenant queda pendiente.
+Solo activa un modelo de la lista permitida (`LLM_MODEL` más `LLM_ALLOWED_MODELS`); otro da 422. La dirección base sale de `LLM_MODEL_BASES` y la clave del entorno: ninguna llega por la API, porque deciden a dónde viajan los textos y a quién se factura. `LLM_API_KEY`, `LLM_EXTRA_HEADERS` y `LLM_THINK` solo se envían al destino configurado (mismo proveedor y misma dirección base que `LLM_MODEL`); un modelo de otro destino usa las variables del propio proveedor (por ejemplo `GEMINI_API_KEY`) o ninguna clave. Vale desde la siguiente petición, sin reinicio. La configuración es global; por tenant queda pendiente.
 
 ## Decisiones técnicas
 

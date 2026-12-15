@@ -2,8 +2,8 @@
 
 El cambio solo elige entre modelos de una lista permitida: el modelo y su
 dirección base determinan a dónde viajan los textos de los usuarios y a quién se
-factura, así que nunca llegan libres desde la API. La clave del proveedor sale
-siempre del entorno.
+factura, así que nunca llegan libres desde la API. La clave sale siempre del
+entorno y solo viaja al destino configurado.
 """
 
 from __future__ import annotations
@@ -53,9 +53,7 @@ class LLMRuntime:
     def current(self) -> LLMSettings:
         """Ajustes del LLM con el modelo activo, para una sola petición."""
         active = self._active
-        return self._settings.model_copy(
-            update={"llm_model": active.model, "llm_api_base": active.api_base}
-        )
+        return self._settings_for(active.model, active.api_base)
 
     def swap(self, model: str) -> ActiveLLM:
         """Activa `model` si está permitido; la siguiente petición ya lo usa."""
@@ -67,22 +65,29 @@ class LLMRuntime:
     def verifier(self, active: LLMSettings) -> LLMSettings:
         """Ajustes del verificador: `LLM_VERIFIER_MODEL` o el modelo de `active`.
 
-        La clave, las cabeceras y `think` del redactor solo se heredan si el
-        verificador va al mismo destino (mismo proveedor y misma dirección base).
-        Si no, se usa `LLM_VERIFIER_API_KEY` y no se envía nada más.
+        Si el verificador va a otro destino que el configurado, usa
+        `LLM_VERIFIER_API_KEY` y no recibe nada del redactor.
         """
         model = self._settings.llm_verifier_model
         if model is None:
             return active
-        api_base = self._api_base(model)
+        settings = self._settings_for(model, self._api_base(model))
+        if self._settings.llm_verifier_api_key is None:
+            return settings
+        return settings.model_copy(update={"llm_api_key": self._settings.llm_verifier_api_key})
+
+    def _settings_for(self, model: str | None, api_base: str | None) -> LLMSettings:
+        """Ajustes para llamar a `model` en `api_base`.
+
+        La clave, las cabeceras y `think` del entorno son del destino configurado
+        (proveedor de `LLM_MODEL` y `LLM_API_BASE`). A otro destino no se envía nada
+        de eso: un cambio de modelo no puede llevar un secreto a otro proveedor.
+        """
         update: dict[str, object] = {"llm_model": model, "llm_api_base": api_base}
-        if self._settings.llm_verifier_api_key is not None:
-            update["llm_api_key"] = self._settings.llm_verifier_api_key
-        if (_provider(model), api_base) != (_provider(active.llm_model), active.llm_api_base):
-            update["llm_api_key"] = self._settings.llm_verifier_api_key
-            update["llm_extra_headers"] = {}
-            update["llm_think"] = None
-        return active.model_copy(update=update)
+        configured = (_provider(self._settings.llm_model), self._settings.llm_api_base)
+        if (_provider(model), api_base) != configured:
+            update.update(llm_api_key=None, llm_extra_headers={}, llm_think=None)
+        return self._settings.model_copy(update=update)
 
     def _api_base(self, model: str) -> str | None:
         if model in self._settings.llm_model_bases:
