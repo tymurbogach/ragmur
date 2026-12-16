@@ -1005,6 +1005,171 @@ Respuestas del usuario del 2026-12-15: D1 modelos locales para afinar, sin gasta
 - **D2 Examen (usuario, 2026-12-15).** Se parte MEMERAG-es: la mitad A es práctica y la mitad B es el examen del LLM, con una sola lectura (`DECISIONS.md` §3.71). El usuario acepta también la regla de datos por proveedor.
 - **Límites de este modo.** Las cuotas gratuitas cortan por día: H03 puede repartirse en varios días con reanudación. H05 necesita `core` real con B1: espera a que Skynet esté libre, porque el Docker del portátil sigue prohibido (L.3). Un verificador remoto en el servicio desplegado manda documentos de los usuarios fuera; eso se decide en H07, no aquí.
 
+## Ciclo J: router de recuperación (plan, 2026-12-16)
+
+Roadmap 2.2, y la parte de 2.5 que lo mide. Orden del usuario del 2026-12-16: «plan extenso para dejarlo en automático, tú de orquestador; cuando esté hecho y verificado, ejecútalo. No preguntes, decide tú. Tienes carta blanca».
+
+### J.1 Punto de partida
+
+- La idea: si la búsqueda encuentra poco, el LLM reescribe la pregunta de otras formas, se busca otra vez y se juntan los resultados. Eso es el «router».
+- **No está demostrado que haga falta.** Lo ya medido en español está en el techo: MIRACL-es `dev` recall@5 99,4 %, MLDR-es `test` hit@5 97 %, PDF en español página hit@5 99,6 %. El golden set propio (27 preguntas) da recall@10 1,0: su «subconjunto difícil» estaría vacío.
+- UniDoc-Bench da página hit@5 75 %, pero es inglés y el fallo es de página dentro del documento correcto (documento hit@5 94 %). No es el problema que ataca el router.
+- MessIRve-es está descargado y nunca se ha medido aquí. Son búsquedas reales del autocompletado de Google («por qué tengo ruido en la cabeza») con el párrafo de Wikipedia del fragmento destacado de Google como respuesta. `train` y `test` no comparten artículos. Ningún LLM hizo las etiquetas. Licencia CC BY-NC 4.0: solo evaluación, fuera de Git.
+- `answer_top_k` es 5: el LLM redactor ve 5 fragmentos. Por eso la métrica principal es a 5.
+- El LLM desplegado es `qwen3.5:4b` en la RTX 5080 de Skynet. Coste en dinero del ciclo: cero.
+
+### J.2 Objetivo
+
+Contestar con datos a una pregunta: **¿reescribir la consulta hace que Ragmur encuentre el documento correcto más veces, sin romper lo que ya funciona y sin hacerlo lento?** Si sí, se construye, se despliega y se activa. Si no, se cierra con el número publicado y sin código nuevo en el servicio. Los dos finales son un ciclo terminado.
+
+### J.3 Reglas del ciclo
+
+- La respuesta correcta sale de MessIRve. La nota la calcula un programa. El LLM solo es sistema bajo prueba (regla 2).
+- El examen se puntúa **una vez**, en J04, con todo congelado y revisado antes. Antes de J04 ningún script busca, reescribe, imprime ni puntúa consultas de examen (la única lectura mecánica anterior está acotada en J00, «Sellado de E»).
+- Los números de las puertas de J.5 quedan fijados aquí, antes de medir. No se relajan después de ver datos. Un cambio obligado por un fallo del instrumento se escribe con su motivo antes de volver a medir.
+- El router vive en `answer`. `core` no cambia: sin endpoint nuevo, sin Z01 (reglas 2, 7 y 10).
+- La evaluación corre en proceso en Skynet, como los exámenes de búsqueda anteriores (por HTTP, el límite de 60 peticiones por minuto la haría inviable), e **importa las funciones de reescritura, disparo y fusión desde `ragmur_answer`**: se mide el código que se desplegaría.
+- Sin dependencias de ejecución nuevas. Sin esquema ni migraciones. Sin cambiar modelos, `top_k`, candidatos ni umbrales de `core`.
+- Modo ligero (preferencia del usuario): el orquestador escribe el código en línea. Revisión externa (Codex) en tres puntos: este plan, antes de abrir el examen y sobre el resultado final.
+- Puerta compartida de cada fase con código: `ruff check`, `ruff format --check`, `mypy`, `pytest` con la lista `--ignore` de §5, sin Docker en el portátil.
+- Un commit semántico por fase verificada, sin atribución a ningún asistente. Push autorizado. Despliegue autorizado solo si J04 pasa.
+
+### J.4 Diseño que se mide
+
+Sistema base **A**: `/search` tal como está desplegado (densa + BM25, RRF, 30 candidatos, reranker, 5 resultados).
+
+Interfaz de búsqueda, la misma para todo el ciclo: `search(consulta, top_k=10, candidates=30, rerank=True)` devuelve fragmentos con `score` y `score_type`. En producción es `POST /v1/search` sin cambios en `core` (ya acepta esos campos y ya devuelve `score_type`); J05 solo hace que el cliente de `answer` lea `score_type`. A son los 5 primeros de esa lista de 10: el corte ocurre después del reordenador, así que coincide con `top_k=5`.
+
+Router **R**:
+
+1. Buscar con la pregunta original, 10 fragmentos.
+2. Disparar si `score_type` es `reranker` y la puntuación (sin normalizar) del primer fragmento es menor que un umbral `t`, o si no hay fragmentos. Si no, devolver A sin tocar.
+3. Una llamada al LLM: hasta 3 reformulaciones en JSON, temperatura 0, sin `think`. Salida ilegible, timeout o error: devolver A.
+4. Buscar cada reformulación con la misma interfaz, 10 fragmentos.
+5. Fusionar. Todas las listas entran con profundidad 10. Se deduplica por `chunk_id`. Empates: mejor puesto en la lista original y después `chunk_id`. Una lista vacía no cuenta. Si salen menos de 5 fragmentos, se completa con A. Lista cerrada de variantes:
+   - **V1**: RRF (k=60) de la lista original y las reformuladas, mismo peso.
+   - **V2**: igual, con peso 2 para la original.
+   - **V3**: se conservan los 3 primeros de A y los puestos 4 y 5 salen de la RRF de las reformuladas, sin repetir.
+
+Modelos, lista cerrada: `qwen3.5:4b` (desplegado) y `qwen3.5:9b`. A igualdad dentro de 1 punto gana el 4b.
+
+Controles sin LLM, para no atribuir al LLM lo que daría «buscar más»: **C100** (A con 100 candidatos) y **C10** (A con 10 resultados, solo informativo).
+
+### J.5 Fases
+
+| ID | Qué se hace | Depende de | GPU | Estado |
+|---|---|---|---|---|
+| J00 | Preparar datos e instrumento | plan verificado | No | Pending |
+| J01 | Medir el sistema actual en práctica. **Puerta 1** | J00 | ~2 h | Pending |
+| J02 | Probar reescribir siempre, en práctica P1. **Puerta 2** | J01 | ~2 h | Pending |
+| J03 | Calibrar cuándo dispara, congelar, confirmar en P2. **Puerta 3** | J02 | ~1 h | Pending |
+| J04 | Revisión externa y examen, una lectura. **Puerta 4** | J03 | ~1 h | Pending |
+| J05 | Construir `POST /v1/query` y el router en `/v1/answer` | J04 pasa | No | Pending |
+| J06 | Desplegar, activar y probar de extremo a extremo | J05 | ~30 min | Pending |
+| J07 | Informe, documentos, roadmap, limpieza, push. **Se ejecuta siempre** | la última fase alcanzada | No | Pending |
+
+Si una puerta falla, se salta directamente a J07.
+
+#### J00 Datos e instrumento
+
+- Cargador de MessIRve `es` en `eval/external/`, con SHA-256 de cada fichero en el registro.
+- Filtro igual en `train` y `test`: `match_score == 1`, `expanded_search == False`, `answer_type == feat_snip`. Una consulta por artículo, consultas normalizadas sin duplicados, orden por hash con semilla `20261216`.
+- **P1** (ajuste): 750 consultas de `train`. **P2** (confirmación): 1.500 de `train`, de otros artículos, del mismo tamaño que el examen. **E** (examen): 1.500 de `test`. Se versiona solo la lista de ids y su huella.
+- Se registran los recuentos agregados tras cada paso (filtro, deduplicación, anti-fuga, un artículo por consulta). Si no hay artículos suficientes para las tres particiones, la fase se bloquea.
+- **Sellado de E.** El texto de las consultas de E lo leen exactamente dos programas. (1) La preparación de J00, en memoria y solo para deduplicar, pasar el anti-fuga y escribir el fichero preparado de E: su salida son ids, recuentos y huellas. (2) El proceso de J04, que las ejecuta y puntúa. Ningún otro código abre ese fichero; preparar el índice usa solo los `docid` de oro. Ningún log, salida por pantalla ni mensaje de error contiene ese texto, y ninguna decisión de diseño se toma mirándolo. Test: la preparación no emite texto de consulta.
+- Índice único: todos los párrafos de los artículos de oro de P1, P2 y E, más 100.000 párrafos aleatorios de `eswiki` o los que falten hasta 300.000, lo que sea mayor. Título delante del texto. Señuelos en otro tenant y en otro `owner_id` (regla 3).
+- **Mapeo.** Cada párrafo `X#Y` es un documento con UUID determinista, como en `search_ext`. Acierto de párrafo: algún fragmento de los 5 devueltos es del documento `X#Y` de oro. Acierto de artículo: algún fragmento de los 5 es de un documento `X#*`. Se cuentan 5 fragmentos, que es lo que ve el redactor, sin agrupar. Tests separados para cada métrica.
+- **Aislamiento.** Toda búsqueda del experimento pasa por `store.py` con `tenant_id` y `owner_id` explícitos, también cada reformulación y el camino de fallo, y se comprueba contra los señuelos.
+- **Alcance de la conclusión.** El índice contiene enteros los artículos de oro y es mucho más pequeño que Wikipedia. Toda cifra se publica como «acierto en un índice enriquecido de N párrafos» y sirve para comparar A con R sobre ese índice, no como acierto sobre Wikipedia.
+- Anti-fuga: contar consultas de P1, P2 y E que aparecen normalizadas en MIRACL-es `train` (bge-m3 lo vio) y excluirlas antes de fijar las huellas.
+- Etapa nueva en `eval/phase1/` sobre el motor `search_ext`, con reanudación y caché por consulta. La partición se pasa por argumento y E exige un flag explícito `--allow-exam`.
+- Criterio: tests de filtro, particiones disjuntas por artículo, bloqueo de E sin flag y determinismo; puerta compartida verde; humo en Skynet con 20 consultas de P1 y 2.000 párrafos.
+
+#### J01 Sistema actual
+
+- Antes: comprobar juego abierto, disco libre en Skynet y parar `ragmur_deploy*` sin borrar nada.
+- Construir el índice y correr A, C100 y C10 sobre P1.
+- Métricas: **artículo hit@5** (alguno de los 5 es del artículo correcto), párrafo hit@5, párrafo recall@10, recall@30 de candidatos, latencia p50 y p95. Intervalos de Wilson. 0 fugas de tenant y de `owner_id`.
+- Se usa artículo como métrica principal porque la etiqueta marca un solo párrafo y otro párrafo del mismo artículo suele contestar igual: un fallo de párrafo con acierto de artículo es, en buena parte, ruido de etiqueta.
+- **Puerta 1.** Sigue si A falla artículo hit@5 en al menos el 5 % de P1. Por debajo no hay sitio para ganar 3 puntos con margen: se cierra.
+- Se anota cuántos fallos no están entre los 30 candidatos (lo que reescribir puede arreglar) y cuántos sí (problema de orden).
+
+#### J02 Reescribir siempre
+
+- Función pura de reescritura en `services/answer/src/ragmur_answer/generation/rewrite.py` y fusión en `generation/fusion.py`, con tests con LLM simulado. Sin conectar a ningún endpoint. Las llamadas pasan por `llm/provider.py`.
+- El prompt se afina solo con 100 consultas de P1, máximo 3 versiones. Después se congela con su huella.
+- Sobre P1 entero: 2 modelos × 3 variantes. Por cada una: fallos rescatados, aciertos rotos, ganancia neta y ganancia con disparo perfecto (techo: aplicar R solo donde A falla).
+- **Puerta 2.** Sigue si la mejor combinación tiene techo ≥ +3 puntos de artículo hit@5. Si C100 consigue por sí solo la misma ganancia neta, se cierra: la solución sería buscar más, no un LLM.
+
+#### J03 Cuándo dispara
+
+- Barrido de `t` sobre P1 con las reformulaciones ya cacheadas (sin GPU extra). Restricción: dispara en el 30 % de las consultas como máximo. Se elige (modelo, variante, `t`) con mayor ganancia neta; empates: menos disparos y después 4b.
+- Congelar todo en `training/PLAN.md`, «Ciclo J, preinscripción»: modelo y su digest, prompt, variante, `t`, reglas de J04 y huella de E.
+- Una sola pasada del sistema congelado por P2.
+- **Puerta 3.** Sigue si en P2 la ganancia neta es ≥ +3 puntos y la probabilidad estimada de pasar J04 es ≥ 80 %: 10.000 remuestreos emparejados de P2 (1.500 pares, el tamaño de E), aplicando a cada uno los criterios 1, 2 y 3 de J04, y publicando la proporción de pares discordantes. Si no: cierre por inutilidad y E sigue sellado.
+
+#### J04 Examen
+
+- Antes: revisión de Codex del instrumento, la preinscripción y los datos de P2. Sus bloqueos se arreglan antes de abrir E.
+- Una lectura de E con A y con R congelado. C100 en la misma pasada, informativo.
+- **Puerta 4.** Se adopta solo si se cumplen todas:
+  1. artículo hit@5 mejora ≥ 3,0 puntos sobre las 1.500 consultas;
+  2. McNemar exacto de una cola (rescatadas frente a rotas) con p < 0,025;
+  3. párrafo hit@5 no baja más de 0,5 puntos;
+  4. tiempo añadido en consultas disparadas, p95 ≤ 6 s. Se mide por consulta como (tiempo de R desde que entra la pregunta hasta la lista fusionada: búsqueda inicial, LLM, subbúsquedas en serie y fusión) menos (tiempo de A), con concurrencia 1, 10 consultas de calentamiento, buscador y LLM compartiendo la RTX 5080, sin caché de reformulaciones. Se publica n, p50, p95 y máximo; con menos de 50 disparos el criterio no se puede evaluar y no se adopta;
+  5. 0 fugas de tenant y de `owner_id`.
+- Se publica además: porcentaje de disparos, resultado en el subconjunto que A falla (en segundo lugar, porque ahí A vale 0 por construcción) y ejemplos agregados de qué arregla y qué rompe, sin texto de MessIRve en Git.
+
+#### J05 Construir
+
+- `POST /v1/query` en `answer`: misma entrada que la búsqueda y salida con `results`, `rewritten_queries`, `attempts`, `triggered`.
+- `/v1/answer` gana `router: bool | null`; `null` usa `ANSWER_ROUTER` (por defecto `off`). La respuesta incluye la traza.
+- `owner_id`, `document_ids` y la API key del cliente viajan sin cambios en **todas** las subbúsquedas.
+- Límites: una llamada de reescritura, 3 subbúsquedas, plazo total configurable. Fallo del LLM, plazo agotado o 429 de `core` en una subbúsqueda: se devuelve A.
+- Tests: no dispara, dispara y rescata, JSON ilegible, timeout, 429, `core` caído, `owner_id` y `document_ids` en cada llamada, router apagado idéntico a hoy, abstención sin resultados.
+- `ARCHITECTURE.md` en el mismo commit (contrato, servicio dueño de `/v1/query`, hasta 5 llamadas a `core` por pregunta y su efecto en el límite de 60 por minuto). `.env.example` y README.
+
+#### J06 Desplegar
+
+- Copia de la imagen de `answer` (`:pre-j`) y del código antes de tocar. Construir solo `answer` (procedimiento de SSH anotado en §9). La imagen de `core` debe conservar su `sha256`.
+- Activar `ANSWER_ROUTER=on` con el modelo y `t` congelados.
+- Humo con tenants de prueba: pregunta directa sin disparo, pregunta que dispara, respuesta con cita verificada, otro tenant no ve nada, clave falsa 401. Borrar los tenants.
+- Si algo falla y no se arregla en dos intentos: volver a `:pre-j` y contarlo.
+
+#### J07 Cierre
+
+- `DECISIONS.md` §3.73, casillas de 2.2 y 2.5 que correspondan, `TASKS.md` §8 y §9, README con la cifra (también si es negativa).
+- Informe para junior en `eval/results/j-2026-12-16/j07-informe.md`.
+- El criterio de 2.5 «golden set y subconjunto difícil» se sustituye por «MessIRve-es como cifra principal y golden set como prueba de no regresión»: el golden set está saturado. Decidido bajo la carta blanca; se escribe en §3.73.
+- Revisión final de Codex sobre cifras y afirmaciones. Sus correcciones entran antes del push.
+- Limpieza: 0 contenedores `ragmur-p2-j-*`, índice borrado, túneles cerrados, `ragmur_deploy*` en marcha y sano. Árbol limpio y push hecho.
+
+### J.6 Operación en automático
+
+- **GPU.** Antes de cada fase con GPU: `nvidia-smi` y procesos. Si hay un juego abierto, no se toca la GPU: se hace el trabajo sin GPU y se espera. El despliegue se para durante las mediciones y se vuelve a arrancar al acabarlas.
+- **Skynet apagado.** Se enciende desde la Pi con Wake-on-LAN (`homelab/docs/red.md`).
+- **Nombres.** Todo recurso temporal empieza por `ragmur-p2-j-`. Nunca se borran ni modifican volúmenes de `ragmur_deploy`.
+- **Cortes.** Cada etapa larga reanuda desde su caché. El estado vive en la tabla de J.5 y en J.8, que se actualizan al cerrar cada fase. Para retomar: leer J.5, J.8 y `git log`.
+- **Privacidad.** Ningún documento ni consulta sale a un modelo remoto. D7 sigue en «no». Ningún texto de MessIRve entra en Git.
+- **Qué no hace este ciclo.** Presupuestos por tenant (2.1c), conflicto entre fuentes (2.3), RAGAS (2.4) y fase 3.
+
+### J.7 Riesgos
+
+| Riesgo | Qué se hace |
+|---|---|
+| No hay nada que arreglar | Puerta 1, antes de gastar en LLM |
+| El 4b reescribe mal | Se mide también el 9b; puerta 2 |
+| Reescribir rompe aciertos | Se cuentan rotos; V2 y V3 protegen la lista original; la métrica es neta |
+| Etiquetas de un solo párrafo | Métrica principal por artículo, párrafo como guarda |
+| Ajustar a la práctica | P2 separado y examen sellado por artículos distintos |
+| Wikipedia no son tus documentos | Límite declarado en el informe. El router queda con interruptor para apagarlo |
+| Con 300.000 párrafos es más fácil que con Wikipedia entera | Se declara el tamaño del índice junto a cada cifra |
+
+### J.8 Registro de ejecución
+
+- 2026-12-16: plan escrito. Primera crítica (revisor de la sesión) incorporada: empezar por demostrar que hay margen, métrica por artículo, medir en proceso, fusión sin tocar `core`.
+- 2026-12-16: crítica de Codex, `VERDICT: BLOCKED`. Bloqueante: «el disparador propuesto no está disponible en la respuesta que usa `answer`». Los 9 hallazgos aceptados: interfaz de búsqueda explícita, alcance «índice enriquecido», sellado de E frente al instrumento, mapeo párrafo y artículo, P2 a 1.500, fusión especificada, recuentos en J00, definición de la latencia y aislamiento por ruta. Segunda revisión de Codex, `VERDICT: BLOCKED`: «el examen no queda sellado según las reglas del propio plan» (J00 compara E con MIRACL `train`, pero solo J04 podía leer E). El resto, suficiente. Reparado acotando quién lee E y cuándo; la revisión previa a J04 lo comprueba en el código. Plan verificado; empieza la ejecución.
+
 ## 8. Completed phases
 
 | Phase | Outcome | Verification | Commit |
