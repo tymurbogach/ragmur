@@ -1014,7 +1014,7 @@ Roadmap 2.2, y la parte de 2.5 que lo mide. Orden del usuario del 2026-12-16: «
 - La idea: si la búsqueda encuentra poco, el LLM reescribe la pregunta de otras formas, se busca otra vez y se juntan los resultados. Eso es el «router».
 - **No está demostrado que haga falta.** Lo ya medido en español está en el techo: MIRACL-es `dev` recall@5 99,4 %, MLDR-es `test` hit@5 97 %, PDF en español página hit@5 99,6 %. El golden set propio (27 preguntas) da recall@10 1,0: su «subconjunto difícil» estaría vacío.
 - UniDoc-Bench da página hit@5 75 %, pero es inglés y el fallo es de página dentro del documento correcto (documento hit@5 94 %). No es el problema que ataca el router.
-- MessIRve-es está descargado y nunca se ha medido aquí. Son búsquedas reales del autocompletado de Google («por qué tengo ruido en la cabeza») con el párrafo de Wikipedia del fragmento destacado de Google como respuesta. `train` y `test` no comparten artículos. Ningún LLM hizo las etiquetas. Licencia CC BY-NC 4.0: solo evaluación, fuera de Git.
+- MessIRve-es está descargado y nunca se ha medido aquí. Son búsquedas reales del autocompletado de Google («por qué me pita el oído») con el párrafo de Wikipedia del fragmento destacado de Google como respuesta. `train` y `test` no comparten artículos. Ningún LLM hizo las etiquetas. Licencia CC BY-NC 4.0: solo evaluación, fuera de Git.
 - `answer_top_k` es 5: el LLM redactor ve 5 fragmentos. Por eso la métrica principal es a 5.
 - El LLM desplegado es `qwen3.5:4b` en la RTX 5080 de Skynet. Coste en dinero del ciclo: cero.
 

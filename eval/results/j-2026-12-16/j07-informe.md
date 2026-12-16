@@ -6,7 +6,7 @@ No lo bastante. Ayuda en unas preguntas y estropea otras, y en limpio gana poco 
 
 ## La idea
 
-Alguien busca «por qué tengo ruido en la cabeza» y el documento habla de «acúfenos». La idea era que, cuando el buscador flojea, el LLM escriba la pregunta de otras tres formas, se busque otra vez y se junten los resultados. A eso lo llamábamos el router.
+Alguien busca «por qué me pita el oído» y el documento habla de «acúfenos». La idea era que, cuando el buscador flojea, el LLM escriba la pregunta de otras tres formas, se busque otra vez y se junten los resultados. A eso lo llamábamos el router.
 
 ## Cómo se midió
 
