@@ -1,9 +1,8 @@
 """Mediciones del ciclo J (router de recuperación), lanzadas desde el portátil.
 
 Habla por túnel SSH con el buscador desechable y con un Ollama desechable en
-Skynet. Importa la reescritura, el disparo y la fusión de `ragmur_answer`, así que
-mide el código que se desplegaría. Cada consulta se cachea fuera de Git y una
-ejecución cortada se reanuda.
+Skynet. El LLM se llama por `ragmur_answer.llm.provider`, como en el servicio. Cada
+consulta se cachea fuera de Git y una ejecución cortada se reanuda.
 
 Órdenes:
   probe                     aislamiento contra los señuelos
@@ -32,10 +31,10 @@ import httpx
 
 from eval.external.messirve import OUT_DIR, REPO_ROOT, Query, load_split
 from eval.phase1 import router_metrics as metrics
+from eval.phase1.router_fusion import DEPTH, Variant, fuse, should_trigger
 from eval.phase1.router_remote import OLLAMA_PORT, SEARCH_PORT
+from eval.phase1.router_rewrite import PROMPT_SHA256, rewrite_query
 from ragmur_answer.core.config import LLMSettings
-from ragmur_answer.generation.fusion import DEPTH, Variant, fuse, should_trigger
-from ragmur_answer.generation.rewrite import PROMPT_SHA256, rewrite_query
 from ragmur_answer.llm.provider import LLMError
 
 CACHE: Final = OUT_DIR / "cache"

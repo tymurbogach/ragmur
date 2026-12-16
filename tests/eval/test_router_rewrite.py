@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
+from eval.phase1 import router_rewrite as rewrite
 from ragmur_answer.core.config import LLMSettings
-from ragmur_answer.generation import rewrite
 from ragmur_answer.llm.provider import Completion
 
 

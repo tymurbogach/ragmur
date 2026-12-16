@@ -1,7 +1,7 @@
 """Reescribe una pregunta en otras formas de buscarla.
 
-`eval/` llama a `rewrite_query` igual que el servicio: se mide lo que se despliega.
-Por eso esta función recibe texto suelto y no sabe nada de `core`.
+Código del experimento del ciclo J. El router no superó su puerta de práctica
+(`DECISIONS.md` §3.73), así que no forma parte de `answer`.
 """
 
 from __future__ import annotations

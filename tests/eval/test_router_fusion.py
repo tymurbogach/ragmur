@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 import pytest
-
-from ragmur_answer.generation.fusion import DEPTH, Variant, fuse, should_trigger
+from eval.phase1.router_fusion import DEPTH, Variant, fuse, should_trigger
 
 
 def _fuse(original: str, rewrites: list[str], variant: Variant) -> str:
