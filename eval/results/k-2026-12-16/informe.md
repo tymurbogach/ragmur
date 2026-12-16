@@ -54,6 +54,8 @@ Esto es una observación sobre 25 respuestas leídas, no una medición. No sabem
 - Es un solo examen (Wikipedia y noticias) y un solo modelo. Con un modelo más grande el resultado podría ser otro.
 - No se midió la verificación posterior, que con 10 trozos tardaría más.
 
+Comprobado de paso: ninguna de las 1.907 búsquedas devolvió textos de otro cliente ni de otro usuario.
+
 ## Exámenes publicados que hemos encontrado
 
 Descargados en `~/.local/share/ragmur/external-benchmarks/`:

@@ -1210,6 +1210,8 @@ Ciclo L cerrado el 2026-12-13 (opciones «0 + A» del usuario): las puntuaciones
 
 2026-12-16: ciclo J (router de recuperación) cerrado en inutilidad (§3.73). El servicio no cambia. Hipótesis para un ciclo futuro, sin empezar: párrafo hit@5 con P2, y 10 fragmentos frente a 5 midiendo la respuesta.
 
+2026-12-16: ciclo K (10 fragmentos frente a 5) cerrado sin cambios: 61,4 % frente a 62,0 % de acierto, `answer_top_k` sigue en 5 (§3.74, informe `eval/results/k-2026-12-16/informe.md`). Recursos temporales borrados, despliegue en marcha. Hipótesis sin empezar: medir con NoMIRACL-es cuántas veces el redactor contesta sobre una entidad parecida.
+
 Antes del ciclo L, el ciclo Q quedó cerrado el 2026-12-13: B1 medido en tres exámenes nuevos y desplegado en `float16` (informe `eval/results/q-2026-12-12/q08-informe.md`). El ciclo M dejó B1 en el servicio desde el 2026-12-11 (§3.63 a §3.66).
 
 Vuelta atrás del despliegue de M07: imágenes `ragmur_deploy-api:pre-m07` y `ragmur_deploy-answer:pre-m07`, y copia del código en `C:\Users\Timur\ragmur-deploy-20261207-pre-m07.tar` (sin `.env`).

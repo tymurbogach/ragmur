@@ -991,7 +991,7 @@ Ganancias en puntos porcentuales. Sistema actual: artículo hit@5 93,9 % (IC de 
 
 **Criterio de 2.5.** El golden set propio está saturado (recall@10 1,0), así que un «subconjunto difícil» sacado de él estaría vacío. Una comparación futura de búsqueda debe usar MessIRve-es y dejar el golden set como prueba de no regresión.
 
-**Hipótesis para un ciclo futuro, no resultados:** (1) preinscribir párrafo hit@5 como métrica principal de la reescritura y confirmarla en P2, que no se ha tocado; (2) medir si el redactor contesta mejor con 10 fragmentos que con 5: la búsqueda actual sube con 10 a 96,4 % de artículo y 86,4 % de párrafo en P1, sin LLM. `answer_top_k` no se cambia sin medir la respuesta.
+**Hipótesis para un ciclo futuro, no resultados:** (1) preinscribir párrafo hit@5 como métrica principal de la reescritura y confirmarla en P2, que no se ha tocado; (2) medir si el redactor contesta mejor con 10 fragmentos que con 5: la búsqueda actual sube con 10 a 96,4 % de artículo y 86,4 % de párrafo en P1, sin LLM. `answer_top_k` no se cambia sin medir la respuesta. La (2) se midió después y no se cumple: §3.74.
 
 ### 3.74 `answer_top_k` se queda en 5: con 10 fragmentos el redactor no contesta mejor (2026-12-16)
 
@@ -1014,3 +1014,7 @@ Ganancias en puntos porcentuales. Sistema actual: artículo hit@5 93,9 % (IC de 
 **Alcance:** un examen, un modelo, sin medir la verificación posterior.
 
 **Hipótesis para un ciclo futuro, no resultado:** cuando la respuesta no está, el redactor contesta a veces sobre una entidad parecida a la preguntada. Visto leyendo 25 respuestas, sin medir su frecuencia. NoMIRACL-es (etiquetas humanas, Apache 2.0) permite medirlo.
+
+**Aislamiento:** las 1.907 búsquedas, de 30 candidatos cada una, se paran ante cualquier fragmento de otro tenant o de otro `owner_id`. Devolvieron 0.
+
+**Registro:** generación sobre `b2a0cda`, Ollama 0.40.14 con contexto 8.192, `qwen3.5:4b` `d8b0f5e9760c`, `SYSTEM_PROMPT` sha256 `d3635bde23f0`, resumen en `eval/results/k-2026-12-16/summary.json`. SHA-256 de SQAC: `train` `1d5c76176646`, `dev` `ec748f222626`, `test` `af84d20d4afe`. SHA-256 de lo descargado y aún sin usar: MLQA es-es `dev` `e9f057ed81a6`, `test` `81a96296379f`; NoMIRACL-es `corpus` `909e67cb0ef2`, `topics/test.relevant` `cc947552267e`, `topics/test.non_relevant` `3f005be7e1d9`, `qrels/test.relevant` `4f83041ff6a3`, `qrels/test.non_relevant` `e6b4e588ca1c`.
