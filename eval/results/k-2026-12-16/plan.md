@@ -36,3 +36,9 @@ Si falla una, `answer_top_k` se queda en 5. Los umbrales no se cambian después 
 - Algunas preguntas de SQAC se escribieron mirando su párrafo y no se entienden solas.
 - «La respuesta no está» se construye por coincidencia de texto: otro fragmento podría contenerla con otras palabras.
 - No mide la verificación posterior, que con 10 fragmentos tiene más texto que leer.
+
+## Anotado tras la búsqueda y antes de la primera llamada al modelo
+
+- 1.907 preguntas: 3 de las 1.910 tienen una respuesta que queda vacía al normalizarla.
+- El fragmento con la respuesta está entre los 5 primeros en 1.469 (77,0 %), entre los 10 en 1.514 (79,4 %) y entre los 30 en 1.543 (80,9 %).
+- Los puestos 6 a 10 pueden rescatar 45 preguntas (2,4 puntos). La puerta de +2 puntos queda muy exigente en este examen. No se cambia.
