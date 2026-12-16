@@ -1018,3 +1018,25 @@ Ganancias en puntos porcentuales. Sistema actual: artículo hit@5 93,9 % (IC de 
 **Aislamiento:** las 1.907 búsquedas, de 30 candidatos cada una, se paran ante cualquier fragmento de otro tenant o de otro `owner_id`. Devolvieron 0.
 
 **Registro:** generación sobre `b2a0cda`, Ollama 0.40.14 con contexto 8.192, `qwen3.5:4b` `d8b0f5e9760c`, `SYSTEM_PROMPT` sha256 `d3635bde23f0`, resumen en `eval/results/k-2026-12-16/summary.json`. SHA-256 de SQAC: `train` `1d5c76176646`, `dev` `ec748f222626`, `test` `af84d20d4afe`. SHA-256 de lo descargado y aún sin usar: MLQA es-es `dev` `e9f057ed81a6`, `test` `81a96296379f`; NoMIRACL-es `corpus` `909e67cb0ef2`, `topics/test.relevant` `cc947552267e`, `topics/test.non_relevant` `3f005be7e1d9`, `qrels/test.relevant` `4f83041ff6a3`, `qrels/test.non_relevant` `e6b4e588ca1c`.
+
+### 3.75 El redactor contesta sin tener la respuesta y ningún arreglo barato pasa (2026-12-16)
+
+**Pregunta:** con qué frecuencia contesta `answer` cuando ningún fragmento contiene la respuesta, y con qué veredicto sale. `/v1/verify` recibe respuesta y fragmentos, no la pregunta. Plan y puertas fijados antes de medir en `eval/results/u-2026-12-16/plan.md`.
+
+**Medido** en NoMIRACL-es `dev` (pasajes juzgados por personas): troceador y reordenador reales eligen 5 fragmentos, `qwen3.5:4b` redacta con el prompt de producción y la función de la ruta `/v1/verify` califica con B1 en `float16`. De 245 preguntas sin respuesta contesta 87 (35,5 %, IC de Wilson al 95 %: 29,8-41,7), y 47 de esas 87 (54 %) salen con todas sus frases `supported`. En las 568 contestadas de 639 con respuesta, ese veredicto es del 60 %. El 35,5 % incluye respuestas que dicen con palabras que el dato no está: 15 de 45 leídas.
+
+| Candidato | Contesta sin respuesta | Contesta citando un relevante | SQAC, acierto | Veredicto |
+|---|---:|---:|---:|---|
+| Producción | 35,5 % | 83,9 % | 62,0 % | — |
+| Prompt v1 | 22,0 % | 76,1 % | no medido | falla puerta 2 |
+| Prompt v2 | 24,9 % | 75,7 % | no medido | falla puerta 2 |
+| Prompt v3 | 31,8 % | 81,8 % | no medido | falla puerta 1 |
+| Abstención si la mejor nota del reordenador < 0,75 | 23,3 % | 80,3 % | 55,2 % | falla puerta 3 |
+
+El cuarto candidato se añadió después de ver los tres primeros, con el corte elegido en `dev` y congelado antes de correr SQAC. Silencia 131 de 1.183 respuestas correctas: el corte no se traslada entre corpus.
+
+**Decidido:** `answer` no cambia. NoMIRACL-es `test` sigue sellado. No se prueba otro corte ni otro prompt sobre estos mismos datos en este ciclo.
+
+**Hipótesis para un ciclo futuro, sin empezar:** (1) usar la nota del reordenador para avisar en la respuesta en lugar de abstenerse; (2) pasar la pregunta a `/v1/verify`, que es un cambio de contrato (regla 10, repetir Z01).
+
+**Registro:** línea base en `90021f6`, corte congelado en `52c45ac`, Ollama 0.40.14, `qwen3.5:4b` `d8b0f5e9760c`, prompts v1 `facec305287c`, v2 `971d2fdb66db`, v3 `91effdf61f63` (SHA-256). Resúmenes en `eval/results/u-2026-12-16/*.json`; huellas de NoMIRACL-es en §3.74.
