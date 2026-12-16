@@ -259,7 +259,7 @@ Los volúmenes conservan los datos, originales y modelos entre reinicios.
 | Léxica | BM25 vía FastEmbed (vectores dispersos, IDF calculado por Qdrant y acotado al tenant) |
 | Reranking | bge-reranker-v2-m3 (cross-encoder) |
 | Verificación | mDeBERTa-v3-base-xnli-multilingual-nli-2mil7 (NLI) |
-| Capa LLM | LiteLLM sobre Ollama, OpenAI, Anthropic, Gemini (servicio `answer`, fase 2: capa, `/v1/answer` y cambio en caliente construidos; router pendiente) |
+| Capa LLM | LiteLLM sobre Ollama, OpenAI, Anthropic, Gemini (servicio `answer`, fase 2: capa, `/v1/answer` y cambio en caliente construidos; router de reescritura medido y no adoptado) |
 | Evaluación | Golden set propio; RAGAS a partir de la fase 2 (pendiente) |
 | Despliegue | Docker Compose |
 

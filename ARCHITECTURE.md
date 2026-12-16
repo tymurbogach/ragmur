@@ -84,7 +84,7 @@ Servicio `answer` (fase 2), en `services/answer/src/ragmur_answer/`:
 └── llm/{provider,runtime}.py          # puerta única al LLM y cambio de modelo en caliente
 ```
 
-Pendiente de la fase 2 (no existe): `POST /v1/query` y el router de reformulación (2.2), y la configuración del LLM por tenant (exige un endpoint de identidad en `core`).
+No existe: `POST /v1/query` ni el router de reformulación (2.2), medido y no adoptado (`DECISIONS.md` §3.73). Pendiente de la fase 2: la configuración del LLM por tenant (exige un endpoint de identidad en `core`).
 
 Dirección de dependencias: en `core`, `api/` importa de `ingestion/`, `retrieval/` y `verification/`; en `answer`, `api/` importa de `client/`, `generation/` y `llm/`. Nunca al revés. La lógica de dominio no conoce FastAPI. `answer` no importa `ragmur` y `core` no importa `ragmur_answer` ni SDK de LLM (`tests/test_boundaries.py`).
 
@@ -502,7 +502,7 @@ El mapa de etiquetas se lee de la configuración del modelo, no de un orden de l
 Los veredictos son estimaciones del modelo. NLI puede fallar, y concatenar la frase anterior puede alterar el significado evaluado.
 La mitigación de correferencia se compara con la frase aislada en 1.8 antes de activarla.
 
-### `POST /v1/query` — fase 2 (pendiente, no construido)
+### `POST /v1/query` — fase 2 (no construido; el router se midió y no se adoptó, `DECISIONS.md` §3.73)
 
 Igual que `/search` pero con router agéntico. Añade a la respuesta:
 

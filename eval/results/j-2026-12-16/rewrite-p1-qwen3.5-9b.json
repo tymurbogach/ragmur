@@ -1,0 +1,21 @@
+{
+  "split": "p1",
+  "model": "qwen3.5:9b",
+  "prompt_sha256": "a22b55885646c1776e9d39d36b8b4542fedca1f494e66d8d5bb05677630e53f9",
+  "n": 750,
+  "with_rewrites": 749,
+  "errors": 0,
+  "llm_ms": {
+    "n": 750,
+    "p50": 494.5,
+    "p95": 641.0,
+    "max": 814.9
+  },
+  "search_ms": {
+    "n": 750,
+    "p50": 633.6,
+    "p95": 712.2,
+    "max": 834.7
+  },
+  "foreign_points": 0
+}

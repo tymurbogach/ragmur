@@ -420,6 +420,8 @@ cabecera de sesión. El banco usa modelo local fijo; Go solo para humo puntual.
 
 ### 2.2 Router de recuperación
 
+Medido el 2026-12-16 y no construido: reescribir la consulta gana +1,3 puntos como máximo y su techo es +2,1, por debajo de los +3 fijados antes de medir (`DECISIONS.md` §3.73). Las casillas quedan sin marcar.
+
 - [ ] Detección de recuperación pobre calibrada con datos; ni el número de resultados ni RRF garantizan relevancia
 - [ ] Reescritura de la consulta en 2–4 sub-consultas mediante el LLM
 - [ ] Reintento contra la búsqueda híbrida y fusión RRF de los resultados de todas las sub-consultas

@@ -964,3 +964,31 @@ Los dos primeros bajan el falso apoyo 12 puntos con una baja de 0,5 puntos de re
 **Acuerdo (tarea 2.5).** En la mitad A, B1 y `qwen3.5:4b` tienen un kappa de 0,47. En respuestas reales del golden set (27 preguntas, 3 abstenciones, 25 frases) coinciden en 23 (92 %). El kappa de ese conjunto es cercano a 0 porque casi todas las frases salen apoyadas, así que no informa. Coincidir no significa acertar: esas respuestas no tienen etiquetas humanas.
 
 **D7 (decidida bajo delegación del usuario, 2026-12-15):** ningún verificador remoto entra en producción, porque los fragmentos de los documentos saldrían de sus máquinas. El usuario puede cambiarlo.
+
+### 3.73 El router de reescritura no se construye: no alcanza su techo mínimo (2026-12-16)
+
+**Pregunta:** si reescribir la consulta con el LLM local y fusionar resultados recupera documentos que la búsqueda híbrida no trae (roadmap 2.2). Plan y puertas fijados antes de medir en `TASKS.md`, «Ciclo J» (`6a193be`).
+
+**Medido** en P1 de MessIRve-es: 750 consultas de `train`, una por artículo, sobre un índice enriquecido de 300.000 párrafos (128.568 de los artículos de oro de las tres particiones y 171.432 distractores), RTX 5080. Acierto: algún fragmento de los 5 primeros es del artículo de oro.
+
+| Sistema | Rescata | Rompe | Ganancia neta | Párrafo hit@5 | Techo con disparo perfecto |
+|---|---:|---:|---:|---:|---:|
+| `qwen3.5:4b`, V1 (RRF) | 16 | 12 | +0,53 | −0,53 | +2,13 |
+| `qwen3.5:4b`, V2 (original con peso 2) | 14 | 8 | +0,80 | −0,27 | +1,87 |
+| `qwen3.5:4b`, V3 (3 primeros fijos) | 15 | 7 | +1,07 | +0,93 | +2,00 |
+| `qwen3.5:9b`, V1 | 16 | 10 | +0,80 | +2,40 | +2,13 |
+| `qwen3.5:9b`, V2 | 15 | 6 | +1,20 | +2,00 | +2,00 |
+| `qwen3.5:9b`, V3 | 15 | 5 | +1,33 | +3,07 | +2,00 |
+| Control sin LLM: 100 candidatos | 7 | 3 | +0,53 | +2,00 | — |
+
+Ganancias en puntos porcentuales. Sistema actual: artículo hit@5 93,9 % (IC de Wilson al 95 %: 91,9-95,4), párrafo hit@5 80,4 %. De sus 46 fallos, 22 no tienen el artículo entre los 30 candidatos y 24 sí. Coste añadido p50: unos 0,9 s con el 4b y 1,1 s con el 9b (LLM más tres búsquedas en serie), frente a 0,21 s de la búsqueda actual. 0 puntos ajenos en las sondas de tenant y de `owner_id`.
+
+**Decidido:** inutilidad en la puerta 2, que exigía un techo de +3 puntos. No se calibra el disparador, no se lee P2 ni el examen y no se construye `/v1/query`. El código del experimento queda en `eval/phase1/router_*.py`; `answer` no cambia.
+
+**Lo que no se hizo a propósito:** cambiar la métrica principal a párrafo después de ver el +3,07, probar otro prompt después de medir P1 o bajar la puerta.
+
+**Registro:** prompt `a22b55885646`, modelos Ollama `qwen3.5:4b` `d8b0f5e9760c` y `qwen3.5:9b` `56671c2ab938`, medición sobre `afb614c`, particiones y huellas en `eval/external/messirve_split.json`. El prompt se eligió entre dos versiones sobre 100 consultas de P1 que incluían los 46 fallos, lo que sesga el techo a favor del router.
+
+**Criterio de 2.5.** El golden set propio está saturado (recall@10 1,0), así que un «subconjunto difícil» sacado de él estaría vacío. Una comparación futura de búsqueda debe usar MessIRve-es y dejar el golden set como prueba de no regresión.
+
+**Hipótesis para un ciclo futuro, no resultados:** (1) preinscribir párrafo hit@5 como métrica principal de la reescritura y confirmarla en P2, que no se ha tocado; (2) medir si el redactor contesta mejor con 10 fragmentos que con 5: la búsqueda actual sube con 10 a 96,4 % de artículo y 86,4 % de párrafo en P1, sin LLM. `answer_top_k` no se cambia sin medir la respuesta.

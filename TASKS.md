@@ -1061,12 +1061,12 @@ Controles sin LLM, para no atribuir al LLM lo que daría «buscar más»: **C100
 |---|---|---|---|---|
 | J00 | Preparar datos e instrumento | plan verificado | No | Done: particiones con huella, índice de 300.000 párrafos en 37 min, puerta 1599 passed, 4 skipped |
 | J01 | Medir el sistema actual en práctica. **Puerta 1** | J00 | ~2 h | Done, puerta pasada: artículo hit@5 93,9 % (falla 46 de 750, 6,1 %); C100 +0,5 puntos; 0 fugas. `eval/results/j-2026-12-16/base-p1.json` |
-| J02 | Probar reescribir siempre, en práctica P1. **Puerta 2** | J01 | ~2 h | Pending |
-| J03 | Calibrar cuándo dispara, congelar, confirmar en P2. **Puerta 3** | J02 | ~1 h | Pending |
-| J04 | Revisión externa y examen, una lectura. **Puerta 4** | J03 | ~1 h | Pending |
-| J05 | Construir `POST /v1/query` y el router en `/v1/answer` | J04 pasa | No | Pending |
-| J06 | Desplegar, activar y probar de extremo a extremo | J05 | ~30 min | Pending |
-| J07 | Informe, documentos, roadmap, limpieza, push. **Se ejecuta siempre** | la última fase alcanzada | No | Pending |
+| J02 | Probar reescribir siempre, en práctica P1. **Puerta 2** | J01 | ~2 h | Done, **puerta no pasada**: techo +2,13 puntos (se exigían +3); mejor ganancia neta +1,33 (`qwen3.5:9b`, V3). `eval/results/j-2026-12-16/score-p1.json` |
+| J03 | Calibrar cuándo dispara, congelar, confirmar en P2. **Puerta 3** | J02 | ~1 h | No se ejecuta: puerta 2. P2 sin tocar |
+| J04 | Revisión externa y examen, una lectura. **Puerta 4** | J03 | ~1 h | No se ejecuta: puerta 2. El examen sigue sellado |
+| J05 | Construir `POST /v1/query` y el router en `/v1/answer` | J04 pasa | No | No se ejecuta. El código del experimento se movió a `eval/` |
+| J06 | Desplegar, activar y probar de extremo a extremo | J05 | ~30 min | No se ejecuta. Skynet como estaba, `api` y `answer` sanos |
+| J07 | Informe, documentos, roadmap, limpieza, push. **Se ejecuta siempre** | la última fase alcanzada | No | Done: `eval/results/j-2026-12-16/j07-informe.md`, §3.73 |
 
 Si una puerta falla, se salta directamente a J07.
 
@@ -1170,6 +1170,7 @@ Si una puerta falla, se salta directamente a J07.
 - 2026-12-16: plan escrito. Primera crítica (revisor de la sesión) incorporada: empezar por demostrar que hay margen, métrica por artículo, medir en proceso, fusión sin tocar `core`.
 - 2026-12-16: crítica de Codex, `VERDICT: BLOCKED`. Bloqueante: «el disparador propuesto no está disponible en la respuesta que usa `answer`». Los 9 hallazgos aceptados: interfaz de búsqueda explícita, alcance «índice enriquecido», sellado de E frente al instrumento, mapeo párrafo y artículo, P2 a 1.500, fusión especificada, recuentos en J00, definición de la latencia y aislamiento por ruta. Segunda revisión de Codex, `VERDICT: BLOCKED`: «el examen no queda sellado según las reglas del propio plan» (J00 compara E con MIRACL `train`, pero solo J04 podía leer E). El resto, suficiente. Reparado acotando quién lee E y cuándo; la revisión previa a J04 lo comprueba en el código. Plan verificado; empieza la ejecución.
 - 2026-12-16, J02 (ajuste del prompt): 2 versiones sobre 100 consultas de P1 (los 46 fallos de A y 54 aciertos) con `qwen3.5:4b`. La primera rescata 16/46 y rompe 1; la segunda, 13/46 y rompe 2. Se congela la primera. Antes de medir P1 entero: el lector de la salida admite el JSON sin llave final, que `qwen3.5:9b` omite a veces.
+- 2026-12-16, cierre: P1 entero con 2 modelos y 3 variantes. Mejor techo +2,13 puntos, por debajo de la puerta 2. Cierre por inutilidad (§3.73), sin calibrar, sin leer P2 ni E. Recursos `ragmur-p2-j-*` borrados con su índice, túneles cerrados, despliegue en marcha.
 
 ## 8. Completed phases
 
@@ -1206,6 +1207,8 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 Ciclo L cerrado el 2026-12-13 (opciones «0 + A» del usuario): las puntuaciones corren en WSL de Skynet (Z01 aún no); la doble llave con mDeBERTa no pasa la práctica (inutilidad) y el servicio no cambia. Informe: `eval/results/l-2026-12-13/l06-informe.md`. El usuario cierra la mejora de la fase 1 con dos límites documentados (§3.70).
 
 2026-12-15: plan del ciclo H (tarea 2.3, modo `verifier=llm` en `answer`). D1 a D7 resueltas (H.6). Ciclo H cerrado el 2026-12-15 en inutilidad (§3.72; H04 no se ejecuta). Orden del usuario: ejecutar todo el ciclo en automático; sin push, sin despliegue y sin cambiar el valor por defecto. El 2026-12-16 el usuario aprobó push y despliegue: push hecho y `answer` desplegado en Skynet (humo con `qwen3.5:4b` en verde; la imagen de `core` no cambió). Vuelta atrás: imagen `ragmur_deploy-answer:pre-h` y copia del código en `C:\Users\Timur\ragmur-deploy-20261207-pre-h.tar` (sin `.env`). Para construir por SSH hace falta un `DOCKER_CONFIG` temporal con una entrada `auths` ficticia: el almacén de credenciales de Windows no abre fuera de la sesión de escritorio. D7 sigue en «no».
+
+2026-12-16: ciclo J (router de recuperación) cerrado en inutilidad (§3.73). El servicio no cambia. Hipótesis para un ciclo futuro, sin empezar: párrafo hit@5 con P2, y 10 fragmentos frente a 5 midiendo la respuesta.
 
 Antes del ciclo L, el ciclo Q quedó cerrado el 2026-12-13: B1 medido en tres exámenes nuevos y desplegado en `float16` (informe `eval/results/q-2026-12-12/q08-informe.md`). El ciclo M dejó B1 en el servicio desde el 2026-12-11 (§3.63 a §3.66).
 
