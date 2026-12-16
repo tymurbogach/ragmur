@@ -1,0 +1,74 @@
+{
+  "answerable": {
+    "n": 1907,
+    "5": {
+      "correct": 1183,
+      "abstained": 128,
+      "wrong": 596,
+      "p50_seconds": 0.5,
+      "p95_seconds": 1.4,
+      "max_prompt_tokens": 1321
+    },
+    "10": {
+      "correct": 1170,
+      "abstained": 149,
+      "wrong": 588,
+      "p50_seconds": 0.62,
+      "p95_seconds": 2.29,
+      "max_prompt_tokens": 2493
+    },
+    "gained": 84,
+    "lost": 97,
+    "p": 0.3725,
+    "by_gold_position": {
+      "1-5": {
+        "n": 1469,
+        "correct_5": 1141,
+        "correct_10": 1121
+      },
+      "not_in_10": {
+        "n": 393,
+        "correct_5": 37,
+        "correct_10": 33
+      },
+      "6-10": {
+        "n": 45,
+        "correct_5": 5,
+        "correct_10": 16
+      }
+    }
+  },
+  "missing": {
+    "n": 600,
+    "5": {
+      "correct": 0,
+      "abstained": 265,
+      "wrong": 335,
+      "p50_seconds": 0.63,
+      "p95_seconds": 1.45,
+      "max_prompt_tokens": 1336
+    },
+    "10": {
+      "correct": 0,
+      "abstained": 268,
+      "wrong": 332,
+      "p50_seconds": 0.78,
+      "p95_seconds": 2.2,
+      "max_prompt_tokens": 2439
+    },
+    "gained": 0,
+    "lost": 0,
+    "p": 1.0
+  },
+  "gate": {
+    "gain_points": -0.68,
+    "false_answer_rise_points": -0.5,
+    "extra_p50_seconds": 0.12,
+    "checks": {
+      "gain": false,
+      "false_answers": true,
+      "latency": true
+    },
+    "passed": false
+  }
+}

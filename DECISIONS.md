@@ -992,3 +992,25 @@ Ganancias en puntos porcentuales. Sistema actual: artículo hit@5 93,9 % (IC de 
 **Criterio de 2.5.** El golden set propio está saturado (recall@10 1,0), así que un «subconjunto difícil» sacado de él estaría vacío. Una comparación futura de búsqueda debe usar MessIRve-es y dejar el golden set como prueba de no regresión.
 
 **Hipótesis para un ciclo futuro, no resultados:** (1) preinscribir párrafo hit@5 como métrica principal de la reescritura y confirmarla en P2, que no se ha tocado; (2) medir si el redactor contesta mejor con 10 fragmentos que con 5: la búsqueda actual sube con 10 a 96,4 % de artículo y 86,4 % de párrafo en P1, sin LLM. `answer_top_k` no se cambia sin medir la respuesta.
+
+### 3.74 `answer_top_k` se queda en 5: con 10 fragmentos el redactor no contesta mejor (2026-12-16)
+
+**Pregunta:** la hipótesis (2) de §3.73. Puerta fijada antes de medir en `eval/results/k-2026-12-16/plan.md`: +2 puntos de acierto con p < 0,05, como mucho +3 puntos de respuestas inventadas y como mucho +1 s de mediana.
+
+**Medido** con las 1.907 preguntas puntuables de SQAC `test` sobre un índice de sus 6.235 párrafos más 300.000 de Wikipedia, `qwen3.5:4b`, RTX 5080. Los dos brazos son el principio de la misma lista de resultados.
+
+| | 5 fragmentos | 10 fragmentos |
+|---|---:|---:|
+| El fragmento con la respuesta llega al redactor | 77,0 % | 79,4 % |
+| Acierto (la respuesta humana aparece) | 62,0 % | 61,4 % |
+| Abstención con resultados | 6,7 % | 7,8 % |
+| Abstención sin la respuesta (600 casos) | 44,2 % | 44,7 % |
+| Redacción p50 / p95 | 0,50 s / 1,40 s | 0,62 s / 2,29 s |
+
+84 aciertos ganados y 97 perdidos, McNemar exacto p = 0,37. Falla la puerta 1; pasan la 2 y la 3.
+
+**Decidido:** no se cambia `answer_top_k`. Los puestos 6 a 10 rescatan 11 aciertos netos de 45 posibles y el texto adicional cuesta 20 cuando la respuesta ya estaba entre los 5.
+
+**Alcance:** un examen, un modelo, sin medir la verificación posterior.
+
+**Hipótesis para un ciclo futuro, no resultado:** cuando la respuesta no está, el redactor contesta a veces sobre una entidad parecida a la preguntada. Visto leyendo 25 respuestas, sin medir su frecuencia. NoMIRACL-es (etiquetas humanas, Apache 2.0) permite medirlo.
