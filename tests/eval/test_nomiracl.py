@@ -1,0 +1,80 @@
+"""Funciones puras de la medición NoMIRACL."""
+
+from __future__ import annotations
+
+import sys
+from typing import Any
+
+import pytest
+
+from eval.phase1 import nomiracl
+
+CORPUS = {
+    "1#0": {"title": "Toronto", "text": "Ciudad de Canadá."},
+    "2#0": {"title": "Metro", "text": "El billete cuesta tres dólares."},
+}
+TOPICS = ["q1\t¿Cuánto cuesta el billete?\n"]
+
+
+def test_build_cases_joins_question_judgements_and_passages() -> None:
+    qrels = ["q1 Q0 1#0 0", "q1 Q0 2#0 1"]
+    (case,) = nomiracl.build_cases("answerable", TOPICS, qrels, CORPUS)
+    assert case["question"] == "¿Cuánto cuesta el billete?"
+    assert [(p["docid"], p["label"]) for p in case["passages"]] == [("1#0", 0), ("2#0", 1)]
+
+
+def test_build_cases_rejects_a_trap_with_a_relevant_passage() -> None:
+    with pytest.raises(ValueError, match="no corresponden"):
+        nomiracl.build_cases("trap", TOPICS, ["q1 Q0 2#0 1"], CORPUS)
+
+
+def test_answerable_needs_a_relevant_chunk_after_ranking() -> None:
+    assert not nomiracl.usable({"kind": "answerable", "chunks": [{"label": 0}]})
+    assert nomiracl.usable({"kind": "answerable", "chunks": [{"label": 0}, {"label": 1}]})
+    assert nomiracl.usable({"kind": "trap", "chunks": [{"label": 0}]})
+
+
+def row(identifier: str, kind: str, abstained: bool, cited: bool = False) -> dict[str, Any]:
+    return {
+        "id": identifier,
+        "kind": kind,
+        "abstained": abstained,
+        "cited_relevant": cited,
+        "seconds": 1.0,
+    }
+
+
+def test_summary_separates_traps_from_answerable_questions() -> None:
+    answers = [
+        row("t1", "trap", abstained=False),
+        row("t2", "trap", abstained=False),
+        row("t3", "trap", abstained=True),
+        row("t4", "trap", abstained=False),
+        row("a1", "answerable", abstained=False, cited=True),
+        row("a2", "answerable", abstained=True),
+    ]
+    verdicts = {
+        "t1": {"status": "ok", "verdicts": ["supported", "supported"]},
+        "t2": {"status": "ok", "verdicts": ["supported", "weak"]},
+        "t4": {"status": "rejected", "verdicts": []},
+        "a1": {"status": "ok", "verdicts": ["unsupported"]},
+    }
+    summary = nomiracl.summarize(answers, verdicts)
+    assert summary["trap"]["answered"]["count"] == 3
+    verifier = summary["trap"]["verifier"]
+    assert verifier["all_supported"]["count"] == 1
+    assert verifier["all_supported_or_weak"]["count"] == 2
+    assert verifier["rejected"]["count"] == 1
+    assert summary["answerable"]["answered_citing_relevant"]["percent"] == 50.0
+
+
+def test_summary_refuses_partial_verdicts() -> None:
+    answers = [row("t1", "trap", abstained=False), row("t2", "trap", abstained=False)]
+    with pytest.raises(ValueError, match="faltan veredictos"):
+        nomiracl.summarize(answers, {"t1": {"status": "ok", "verdicts": ["supported"]}})
+
+
+def test_test_split_stays_sealed_without_the_flag(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sys, "argv", ["nomiracl", "prepare", "--split", "test"])
+    with pytest.raises(SystemExit, match="sellado"):
+        nomiracl.main()

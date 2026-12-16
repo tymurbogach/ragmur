@@ -1,0 +1,48 @@
+# Ciclo U: ¿cuántas veces contesta Ragmur cuando la respuesta no está?
+
+Escrito el 2026-12-16, antes de ejecutar ninguna llamada al modelo.
+
+## Por qué
+
+En el ciclo K vimos respuestas sobre algo parecido a lo preguntado, con su cita.
+`/v1/verify` recibe la respuesta y los fragmentos, pero no la pregunta: en principio
+puede dar por respaldada una frase cierta que no contesta a lo que se preguntó.
+
+## Datos
+
+NoMIRACL-es. Cada pregunta trae hasta 10 pasajes de Wikipedia juzgados por personas nativas.
+
+- **Trampa:** ningún pasaje es relevante. Lo correcto es `NO_INFO`.
+- **Contestable:** algún pasaje es relevante. Lo correcto es contestar citándolo.
+- `dev` (245 trampa, 648 contestables) sirve para medir y para probar arreglos.
+- `test` (311 y 1.515) queda sellado. Solo se abre para confirmar un arreglo que pase en `dev`, una vez.
+
+## Cómo se mide
+
+- Los pasajes pasan por el troceador real. El reordenador real elige los 5 mejores fragmentos, como en producción.
+- Una contestable cuyos 5 fragmentos no incluyen ninguno relevante se excluye, y se publica cuántas.
+- Redactor de producción: su prompt, `qwen3.5:4b`, sin razonamiento, temperatura 0.
+- Toda respuesta pasa por la función de la ruta `/v1/verify` de producción (modelo B1, `float16`, mismos umbrales).
+
+## Cifras
+
+1. **Contesta sin tener la respuesta:** trampas sin `NO_INFO`, sobre el total de trampas.
+2. **De esas, cuántas salen como verificadas:** todas sus frases `supported`.
+3. **De esas, cuántas sobrevivirían a la política `remove`:** todas `supported` o `weak`.
+4. Contestables: cuántas contesta citando un fragmento relevante.
+
+La cifra 1 incluye respuestas que dicen con palabras «aquí no lo pone» sin escribir `NO_INFO`.
+Se leerá una muestra y se informará de ello. Ninguna persona ni ningún modelo etiqueta casos para la nota.
+
+## Puerta para probar un arreglo
+
+Se prueba un arreglo solo si la cifra 1 en `dev` es del 20 % o más.
+
+El arreglo es un cambio del prompt de `answer`. Nada de cambiar el contrato de `core` en este ciclo.
+Como máximo tres variantes en `dev`. Una variante se adopta solo si:
+
+1. baja la cifra 1 en 10 puntos o más, en `dev` y después en `test`, con p < 0,05 en `test` (McNemar exacto);
+2. la cifra 4 baja 5 puntos o menos, en `dev` y en `test`;
+3. el acierto en las 1.907 preguntas de SQAC del ciclo K baja 2 puntos o menos.
+
+Los umbrales no se cambian después de ver los datos. Desplegar es una decisión aparte, del usuario.
