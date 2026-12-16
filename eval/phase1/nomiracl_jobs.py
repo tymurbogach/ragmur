@@ -59,7 +59,7 @@ def rank(cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "id": case["id"],
                 "kind": case["kind"],
                 "question": case["question"],
-                "chunks": [chunks[i] for i in order],
+                "chunks": [chunks[i] | {"score": float(scores[i])} for i in order],
             }
         )
     return ranked

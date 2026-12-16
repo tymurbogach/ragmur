@@ -78,3 +78,17 @@ def test_test_split_stays_sealed_without_the_flag(monkeypatch: pytest.MonkeyPatc
     monkeypatch.setattr(sys, "argv", ["nomiracl", "prepare", "--split", "test"])
     with pytest.raises(SystemExit, match="sellado"):
         nomiracl.main()
+
+
+def test_cut_abstains_only_below_the_best_chunk_score() -> None:
+    answers = [
+        row("low", "answerable", abstained=False, cited=True),
+        row("edge", "answerable", abstained=False, cited=True),
+    ]
+    ranked = [
+        {"id": "low", "chunks": [{"score": -2.0}, {"score": 0.7}]},
+        {"id": "edge", "chunks": [{"score": 0.75}, {"score": -3.0}]},
+    ]
+    low, edge = nomiracl.apply_cut(answers, ranked, 0.75)
+    assert low["abstained"] and not low["cited_relevant"]
+    assert edge == answers[1]

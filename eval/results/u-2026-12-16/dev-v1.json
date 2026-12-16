@@ -1,0 +1,34 @@
+{
+  "trap": {
+    "n": 245,
+    "answered": {
+      "count": 54,
+      "percent": 22.0,
+      "ci95": [
+        17.3,
+        27.6
+      ]
+    },
+    "p50_seconds": 0.34
+  },
+  "answerable": {
+    "n": 639,
+    "answered": {
+      "count": 523,
+      "percent": 81.8,
+      "ci95": [
+        78.7,
+        84.6
+      ]
+    },
+    "p50_seconds": 0.69,
+    "answered_citing_relevant": {
+      "count": 486,
+      "percent": 76.1,
+      "ci95": [
+        72.6,
+        79.2
+      ]
+    }
+  }
+}

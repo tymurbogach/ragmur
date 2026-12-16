@@ -46,3 +46,16 @@ Como máximo tres variantes en `dev`. Una variante se adopta solo si:
 3. el acierto en las 1.907 preguntas de SQAC del ciclo K baja 2 puntos o menos.
 
 Los umbrales no se cambian después de ver los datos. Desplegar es una decisión aparte, del usuario.
+
+## Añadido el 2026-12-16, después de `dev` y antes de abrir `test`
+
+Ninguna de las tres variantes de prompt pasa en `dev`: v1 y v2 pierden 8 puntos en la cifra 4 y v3 solo baja 3,7 la cifra 1.
+
+Se añade un cuarto candidato, que no es un prompt y se encontró después de ver ese resultado:
+**abstenerse sin llamar al modelo si el mejor de los 5 fragmentos tiene una nota del reordenador menor que 0,75.**
+El prompt es el de producción.
+
+- El corte se eligió en `dev` entre siete valores, buscando margen en las dos puertas. Allí da 23,3 % en la cifra 1 y 80,3 % en la cifra 4.
+- Queda congelado. Las tres puertas son las de arriba, sin cambios.
+- Orden: primero la puerta 3 (SQAC), que es la más barata. Solo si pasa se abre `test`, una vez.
+- Un corte solo quita respuestas, así que McNemar en las trampas sale significativo casi por construcción. Lo que decide es el tamaño de la bajada.

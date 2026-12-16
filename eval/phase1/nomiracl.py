@@ -121,6 +121,17 @@ def summarize(
     return summary
 
 
+def apply_cut(
+    answers: Iterable[Mapping[str, Any]], ranked: Iterable[Mapping[str, Any]], cut: float
+) -> list[dict[str, Any]]:
+    """Las mismas respuestas, con abstención si ningún fragmento llega a la nota `cut`."""
+    top = {case["id"]: max(chunk["score"] for chunk in case["chunks"]) for case in ranked}
+    return [
+        {**row, "abstained": True, "cited_relevant": False} if top[row["id"]] < cut else dict(row)
+        for row in answers
+    ]
+
+
 def path(split: str, name: str) -> Path:
     return DATA / f"{split}.{name}"
 
@@ -248,7 +259,14 @@ def verify(split: str, prompt: str) -> None:
     run_job("verify", source, path(split, f"{prompt}.verdicts.json"))
 
 
-def report(split: str, prompt: str) -> None:
+def report(split: str, prompt: str, cut: float | None) -> None:
+    if cut is not None:
+        ranked = json.loads(path(split, "ranked.json").read_text(encoding="utf-8"))
+        answers = apply_cut(read_answers(split, prompt), ranked, cut)
+        text = json.dumps({"cut": cut, **summarize(answers, {})}, indent=2) + "\n"
+        (RESULTS / f"{split}-{prompt}-cut.json").write_text(text, encoding="utf-8")
+        sys.stdout.write(text)
+        return
     target = path(split, f"{prompt}.verdicts.json")
     verdicts = {}
     if target.is_file():
@@ -270,6 +288,7 @@ def main() -> int:
     )  # fmt: skip
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
     parser.add_argument("--prompt", default=BASE_PROMPT)
+    parser.add_argument("--cut", type=float, help="en `report`, abstenerse por debajo de esta nota")
     parser.add_argument(
         "--unseal", action="store_true", help="permite usar `test`, solo para confirmar"
     )
@@ -285,7 +304,7 @@ def main() -> int:
         "tunnel": remote.tunnel,
         "generate": lambda: asyncio.run(generate_answers(args.split, args.prompt)),
         "verify": lambda: verify(args.split, args.prompt),
-        "report": lambda: report(args.split, args.prompt),
+        "report": lambda: report(args.split, args.prompt, args.cut),
         "down": lambda: remote.down(purge=True),
     }
     commands[args.command]()
