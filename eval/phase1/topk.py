@@ -276,7 +276,7 @@ def ollama() -> None:
     remote.docker(
         "run", "-d", "--name", remote.OLLAMA, "--gpus", "all",
         "-p", f"127.0.0.1:{remote.OLLAMA_PORT}:11434",
-        "-v", "ragmur_ollama:/root/.ollama",
+        "-v", "ragmur_ollama_eval:/root/.ollama",
         "-e", "OLLAMA_KEEP_ALIVE=30m", "-e", f"OLLAMA_CONTEXT_LENGTH={OLLAMA_CONTEXT}",
         "-e", "OLLAMA_NUM_PARALLEL=1", "-e", "OLLAMA_MAX_LOADED_MODELS=1",
         "ollama/ollama:0.40.14",
