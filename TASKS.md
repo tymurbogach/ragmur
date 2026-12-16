@@ -1039,7 +1039,7 @@ Las filas de las antiguas R01-R03 (G01-G04) no deben confundirse con las fases R
 
 Ciclo L cerrado el 2026-12-13 (opciones «0 + A» del usuario): las puntuaciones corren en WSL de Skynet (Z01 aún no); la doble llave con mDeBERTa no pasa la práctica (inutilidad) y el servicio no cambia. Informe: `eval/results/l-2026-12-13/l06-informe.md`. El usuario cierra la mejora de la fase 1 con dos límites documentados (§3.70).
 
-2026-12-15: plan del ciclo H (tarea 2.3, modo `verifier=llm` en `answer`). D1 a D7 resueltas (H.6). Ciclo H cerrado el 2026-12-15 en inutilidad (§3.72; H04 no se ejecuta). Esperan al usuario: D7 (verificador remoto), push y despliegue de `answer`. Orden del usuario: ejecutar todo el ciclo en automático; sin push, sin despliegue y sin cambiar el valor por defecto.
+2026-12-15: plan del ciclo H (tarea 2.3, modo `verifier=llm` en `answer`). D1 a D7 resueltas (H.6). Ciclo H cerrado el 2026-12-15 en inutilidad (§3.72; H04 no se ejecuta). Orden del usuario: ejecutar todo el ciclo en automático; sin push, sin despliegue y sin cambiar el valor por defecto. El 2026-12-16 el usuario aprobó push y despliegue: push hecho; el despliegue de `answer` está pendiente porque Skynet estaba apagado. D7 sigue en «no».
 
 Antes del ciclo L, el ciclo Q quedó cerrado el 2026-12-13: B1 medido en tres exámenes nuevos y desplegado en `float16` (informe `eval/results/q-2026-12-12/q08-informe.md`). El ciclo M dejó B1 en el servicio desde el 2026-12-11 (§3.63 a §3.66).
 
