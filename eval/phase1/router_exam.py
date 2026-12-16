@@ -47,6 +47,9 @@ SEARCH_URL: Final = f"http://127.0.0.1:{SEARCH_PORT}"
 
 Hits = list[dict[str, Any]]
 
+# Un solo bucle de eventos para toda la ejecución: LiteLLM guarda estado por bucle.
+_RUNNER: Final = asyncio.Runner()
+
 
 def search(
     http: httpx.Client, query: str, *, candidates: int = 30, space: str = "main"
@@ -202,7 +205,7 @@ def rewrite_row(http: httpx.Client, settings: LLMSettings, query: Query) -> dict
     error: str | None = None
     rewrites: list[str] = []
     try:
-        rewrites = asyncio.run(rewrite_query(query.query, settings=settings))
+        rewrites = _RUNNER.run(rewrite_query(query.query, settings=settings))
     except LLMError as exc:
         error = type(exc).__name__
     llm_ms = (time.perf_counter() - started) * 1000
@@ -217,6 +220,12 @@ def rewrite_row(http: httpx.Client, settings: LLMSettings, query: Query) -> dict
     }
 
 
+def load_model(settings: LLMSettings) -> None:
+    """Carga el modelo en la GPU antes de medir: la primera llamada tarda decenas de segundos."""
+    patient = settings.model_copy(update={"llm_timeout_seconds": 240})
+    _RUNNER.run(rewrite_query("hola", settings=patient))
+
+
 def cache_name(model: str) -> str:
     return f"rewrite-{model.replace(':', '-')}-{PROMPT_SHA256[:12]}.jsonl"
 
@@ -224,6 +233,7 @@ def cache_name(model: str) -> str:
 def run_rewrite(split: str, model: str) -> None:
     queries = load_split(split)
     settings = llm_settings(model)
+    load_model(settings)
     with httpx.Client(timeout=120) as http:
         rows = fill_cache(
             CACHE / split / cache_name(model),
@@ -390,6 +400,7 @@ def run_exam(allow_exam: bool) -> None:
     queries = load_split("exam", allow_exam=allow_exam)
     settings = llm_settings(frozen["model"])
     warmup = load_split("p1")[:10]
+    load_model(settings)
     with httpx.Client(timeout=120) as http:
         for query in warmup:
             search(http, query.query)

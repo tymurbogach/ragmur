@@ -1059,8 +1059,8 @@ Controles sin LLM, para no atribuir al LLM lo que daría «buscar más»: **C100
 
 | ID | Qué se hace | Depende de | GPU | Estado |
 |---|---|---|---|---|
-| J00 | Preparar datos e instrumento | plan verificado | No | Pending |
-| J01 | Medir el sistema actual en práctica. **Puerta 1** | J00 | ~2 h | Pending |
+| J00 | Preparar datos e instrumento | plan verificado | No | Done: particiones con huella, índice de 300.000 párrafos en 37 min, puerta 1599 passed, 4 skipped |
+| J01 | Medir el sistema actual en práctica. **Puerta 1** | J00 | ~2 h | Done, puerta pasada: artículo hit@5 93,9 % (falla 46 de 750, 6,1 %); C100 +0,5 puntos; 0 fugas. `eval/results/j-2026-12-16/base-p1.json` |
 | J02 | Probar reescribir siempre, en práctica P1. **Puerta 2** | J01 | ~2 h | Pending |
 | J03 | Calibrar cuándo dispara, congelar, confirmar en P2. **Puerta 3** | J02 | ~1 h | Pending |
 | J04 | Revisión externa y examen, una lectura. **Puerta 4** | J03 | ~1 h | Pending |
@@ -1169,6 +1169,7 @@ Si una puerta falla, se salta directamente a J07.
 
 - 2026-12-16: plan escrito. Primera crítica (revisor de la sesión) incorporada: empezar por demostrar que hay margen, métrica por artículo, medir en proceso, fusión sin tocar `core`.
 - 2026-12-16: crítica de Codex, `VERDICT: BLOCKED`. Bloqueante: «el disparador propuesto no está disponible en la respuesta que usa `answer`». Los 9 hallazgos aceptados: interfaz de búsqueda explícita, alcance «índice enriquecido», sellado de E frente al instrumento, mapeo párrafo y artículo, P2 a 1.500, fusión especificada, recuentos en J00, definición de la latencia y aislamiento por ruta. Segunda revisión de Codex, `VERDICT: BLOCKED`: «el examen no queda sellado según las reglas del propio plan» (J00 compara E con MIRACL `train`, pero solo J04 podía leer E). El resto, suficiente. Reparado acotando quién lee E y cuándo; la revisión previa a J04 lo comprueba en el código. Plan verificado; empieza la ejecución.
+- 2026-12-16, J02 (ajuste del prompt): 2 versiones sobre 100 consultas de P1 (los 46 fallos de A y 54 aciertos) con `qwen3.5:4b`. La primera rescata 16/46 y rompe 1; la segunda, 13/46 y rompe 2. Se congela la primera. Antes de medir P1 entero: el lector de la salida admite el JSON sin llave final, que `qwen3.5:9b` omite a veces.
 
 ## 8. Completed phases
 

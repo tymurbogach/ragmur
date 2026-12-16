@@ -34,6 +34,7 @@ USER_TEMPLATE = "<pregunta>\n{question}\n</pregunta>"
 PROMPT_SHA256 = hashlib.sha256(f"{SYSTEM_PROMPT}\n{USER_TEMPLATE}".encode()).hexdigest()
 
 _THINKING = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
+_QUERIES_KEY = re.compile(r'"queries"\s*:\s*')
 
 
 def build_messages(question: str) -> list[ChatMessage]:
@@ -47,18 +48,18 @@ def build_messages(question: str) -> list[ChatMessage]:
 def parse_rewrites(text: str, question: str) -> list[str]:
     """Lee las reformulaciones. Una salida ilegible da una lista vacía.
 
-    Acepta el JSON con o sin bloque de código alrededor. Quita las vacías, las
+    Lee la lista que sigue a `"queries":`, así que da igual si el modelo envuelve el
+    JSON en un bloque de código o se deja la llave final. Quita las vacías, las
     repetidas, las iguales a la pregunta y las demasiado largas.
     """
     cleaned = _THINKING.sub("", text)
-    start, end = cleaned.find("{"), cleaned.rfind("}")
-    if start < 0 or end <= start:
+    key_match = _QUERIES_KEY.search(cleaned)
+    if key_match is None:
         return []
     try:
-        data = json.loads(cleaned[start : end + 1])
+        items, _ = json.JSONDecoder().raw_decode(cleaned, key_match.end())
     except ValueError:
         return []
-    items = data.get("queries") if isinstance(data, dict) else None
     if not isinstance(items, list):
         return []
     seen = {" ".join(question.casefold().split())}

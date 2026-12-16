@@ -1,0 +1,17 @@
+{
+  "main": {
+    "queries": 100,
+    "results": 3000,
+    "foreign": 0
+  },
+  "tenant_b": {
+    "queries": 100,
+    "results": 3000,
+    "foreign": 0
+  },
+  "owner_o2": {
+    "queries": 100,
+    "results": 3000,
+    "foreign": 0
+  }
+}

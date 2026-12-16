@@ -21,6 +21,11 @@ def test_accepts_code_fences_and_thinking() -> None:
     assert rewrite.parse_rewrites(text, "pregunta") == ["sí"]
 
 
+def test_accepts_an_object_without_its_closing_brace() -> None:
+    text = '{"queries": ["uno", "dos [con corchetes]"]'
+    assert rewrite.parse_rewrites(text, "pregunta") == ["uno", "dos [con corchetes]"]
+
+
 def test_drops_repeated_empty_long_and_identical_rewrites() -> None:
     long = "x" * (rewrite.MAX_REWRITE_CHARS + 1)
     text = f'{{"queries": ["  Mi   Pregunta ", "", "otra", "OTRA", "{long}", 7]}}'
