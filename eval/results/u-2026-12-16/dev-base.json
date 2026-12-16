@@ -1,0 +1,102 @@
+{
+  "trap": {
+    "n": 245,
+    "answered": {
+      "count": 87,
+      "percent": 35.5,
+      "ci95": [
+        29.8,
+        41.7
+      ]
+    },
+    "p50_seconds": 0.51,
+    "verifier": {
+      "rejected": {
+        "count": 0,
+        "percent": 0.0,
+        "ci95": [
+          0.0,
+          4.2
+        ]
+      },
+      "all_supported": {
+        "count": 47,
+        "percent": 54.0,
+        "ci95": [
+          43.6,
+          64.1
+        ]
+      },
+      "all_supported_or_weak": {
+        "count": 59,
+        "percent": 67.8,
+        "ci95": [
+          57.4,
+          76.7
+        ]
+      },
+      "any_supported": {
+        "count": 61,
+        "percent": 70.1,
+        "ci95": [
+          59.8,
+          78.7
+        ]
+      }
+    }
+  },
+  "answerable": {
+    "n": 639,
+    "answered": {
+      "count": 568,
+      "percent": 88.9,
+      "ci95": [
+        86.2,
+        91.1
+      ]
+    },
+    "p50_seconds": 0.85,
+    "answered_citing_relevant": {
+      "count": 536,
+      "percent": 83.9,
+      "ci95": [
+        80.8,
+        86.5
+      ]
+    },
+    "verifier": {
+      "rejected": {
+        "count": 0,
+        "percent": 0.0,
+        "ci95": [
+          0.0,
+          0.7
+        ]
+      },
+      "all_supported": {
+        "count": 339,
+        "percent": 59.7,
+        "ci95": [
+          55.6,
+          63.6
+        ]
+      },
+      "all_supported_or_weak": {
+        "count": 444,
+        "percent": 78.2,
+        "ci95": [
+          74.6,
+          81.4
+        ]
+      },
+      "any_supported": {
+        "count": 503,
+        "percent": 88.6,
+        "ci95": [
+          85.7,
+          90.9
+        ]
+      }
+    }
+  }
+}
