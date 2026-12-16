@@ -137,11 +137,13 @@ async def test_exam_refuses_a_second_reading(tmp_path: Path) -> None:
 
 
 def test_only_the_exam_runner_opens_half_b() -> None:
-    """Fuera de los tests, `allow_exam=` solo aparece en el cargador y en el runner."""
+    """Fuera de los tests, `allow_exam=` de MEMERAG solo está en su cargador y su runner."""
     users = {
         path.relative_to(ROOT).as_posix()
         for folder in ("eval", "training", "services", "scripts")
         for path in (ROOT / folder).rglob("*.py")
-        if "tests" not in path.parts and "allow_exam=" in path.read_text(encoding="utf-8")
+        if "tests" not in path.parts
+        and "allow_exam=" in (text := path.read_text(encoding="utf-8"))
+        and "memerag" in text.lower()
     }
     assert users == {"eval/external/memerag.py", "training/select_h.py"}

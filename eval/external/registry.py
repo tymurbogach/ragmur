@@ -26,7 +26,9 @@ from pathlib import Path
 CHUNK_SIZE = 1 << 20  # Trozos de 1 MiB al calcular el hash.
 # Conjuntos del ciclo Q: `ensure()` sin `names` no los exige (cada cargador los
 # comprueba con `ensure_file`), así preparar una etapa R no los necesita.
-Q_DATASETS: frozenset[str] = frozenset({"mface", "esxnli", "eswiki-corpus", "ragquas"})
+Q_DATASETS: frozenset[str] = frozenset(
+    {"mface", "esxnli", "eswiki-corpus", "ragquas", "messirve-es"}
+)
 
 
 class RegistryError(Exception):
@@ -435,6 +437,21 @@ REGISTRY: tuple[ExternalFile, ...] = (
         language="es",
         sha256="e5a4ac15738511c8d021f66046234482bf57013b861ae536a86d08bef4ac3ffd",
         source="github.com/artetxem/esxnli (commit b03a5a4), descargado 2026-12-03",
+    ),
+    # Ciclo J: consultas de MessIRve-es (autocompletado de Google, CC BY-NC 4.0).
+    ExternalFile(
+        dataset_id="messirve-es",
+        relative_path="messirve/es/train-00000-of-00001.parquet",
+        language="es",
+        sha256="b5df4bdb2fe302a9f43a6f6ade74832c079ac34e06a83b0e7d98eb061f5342b2",
+        source="HF spanish-ir/messirve (config es), medido 2026-12-16",
+    ),
+    ExternalFile(
+        dataset_id="messirve-es",
+        relative_path="messirve/es/test-00000-of-00001.parquet",
+        language="es",
+        sha256="70669f3bbcd0d2c73943f482874b01681c37bf878fdd949d91dc40e40dba23c6",
+        source="HF spanish-ir/messirve (config es), medido 2026-12-16",
     ),
     # Ciclo Q (Q01): Wikipedia en español de MessIRve (casos construidos) y
     # RAGQuAS (negativos construidos). Solo se leen con `ensure_file`.
