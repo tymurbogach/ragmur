@@ -32,6 +32,7 @@ class SearchIn(BaseModel):
 class HitOut(BaseModel):
     chunk_id: str
     docid: str
+    text: str
     score: float
     score_type: Literal["reranker"] = "reranker"
 
@@ -107,7 +108,10 @@ async def search(body: SearchIn) -> SearchOut:
     return SearchOut(
         results=[
             HitOut(
-                chunk_id=str(point.id), docid=docid_of(str(point.payload["filename"])), score=score
+                chunk_id=str(point.id),
+                docid=docid_of(str(point.payload["filename"])),
+                text=str(point.payload["text"]),
+                score=score,
             )
             for point, score in ranked[: body.top_k]
         ],
