@@ -44,6 +44,7 @@ class Chunk:
     locator: dict[str, Any]
     text: str
     score: float
+    score_type: str = "rrf"
 
 
 @dataclass(frozen=True)
@@ -131,6 +132,7 @@ class CoreClient:
                     locator=dict(item["locator"]),
                     text=str(item["text"]),
                     score=float(item["score"]),
+                    score_type=str(item["score_type"]),
                 )
                 for item in data["results"]
             ]

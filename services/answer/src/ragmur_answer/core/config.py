@@ -77,6 +77,9 @@ class Settings(LLMSettings):
     # Frases `unsupported` o `contradicted`: `mark` las deja con su veredicto y
     # `remove` las quita del texto. Con `remove` nada sale sin verificar.
     answer_unsupported_policy: Literal["mark", "remove"] = "mark"
+    # Nota del reordenador por debajo de la cual la respuesta sale con `weak_evidence`.
+    # Es la salida cruda del modelo (puede ser negativa). Vacío desactiva el aviso.
+    answer_weak_evidence_score: float | None = Field(default=0.75, allow_inf_nan=False)
     llm_verifier_max_claims: int = Field(default=20, ge=1, le=100)
     llm_verifier_timeout_seconds: float = Field(default=120, gt=0, allow_inf_nan=False)
 
@@ -84,6 +87,12 @@ class Settings(LLMSettings):
     @classmethod
     def empty_verifier_model_is_none(cls, value: object) -> object:
         """Una variable vacía deja que verifique el modelo que redacta."""
+        return None if value == "" else value
+
+    @field_validator("answer_weak_evidence_score", mode="before")
+    @classmethod
+    def empty_weak_evidence_score_is_none(cls, value: object) -> object:
+        """Una variable vacía desactiva el aviso."""
         return None if value == "" else value
 
     @model_validator(mode="after")

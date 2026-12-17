@@ -25,6 +25,7 @@ from ragmur_answer.client.core import (
     Verification,
 )
 from ragmur_answer.core.config import LLMSettings
+from ragmur_answer.generation.evidence import is_weak
 from ragmur_answer.generation.generator import cited_numbers, generate, strip_citations
 from ragmur_answer.generation.policy import remove_sentences
 from ragmur_answer.llm.provider import (
@@ -240,6 +241,9 @@ async def answer(
         verification_status=status,
         verifier=verifier,
         verification=verification,
+        weak_evidence=None
+        if text is None
+        else is_weak(chunks, resources.settings.answer_weak_evidence_score),
         provider=generated.completion.model,
         timings_ms=timings,
     )

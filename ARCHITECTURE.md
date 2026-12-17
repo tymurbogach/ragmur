@@ -533,6 +533,7 @@ Cabecera `X-API-Key` del cliente: `answer` la reenvía a `core` y no la valida. 
   "verifier": "nli",
   "verification": { "summary": { "supported": 1, "weak": 0, "unsupported": 0, "contradicted": 0 },
                     "claims": [ { "text": "...", "verdict": "supported", "score": 0.94, "best_chunk_id": "uuid-1" } ] },
+  "weak_evidence": false,
   "provider": "ollama/qwen3:8b",
   "timings_ms": { "retrieval": 40.1, "generation": 900.3, "verification": 120.0, "total": 1065.2 }
 }
@@ -548,6 +549,7 @@ Cabecera `X-API-Key` del cliente: `answer` la reenvía a `core` y no la valida. 
 - En modo `llm`, una respuesta del modelo que no es una etiqueta válida cuenta como `unsupported`. Un error del LLM o el plazo `LLM_VERIFIER_TIMEOUT_SECONDS` paran las llamadas: las frases sin juzgar llevan `verdict: null` y `verification_status` es `partial`, o `unavailable` si no se juzgó ninguna. El tope es `LLM_VERIFIER_MAX_CLAIMS`. La respuesta redactada no se pierde.
 - El modelo verificador es `LLM_VERIFIER_MODEL` o, sin valor, el que redacta. Debe estar en la lista permitida: recibe el texto de los fragmentos. Si va a otro proveedor o a otra dirección base que el redactor, usa `LLM_VERIFIER_API_KEY` y no recibe la clave, las cabeceras ni `think` del redactor.
 - `ANSWER_UNSUPPORTED_POLICY` decide qué pasa con las frases rechazadas. `mark` (por defecto) las deja en `answer` con su veredicto. `remove` quita del texto las frases `unsupported` y `contradicted` con sus marcadores, deja en `citations` solo los `[n]` que quedan y marca cada `claims[]` quitada con `removed: true`. Con `remove` nada sale sin verificar: también se quitan las frases sin juzgar, `answer` es `null` si no se pudo verificar o no queda nada (con `abstained: false`), y `verify: false` da 422.
+- `weak_evidence` avisa de que la respuesta puede ser sobre otra cosa. Es `true` si el mejor fragmento de la búsqueda tiene una nota del reordenador menor que `ANSWER_WEAK_EVIDENCE_SCORE` (por defecto 0,75, salida cruda del modelo). Es `null` si no hay respuesta, si el umbral está vacío o si las notas no son del reordenador. No cambia la respuesta, `abstained` ni la verificación: un cliente lo muestra como aviso. Es una señal de fase 2, no una garantía: salta en parte de las respuestas correctas y deja pasar la mayoría de las respuestas sin base. La tasa con documentos reales de usuarios no está medida (`DECISIONS.md` §3.76).
 - Coste de cuota: cada llamada consume al menos dos peticiones de `core` (búsqueda y verificación) del límite por clave.
 - El contenido de los fragmentos viaja entre `<fragmento>` y se declara dato, no instrucciones (defensa básica contra inyección desde documentos).
 - Cuerpo máximo 64 KiB por `Content-Length` (413).

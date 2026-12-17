@@ -81,6 +81,9 @@ class AnswerResponse(BaseModel):
     verification_status: Literal["ok", "partial", "skipped", "unavailable", "rejected"]
     verifier: Literal["nli", "llm"]
     verification: VerificationOut | None
+    # `true`: ningún fragmento se parece mucho a la pregunta, así que la respuesta
+    # puede ser sobre otra cosa. `null` si no hay respuesta o no se evaluó.
+    weak_evidence: bool | None = None
     provider: str | None
     timings_ms: dict[str, float]
 
