@@ -5,7 +5,7 @@ relevantes o no. En las `trap` ningún pasaje es relevante y lo correcto es NO_I
 Reglas y puertas: `eval/results/u-2026-12-16/plan.md`.
 
 Órdenes: ``prepare``, ``up``, ``rank``, ``ollama``, ``tunnel``, ``generate``,
-``verify``, ``report``, ``down``.
+``verify``, ``report``, ``warn``, ``down``.
 """
 
 from __future__ import annotations
@@ -130,6 +130,39 @@ def apply_cut(
         {**row, "abstained": True, "cited_relevant": False} if top[row["id"]] < cut else dict(row)
         for row in answers
     ]
+
+
+def warning_rates(
+    answers: Iterable[Mapping[str, Any]], ranked: Iterable[Mapping[str, Any]], cut: float
+) -> dict[str, Any]:
+    """En cuántas respuestas saltaría `weak_evidence`, con la función de producción."""
+    from ragmur_answer.client.core import Chunk
+    from ragmur_answer.generation.evidence import is_weak
+
+    weak = {
+        case["id"]: is_weak(
+            [Chunk("", "", "", {}, "", c["score"], "reranker") for c in case["chunks"]], cut
+        )
+        for case in ranked
+    }
+    groups: dict[str, list[bool]] = {"trap": [], "answerable_citing_relevant": []}
+    for row in answers:
+        if row["abstained"]:
+            continue
+        if row["kind"] == "trap":
+            groups["trap"].append(bool(weak[row["id"]]))
+        elif row["cited_relevant"]:
+            groups["answerable_citing_relevant"].append(bool(weak[row["id"]]))
+    out: dict[str, Any] = {"cut": cut}
+    for name, flags in groups.items():
+        low, high = (wilson_interval(sum(flags), len(flags)) if flags else None) or (0.0, 0.0)
+        out[name] = {
+            "answered": len(flags),
+            "warned": sum(flags),
+            "percent": round(100 * sum(flags) / len(flags), 1) if flags else None,
+            "ci95": [round(100 * low, 1), round(100 * high, 1)],
+        }
+    return out
 
 
 def path(split: str, name: str) -> Path:
@@ -259,6 +292,13 @@ def verify(split: str, prompt: str) -> None:
     run_job("verify", source, path(split, f"{prompt}.verdicts.json"))
 
 
+def warn(split: str, prompt: str, cut: float) -> None:
+    ranked = json.loads(path(split, "ranked.json").read_text(encoding="utf-8"))
+    text = json.dumps(warning_rates(read_answers(split, prompt), ranked, cut), indent=2) + "\n"
+    (RESULTS / f"{split}-{prompt}-warning.json").write_text(text, encoding="utf-8")
+    sys.stdout.write(text)
+
+
 def report(split: str, prompt: str, cut: float | None) -> None:
     if cut is not None:
         ranked = json.loads(path(split, "ranked.json").read_text(encoding="utf-8"))
@@ -283,7 +323,7 @@ def main() -> int:
         "command",
         choices=[
             "prepare", "up", "rank", "ollama", "tunnel",
-            "generate", "verify", "report", "down",
+            "generate", "verify", "report", "warn", "down",
         ],
     )  # fmt: skip
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
@@ -305,6 +345,7 @@ def main() -> int:
         "generate": lambda: asyncio.run(generate_answers(args.split, args.prompt)),
         "verify": lambda: verify(args.split, args.prompt),
         "report": lambda: report(args.split, args.prompt, args.cut),
+        "warn": lambda: warn(args.split, args.prompt, 0.75 if args.cut is None else args.cut),
         "down": lambda: remote.down(purge=True),
     }
     commands[args.command]()

@@ -92,3 +92,34 @@ def test_cut_abstains_only_below_the_best_chunk_score() -> None:
     low, edge = nomiracl.apply_cut(answers, ranked, 0.75)
     assert low["abstained"] and not low["cited_relevant"]
     assert edge == answers[1]
+
+
+def test_warning_rates_count_only_the_answers_that_reach_the_user() -> None:
+    from eval.phase1.nomiracl import warning_rates
+
+    def ranked(case_id: str, score: float) -> dict[str, object]:
+        return {"id": case_id, "chunks": [{"score": score}, {"score": -9.0}]}
+
+    def answer(case_id: str, kind: str, abstained: bool, cited: bool) -> dict[str, object]:
+        return {"id": case_id, "kind": kind, "abstained": abstained, "cited_relevant": cited}
+
+    rates = warning_rates(
+        [
+            answer("weak-trap", "trap", False, False),
+            answer("strong-trap", "trap", False, False),
+            answer("silent-trap", "trap", True, False),
+            answer("good", "answerable", False, True),
+            answer("wrong-citation", "answerable", False, False),
+        ],
+        [
+            ranked("weak-trap", 0.1),
+            ranked("strong-trap", 3.0),
+            ranked("silent-trap", 0.1),
+            ranked("good", 0.75),
+            ranked("wrong-citation", 0.1),
+        ],
+        0.75,
+    )
+    assert (rates["trap"]["warned"], rates["trap"]["answered"]) == (1, 2)
+    good = rates["answerable_citing_relevant"]
+    assert (good["warned"], good["answered"]) == (0, 1)

@@ -1,0 +1,21 @@
+{
+  "cut": 0.75,
+  "trap": {
+    "answered": 87,
+    "warned": 30,
+    "percent": 34.5,
+    "ci95": [
+      25.3,
+      44.9
+    ]
+  },
+  "answerable_citing_relevant": {
+    "answered": 536,
+    "warned": 23,
+    "percent": 4.3,
+    "ci95": [
+      2.9,
+      6.4
+    ]
+  }
+}
