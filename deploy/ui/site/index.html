@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ragmur</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <aside>
+    <h1>Ragmur</h1>
+    <h2>Tus documentos</h2>
+    <label id="drop" class="drop">
+      <input id="files" type="file" multiple accept=".pdf,.docx,.txt,.md">
+      <strong>Añadir documentos</strong>
+      <span>Arrástralos aquí o haz clic. PDF, Word, TXT o Markdown, hasta 20 MB.</span>
+    </label>
+    <p id="docs-message" class="message" role="status"></p>
+    <ul id="docs"></ul>
+  </aside>
+  <main>
+    <form id="ask">
+      <textarea id="question" rows="2" maxlength="2000"
+        placeholder="Pregúntale algo a tus documentos" aria-label="Tu pregunta"></textarea>
+      <button type="submit">Preguntar</button>
+    </form>
+    <p id="empty" class="empty">Sube un documento, espera a que ponga «Listo» y hazle una pregunta.</p>
+    <div id="answers" aria-live="polite"></div>
+  </main>
+</body>
+</html>

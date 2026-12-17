@@ -41,6 +41,8 @@ class Citation(BaseModel):
     document_id: str
     filename: str
     locator: dict[str, Any]
+    # Texto del fragmento tal como lo vio el LLM, para enseñar de dónde sale la respuesta.
+    text: str
 
 
 Verdict = Literal["supported", "weak", "unsupported", "contradicted"]

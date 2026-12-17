@@ -527,7 +527,8 @@ Cabecera `X-API-Key` del cliente: `answer` la reenvía a `core` y no la valida. 
   "abstained": false,
   "citations": [
     { "number": 1, "chunk_id": "uuid-1", "document_id": "uuid", "filename": "contrato.pdf",
-      "locator": { "type": "page", "start": 4, "end": 4 } }
+      "locator": { "type": "page", "start": 4, "end": 4 },
+      "text": "El plazo de entrega estándar es de 48 horas." }
   ],
   "verification_status": "ok",
   "verifier": "nli",
@@ -540,7 +541,7 @@ Cabecera `X-API-Key` del cliente: `answer` la reenvía a `core` y no la valida. 
 ```
 
 - Sin fragmentos, o si el modelo responde `NO_INFO`, devuelve `answer: null` y `abstained: true`, sin verificar.
-- `citations` solo trae los `[n]` que el texto cita y que existen; un número inventado se descarta.
+- `citations` solo trae los `[n]` que el texto cita y que existen; un número inventado se descarta. Cada cita lleva en `text` el fragmento que vio el LLM.
 - `answer` conserva los marcadores `[n]` en el texto que devuelve, pero manda a `/v1/verify` el texto sin ellos. Con el marcador pegado, el verificador puntúa peor una frase idéntica a la del documento (apoyo 0,826 frente a 0,997 en una prueba) y la baja de `supported` a `weak`. Por eso `claims[].text` no lleva marcadores. Un cliente que llame a `/v1/verify` directamente debe quitarlos antes de enviar el texto.
 - La verificación usa todos los fragmentos que viajaron al LLM. Si `core` no puede verificar, la respuesta sale igual con `verification_status` en `unavailable` o `rejected`: no se pierde una generación ya pagada.
 - Errores: los 4xx de `core` (401, 429 con `Retry-After`...) pasan tal cual; `core` caído da `502 core_unavailable`; sin modelo `503 llm_not_configured`; plazo `504 llm_timeout`; cuota `429 llm_rate_limited`; resto `502 llm_unavailable` sin detalle del proveedor.
@@ -553,6 +554,12 @@ Cabecera `X-API-Key` del cliente: `answer` la reenvía a `core` y no la valida. 
 - Coste de cuota: cada llamada consume al menos dos peticiones de `core` (búsqueda y verificación) del límite por clave.
 - El contenido de los fragmentos viaja entre `<fragmento>` y se declara dato, no instrucciones (defensa básica contra inyección desde documentos).
 - Cuerpo máximo 64 KiB por `Content-Length` (413).
+
+### Pantalla local — `docker-compose.ui.yml` (opcional)
+
+Una página estática (`deploy/ui/site/`, sin framework ni paso de compilación) para subir documentos y preguntar. Un nginx la sirve en `127.0.0.1:8200` e inyecta la clave de un tenant desde un fichero fuera de Git. No añade lógica: llama a `/v1/documents` de `core` y a `/v1/answer` de `answer`, y responde 404 a cualquier otra ruta.
+
+Quien llega al puerto actúa como ese tenant. Por eso solo se publica en el bucle local, comprueba `Host` y exige la cabecera `X-Ragmur-UI`. Desde otra máquina se entra por túnel SSH (`deploy/ui/open.sh`).
 
 ### `GET` y `PUT /v1/config/llm` — fase 2 (construido)
 

@@ -1,0 +1,104 @@
+:root {
+  --paper: #fbfcfa;
+  --side: #e9eeea;
+  --ink: #17262b;
+  --muted: #56676d;
+  --line: #cfd9d3;
+  --marker: #ffe867;
+  --pine: #1d5c4a;
+  --ok: #1d6b41;
+  --warn-bg: #fff0c2;
+  --warn-ink: #6d4700;
+  --bad: #9e2a2b;
+  --serif: Charter, "Bitstream Charter", "Noto Serif", Georgia, serif;
+  --sans: "Inter", "Noto Sans", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 19rem 1fr;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.5 var(--sans);
+}
+aside { background: var(--side); padding: 1.5rem 1.25rem; border-right: 1px solid var(--line); }
+h1 { font: 600 2rem/1 var(--serif); margin: 0 0 2rem; }
+h2 { font-size: .95rem; margin: 0 0 .75rem; }
+.drop {
+  display: flex; flex-direction: column; gap: .3rem;
+  padding: 1rem; border: 1.5px dashed var(--pine); border-radius: 10px;
+  cursor: pointer; background: var(--paper);
+}
+.drop strong { color: var(--pine); }
+.drop span { font-size: .8rem; color: var(--muted); }
+.drop.over { background: var(--marker); }
+.drop:focus-within { outline: 2px solid var(--pine); outline-offset: 2px; }
+.drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.message { font-size: .85rem; margin: .75rem 0 0; white-space: pre-line; }
+.message:empty { display: none; }
+#docs { list-style: none; margin: 1rem 0 0; padding: 0; }
+#docs li {
+  display: grid; grid-template-columns: 1fr auto; gap: 0 .5rem; align-items: baseline;
+  padding: .6rem 0; border-top: 1px solid var(--line);
+}
+#docs .name { overflow-wrap: anywhere; font-size: .9rem; }
+#docs .state { grid-column: 1; font-size: .78rem; color: var(--muted); }
+#docs .state.indexed { color: var(--ok); }
+#docs .state.failed, #docs .state.unsupported { color: var(--bad); }
+#docs button {
+  grid-column: 2; grid-row: 1;
+  border: 0; background: none; color: var(--muted); cursor: pointer;
+  font: inherit; font-size: .78rem; text-decoration: underline; padding: 0;
+}
+#docs button:hover { color: var(--bad); }
+main { padding: 2rem clamp(1.25rem, 5vw, 4rem); max-width: 56rem; min-width: 0; }
+#ask { display: flex; gap: .6rem; align-items: stretch; }
+textarea {
+  flex: 1; resize: vertical; min-height: 3.25rem;
+  padding: .8rem 1rem; border: 1.5px solid var(--ink); border-radius: 10px;
+  background: #fff; color: inherit; font: 1.05rem/1.4 var(--sans);
+}
+#ask button {
+  padding: 0 1.25rem; border: 0; border-radius: 10px;
+  background: var(--pine); color: #fff; font: 600 1rem var(--sans); cursor: pointer;
+}
+#ask button:disabled { opacity: .5; cursor: progress; }
+:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
+.empty { color: var(--muted); margin-top: 2rem; }
+article { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+article:first-child { border-top: 0; padding-top: 0; }
+article h3 { font: 600 1.05rem/1.35 var(--sans); margin: 0 0 .75rem; color: var(--muted); }
+.answer {
+  font: 1.3rem/1.55 var(--serif); margin: 0; max-width: 42rem;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.note { margin: 1rem 0 0; font-size: .9rem; max-width: 42rem; }
+.note.ok { color: var(--ok); }
+.note.bad { color: var(--bad); }
+.note.quiet { color: var(--muted); }
+.warning {
+  margin: 0 0 1rem; padding: .75rem 1rem; max-width: 42rem;
+  background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px;
+}
+.warning strong { display: block; }
+.claims { margin: .4rem 0 0; padding-left: 1.2rem; color: var(--ink); }
+.sources { margin-top: 1.25rem; display: grid; gap: .5rem; max-width: 46rem; }
+details { border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+summary { padding: .55rem .8rem; cursor: pointer; font-size: .88rem; overflow-wrap: anywhere; }
+details p {
+  margin: 0; padding: 0 .8rem .8rem; font: 1rem/1.7 var(--serif);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+mark {
+  background: linear-gradient(transparent 12%, var(--marker) 12% 92%, transparent 92%);
+  color: inherit; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+@media (max-width: 46rem) {
+  body { grid-template-columns: 1fr; }
+  aside { border-right: 0; border-bottom: 1px solid var(--line); }
+  h1 { margin-bottom: 1.25rem; }
+  #ask { flex-direction: column; }
+  #ask button { padding: .75rem; }
+}

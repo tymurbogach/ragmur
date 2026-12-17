@@ -26,6 +26,7 @@ async def test_answer_with_citations_and_verification(
     assert data["abstained"] is False
     assert data["citations"][0]["number"] == 1
     assert data["citations"][0]["chunk_id"] == CHUNK_A
+    assert data["citations"][0]["text"] == "El plazo de entrega es de 48 horas."
     assert data["verification_status"] == "ok"
     assert data["verification"]["summary"]["supported"] == 1
     assert data["provider"] == "test/model-a"

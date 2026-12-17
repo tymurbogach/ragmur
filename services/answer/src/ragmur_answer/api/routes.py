@@ -205,6 +205,7 @@ async def answer(
             document_id=chunk.document_id,
             filename=chunk.filename,
             locator=chunk.locator,
+            text=chunk.text,
         )
         for chunk in generated.cited
     ]
