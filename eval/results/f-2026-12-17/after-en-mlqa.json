@@ -1,0 +1,29 @@
+{
+  "system": "after",
+  "writer": "4b-r",
+  "exams": {
+    "en-mlqa": {
+      "containment": {
+        "count": 884,
+        "n": 1500,
+        "percent": 58.9,
+        "ci95": [
+          56.4,
+          61.4
+        ]
+      },
+      "answered": {
+        "count": 1413,
+        "n": 1500,
+        "percent": 94.2,
+        "ci95": [
+          92.9,
+          95.3
+        ]
+      },
+      "mean_f1": 0.1803,
+      "p50_seconds": 0.53,
+      "p95_seconds": 1.45
+    }
+  }
+}

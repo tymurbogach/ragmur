@@ -80,3 +80,13 @@ El corte de la nota de búsqueda, 0,75, se eligió solo con español (§3.76). E
 - Las puertas de `dev` y de `test` no cambian. Cada idioma lee su `test` una vez.
 
 Es la última ronda. Lo que no pase aquí se cierra.
+
+## Medición del sistema que se despliega, escrita antes de calcularla
+
+La regla de fuentes en conflicto se retira también en inglés: baja el acierto en MLQA-en de 65,1 % a 58,9 % (p < 0,001, `before-vs-after.json`).
+El aprobado en inglés de la tercera ronda era con esa regla, así que hay que medir el sistema sin ella: redactor original, `blind` con listón 0,929450034598652 y corte 1,75.
+
+- No se ajusta ningún número.
+- Es la **segunda lectura** de NoMIRACL-en `test`, y se declara en el informe.
+- Puertas, las mismas: bajada del 25 % o más, p < 0,05, falsas alarmas del 13 % o menos, 1 s o menos añadido.
+- Si no pasa, el inglés se queda como estaba.

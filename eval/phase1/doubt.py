@@ -133,14 +133,19 @@ def best_setting(
     return None if best is None else (best[2], -best[3])
 
 
-def measure(lang: str, which: str, cut: float, threshold: float) -> dict[str, Any]:
+def measure(
+    lang: str, which: str, cut: float, threshold: float, writer: str = WRITER
+) -> dict[str, Any]:
     cases = final.cases(lang, which)
     before = scoring.nomiracl_outcomes(
         cases, final.read_jsonl(final.answers_path(lang, which, "4b")), scoring.cut_warner(0.75)
     )
     rows = final.read_jsonl(path(lang, which))
     scores = {row["id"]: row for row in rows}
-    answers = final.read_jsonl(final.answers_path(lang, which, WRITER))
+    answers = final.read_jsonl(final.answers_path(lang, which, writer))
+    unscored = [r["id"] for r in answers if not r["abstained"] and r["id"] not in scores]
+    if unscored:
+        raise SystemExit(f"faltan {len(unscored)} revisiones de {lang}:{which}")
     after = scoring.nomiracl_outcomes(cases, answers, warner(scores, SIGNAL, threshold, cut))
     old, new = scoring.summarize_nomiracl(before), scoring.summarize_nomiracl(after)
     traps = [i for i, row in before.items() if row["kind"] == "trap"]
@@ -200,9 +205,27 @@ def confirm() -> None:
     sys.stdout.write(text)
 
 
+def shipped() -> None:
+    """El sistema que se despliega: redactor original y el aviso ya congelado en inglés."""
+    target = scoring.RESULTS / "check-en-shipped.json"
+    if target.is_file():
+        raise SystemExit(f"ya se midió: {target.name}")
+    frozen = json.loads(SELECTION.read_text("utf-8"))["langs"]["en"]
+    figures = measure("en", "test", frozen["cut"], frozen["threshold"], writer="4b")
+    figures["passes"] = (
+        figures["relative_drop_percent"] >= 25
+        and figures["p"] < 0.05
+        and figures["with_check"]["false_alarms"]["percent"] <= 13
+        and figures["p50_added_seconds"] <= 1
+    )
+    text = json.dumps(figures, indent=2) + "\n"
+    target.write_text(text, "utf-8")
+    sys.stdout.write(text)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="python -m eval.phase1.doubt")
-    parser.add_argument("command", choices=["run", "select", "confirm"])
+    parser.add_argument("command", choices=["run", "select", "confirm", "shipped"])
     parser.add_argument("--sets", nargs="*", default=[])
     parser.add_argument("--writer", choices=sorted(final.WRITERS), default=WRITER)
     args = parser.parse_args()
@@ -213,6 +236,8 @@ def main() -> int:
             asyncio.run(run_set(lang, which, args.writer))
     elif args.command == "select":
         select()
+    elif args.command == "shipped":
+        shipped()
     else:
         confirm()
     return 0

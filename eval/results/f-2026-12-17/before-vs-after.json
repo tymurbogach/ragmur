@@ -1,0 +1,25 @@
+{
+  "en-mlqa": {
+    "correct": {
+      "n": 1500,
+      "before": 976,
+      "after": 884,
+      "turned_on": 39,
+      "turned_off": 131,
+      "p": 7.922247806672471e-13
+    },
+    "answered": {
+      "n": 1500,
+      "before": 1400,
+      "after": 1413,
+      "turned_on": 35,
+      "turned_off": 22,
+      "p": 0.11116111910399348
+    },
+    "f1_diff": -0.0534,
+    "f1_diff_ci95": [
+      -0.0609,
+      -0.0459
+    ]
+  }
+}
