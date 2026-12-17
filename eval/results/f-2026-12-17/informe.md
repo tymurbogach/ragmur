@@ -30,7 +30,39 @@ Dos cosas, las dos solo en inglés y las dos en `answer`. `core` (fase 1) no cam
 
 ## Ejemplos
 
-Elegidos con semilla 20261217 entre los casos que cambiaron.
+### Los apartados antes de medir
+
+Ids fijados con semilla 20261217 sobre el «antes», antes de ver ningún «después» (`examples.json`). Se cuentan todos, mejoren o no.
+
+**Inglés, 4 respuestas buenas.** Dos salían en español y ahora salen en inglés. Ninguna de las 4 recibe un aviso falso.
+
+- *Who is David Ray Stephens?*
+  - Antes: «David Ray Stephens es un compositor independiente, artista grabador y productor discográfico estadounidense…»
+  - Ahora: «David Ray Stephens is an American independent songwriter, recording artist, and record producer based in Camarillo, California [1]…»
+- *Where is Spanish Bay located?*
+  - Antes: «Spanish Bay es una bahía en la provincia canadiense de Nueva Escocia [1]…»
+  - Ahora: «Spanish Bay is located on the Atlantic coast of Cape Breton Island in the Canadian province of Nova Scotia [1]…»
+- *What is 2015 Pan American Games officially called as?* y *When was Berlin wall built?*: acertaba y sigue acertando.
+
+**Inglés, 8 respuestas trampa que salían sin aviso.** Las 8 siguen sin aviso.
+
+- *When was Marlboro founded?* y *Can you tour the Beacham Theatre?* salían en español y ahora salen en inglés, pero sin aviso. La de Beacham contesta «sí» apoyándose en unas fiestas, que no es lo que se pregunta.
+- *What is the name of the president of South Korea?* sigue mezclando varios presidentes.
+- *Who was the first Nobel prize winner for Literature?*, *Who first introduced the concept of mathematical functions?*, *How large is Wichita Falls?* y *When were Peter III and Catherine the Great married?*: la respuesta parece correcta con esos fragmentos. NoMIRACL las etiqueta como trampa.
+- *When was the electrostatic machine invented?*: contesta, sin aviso, igual que antes.
+
+**Español, 8 trampas y 4 buenas.** Sin cambios: el sistema en español es el mismo. Por ejemplo, *¿En qué idioma se inicia la canción "I've Got The Power" de Snap?* sigue contestando de quién es un sampleo, sin aviso. *¿Cuál es el Dan máximo en kárate?* sigue contestando bien: el 10º Dan.
+
+**Deacon Blue**, probado en la página desplegada con un documento sobre CN Blue:
+
+- *¿Quién es el baterista de CN Blue?* → «El baterista de la banda CN Blue es Kang Min-hyuk [1].» Verificado.
+- *¿Quién es el baterista de Deacon Blue?* → «Eso no lo encuentro en tus documentos.»
+
+Es comportamiento en español de antes de este ciclo. Se comprueba aquí que sigue en pie; no es una mejora del ciclo F.
+
+### Elegidos después, entre los que mejoraron
+
+Muestra con semilla entre los casos que cambiaron. Enseñan cómo es una mejora; no dicen cada cuánto ocurre.
 
 **Contestaba en español y fallaba; ahora acierta** (53 casos así en MLQA-en):
 
@@ -41,15 +73,17 @@ Elegidos con semilla 20261217 entre los casos que cambiaron.
   - Antes: «No se especifica en los fragmentos proporcionados qué parte del mundo criticó más a TRIPS…»
   - Ahora: «Developing countries, academics, and non-governmental organizations have criticized TRIPS. [1]»
 
-**Se inventaba la respuesta sin decir nada; ahora sale el aviso** (28 casos así en NoMIRACL-en):
+**Contestaba a otra cosa sin decir nada; ahora sale el aviso** (28 casos así en NoMIRACL-en):
 
 - *When was Hafiz the poet born?* Contesta con el nacimiento de otros dos Hafiz (1871 y 1931). Ahora avisa.
 - *How old is Tibet?* Contesta con la antigüedad de las piezas de un museo. Ahora avisa.
 - *Who discovered the molecule?* Contesta con cuatro moléculas distintas. Ahora avisa.
 
-**Lo que no mejora.** De los 8 casos sin aviso que se apartaron antes de medir (`examples.json`), los 8 siguen sin aviso. Por ejemplo, *What is the name of the president of South Korea?* sigue contestando con una mezcla de presidentes. En otros, como *Who was the first Nobel prize winner for Literature?*, la «trampa» no lo era: la respuesta está en los fragmentos.
+### Lo que empeora
 
-**Lo que empeora.** 41 preguntas de MLQA-en que acertaba ahora las falla (frente a 101 que fallaba y ahora acierta).
+- 41 preguntas de MLQA-en que acertaba ahora las falla (frente a 101 que fallaba y ahora acierta).
+- Contesta a algo menos de preguntas de MLQA-en: 93,3 % antes, 92,6 % ahora.
+- La línea en inglés solo se añade si el detector reconoce la pregunta como inglesa. Una pregunta muy corta puede quedarse sin ella.
 
 ## Probado y no adoptado
 

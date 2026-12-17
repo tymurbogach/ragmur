@@ -80,7 +80,7 @@ Servicio `answer` (fase 2), en `services/answer/src/ragmur_answer/`:
 ├── core/config.py          # Settings y LLMSettings (todo por entorno)
 ├── api/{routes,deps,schemas}.py
 ├── client/core.py          # cliente HTTP de core: /v1/search y /v1/verify
-├── generation/{prompt,generator}.py   # fragmentos numerados, citas [n], NO_INFO
+├── generation/{prompt,generator}.py   # fragmentos numerados, citas [n], NO_INFO; «Answer in English.» si la pregunta es inglesa
 └── llm/{provider,runtime}.py          # puerta única al LLM y cambio de modelo en caliente
 ```
 
