@@ -42,7 +42,7 @@ def path(lang: str, which: str) -> Path:
     return OUT / f"{lang}.{which}.jsonl"
 
 
-async def run_set(lang: str, which: str) -> None:
+async def run_set(lang: str, which: str, writer: str) -> None:
     from ragmur_answer.core.config import LLMSettings
     from ragmur_answer.generation.doubt import messages
     from ragmur_answer.llm.provider import LLMError, probability_of_no
@@ -50,7 +50,7 @@ async def run_set(lang: str, which: str) -> None:
     settings = LLMSettings(
         llm_model=final.WRITERS[WRITER], llm_api_base=topk.OLLAMA_URL, llm_timeout_seconds=300
     )
-    answers = {r["id"]: r for r in final.read_jsonl(final.answers_path(lang, which, WRITER))}
+    answers = {r["id"]: r for r in final.read_jsonl(final.answers_path(lang, which, writer))}
     cases = final.cases(lang, which)
     missing = [c["id"] for c in cases if c["id"] not in answers]
     if missing:
@@ -204,12 +204,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(prog="python -m eval.phase1.doubt")
     parser.add_argument("command", choices=["run", "select", "confirm"])
     parser.add_argument("--sets", nargs="*", default=[])
+    parser.add_argument("--writer", choices=sorted(final.WRITERS), default=WRITER)
     args = parser.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(message)s")
     if args.command == "run":
         final.wait_http(f"{topk.OLLAMA_URL}/api/tags", "Ollama")
         for lang, which in final.pairs(args.sets):
-            asyncio.run(run_set(lang, which))
+            asyncio.run(run_set(lang, which, args.writer))
     elif args.command == "select":
         select()
     else:

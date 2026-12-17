@@ -118,8 +118,7 @@ async def generate_into(name: str, cases: Sequence[dict[str, Any]], *, rule: boo
     from ragmur_answer.generation.generator import generate
 
     production = prompt_module.SYSTEM_PROMPT
-    base = production.removesuffix(RULE)
-    setattr(prompt_module, "SYSTEM_PROMPT", base + RULE if rule else base)  # noqa: B010
+    setattr(prompt_module, "SYSTEM_PROMPT", production + RULE if rule else production)  # noqa: B010
     settings = LLMSettings(
         llm_model=final.WRITERS["4b"],
         llm_api_base=topk.OLLAMA_URL,

@@ -79,5 +79,17 @@ def test_empty_thinking_variable_means_not_set() -> None:
     assert LLMSettings(_env_file=None, llm_think="").llm_think is None
 
 
-def test_the_prompt_tells_the_writer_to_declare_conflicting_sources() -> None:
-    assert "(6) Si dos fragmentos dan datos distintos" in SYSTEM_PROMPT
+@pytest.mark.parametrize(
+    ("question", "text", "declares"),
+    [
+        ("What is the delivery time for the orders?", "The delivery time is two days.", True),
+        ("¿Cuál es el plazo de entrega de los pedidos?", "El plazo es de dos días.", False),
+        ("plazo", "48", False),
+    ],
+)
+def test_only_english_answers_get_the_conflicting_sources_rule(
+    question: str, text: str, declares: bool
+) -> None:
+    system = build_messages(question, [_chunk(text)])[0].content
+    assert system.startswith(SYSTEM_PROMPT)
+    assert ("(6) Si dos fragmentos dan datos distintos" in system) is declares
