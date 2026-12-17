@@ -183,6 +183,7 @@ def language() -> None:
     cut, threshold = frozen["cut"], frozen["threshold"]
     scores = {row["id"]: row for row in final.read_jsonl(path("en", "test"))}
     cases = final.cases("en", "test")
+    questions = json.loads((final.folder("en") / "questions.json").read_text("utf-8"))
     result: dict[str, Any] = {}
     outcomes = {}
     for writer in ("4b", "4b-l"):
@@ -197,9 +198,7 @@ def language() -> None:
         answered = [str(r["answer"]) for r in mlqa if not r["abstained"] and r["answer"]]
         spanish = sum(in_spanish(text) for text in answered)
         result[writer] = {
-            "mlqa": scoring.summarize_mlqa(
-                scoring.mlqa_outcomes(final.cases("en", "mlqa"), mlqa, "en")
-            ),
+            "mlqa": scoring.summarize_mlqa(scoring.mlqa_outcomes(questions, mlqa, "en")),
             "mlqa_in_spanish": {
                 "count": spanish,
                 "n": len(answered),
