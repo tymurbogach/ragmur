@@ -39,7 +39,8 @@ SEED: Final = 20261217
 TOP_K: Final = 5
 CANDIDATES: Final = 30
 DECOYS: Final = 50
-# `4b-r` es el 4b con la regla de fuentes en conflicto ya en el prompt de producción.
+# `4b-r` son las respuestas del 4b con la regla de fuentes en conflicto, que se midió y se
+# retiró (`DECISIONS.md` §3.81). El prompt ya no la trae: no se pueden regenerar.
 WRITERS: Final = {
     "4b": "ollama_chat/qwen3.5:4b",
     "4b-r": "ollama_chat/qwen3.5:4b",

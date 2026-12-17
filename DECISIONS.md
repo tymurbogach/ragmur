@@ -1107,15 +1107,21 @@ El cuarto candidato se añadió después de ver los tres primeros, con el corte 
 
 **Decidido:** el verificador no cambia. Las mitades B de MEMERAG-es y MEMERAG-en siguen sin leer.
 
-### 3.81 La regla de fuentes en conflicto entra solo en inglés (2026-12-17)
+### 3.81 La regla de fuentes en conflicto se midió y no entra (2026-12-17)
 
-**Medido** (`eval/results/f-2026-12-17/conflict-informe.md`): decirle al redactor que dé los dos datos cuando dos fragmentos se contradicen sube los conflictos declarados de 56,3 % a 90,8 % y no baja el acierto en SQAC (62,0 % a 63,4 %).
+**Qué era:** una regla más en el prompt del redactor: si dos fragmentos dan datos distintos, dar los dos con sus citas.
 
-**Coste, visto después en NoMIRACL `test`:** el redactor contesta más preguntas sin respuesta. En español, 109 a 132 trampas de 311 (p = 0,0014), y 69 a 81 sin aviso (p = 0,029). En inglés, 178 a 205 de 342 (p = 0,0002), y 139 a 143 sin aviso (p = 0,56).
+**Medido** (`eval/results/f-2026-12-17/`):
 
-**Decidido:** la regla va solo en el prompt en inglés, donde se examinó junto con la revisión de §3.82 que compensa ese coste. En español el prompt no cambia. La puerta de trampas en `dev` (87 a 97, tope 97) era demasiado floja para ver este efecto.
+| | Sin la regla | Con la regla |
+|---|---:|---:|
+| Da los dos datos cuando se contradicen (119 casos en español) | 56,3 % | 90,8 % |
+| Acierto en SQAC, español (1.907) | 62,0 % | 63,4 % |
+| Acierto en MLQA, inglés (1.500) | 65,1 % | 58,9 % (p < 0,001) |
+| Trampas contestadas, NoMIRACL-es `test` (311) | 109 | 132 (p = 0,0014) |
+| Trampas contestadas, NoMIRACL-en `test` (342) | 178 | 205 (p = 0,0002) |
 
-**Límite:** la mejora al declarar conflictos se midió en español. En inglés no se ha medido.
+**Decidido:** no entra. Hace lo que promete, pero empeora dos cosas más importantes. Pasó sus puertas de `dev`, que no miraban el inglés y dejaban 10 trampas de margen: el daño se vio en los exámenes.
 
 ### 3.82 `/v1/answer` revisa sus respuestas en inglés antes de darlas; en español no (2026-12-17)
 
@@ -1123,9 +1129,11 @@ El cuarto candidato se añadió después de ver los tres primeros, con el corte 
 
 | Examen | Trampas sin avisar | Falsas alarmas | Añade | ¿Pasa? |
 |---|---:|---:|---:|---|
-| Inglés, NoMIRACL `test`, con la regla de §3.81 y corte de búsqueda 1,75 | 40,6 % a 30,4 % (p < 0,001) | 2,9 % a 6,7 % | 0,30 s | Sí |
+| Inglés, NoMIRACL `test`, redactor de siempre y corte de búsqueda 1,75 (lo desplegado) | 40,6 % a 30,4 % (p < 0,001) | 2,9 % a 6,4 % | 0,30 s | Sí |
 | Español, NoMIRACL `test`, con la regla de §3.81 | 22,2 % a 19,3 % (p = 0,064) | 4,0 % a 10,0 % | 0,30 s | No |
 | Español, examen nuevo en MLQA, sin la regla, corte 2,0 | 19,7 % a 11,3 % (p < 0,001) | 16,3 % a 28,7 % | 0,27 s | No: tope de falsas alarmas 13 % |
+
+El inglés se leyó dos veces: la primera con la regla de §3.81 (también pasó, `check-exam.json`) y la segunda, con los mismos números congelados, con el redactor de siempre (`check-en-shipped.json`).
 
 **Decidido:** se activa en inglés (`ANSWER_DOUBT_SIGNAL=blind`, `ANSWER_DOUBT_THRESHOLD_EN=0.929450034598652`, `ANSWER_WEAK_EVIDENCE_SCORE_EN=1.75`). En español queda construida y apagada.
 

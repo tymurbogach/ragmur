@@ -106,7 +106,6 @@ async def answer() -> None:
     from ragmur_answer.core.config import LLMSettings
     from ragmur_answer.generation.doubt import messages
     from ragmur_answer.generation.generator import generate
-    from ragmur_answer.generation.prompt import SYSTEM_PROMPT, system_prompt
     from ragmur_answer.llm.provider import LLMError, probability_of_no
 
     settings = LLMSettings(
@@ -126,8 +125,6 @@ async def answer() -> None:
                 continue
             texts = [chunk["text"] for chunk in case["chunks"]]
             chunks = [Chunk(str(i), "", "", {}, text, 0.0) for i, text in enumerate(texts)]
-            if system_prompt(case["question"], chunks) != SYSTEM_PROMPT:
-                raise SystemExit(f"{case['id']}: el caso no se detecta como español")
             result = await generate(
                 case["question"], chunks, settings=settings, max_context_chars=topk.CONTEXT_CHARS
             )
