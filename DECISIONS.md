@@ -1077,3 +1077,11 @@ El cuarto candidato se añadió después de ver los tres primeros, con el corte 
 **Sobre el 62 % de §3.74:** la contención literal subestima el acierto. Contando además las respuestas con F1 de tokens de 0,5 o más sube a 64,4 %. Una lectura de 30 fallos con el fragmento delante sugiere que alrededor de la mitad están bien contestados. Y muchas preguntas de SQAC no se entienden sin su párrafo («¿Qué aspecto tenía el taxista?»), así que ningún buscador las encuentra.
 
 **Observado, sin actuar:** en UniDoc el reordenador suma solo 0,9 puntos a la fusión y resta en `crm` y `legal`. Es inglés.
+
+### 3.78 El redactor sigue siendo `qwen3.5:4b`: el 9b contesta peor (2026-12-17)
+
+**Medido** con puertas escritas antes (`eval/results/w9-2026-12-17/`). En SQAC `test` el 9b acierta el 58,9 % frente al 62,0 % del 4b (p = 0,0017) y su F1 de tokens baja de 0,257 a 0,214.
+
+**Decidido:** no se cambia el redactor.
+
+**Observado:** el 9b contesta 16 de las 245 trampas de NoMIRACL-es `dev`, frente a 87 del 4b. Distingue mucho mejor cuándo no hay respuesta. No cabe en la GPU de 16 GB junto a `core` y al 4b, así que como revisor se prueba antes el propio 4b con un prompt de revisión (ciclo F, F04).
