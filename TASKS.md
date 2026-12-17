@@ -1261,15 +1261,15 @@ Los ejemplos del informe se eligen por semilla sobre el «antes», antes de ver 
 
 | Id | Tarea | Hecho cuando | Estado |
 |---|---|---|---|
-| F01 | Redactor `qwen3.5:9b` | Veredicto contra `eval/results/w9-2026-12-17/plan.md`; si pasa, comprobar VRAM con `core` | Corriendo |
-| F02 | Inventario y «antes» | Bajados MLQA en-en y NoMIRACL-en; S7 asignado; cifras de «antes» de S1 a S8 guardadas; ids de ejemplos fijados | Pending |
-| F03 | Fase 1, verificador ES e inglés | Candidatos (entre ellos uno que vea la pregunta) elegidos en `dev`, confirmados una vez en S6 y S7, o cerrados con su número | Pending |
-| F04 | Aviso de «te contesto a otra cosa» | Segunda señal (modelo que ve la pregunta o LLM local) ajustada en `dev` ES+EN, confirmada en S3, S4 y S5, o cerrada | Pending |
-| F05 | Fase 1, búsqueda en inglés | Techo calculado en UniDoc por tipo de respuesta; palanca construida o cerrada por escrito | Pending |
-| F06 | Fase 2, lo que falta del servicio | Fallback local, timeout total con reintentos, conflicto entre fuentes; cada casilla abierta del roadmap construida, cerrada por medición o bloqueada con motivo | Pending |
-| F07 | La página | Muestra lo nuevo, funciona en inglés y español, probada en navegador con casos buenos y de error | Pending |
-| F08 | Integración | Z01 en verde si cambió `core`; despliegue con vuelta atrás; prueba en navegador tras desplegar | Pending |
-| F09 | Cierre | «Después» de S1 a S8, informe con tabla y ejemplos, README, ROADMAP y DECISIONS al día, push | Pending |
+| F01 | Redactor `qwen3.5:9b` | Veredicto contra `eval/results/w9-2026-12-17/plan.md`; si pasa, comprobar VRAM con `core` | Cerrada: no se adopta (§3.78) |
+| F02 | Inventario y «antes» | Bajados MLQA en-en y NoMIRACL-en; S7 asignado; cifras de «antes» de S1 a S8 guardadas; ids de ejemplos fijados | Hecha |
+| F03 | Fase 1, verificador ES e inglés | Candidatos (entre ellos uno que vea la pregunta) elegidos en `dev`, confirmados una vez en S6 y S7, o cerrados con su número | Cerrada: ningún candidato pasa (§3.80) |
+| F04 | Aviso de «te contesto a otra cosa» | Segunda señal (modelo que ve la pregunta o LLM local) ajustada en `dev` ES+EN, confirmada en S3, S4 y S5, o cerrada | Hecha: entra en inglés, apagada en español (§3.82) |
+| F05 | Fase 1, búsqueda en inglés | Techo calculado en UniDoc por tipo de respuesta; palanca construida o cerrada por escrito | Cerrada por techo (§3.79) |
+| F06 | Fase 2, lo que falta del servicio | Fallback local, timeout total con reintentos, conflicto entre fuentes; cada casilla abierta del roadmap construida, cerrada por medición o bloqueada con motivo | Hecha: fallback y timeout total; conflicto medido y no adoptado (§3.81); arreglo de idioma en inglés (§3.83) |
+| F07 | La página | Muestra lo nuevo, funciona en inglés y español, probada en navegador con casos buenos y de error | Hecha |
+| F08 | Integración | Z01 en verde si cambió `core`; despliegue con vuelta atrás; prueba en navegador tras desplegar | Hecha: `core` no cambió; vuelta atrás `pre-f` y `pre-lang` |
+| F09 | Cierre | «Después» de S1 a S8, informe con tabla y ejemplos, README, ROADMAP y DECISIONS al día, push | Hecha: `eval/results/f-2026-12-17/informe.md` |
 
 ### F.4 Ya decidido antes de empezar
 
@@ -1279,4 +1279,4 @@ Los ejemplos del informe se eligen por semilla sobre el «antes», antes de ver 
 
 ### F.5 Siguiente acción
 
-Terminar F01 (la prueba corre en segundo plano en Skynet) y hacer en paralelo lo que no usa GPU de F02.
+Ninguna. Ciclo cerrado el 2026-12-17; resultado en `eval/results/f-2026-12-17/informe.md`.

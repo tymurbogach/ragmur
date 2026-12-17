@@ -148,6 +148,8 @@ La respuesta incluye localizadores y rangos por rama. Sus puntuaciones no son pr
 `POST /v1/verify` puntúa cada frase contra `chunk_ids` autorizados con NLI local.
 En español (y en cualquier caso dudoso) usa B1, umbrales 0,80116 y `weak` 0,52055. En inglés usa MiniCheck, umbral 0,9582.
 Ninguno de los dos detecta contradicciones: devuelve `supported`, `weak` o `unsupported`, con score y mejor evidencia (`DECISIONS.md` §3.61 y §3.63).
+
+Las cifras de `/v1/answer` de punta a punta (acierto, respuestas inventadas sin aviso y avisos falsos, en español e inglés) están en `eval/results/f-2026-12-17/informe.md`.
 Examen en español (ciclo M, 2026-12-10): el falso apoyo en resúmenes baja del 35,4 % al 7,1 %, pero solo se confirma el 25 % de las frases verdaderas. Detalle en `eval/results/m-2026-12-10/m06-exam.md`.
 
 **Límite importante.** En respuestas en español escritas por una IA (MEMERAG-es), B1 da por apoyadas el 36,8 % de las frases que no lo están (antes 39,5 %). No uses `supported` como garantía en ese caso. Detalle en `DECISIONS.md` §3.58 y §3.62.
