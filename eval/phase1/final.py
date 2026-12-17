@@ -45,6 +45,8 @@ WRITERS: Final = {
     "4b": "ollama_chat/qwen3.5:4b",
     "4b-r": "ollama_chat/qwen3.5:4b",
     "9b": "ollama_chat/qwen3.5:9b",
+    # El 4b con la línea «Answer in English.» en las preguntas en inglés (`language-plan.md`).
+    "4b-l": "ollama_chat/qwen3.5:4b",
 }
 SETS: Final = ("mlqa", "dev", "test")
 

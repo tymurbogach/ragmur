@@ -77,3 +77,19 @@ def test_generate_passes_the_thinking_setting_to_the_provider(
 
 def test_empty_thinking_variable_means_not_set() -> None:
     assert LLMSettings(_env_file=None, llm_think="").llm_think is None
+
+
+@pytest.mark.parametrize(
+    ("question", "reminded"),
+    [
+        ("When was the bridge built?", True),
+        ("¿Cuándo se construyó el puente?", False),
+        ("Deacon Blue", False),
+    ],
+)
+def test_only_english_questions_get_the_language_reminder(question: str, reminded: bool) -> None:
+    from ragmur_answer.generation.prompt import build_messages
+
+    user = build_messages(question, [])[1].content
+    assert user.endswith("\n\nAnswer in English.") is reminded
+    assert question in user

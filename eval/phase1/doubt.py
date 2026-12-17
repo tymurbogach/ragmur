@@ -16,6 +16,7 @@ import argparse
 import asyncio
 import json
 import logging
+import re
 import statistics
 import sys
 import time
@@ -163,6 +164,66 @@ def measure(
     }
 
 
+_SPANISH_WORD = re.compile(r"\b(el|la|los|las|es|una|del|que|fue|por|se|en)\b", re.I)
+_ENGLISH_WORD = re.compile(r"\b(the|is|was|of|and|in|by|to|it|as)\b", re.I)
+
+
+def in_spanish(answer: str) -> bool:
+    """Si una respuesta a una pregunta en inglés está escrita en español."""
+    spanish, english = len(_SPANISH_WORD.findall(answer)), len(_ENGLISH_WORD.findall(answer))
+    return spanish >= 3 and spanish > 2 * english
+
+
+def language() -> None:
+    """Las cuatro puertas de ``language-plan.md``."""
+    target = scoring.RESULTS / "language.json"
+    if target.is_file():
+        raise SystemExit(f"ya se midió: {target.name}")
+    frozen = json.loads(SELECTION.read_text("utf-8"))["langs"]["en"]
+    cut, threshold = frozen["cut"], frozen["threshold"]
+    scores = {row["id"]: row for row in final.read_jsonl(path("en", "test"))}
+    cases = final.cases("en", "test")
+    result: dict[str, Any] = {}
+    outcomes = {}
+    for writer in ("4b", "4b-l"):
+        answers = final.read_jsonl(final.answers_path("en", "test", writer))
+        unscored = [r["id"] for r in answers if not r["abstained"] and r["id"] not in scores]
+        if unscored:
+            raise SystemExit(f"faltan {len(unscored)} revisiones de {writer}")
+        outcomes[writer] = scoring.nomiracl_outcomes(
+            cases, answers, warner(scores, SIGNAL, threshold, cut)
+        )
+        mlqa = final.read_jsonl(final.answers_path("en", "mlqa", writer))
+        answered = [str(r["answer"]) for r in mlqa if not r["abstained"] and r["answer"]]
+        spanish = sum(in_spanish(text) for text in answered)
+        result[writer] = {
+            "mlqa": scoring.summarize_mlqa(
+                scoring.mlqa_outcomes(final.cases("en", "mlqa"), mlqa, "en")
+            ),
+            "mlqa_in_spanish": {
+                "count": spanish,
+                "n": len(answered),
+                "percent": round(100 * spanish / max(1, len(answered)), 1),
+            },
+            "nomiracl": scoring.summarize_nomiracl(outcomes[writer]),
+        }
+    traps = [i for i, row in outcomes["4b"].items() if row["kind"] == "trap"]
+    result["p_unwarned"] = scoring.paired_flag(outcomes["4b"], outcomes["4b-l"], "unwarned", traps)[
+        "p"
+    ]
+    new = result["4b-l"]
+    result["gates"] = {
+        "language": new["mlqa_in_spanish"]["percent"] <= 2,
+        "mlqa": new["mlqa"]["containment"]["percent"] >= 64.1,
+        "traps": new["nomiracl"]["traps_unwarned"]["count"] <= 115,
+        "false_alarms": new["nomiracl"]["false_alarms"]["percent"] <= 8.0,
+    }
+    result["passes"] = all(result["gates"].values())
+    text = json.dumps(result, indent=2) + "\n"
+    target.write_text(text, "utf-8")
+    sys.stdout.write(text)
+
+
 def select() -> None:
     result: dict[str, Any] = {"signal": SIGNAL, "langs": {}}
     for lang in final.LANGS:
@@ -225,7 +286,7 @@ def shipped() -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(prog="python -m eval.phase1.doubt")
-    parser.add_argument("command", choices=["run", "select", "confirm", "shipped"])
+    parser.add_argument("command", choices=["run", "select", "confirm", "shipped", "language"])
     parser.add_argument("--sets", nargs="*", default=[])
     parser.add_argument("--writer", choices=sorted(final.WRITERS), default=WRITER)
     args = parser.parse_args()
@@ -236,6 +297,8 @@ def main() -> int:
             asyncio.run(run_set(lang, which, args.writer))
     elif args.command == "select":
         select()
+    elif args.command == "language":
+        language()
     elif args.command == "shipped":
         shipped()
     else:

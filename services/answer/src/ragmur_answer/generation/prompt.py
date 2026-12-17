@@ -8,6 +8,7 @@ y lo separa con marcas para dificultar la inyección desde un documento.
 from __future__ import annotations
 
 from ragmur_answer.client.core import Chunk
+from ragmur_answer.generation.language import detect_language
 from ragmur_answer.llm.provider import ChatMessage
 
 SYSTEM_PROMPT = (
@@ -20,6 +21,9 @@ SYSTEM_PROMPT = (
 )
 
 NO_INFO = "NO_INFO"
+
+# Con el prompt en español, el redactor contesta en español a 1 de cada 10 preguntas en inglés.
+ENGLISH_REMINDER = "Answer in English."
 
 
 def fit_chunks(chunks: list[Chunk], max_chars: int) -> list[Chunk]:
@@ -41,6 +45,8 @@ def build_messages(question: str, chunks: list[Chunk]) -> list[ChatMessage]:
         for number, chunk in enumerate(chunks, start=1)
     ]
     user = "\n\n".join(blocks) + f"\n\nPregunta: {question}"
+    if detect_language(question) == "en":
+        user += f"\n\n{ENGLISH_REMINDER}"
     return [
         ChatMessage(role="system", content=SYSTEM_PROMPT),
         ChatMessage(role="user", content=user),
