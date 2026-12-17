@@ -1,0 +1,35 @@
+{
+  "n": 1907,
+  "correct_percent": [
+    62.03,
+    58.94
+  ],
+  "gained": 142,
+  "lost": 201,
+  "p": 0.001698,
+  "f1": [
+    0.2569,
+    0.2138
+  ],
+  "p50_seconds": [
+    0.5,
+    0.56
+  ],
+  "missing_abstained_percent": [
+    44.17,
+    74.67
+  ],
+  "trap_answered": [
+    87,
+    16,
+    245
+  ],
+  "checks": {
+    "accuracy": false,
+    "f1": false,
+    "missing": true,
+    "traps": true,
+    "latency": true
+  },
+  "passed": false
+}
