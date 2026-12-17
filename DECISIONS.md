@@ -1138,3 +1138,20 @@ El inglés se leyó dos veces: la primera con la regla de §3.81 (también pasó
 **Decidido:** se activa en inglés (`ANSWER_DOUBT_SIGNAL=blind`, `ANSWER_DOUBT_THRESHOLD_EN=0.929450034598652`, `ANSWER_WEAK_EVIDENCE_SCORE_EN=1.75`). En español queda construida y apagada.
 
 **Para quien lo reabra:** en el examen de MLQA el aviso de hoy ya da un 16,3 % de falsas alarmas, así que el tope absoluto de 13 % no se podía cumplir allí. Aun así, el español no se activa: la puerta estaba escrita antes. Encenderlo es poner `ANSWER_DOUBT_THRESHOLD_ES=0.986439288369006`, y es una decisión de producto: caza más trampas a cambio de avisar en más respuestas buenas.
+
+### 3.83 Las preguntas en inglés llevan la línea «Answer in English.» (2026-12-17)
+
+**El fallo:** el prompt está en español y el redactor contestaba en español a 1 de cada 10 preguntas en inglés, aunque la regla 1 del prompt pide el idioma de la pregunta.
+
+**Medido** con puertas escritas antes (`eval/results/f-2026-12-17/language-plan.md`, resultado en `language.json`):
+
+| | Antes | Con la línea |
+|---|---:|---:|
+| Respuestas en español, MLQA-en | 10,2 % | 0,3 % |
+| Acierto en MLQA-en (1.500) | 65,1 % | 69,1 % (p < 0,001) |
+| Trampas sin aviso, NoMIRACL-en `test` (342) | 104 | 102 (p = 0,73) |
+| Falsas alarmas, NoMIRACL-en `test` | 6,4 % | 6,1 % |
+
+**Decidido:** entra. Solo se añade si la pregunta se detecta como inglesa; una pregunta en español recibe el mismo prompt de antes.
+
+**Descartado:** traducir el prompt entero al inglés. Cambia mucho más de una vez y obliga a volver a medir todo; una línea ya resuelve el fallo.
