@@ -1221,3 +1221,62 @@ Vuelta atrás del despliegue de M07: imágenes `ragmur_deploy-api:pre-m07` y `ra
 2026-12-17: `/v1/answer` devuelve `weak_evidence` (aviso de respuesta sin base). Confirmado en NoMIRACL-es `test`: avisa en el 36,7 % de las respuestas trampa y en el 4,0 % de las buenas (§3.76). Desplegado en Skynet el 2026-12-17 (solo `answer`; la imagen de `core` no cambió). Comprobado en producción con los fragmentos del caso Deacon Blue: avisa en la pregunta trampa y no en la de CN Blue. Vuelta atrás: imagen `ragmur_deploy-answer:pre-weak` y copia del código en `C:\Users\Timur\ragmur-deploy-20261207-pre-weak.tar` (sin `.env`).
 
 2026-12-17: pantalla local para usar Ragmur (`deploy/ui/`, `docker-compose.ui.yml`), desplegada en Skynet en `127.0.0.1:8200` con el tenant `tymur`; se abre con `deploy/ui/open.sh`. Las citas de `/v1/answer` incluyen `text`. Probada en navegador: subir, preguntar, aviso y borrar. Vuelta atrás: imagen `ragmur_deploy-answer:pre-ui`, copia `C:\Users\Timur\ragmur-deploy-20261207-pre-ui.tar` y parar `ragmur_deploy-ui-1`.
+
+## Ciclo F: mejorar la fase 1 (español e inglés) y terminar la fase 2 (desde el 2026-12-17)
+
+### F.0 Encargo
+
+Palabras de Tymur, 2026-12-17: «tienes a disposición Skynet, y la fase 1 y 2. La 1 mejórala tanto español como inglés, haz todo lo que necesites. Y en la fase 2 quiero que termines y perfecciones tras pruebas y tests. Cuando lo termines todo y estés satisfecho quiero la página para probar yo, números finales de las mejoras y ejemplos claros de cuánto ha mejorado. Te dejo al mando de todo».
+
+Entregables: (1) la página funcionando con lo mejor que haya pasado sus puertas; (2) una tabla antes/después con intervalos y p; (3) ejemplos reales antes/después; (4) la lista de lo que se probó y no mejoró.
+
+### F.1 Reglas
+
+- Autorizado: commits, push y despliegue en Skynet, con imagen de vuelta atrás etiquetada antes de cada despliegue.
+- Trabajo en línea, sin agentes. Antes de cada fase con GPU, comprobar que no hay un juego abierto. Si Tymur quiere jugar, parar.
+- Nunca tocar los documentos del tenant `tymur`. Las pruebas usan tenants o índices desechables.
+- Cada palanca tiene su puerta escrita antes de medir y un solo conjunto de confirmación. Una palanca sin techo se cierra por escrito con su número.
+- Los cambios de `core` se agrupan y Z01 se corre una vez, al final.
+- Commits semánticos, sin atribución.
+
+### F.2 Marcador: qué se compara antes y después
+
+«Antes» es producción el 2026-12-17 (`c8fa1d9`: `qwen3.5:4b`, `weak_evidence` con corte 0,75, B1, MiniCheck). Las métricas quedan fijadas aquí.
+
+| Id | Qué mide | Examen de confirmación | Métrica | Estado del examen |
+|---|---|---|---|---|
+| S1 | Contesta bien, español | MLQA es-es `test`, muestra con semilla, por la búsqueda real | contención y F1 de tokens | sin abrir |
+| S2 | Contesta bien, inglés | MLQA en-en `test`, igual | contención y F1 de tokens | sin abrir (hay que bajarlo) |
+| S3 | Te la cuela sin avisar, español | NoMIRACL-es `test` (311 trampas) | trampas contestadas y sin aviso, sobre trampas | abierto una vez, para el corte 0,75; se declara |
+| S4 | Te la cuela sin avisar, inglés | NoMIRACL-en `test` | igual | sin abrir (hay que bajarlo) |
+| S5 | Falsa alarma, ES e EN | los de S3 y S4 | avisos sobre respuestas buenas que citan un relevante | como S3 y S4 |
+| S6 | Verificador, español | MEMERAG-es mitad B | falso apoyo y recall de apoyo | comprobar que sigue sin leer |
+| S7 | Verificador, inglés | por asignar en el inventario de F02 | falso apoyo y recall de apoyo | por asignar |
+| S8 | Tiempo por respuesta | S1 y S2 | p50 y p95, RTX 5080 | |
+
+Para ajustar se usan `dev`: NoMIRACL-es y -en `dev`, MLQA `dev`, SQAC `dev`, MEMERAG mitad A. SQAC `test` y NoMIRACL-es `dev` ya están vistos.
+Los ejemplos del informe se eligen por semilla sobre el «antes», antes de ver ningún «después», más el caso Deacon Blue. Se enseñan también los que no mejoran.
+
+### F.3 Tareas
+
+| Id | Tarea | Hecho cuando | Estado |
+|---|---|---|---|
+| F01 | Redactor `qwen3.5:9b` | Veredicto contra `eval/results/w9-2026-12-17/plan.md`; si pasa, comprobar VRAM con `core` | Corriendo |
+| F02 | Inventario y «antes» | Bajados MLQA en-en y NoMIRACL-en; S7 asignado; cifras de «antes» de S1 a S8 guardadas; ids de ejemplos fijados | Pending |
+| F03 | Fase 1, verificador ES e inglés | Candidatos (entre ellos uno que vea la pregunta) elegidos en `dev`, confirmados una vez en S6 y S7, o cerrados con su número | Pending |
+| F04 | Aviso de «te contesto a otra cosa» | Segunda señal (modelo que ve la pregunta o LLM local) ajustada en `dev` ES+EN, confirmada en S3, S4 y S5, o cerrada | Pending |
+| F05 | Fase 1, búsqueda en inglés | Techo calculado en UniDoc por tipo de respuesta; palanca construida o cerrada por escrito | Pending |
+| F06 | Fase 2, lo que falta del servicio | Fallback local, timeout total con reintentos, conflicto entre fuentes; cada casilla abierta del roadmap construida, cerrada por medición o bloqueada con motivo | Pending |
+| F07 | La página | Muestra lo nuevo, funciona en inglés y español, probada en navegador con casos buenos y de error | Pending |
+| F08 | Integración | Z01 en verde si cambió `core`; despliegue con vuelta atrás; prueba en navegador tras desplegar | Pending |
+| F09 | Cierre | «Después» de S1 a S8, informe con tabla y ejemplos, README, ROADMAP y DECISIONS al día, push | Pending |
+
+### F.4 Ya decidido antes de empezar
+
+- No se entrena el reordenador (§3.77). No se construye el router de reescritura (§3.73). `top_k` sigue en 5 (§3.74).
+- `answer` no tendrá base de datos (regla 10): la configuración, el uso y el presupuesto por tenant de 2.1c se cierran como bloqueados por diseño, con su motivo.
+- El fallback a un proveedor remoto choca con D7 (los documentos no salen de la máquina): no se activa.
+
+### F.5 Siguiente acción
+
+Terminar F01 (la prueba corre en segundo plano en Skynet) y hacer en paralelo lo que no usa GPU de F02.
