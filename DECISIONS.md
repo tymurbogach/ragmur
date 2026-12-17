@@ -1085,3 +1085,16 @@ El cuarto candidato se añadió después de ver los tres primeros, con el corte 
 **Decidido:** no se cambia el redactor.
 
 **Observado:** el 9b contesta 16 de las 245 trampas de NoMIRACL-es `dev`, frente a 87 del 4b. Distingue mucho mejor cuándo no hay respuesta. No cabe en la GPU de 16 GB junto a `core` y al 4b, así que como revisor se prueba antes el propio 4b con un prompt de revisión (ciclo F, F04).
+
+### 3.79 La búsqueda en inglés no se toca: lo que falta está dentro de imágenes (2026-12-17)
+
+**Pregunta:** cuánto puede ganar la búsqueda en inglés sobre PDF, por tipo de respuesta. Sale de UniDoc ya medido (`eval/results/search-unidoc-2026-12-10.md`), sin GPU. Página correcta, 400 preguntas por tipo.
+
+| Dónde está la respuesta | Página correcta entre las 5 primeras | Está entre los 30 candidatos | Techo reordenando |
+|---|---:|---:|---:|
+| Solo texto | 89,5 % | 94,8 % | 5,3 |
+| Texto e imagen | 84,5 % | 90,8 % | 6,3 |
+| En una tabla | 80,5 % | 87,3 % | 6,8 |
+| Solo en una imagen | 46,8 % | 57,8 % | 11,0 |
+
+**Decidido:** no se construye nada de búsqueda en inglés. En texto y tablas el techo es de 5 a 7 puntos, repartido entre miles de páginas, y UniDoc es la partición oficial de test. El agujero grande son las respuestas que solo están en una imagen: el 42 % ni llega a candidata, porque no hay texto que leer. Eso lo arregla OCR o un modelo con visión, que es fase 3.
