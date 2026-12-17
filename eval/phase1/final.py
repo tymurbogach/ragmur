@@ -107,7 +107,12 @@ def prepare(lang: str) -> None:
         with gzip.open(
             BENCH / f"nomiracl_{lang}" / "corpus.jsonl.gz", "rt", encoding="utf-8"
         ) as stream:
+            # El corpus de NoMIRACL repite algún id, y el índice exige ids únicos.
+            seen: set[str] = set()
             for row in map(json.loads, stream):
+                if row["docid"] in seen:
+                    continue
+                seen.add(row["docid"])
                 line = {"docid": "wiki:" + row["docid"], "title": row["title"], "text": row["text"]}
                 target.write(json.dumps(line) + "\n")
                 total += 1
