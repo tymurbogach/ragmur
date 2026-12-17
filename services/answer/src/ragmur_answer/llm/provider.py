@@ -19,8 +19,10 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 import os
 import time
+import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
@@ -357,6 +359,58 @@ async def complete(
             )
             raise LLMError(f"LLM request failed for model {model}") from exc
     raise LLMError(f"LLM request failed for model {model}")  # pragma: no cover
+
+
+_YES_TOKENS = frozenset({"s", "si", "yes"})
+_NO_TOKENS = frozenset({"no"})
+
+
+def _plain_token(token: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", token.strip().lower())
+    return "".join(char for char in decomposed if not unicodedata.combining(char))
+
+
+async def probability_of_no(messages: Sequence[ChatMessage], *, settings: LLMSettings) -> float:
+    """Probabilidad de que el modelo conteste NO, frente a SI, a una pregunta de sí o no.
+
+    Pide un solo token con sus probabilidades. La ruta `ollama_chat/` de LiteLLM no
+    devuelve probabilidades, así que la llamada va al endpoint compatible con OpenAI
+    del mismo Ollama. Solo admite modelos `ollama_chat/` y no reintenta.
+    """
+    model, base = settings.llm_model, settings.llm_api_base
+    if not model or not base or not model.startswith("ollama_chat/"):
+        raise LLMConfigError("probability_of_no needs an ollama_chat/ model and LLM_API_BASE")
+    try:
+        response: Any = await litellm.acompletion(
+            model="openai/" + model.removeprefix("ollama_chat/"),
+            api_base=base.rstrip("/") + "/v1",
+            # Ollama no comprueba la clave, pero el cliente de OpenAI exige una.
+            api_key="ollama",
+            messages=[{"role": m.role, "content": m.content} for m in messages],
+            temperature=0.0,
+            max_tokens=1,
+            logprobs=True,
+            top_logprobs=10,
+            extra_body={"reasoning_effort": "none"},
+            timeout=settings.llm_timeout_seconds,
+            num_retries=0,
+        )
+        candidates = response.choices[0].logprobs.content[0].top_logprobs
+        yes = no = 0.0
+        for candidate in candidates:
+            token = _plain_token(str(candidate.token))
+            if token in _YES_TOKENS:
+                yes += math.exp(float(candidate.logprob))
+            elif token in _NO_TOKENS:
+                no += math.exp(float(candidate.logprob))
+    except Timeout as exc:
+        raise LLMTimeout(f"LLM request timed out for model {model}") from exc
+    except Exception as exc:
+        logger.warning("llm yes/no failed", extra={"model": model, "error": type(exc).__name__})
+        raise LLMError(f"LLM yes/no request failed for model {model}") from exc
+    if yes + no <= 0:
+        raise LLMError(f"LLM answered neither yes nor no for model {model}")
+    return no / (yes + no)
 
 
 def _to_completion(response: Any, model: str, started: float, attempts: int) -> Completion:

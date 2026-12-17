@@ -1,0 +1,220 @@
+"""F04, segunda ronda: la probabilidad de NO del revisor, con su listón por idioma.
+
+Plan y puertas, escritos antes de medir: ``eval/results/f-2026-12-17/check-plan.md``.
+
+    python -m eval.phase1.doubt run --sets es:dev en:dev
+    python -m eval.phase1.doubt select
+    python -m eval.phase1.doubt run --sets es:test en:test
+    python -m eval.phase1.doubt confirm
+
+``run`` necesita el Ollama desechable y su túnel, y las respuestas del redactor final.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import logging
+import statistics
+import sys
+import time
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+from typing import Any, Final
+
+from eval.phase1 import final, topk
+from eval.phase1 import final_score as scoring
+
+logger = logging.getLogger(__name__)
+
+WRITER: Final = "4b-r"
+OUT: Final = final.DATA / "doubt"
+SELECTION: Final = scoring.RESULTS / "check-selection.json"
+SIGNALS: Final = ("exact", "blind", "both")
+SELECT_MAX_FALSE_ALARMS: Final = 11.5
+
+Scores = Mapping[str, Mapping[str, float | None]]
+
+
+def path(lang: str, which: str) -> Path:
+    return OUT / f"{lang}.{which}.jsonl"
+
+
+async def run_set(lang: str, which: str) -> None:
+    from ragmur_answer.core.config import LLMSettings
+    from ragmur_answer.generation.doubt import messages
+    from ragmur_answer.llm.provider import LLMError, probability_of_no
+
+    settings = LLMSettings(
+        llm_model=final.WRITERS[WRITER], llm_api_base=topk.OLLAMA_URL, llm_timeout_seconds=300
+    )
+    answers = {r["id"]: r for r in final.read_jsonl(final.answers_path(lang, which, WRITER))}
+    cases = final.cases(lang, which)
+    missing = [c["id"] for c in cases if c["id"] not in answers]
+    if missing:
+        raise SystemExit(f"faltan {len(missing)} respuestas de {lang}:{which}")
+    target = path(lang, which)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    done = {row["id"] for row in final.read_jsonl(target)}
+    pending = [c for c in cases if c["id"] not in done and not answers[c["id"]]["abstained"]]
+    logger.warning("%s %s: %d respuestas por revisar", lang, which, len(pending))
+    with target.open("a", encoding="utf-8") as out:
+        for case in pending:
+            texts = [chunk["text"] for chunk in case["chunks"]]
+            row: dict[str, Any] = {"id": case["id"]}
+            for name in ("exact", "blind"):
+                prompt = messages(name, case["question"], texts, str(answers[case["id"]]["answer"]))
+                started = time.perf_counter()
+                try:
+                    row[name] = await probability_of_no(prompt, settings=settings)
+                except LLMError as exc:
+                    if "neither yes nor no" not in str(exc):
+                        raise
+                    row[name] = None
+                row[f"{name}_seconds"] = round(time.perf_counter() - started, 3)
+            out.write(json.dumps(row) + "\n")
+            out.flush()
+
+
+def signal_value(row: Mapping[str, float | None], signal: str) -> float:
+    """El número de una señal. Sin respuesta legible del revisor, cuenta como 0 (no avisa)."""
+    if signal == "both":
+        return (signal_value(row, "exact") + signal_value(row, "blind")) / 2
+    value = row[signal]
+    return 0.0 if value is None else float(value)
+
+
+def warner(scores: Scores, signal: str, threshold: float) -> scoring.Warner:
+    base = scoring.cut_warner(0.75)
+
+    def warned(case: Mapping[str, Any]) -> bool:
+        row = scores.get(case["id"])
+        return base(case) or (row is not None and signal_value(row, signal) >= threshold)
+
+    return warned
+
+
+def best_threshold(
+    cases: Sequence[Mapping[str, Any]],
+    answers: Sequence[Mapping[str, Any]],
+    scores: Scores,
+    signal: str,
+    max_false_alarms: float,
+) -> float | None:
+    """El listón que menos trampas deja sin avisar sin pasarse de falsas alarmas."""
+    best: tuple[int, float] | None = None
+    for threshold in sorted({signal_value(row, signal) for row in scores.values()}, reverse=True):
+        if threshold <= 0:
+            continue
+        figures = scoring.summarize_nomiracl(
+            scoring.nomiracl_outcomes(cases, answers, warner(scores, signal, threshold))
+        )
+        alarms = figures["false_alarms"]["percent"]
+        if alarms is not None and alarms > max_false_alarms:
+            continue
+        key = (int(figures["traps_unwarned"]["count"]), -threshold)
+        if best is None or key < best:
+            best = key
+    return None if best is None else -best[1]
+
+
+def measure(lang: str, which: str, signal: str, threshold: float) -> dict[str, Any]:
+    cases = final.cases(lang, which)
+    before = scoring.nomiracl_outcomes(
+        cases, final.read_jsonl(final.answers_path(lang, which, "4b")), scoring.cut_warner(0.75)
+    )
+    rows = final.read_jsonl(path(lang, which))
+    scores = {row["id"]: row for row in rows}
+    answers = final.read_jsonl(final.answers_path(lang, which, WRITER))
+    after = scoring.nomiracl_outcomes(cases, answers, warner(scores, signal, threshold))
+    old, new = scoring.summarize_nomiracl(before), scoring.summarize_nomiracl(after)
+    traps = [i for i, row in before.items() if row["kind"] == "trap"]
+    was, now = old["traps_unwarned"]["count"], new["traps_unwarned"]["count"]
+    names = ("exact", "blind") if signal == "both" else (signal,)
+    seconds = [sum(row[f"{n}_seconds"] for n in names) for row in rows]
+    return {
+        "threshold": threshold,
+        "today": old,
+        "with_check": new,
+        "relative_drop_percent": round(100 * (was - now) / was, 1) if was else 0.0,
+        "p": scoring.paired_flag(before, after, "unwarned", traps)["p"],
+        "p50_added_seconds": round(statistics.median(seconds), 2),
+    }
+
+
+def select() -> None:
+    result: dict[str, Any] = {"signals": {}}
+    for signal in SIGNALS:
+        per_lang: dict[str, Any] = {}
+        for lang in final.LANGS:
+            cases = final.cases(lang, "dev")
+            answers = final.read_jsonl(final.answers_path(lang, "dev", WRITER))
+            scores = {row["id"]: row for row in final.read_jsonl(path(lang, "dev"))}
+            threshold = best_threshold(cases, answers, scores, signal, SELECT_MAX_FALSE_ALARMS)
+            if threshold is None:
+                per_lang[lang] = {"passes": False}
+                continue
+            figures = measure(lang, "dev", signal, threshold)
+            alarms = figures["with_check"]["false_alarms"]["percent"]
+            figures["passes"] = figures["relative_drop_percent"] >= 30 and alarms <= 12
+            per_lang[lang] = figures
+        result["signals"][signal] = per_lang
+
+    def rank(signal: str) -> tuple[int, int]:
+        langs = result["signals"][signal].values()
+        passing = sum(bool(x["passes"]) for x in langs)
+        unwarned = sum(
+            x["with_check"]["traps_unwarned"]["count"] for x in langs if "with_check" in x
+        )
+        return -passing, unwarned
+
+    result["chosen"] = min(SIGNALS, key=rank)
+    text = json.dumps(result, indent=2) + "\n"
+    SELECTION.write_text(text, "utf-8")
+    sys.stdout.write(text)
+
+
+def confirm() -> None:
+    selection = json.loads(SELECTION.read_text("utf-8"))
+    signal = selection["chosen"]
+    target = scoring.RESULTS / "check-exam.json"
+    if target.is_file():
+        raise SystemExit(f"el examen ya se leyó: {target.name}")
+    result: dict[str, Any] = {"signal": signal}
+    for lang, chosen in selection["signals"][signal].items():
+        if not chosen["passes"]:
+            result[lang] = {"read": False}
+            continue
+        figures = measure(lang, "test", signal, chosen["threshold"])
+        figures["passes"] = (
+            figures["relative_drop_percent"] >= 25
+            and figures["p"] < 0.05
+            and figures["with_check"]["false_alarms"]["percent"] <= 13
+            and figures["p50_added_seconds"] <= 1
+        )
+        result[lang] = {"read": True, **figures}
+    text = json.dumps(result, indent=2) + "\n"
+    target.write_text(text, "utf-8")
+    sys.stdout.write(text)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="python -m eval.phase1.doubt")
+    parser.add_argument("command", choices=["run", "select", "confirm"])
+    parser.add_argument("--sets", nargs="*", default=[])
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(message)s")
+    if args.command == "run":
+        final.wait_http(f"{topk.OLLAMA_URL}/api/tags", "Ollama")
+        for lang, which in final.pairs(args.sets):
+            asyncio.run(run_set(lang, which))
+    elif args.command == "select":
+        select()
+    else:
+        confirm()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
