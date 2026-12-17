@@ -272,7 +272,7 @@ def main() -> int:
     parser.add_argument(
         "command",
         choices=[
-            "prepare", "up", "index", "status", "serve", "tunnel",
+            "prepare", "up", "index", "status", "serve", "restart", "tunnel",
             "retrieve", "rank", "down", "ollama", "generate",
         ],
     )  # fmt: skip
@@ -293,6 +293,7 @@ def main() -> int:
         "index": lambda: index(args.lang),
         "status": remote.status,
         "serve": remote.serve,
+        "restart": remote.restart,
         "tunnel": remote.tunnel,
         "retrieve": lambda: retrieve(args.lang),
         "rank": lambda: rank(args.lang),

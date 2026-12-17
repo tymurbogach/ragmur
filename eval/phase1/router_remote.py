@@ -121,7 +121,19 @@ def status() -> None:
 
 
 def serve() -> None:
-    docker("exec", "-d", API, PYTHON, "-m", "eval.phase1.router_server")
+    # ``EVAL_SERVE_ENV=RRF_K=10`` cambia un ajuste solo para el buscador, sin reindexar.
+    extra = [
+        arg
+        for item in os.environ.get("EVAL_SERVE_ENV", "").split(",")
+        if "=" in item
+        for arg in ("-e", item)
+    ]
+    docker("exec", "-d", *extra, API, PYTHON, "-m", "eval.phase1.router_server")
+
+
+def restart() -> None:
+    """Reinicia el contenedor de cálculo: para el buscador y conserva código y datos."""
+    docker("restart", API)
 
 
 def ollama() -> None:
@@ -158,7 +170,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(prog="python -m eval.phase1.router_remote")
     parser.add_argument(
         "command",
-        choices=["up", "code", "index", "status", "serve", "ollama", "tunnel", "down"],
+        choices=["up", "code", "index", "status", "serve", "restart", "ollama", "tunnel", "down"],
     )
     parser.add_argument("--purge", action="store_true")
     args = parser.parse_args()
@@ -167,7 +179,7 @@ def main() -> int:
     else:
         {
             "up": up, "code": copy_code, "index": index, "status": status,
-            "serve": serve, "ollama": ollama, "tunnel": tunnel,
+            "serve": serve, "restart": restart, "ollama": ollama, "tunnel": tunnel,
         }[args.command]()  # fmt: skip
     return 0
 
