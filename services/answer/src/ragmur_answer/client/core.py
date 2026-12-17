@@ -132,7 +132,7 @@ class CoreClient:
                     locator=dict(item["locator"]),
                     text=str(item["text"]),
                     score=float(item["score"]),
-                    score_type=str(item["score_type"]),
+                    score_type=str(item.get("score_type", "rrf")),
                 )
                 for item in data["results"]
             ]

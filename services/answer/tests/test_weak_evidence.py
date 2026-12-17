@@ -77,3 +77,14 @@ def test_threshold_comes_from_the_environment(
 
 def test_default_threshold_is_the_measured_cut() -> None:
     assert Settings(_env_file=None).answer_weak_evidence_score == 0.75
+
+
+async def test_a_search_response_without_score_type_still_answers(
+    client: AsyncClient, core: FakeCore
+) -> None:
+    body = search_body("El plazo de entrega es de 48 horas.")
+    del body["results"][0]["score_type"]
+    core.search = lambda _: httpx.Response(200, json=body)
+    response = await client.post("/v1/answer", json=BODY, headers=KEY)
+    assert response.status_code == 200
+    assert response.json()["weak_evidence"] is None
