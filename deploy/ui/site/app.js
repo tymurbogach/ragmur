@@ -7,25 +7,129 @@ const HEADERS = { "X-Ragmur-UI": "1" };
 const EXTENSIONS = [".pdf", ".docx", ".txt", ".md"];
 const MAX_BYTES = 20 * 1024 * 1024;
 const POLL_MS = 4000;
-const STATES = {
-  pending: "En cola…",
-  processing: "Leyéndolo…",
-  extracted: "Leyéndolo…",
-  indexed: "Listo",
-  failed: "No lo he podido leer",
-  unsupported: "No tiene texto que leer (¿es un escaneado?)",
-  deleting: "Borrándolo…",
-};
 const BUSY = new Set(["pending", "processing", "extracted", "deleting"]);
-const ERRORS = {
-  409: "Ese documento todavía se está procesando. Prueba en un momento.",
-  413: "Es demasiado grande. El máximo son 20 MB.",
-  415: "Ese tipo de archivo no lo sé leer.",
-  429: "Demasiadas peticiones seguidas. Espera un minuto.",
-  502: "Ragmur no responde. Puede que esté apagado o arrancando.",
-  503: "Ragmur está ocupado o arrancando. Prueba en un momento.",
-  504: "La IA ha tardado demasiado. Si acaba de arrancar, prueba otra vez.",
+const TEXT = {
+  es: {
+    documents: "Tus documentos",
+    add: "Añadir documentos",
+    addHint: "Arrástralos aquí o haz clic. PDF, Word, TXT o Markdown, hasta 20 MB.",
+    placeholder: "Pregúntale algo a tus documentos",
+    questionLabel: "Tu pregunta",
+    ask: "Preguntar",
+    empty: "Sube un documento, espera a que ponga «Listo» y hazle una pregunta.",
+    otherLanguage: "English",
+    states: {
+      pending: "En cola…", processing: "Leyéndolo…", extracted: "Leyéndolo…", indexed: "Listo",
+      failed: "No lo he podido leer", unsupported: "No tiene texto que leer (¿es un escaneado?)",
+      deleting: "Borrándolo…",
+    },
+    errors: {
+      409: "Ese documento todavía se está procesando. Prueba en un momento.",
+      413: "Es demasiado grande. El máximo son 20 MB.",
+      415: "Ese tipo de archivo no lo sé leer.",
+      429: "Demasiadas peticiones seguidas. Espera un minuto.",
+      502: "Ragmur no responde. Puede que esté apagado o arrancando.",
+      503: "Ragmur está ocupado o arrancando. Prueba en un momento.",
+      504: "La IA ha tardado demasiado. Si acaba de arrancar, prueba otra vez.",
+    },
+    otherError: (status) => `Algo ha fallado (error ${status}).`,
+    remove: "Borrar",
+    removeLabel: (name) => `Borrar ${name}`,
+    confirmRemove: (name) => `¿Borrar «${name}»? No se puede deshacer.`,
+    uploading: (name) => `Subiendo ${name}…`,
+    duplicate: "ya lo tenías subido.",
+    page: (start, end) => (start === end ? `, página ${start}` : `, páginas ${start} a ${end}`),
+    unchecked: "Esta respuesta no la he podido comprobar.",
+    contradicted: "Esto contradice lo que pone en tus documentos:",
+    unsupported: "Esto no lo encuentro en tus documentos:",
+    weak: "De esto no estoy seguro de que lo pongan tus documentos:",
+    verified: "✓ Verificado: lo que dice está en tus documentos.",
+    notFound: "Eso no lo encuentro en tus documentos.",
+    withheld: "He escrito una respuesta, pero no he podido comprobarla y no te la enseño.",
+    warningTitle: "Ojo, puede que te esté contestando a otra cosa.",
+    warningWeak: "No he encontrado nada que se parezca mucho a tu pregunta. Mira de dónde lo he sacado.",
+    warningDoubt: "He repasado la respuesta y no veo claro que tus documentos contesten a lo que preguntas. Mira de dónde lo he sacado.",
+    searching: "Buscando en tus documentos…",
+    took: (seconds) => `Ha tardado ${seconds} s.`,
+  },
+  en: {
+    documents: "Your documents",
+    add: "Add documents",
+    addHint: "Drop them here or click. PDF, Word, TXT or Markdown, up to 20 MB.",
+    placeholder: "Ask your documents something",
+    questionLabel: "Your question",
+    ask: "Ask",
+    empty: "Upload a document, wait until it says “Ready” and ask it a question.",
+    otherLanguage: "Español",
+    states: {
+      pending: "Queued…", processing: "Reading it…", extracted: "Reading it…", indexed: "Ready",
+      failed: "I could not read it", unsupported: "It has no text to read (is it a scan?)",
+      deleting: "Deleting it…",
+    },
+    errors: {
+      409: "That document is still being processed. Try again in a moment.",
+      413: "It is too big. The limit is 20 MB.",
+      415: "I cannot read that type of file.",
+      429: "Too many requests in a row. Wait a minute.",
+      502: "Ragmur is not responding. It may be off or starting up.",
+      503: "Ragmur is busy or starting up. Try again in a moment.",
+      504: "The AI took too long. If it has just started, try again.",
+    },
+    otherError: (status) => `Something failed (error ${status}).`,
+    remove: "Delete",
+    removeLabel: (name) => `Delete ${name}`,
+    confirmRemove: (name) => `Delete “${name}”? This cannot be undone.`,
+    uploading: (name) => `Uploading ${name}…`,
+    duplicate: "you had already uploaded it.",
+    page: (start, end) => (start === end ? `, page ${start}` : `, pages ${start} to ${end}`),
+    unchecked: "I could not check this answer.",
+    contradicted: "This contradicts what your documents say:",
+    unsupported: "I cannot find this in your documents:",
+    weak: "I am not sure your documents say this:",
+    verified: "✓ Verified: what it says is in your documents.",
+    notFound: "I cannot find that in your documents.",
+    withheld: "I wrote an answer, but I could not check it, so I am not showing it.",
+    warningTitle: "Careful, I may be answering a different question.",
+    warningWeak: "I did not find anything that looks much like your question. Check where I took this from.",
+    warningDoubt: "I reread the answer and I am not sure your documents answer what you asked. Check where I took this from.",
+    searching: "Searching your documents…",
+    took: (seconds) => `It took ${seconds} s.`,
+  },
 };
+
+function savedLanguage() {
+  try {
+    return localStorage.getItem("ragmur-lang");
+  } catch {
+    return null;
+  }
+}
+
+let lang = savedLanguage() === "en" ? "en" : "es";
+let t = TEXT[lang];
+let documents = [];
+
+function applyLanguage() {
+  t = TEXT[lang];
+  document.documentElement.lang = lang;
+  for (const node of document.querySelectorAll("[data-text]")) {
+    node.textContent = t[node.dataset.text];
+  }
+  const question = $("question");
+  question.placeholder = t.placeholder;
+  question.setAttribute("aria-label", t.questionLabel);
+  renderDocuments(documents);
+}
+
+function switchLanguage() {
+  lang = lang === "es" ? "en" : "es";
+  try {
+    localStorage.setItem("ragmur-lang", lang);
+  } catch {
+    // Sin almacenamiento, el idioma vale solo para esta visita.
+  }
+  applyLanguage();
+}
 
 const $ = (id) => document.getElementById(id);
 
@@ -41,10 +145,10 @@ async function api(path, options = {}) {
   try {
     response = await fetch(path, { ...options, headers: { ...HEADERS, ...options.headers } });
   } catch {
-    throw new Error(ERRORS[502]);
+    throw new Error(t.errors[502]);
   }
   if (!response.ok) {
-    throw new Error(ERRORS[response.status] || `Algo ha fallado (error ${response.status}).`);
+    throw new Error(t.errors[response.status] || t.otherError(response.status));
   }
   return response.status === 204 ? null : response.json();
 }
@@ -65,14 +169,15 @@ async function listDocuments() {
 }
 
 function renderDocuments(items) {
+  documents = items;
   $("docs").replaceChildren(...items.map((doc) => {
     const row = el("li");
     row.append(el("span", "name", doc.filename));
-    row.append(el("span", `state ${doc.status}`, STATES[doc.status] || doc.status));
+    row.append(el("span", `state ${doc.status}`, t.states[doc.status] || doc.status));
     if (!BUSY.has(doc.status)) {
-      const remove = el("button", "", "Borrar");
+      const remove = el("button", "", t.remove);
       remove.type = "button";
-      remove.setAttribute("aria-label", `Borrar ${doc.filename}`);
+      remove.setAttribute("aria-label", t.removeLabel(doc.filename));
       remove.addEventListener("click", () => deleteDocument(doc));
       row.append(remove);
     }
@@ -93,7 +198,7 @@ async function refresh() {
 }
 
 async function deleteDocument(doc) {
-  if (!confirm(`¿Borrar «${doc.filename}»? No se puede deshacer.`)) return;
+  if (!confirm(t.confirmRemove(doc.filename))) return;
   $("docs-message").textContent = "";
   try {
     await api(`/v1/documents/${doc.id}`, { method: "DELETE" });
@@ -108,19 +213,19 @@ async function upload(files) {
   for (const file of files) {
     const name = file.name.toLowerCase();
     if (!EXTENSIONS.some((ext) => name.endsWith(ext))) {
-      problems.push(`${file.name}: ${ERRORS[415]}`);
+      problems.push(`${file.name}: ${t.errors[415]}`);
       continue;
     }
     if (file.size > MAX_BYTES) {
-      problems.push(`${file.name}: ${ERRORS[413]}`);
+      problems.push(`${file.name}: ${t.errors[413]}`);
       continue;
     }
-    $("docs-message").textContent = `Subiendo ${file.name}…`;
+    $("docs-message").textContent = t.uploading(file.name);
     const form = new FormData();
     form.append("file", file);
     try {
       const result = await api("/v1/documents", { method: "POST", body: form });
-      if (result.duplicate) problems.push(`${file.name}: ya lo tenías subido.`);
+      if (result.duplicate) problems.push(`${file.name}: ${t.duplicate}`);
     } catch (error) {
       problems.push(`${file.name}: ${error.message}`);
     }
@@ -131,21 +236,19 @@ async function upload(files) {
 
 function place(citation) {
   const loc = citation.locator || {};
-  if (loc.type === "page") {
-    return loc.start === loc.end ? `, página ${loc.start}` : `, páginas ${loc.start} a ${loc.end}`;
-  }
+  if (loc.type === "page") return t.page(loc.start, loc.end);
   return "";
 }
 
 function verdictNotes(data) {
   if (data.verification_status !== "ok" || !data.verification) {
-    return [el("p", "note quiet", "Esta respuesta no la he podido comprobar.")];
+    return [el("p", "note quiet", t.unchecked)];
   }
   const claims = data.verification.claims;
   const groups = [
-    ["contradicted", "bad", "Esto contradice lo que pone en tus documentos:"],
-    ["unsupported", "bad", "Esto no lo encuentro en tus documentos:"],
-    ["weak", "quiet", "De esto no estoy seguro de que lo pongan tus documentos:"],
+    ["contradicted", "bad", t.contradicted],
+    ["unsupported", "bad", t.unsupported],
+    ["weak", "quiet", t.weak],
   ];
   const notes = [];
   for (const [verdict, tone, title] of groups) {
@@ -158,7 +261,7 @@ function verdictNotes(data) {
     notes.push(note);
   }
   if (!notes.length && claims.length) {
-    notes.push(el("p", "note ok", "✓ Verificado: lo que dice está en tus documentos."));
+    notes.push(el("p", "note ok", t.verified));
   }
   return notes;
 }
@@ -166,18 +269,20 @@ function verdictNotes(data) {
 function renderAnswer(article, data) {
   if (data.answer === null) {
     article.append(el("p", "answer", data.abstained
-      ? "Eso no lo encuentro en tus documentos."
-      : "He escrito una respuesta, pero no he podido comprobarla y no te la enseño."));
+      ? t.notFound
+      : t.withheld));
     return;
   }
-  if (data.weak_evidence === true) {
+  if (data.weak_evidence === true || data.doubtful === true) {
     const warning = el("div", "warning");
-    warning.append(el("strong", "", "Ojo, puede que te esté contestando a otra cosa."));
-    warning.append(el("span", "", "No he encontrado nada que se parezca mucho a tu pregunta. Mira de dónde lo he sacado."));
+    warning.append(el("strong", "", t.warningTitle));
+    warning.append(el("span", "", data.weak_evidence === true ? t.warningWeak : t.warningDoubt));
     article.append(warning);
   }
   article.append(el("p", "answer", data.answer));
   article.append(...verdictNotes(data));
+  const total = data.timings_ms && data.timings_ms.total;
+  if (typeof total === "number") article.append(el("p", "took", t.took((total / 1000).toFixed(1))));
   if (!data.citations.length) return;
   const sources = el("div", "sources");
   for (const citation of data.citations) {
@@ -201,7 +306,7 @@ async function ask(event) {
   $("empty").hidden = true;
   const article = el("article");
   article.append(el("h3", "", query));
-  const waiting = el("p", "note quiet", "Buscando en tus documentos…");
+  const waiting = el("p", "note quiet", t.searching);
   article.append(waiting);
   $("answers").prepend(article);
   try {
@@ -221,6 +326,7 @@ async function ask(event) {
   }
 }
 
+$("language").addEventListener("click", switchLanguage);
 $("ask").addEventListener("submit", ask);
 $("question").addEventListener("keydown", (event) => {
   if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
@@ -239,4 +345,5 @@ drop.addEventListener("drop", (event) => {
   drop.classList.remove("over");
   upload([...event.dataTransfer.files]);
 });
+applyLanguage();
 refresh();

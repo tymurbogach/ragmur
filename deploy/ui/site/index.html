@@ -9,12 +9,15 @@
 </head>
 <body>
   <aside>
-    <h1>Ragmur</h1>
-    <h2>Tus documentos</h2>
+    <div class="brand">
+      <h1>Ragmur</h1>
+      <button id="language" type="button" data-text="otherLanguage">English</button>
+    </div>
+    <h2 data-text="documents">Tus documentos</h2>
     <label id="drop" class="drop">
       <input id="files" type="file" multiple accept=".pdf,.docx,.txt,.md">
-      <strong>Añadir documentos</strong>
-      <span>Arrástralos aquí o haz clic. PDF, Word, TXT o Markdown, hasta 20 MB.</span>
+      <strong data-text="add">Añadir documentos</strong>
+      <span data-text="addHint">Arrástralos aquí o haz clic. PDF, Word, TXT o Markdown, hasta 20 MB.</span>
     </label>
     <p id="docs-message" class="message" role="status"></p>
     <ul id="docs"></ul>
@@ -23,9 +26,9 @@
     <form id="ask">
       <textarea id="question" rows="2" maxlength="2000"
         placeholder="Pregúntale algo a tus documentos" aria-label="Tu pregunta"></textarea>
-      <button type="submit">Preguntar</button>
+      <button type="submit" data-text="ask">Preguntar</button>
     </form>
-    <p id="empty" class="empty">Sube un documento, espera a que ponga «Listo» y hazle una pregunta.</p>
+    <p id="empty" class="empty" data-text="empty">Sube un documento, espera a que ponga «Listo» y hazle una pregunta.</p>
     <div id="answers" aria-live="polite"></div>
   </main>
 </body>

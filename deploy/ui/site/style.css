@@ -24,7 +24,12 @@ body {
   font: 16px/1.5 var(--sans);
 }
 aside { background: var(--side); padding: 1.5rem 1.25rem; border-right: 1px solid var(--line); }
-h1 { font: 600 2rem/1 var(--serif); margin: 0 0 2rem; }
+.brand { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 2rem; }
+h1 { font: 600 2rem/1 var(--serif); margin: 0; }
+#language {
+  border: 0; background: none; padding: 0; cursor: pointer;
+  color: var(--pine); font: inherit; font-size: .85rem; text-decoration: underline;
+}
 h2 { font-size: .95rem; margin: 0 0 .75rem; }
 .drop {
   display: flex; flex-direction: column; gap: .3rem;
@@ -78,6 +83,7 @@ article h3 { font: 600 1.05rem/1.35 var(--sans); margin: 0 0 .75rem; color: var(
 .note.ok { color: var(--ok); }
 .note.bad { color: var(--bad); }
 .note.quiet { color: var(--muted); }
+.took { margin: .5rem 0 0; font-size: .78rem; color: var(--muted); }
 .warning {
   margin: 0 0 1rem; padding: .75rem 1rem; max-width: 42rem;
   background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px;
@@ -98,7 +104,7 @@ mark {
 @media (max-width: 46rem) {
   body { grid-template-columns: 1fr; }
   aside { border-right: 0; border-bottom: 1px solid var(--line); }
-  h1 { margin-bottom: 1.25rem; }
+  .brand { margin-bottom: 1.25rem; }
   #ask { flex-direction: column; }
   #ask button { padding: .75rem; }
 }
