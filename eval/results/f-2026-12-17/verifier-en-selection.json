@@ -1,0 +1,46 @@
+{
+  "lang": "en",
+  "baseline": {
+    "fs": 22.2,
+    "recall": 31.3
+  },
+  "best": {
+    "variant": "base",
+    "mode": "double",
+    "threshold": 0.76,
+    "fs": 22.2,
+    "recall": 31.3
+  },
+  "gain_points": 0.0,
+  "read_exam": false,
+  "table": [
+    {
+      "variant": "base",
+      "mode": "double",
+      "threshold": 0.76,
+      "fs": 22.2,
+      "recall": 31.3
+    },
+    {
+      "variant": "base+question",
+      "mode": "double",
+      "threshold": 0.73,
+      "fs": 22.2,
+      "recall": 31.3
+    },
+    {
+      "variant": "large",
+      "mode": "double",
+      "threshold": 0.88,
+      "fs": 22.2,
+      "recall": 31.3
+    },
+    {
+      "variant": "large+question",
+      "mode": "double",
+      "threshold": 0.77,
+      "fs": 22.2,
+      "recall": 31.3
+    }
+  ]
+}

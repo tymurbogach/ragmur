@@ -1098,3 +1098,11 @@ El cuarto candidato se añadió después de ver los tres primeros, con el corte 
 | Solo en una imagen | 46,8 % | 57,8 % | 11,0 |
 
 **Decidido:** no se construye nada de búsqueda en inglés. En texto y tablas el techo es de 5 a 7 puntos, repartido entre miles de páginas, y UniDoc es la partición oficial de test. El agujero grande son las respuestas que solo están en una imagen: el 42 % ni llega a candidata, porque no hay texto que leer. Eso lo arregla OCR o un modelo con visión, que es fase 3.
+
+### 3.80 LettuceDetect no mejora el verificador en ninguno de los dos idiomas (2026-12-17)
+
+**Medido** en las mitades de práctica de MEMERAG, con puertas escritas antes (`eval/results/f-2026-12-17/verifier-plan.md`). Era el candidato que §3.69 dejó para el futuro.
+
+**Resultado:** en español, la mejor doble llave baja el falso apoyo de 31,2 % a 28,0 % (hacían falta 8 puntos). En inglés ningún detector sube el recall sin subir el falso apoyo; por sí solos tienen un AUC de 0,55 a 0,62.
+
+**Decidido:** el verificador no cambia. Las mitades B de MEMERAG-es y MEMERAG-en siguen sin leer.
