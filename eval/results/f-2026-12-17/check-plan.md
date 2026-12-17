@@ -65,3 +65,18 @@ Ollama devuelve la probabilidad de cada palabra, así que el revisor puede dar u
 
 Las puertas no cambian: en `dev`, bajada del 30 % o más con 12 % de falsas alarmas o menos; en `test`, bajada del 25 % o más con p < 0,05, falsas alarmas del 13 % o menos y 1 s o menos añadido.
 Se elige la señal que pasa en más idiomas y, a igualdad, la que deja menos trampas sin avisar. Un idioma que no llega en `dev` no lee su `test`.
+
+## Resultado de la segunda ronda
+
+`blind` pasa en español (35,1 % menos trampas sin avisar, 11,2 % de falsas alarmas) y se queda corta en inglés (26,9 %). Ninguna otra señal pasa.
+
+## Tercera ronda, escrita antes de leer ningún `test`
+
+El corte de la nota de búsqueda, 0,75, se eligió solo con español (§3.76). En inglés no tiene por qué ser ese.
+
+- Señal fija: `blind`. No se prueban otras.
+- Por idioma se eligen juntos, en `dev`, dos números: el corte de la nota de búsqueda (0,75 a 5 en pasos de 0,25) y el listón `t`. El criterio es el mismo: menos trampas sin avisar con 11,5 % de falsas alarmas o menos.
+- «Hoy» sigue siendo el sistema de antes, con el corte 0,75.
+- Las puertas de `dev` y de `test` no cambian. Cada idioma lee su `test` una vez.
+
+Es la última ronda. Lo que no pase aquí se cierra.

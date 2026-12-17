@@ -24,11 +24,11 @@ SCORES: dict[str, dict[str, float | None]] = {
 
 
 def test_the_threshold_stops_before_the_first_false_alarm_it_cannot_afford() -> None:
-    assert doubt.best_threshold(CASES, ANSWERS, SCORES, "exact", 0.0) == 0.99
+    assert doubt.best_setting(CASES, ANSWERS, SCORES, "exact", [0.75], 0.0) == (0.75, 0.99)
 
 
 def test_a_looser_budget_catches_more_traps() -> None:
-    assert doubt.best_threshold(CASES, ANSWERS, SCORES, "exact", 50.0) == 0.60
+    assert doubt.best_setting(CASES, ANSWERS, SCORES, "exact", [0.75], 50.0) == (0.75, 0.60)
 
 
 def test_an_unreadable_verdict_counts_as_no_doubt() -> None:

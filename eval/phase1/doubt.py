@@ -31,7 +31,8 @@ logger = logging.getLogger(__name__)
 WRITER: Final = "4b-r"
 OUT: Final = final.DATA / "doubt"
 SELECTION: Final = scoring.RESULTS / "check-selection.json"
-SIGNALS: Final = ("exact", "blind", "both")
+SIGNAL: Final = "blind"
+CUTS: Final = tuple(0.75 + 0.25 * step for step in range(18))
 SELECT_MAX_FALSE_ALARMS: Final = 11.5
 
 Scores = Mapping[str, Mapping[str, float | None]]
@@ -63,7 +64,7 @@ async def run_set(lang: str, which: str) -> None:
         for case in pending:
             texts = [chunk["text"] for chunk in case["chunks"]]
             row: dict[str, Any] = {"id": case["id"]}
-            for name in ("exact", "blind"):
+            for name in (SIGNAL,):
                 prompt = messages(name, case["question"], texts, str(answers[case["id"]]["answer"]))
                 started = time.perf_counter()
                 try:
@@ -85,8 +86,8 @@ def signal_value(row: Mapping[str, float | None], signal: str) -> float:
     return 0.0 if value is None else float(value)
 
 
-def warner(scores: Scores, signal: str, threshold: float) -> scoring.Warner:
-    base = scoring.cut_warner(0.75)
+def warner(scores: Scores, signal: str, threshold: float, cut: float = 0.75) -> scoring.Warner:
+    base = scoring.cut_warner(cut)
 
     def warned(case: Mapping[str, Any]) -> bool:
         row = scores.get(case["id"])
@@ -95,31 +96,44 @@ def warner(scores: Scores, signal: str, threshold: float) -> scoring.Warner:
     return warned
 
 
-def best_threshold(
+def best_setting(
     cases: Sequence[Mapping[str, Any]],
     answers: Sequence[Mapping[str, Any]],
     scores: Scores,
     signal: str,
+    cuts: Sequence[float],
     max_false_alarms: float,
-) -> float | None:
-    """El listón que menos trampas deja sin avisar sin pasarse de falsas alarmas."""
-    best: tuple[int, float] | None = None
-    for threshold in sorted({signal_value(row, signal) for row in scores.values()}, reverse=True):
-        if threshold <= 0:
-            continue
-        figures = scoring.summarize_nomiracl(
-            scoring.nomiracl_outcomes(cases, answers, warner(scores, signal, threshold))
-        )
-        alarms = figures["false_alarms"]["percent"]
-        if alarms is not None and alarms > max_false_alarms:
-            continue
-        key = (int(figures["traps_unwarned"]["count"]), -threshold)
-        if best is None or key < best:
-            best = key
-    return None if best is None else -best[1]
+) -> tuple[float, float] | None:
+    """El par ``(corte, listón)`` que menos trampas deja sin avisar dentro del presupuesto."""
+    values = sorted({signal_value(row, signal) for row in scores.values()} - {0.0}, reverse=True)
+    best: tuple[int, float, float, float] | None = None
+    for cut in cuts:
+        base = scoring.cut_warner(cut)
+        weak = {case["id"]: base(case) for case in cases}
+        for threshold in values:
+
+            def warned(
+                case: Mapping[str, Any],
+                threshold: float = threshold,
+                weak: Mapping[str, bool] = weak,
+            ) -> bool:
+                row = scores.get(case["id"])
+                doubted = row is not None and signal_value(row, signal) >= threshold
+                return weak[case["id"]] or doubted
+
+            figures = scoring.summarize_nomiracl(scoring.nomiracl_outcomes(cases, answers, warned))
+            alarms = figures["false_alarms"]
+            share = 100 * alarms["count"] / alarms["n"] if alarms["n"] else 0.0
+            if share > max_false_alarms:
+                # Bajar más el listón solo puede añadir avisos.
+                break
+            key = (int(figures["traps_unwarned"]["count"]), share, cut, -threshold)
+            if best is None or key < best:
+                best = key
+    return None if best is None else (best[2], -best[3])
 
 
-def measure(lang: str, which: str, signal: str, threshold: float) -> dict[str, Any]:
+def measure(lang: str, which: str, cut: float, threshold: float) -> dict[str, Any]:
     cases = final.cases(lang, which)
     before = scoring.nomiracl_outcomes(
         cases, final.read_jsonl(final.answers_path(lang, which, "4b")), scoring.cut_warner(0.75)
@@ -127,49 +141,37 @@ def measure(lang: str, which: str, signal: str, threshold: float) -> dict[str, A
     rows = final.read_jsonl(path(lang, which))
     scores = {row["id"]: row for row in rows}
     answers = final.read_jsonl(final.answers_path(lang, which, WRITER))
-    after = scoring.nomiracl_outcomes(cases, answers, warner(scores, signal, threshold))
+    after = scoring.nomiracl_outcomes(cases, answers, warner(scores, SIGNAL, threshold, cut))
     old, new = scoring.summarize_nomiracl(before), scoring.summarize_nomiracl(after)
     traps = [i for i, row in before.items() if row["kind"] == "trap"]
     was, now = old["traps_unwarned"]["count"], new["traps_unwarned"]["count"]
-    names = ("exact", "blind") if signal == "both" else (signal,)
-    seconds = [sum(row[f"{n}_seconds"] for n in names) for row in rows]
     return {
+        "cut": cut,
         "threshold": threshold,
         "today": old,
         "with_check": new,
         "relative_drop_percent": round(100 * (was - now) / was, 1) if was else 0.0,
         "p": scoring.paired_flag(before, after, "unwarned", traps)["p"],
-        "p50_added_seconds": round(statistics.median(seconds), 2),
+        "p50_added_seconds": round(
+            statistics.median(float(row[f"{SIGNAL}_seconds"]) for row in rows), 2
+        ),
     }
 
 
 def select() -> None:
-    result: dict[str, Any] = {"signals": {}}
-    for signal in SIGNALS:
-        per_lang: dict[str, Any] = {}
-        for lang in final.LANGS:
-            cases = final.cases(lang, "dev")
-            answers = final.read_jsonl(final.answers_path(lang, "dev", WRITER))
-            scores = {row["id"]: row for row in final.read_jsonl(path(lang, "dev"))}
-            threshold = best_threshold(cases, answers, scores, signal, SELECT_MAX_FALSE_ALARMS)
-            if threshold is None:
-                per_lang[lang] = {"passes": False}
-                continue
-            figures = measure(lang, "dev", signal, threshold)
-            alarms = figures["with_check"]["false_alarms"]["percent"]
-            figures["passes"] = figures["relative_drop_percent"] >= 30 and alarms <= 12
-            per_lang[lang] = figures
-        result["signals"][signal] = per_lang
-
-    def rank(signal: str) -> tuple[int, int]:
-        langs = result["signals"][signal].values()
-        passing = sum(bool(x["passes"]) for x in langs)
-        unwarned = sum(
-            x["with_check"]["traps_unwarned"]["count"] for x in langs if "with_check" in x
-        )
-        return -passing, unwarned
-
-    result["chosen"] = min(SIGNALS, key=rank)
+    result: dict[str, Any] = {"signal": SIGNAL, "langs": {}}
+    for lang in final.LANGS:
+        cases = final.cases(lang, "dev")
+        answers = final.read_jsonl(final.answers_path(lang, "dev", WRITER))
+        scores = {row["id"]: row for row in final.read_jsonl(path(lang, "dev"))}
+        setting = best_setting(cases, answers, scores, SIGNAL, CUTS, SELECT_MAX_FALSE_ALARMS)
+        if setting is None:
+            result["langs"][lang] = {"passes": False}
+            continue
+        figures = measure(lang, "dev", *setting)
+        alarms = figures["with_check"]["false_alarms"]["percent"]
+        figures["passes"] = figures["relative_drop_percent"] >= 30 and alarms <= 12
+        result["langs"][lang] = figures
     text = json.dumps(result, indent=2) + "\n"
     SELECTION.write_text(text, "utf-8")
     sys.stdout.write(text)
@@ -177,16 +179,15 @@ def select() -> None:
 
 def confirm() -> None:
     selection = json.loads(SELECTION.read_text("utf-8"))
-    signal = selection["chosen"]
     target = scoring.RESULTS / "check-exam.json"
     if target.is_file():
         raise SystemExit(f"el examen ya se leyó: {target.name}")
-    result: dict[str, Any] = {"signal": signal}
-    for lang, chosen in selection["signals"][signal].items():
+    result: dict[str, Any] = {"signal": SIGNAL}
+    for lang, chosen in selection["langs"].items():
         if not chosen["passes"]:
             result[lang] = {"read": False}
             continue
-        figures = measure(lang, "test", signal, chosen["threshold"])
+        figures = measure(lang, "test", chosen["cut"], chosen["threshold"])
         figures["passes"] = (
             figures["relative_drop_percent"] >= 25
             and figures["p"] < 0.05
