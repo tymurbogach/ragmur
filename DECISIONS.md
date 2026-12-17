@@ -1035,7 +1035,7 @@ Ganancias en puntos porcentuales. Sistema actual: artículo hit@5 93,9 % (IC de 
 
 El cuarto candidato se añadió después de ver los tres primeros, con el corte elegido en `dev` y congelado antes de correr SQAC. Silencia 131 de 1.183 respuestas correctas: el corte no se traslada entre corpus.
 
-**Decidido:** `answer` no cambia. NoMIRACL-es `test` sigue sellado. No se prueba otro corte ni otro prompt sobre estos mismos datos en este ciclo.
+**Decidido:** `answer` no cambia. NoMIRACL-es `test` sigue sellado. No se prueba otro corte ni otro prompt sobre estos mismos datos en este ciclo. (Superado en §3.76.)
 
 **Hipótesis para un ciclo futuro, sin empezar:** (1) usar la nota del reordenador para avisar en la respuesta en lugar de abstenerse; (2) pasar la pregunta a `/v1/verify`, que es un cambio de contrato (regla 10, repetir Z01).
 
@@ -1058,4 +1058,4 @@ El cuarto candidato se añadió después de ver los tres primeros, con el corte 
 
 **Límites:** deja pasar sin aviso dos de cada tres respuestas trampa. La falsa alarma depende del corpus: con el mismo corte, en SQAC saltaría en el 11 % de las respuestas correctas (131 de 1.183). No está medida con documentos reales de usuarios.
 
-**Registro:** código en `eec0cc0`, resúmenes en `eval/results/u-2026-12-16/{dev,test}-base-warning.json`. `test` de NoMIRACL-es ya no está sellado para este corte ni para la línea base.
+**Registro:** reordenador `BAAI/bge-reranker-v2-m3`, revisión `953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e`. El 0,75 es una salida cruda de ese modelo: si cambia el reordenador, hay que volver a medir el umbral. Código en `eec0cc0`, resúmenes en `eval/results/u-2026-12-16/{dev,test}-base-warning.json`. `test` de NoMIRACL-es ya no está sellado para este corte ni para la línea base.

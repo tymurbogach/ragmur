@@ -1,6 +1,6 @@
 # ¿Contesta Ragmur cuando no tiene la respuesta?
 
-**Sí, y muchas veces con el sello de «verificado». Probamos cuatro arreglos fáciles y ninguno vale.** Medido el 2026-12-16 en Skynet (RTX 5080), con el modelo de producción (`qwen3.5:4b`).
+**Sí, y muchas veces con el sello de «verificado». Probamos cuatro arreglos para que se calle y ninguno vale, pero hemos añadido un aviso que caza una parte.** Medido el 2026-12-16 y el 2026-12-17 en Skynet (RTX 5080), con el modelo de producción (`qwen3.5:4b`).
 
 ## Cómo lo medimos
 
