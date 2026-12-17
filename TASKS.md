@@ -1218,4 +1218,4 @@ Antes del ciclo L, el ciclo Q quedó cerrado el 2026-12-13: B1 medido en tres ex
 
 Vuelta atrás del despliegue de M07: imágenes `ragmur_deploy-api:pre-m07` y `ragmur_deploy-answer:pre-m07`, y copia del código en `C:\Users\Timur\ragmur-deploy-20261207-pre-m07.tar` (sin `.env`).
 
-2026-12-17: `/v1/answer` devuelve `weak_evidence` (aviso de respuesta sin base). Confirmado en NoMIRACL-es `test`: avisa en el 36,7 % de las respuestas trampa y en el 4,0 % de las buenas (§3.76). Sin desplegar.
+2026-12-17: `/v1/answer` devuelve `weak_evidence` (aviso de respuesta sin base). Confirmado en NoMIRACL-es `test`: avisa en el 36,7 % de las respuestas trampa y en el 4,0 % de las buenas (§3.76). Desplegado en Skynet el 2026-12-17 (solo `answer`; la imagen de `core` no cambió). Comprobado en producción con los fragmentos del caso Deacon Blue: avisa en la pregunta trampa y no en la de CN Blue. Vuelta atrás: imagen `ragmur_deploy-answer:pre-weak` y copia del código en `C:\Users\Timur\ragmur-deploy-20261207-pre-weak.tar` (sin `.env`).
