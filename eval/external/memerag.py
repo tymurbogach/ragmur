@@ -28,6 +28,7 @@ from typing import Literal, TypedDict
 REPO = Path(__file__).resolve().parents[2]
 ROWS_DIR = REPO / "training" / ".data" / "m"
 SPLIT_PATH = Path(__file__).with_name("memerag_split.json")
+EN_SPLIT_PATH = Path(__file__).with_name("memerag_en_split.json")
 SEED = "20261215"
 
 Half = Literal["A", "B"]
@@ -164,12 +165,18 @@ def load_half(
     allow_exam: bool = False,
     rows_dir: Path = ROWS_DIR,
     split_path: Path = SPLIT_PATH,
+    filename: str = MEMERAG_ES[0],
     sha256: str = MEMERAG_ES[1],
 ) -> list[Sentence]:
-    """Filas de una mitad de MEMERAG-es, comprobadas contra el reparto guardado."""
+    """Filas de una mitad de MEMERAG, comprobadas contra el reparto guardado.
+
+    Por defecto es MEMERAG-es. MEMERAG-en (ciclo F) se pide con `filename`, `sha256` y
+    `split_path=EN_SPLIT_PATH`; en inglés la mitad B solo es ciega para candidatos nuevos,
+    porque MiniCheck ya se midió sobre el conjunto entero.
+    """
     if half == "B" and not allow_exam:
         raise SealedExamError("la mitad B es el examen del ciclo H: se lee una sola vez, en H04")
-    rows = read_rows(rows_dir / MEMERAG_ES[0], sha256)
+    rows = read_rows(rows_dir / filename, sha256)
     stored = json.loads(split_path.read_text(encoding="utf-8"))[half]
     chosen = set(stored["query_ids"])
     members = [row for row in rows if row.query_id in chosen]
@@ -189,15 +196,17 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=main.__doc__)
     parser.add_argument("--write", action="store_true", help="regenera memerag_split.json")
     args = parser.parse_args(argv)
-    described = describe(read_rows(ROWS_DIR / MEMERAG_ES[0], MEMERAG_ES[1]))
-    if args.write:
-        SPLIT_PATH.write_text(json.dumps(described, indent=2) + "\n", encoding="utf-8")
-    elif json.loads(SPLIT_PATH.read_text(encoding="utf-8")) != described:
-        sys.stderr.write("el reparto guardado no coincide con las filas\n")
-        return 1
-    for half, info in described.items():
-        counts = {key: value for key, value in info.items() if key != "query_ids"}
-        sys.stdout.write(f"{half}: {json.dumps(counts)}\n")
+    splits = [("es", MEMERAG_ES, SPLIT_PATH), ("en", REFERENCES["memerag_en"], EN_SPLIT_PATH)]
+    for lang, (filename, sha256), split_path in splits:
+        described = describe(read_rows(ROWS_DIR / filename, sha256))
+        if args.write:
+            split_path.write_text(json.dumps(described, indent=2) + "\n", encoding="utf-8")
+        elif json.loads(split_path.read_text(encoding="utf-8")) != described:
+            sys.stderr.write(f"el reparto guardado de {lang} no coincide con las filas\n")
+            return 1
+        for half, info in described.items():
+            counts = {key: value for key, value in info.items() if key != "query_ids"}
+            sys.stdout.write(f"{lang} {half}: {json.dumps(counts)}\n")
     for name in REFERENCES:
         sys.stdout.write(f"{name}: {len(load_reference(name))} frases\n")
     return 0
