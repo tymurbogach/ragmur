@@ -1217,3 +1217,5 @@ Ciclo L cerrado el 2026-12-13 (opciones «0 + A» del usuario): las puntuaciones
 Antes del ciclo L, el ciclo Q quedó cerrado el 2026-12-13: B1 medido en tres exámenes nuevos y desplegado en `float16` (informe `eval/results/q-2026-12-12/q08-informe.md`). El ciclo M dejó B1 en el servicio desde el 2026-12-11 (§3.63 a §3.66).
 
 Vuelta atrás del despliegue de M07: imágenes `ragmur_deploy-api:pre-m07` y `ragmur_deploy-answer:pre-m07`, y copia del código en `C:\Users\Timur\ragmur-deploy-20261207-pre-m07.tar` (sin `.env`).
+
+2026-12-17: `/v1/answer` devuelve `weak_evidence` (aviso de respuesta sin base). Confirmado en NoMIRACL-es `test`: avisa en el 36,7 % de las respuestas trampa y en el 4,0 % de las buenas (§3.76). Sin desplegar.

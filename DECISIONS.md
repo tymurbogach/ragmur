@@ -1040,3 +1040,22 @@ El cuarto candidato se añadió después de ver los tres primeros, con el corte 
 **Hipótesis para un ciclo futuro, sin empezar:** (1) usar la nota del reordenador para avisar en la respuesta en lugar de abstenerse; (2) pasar la pregunta a `/v1/verify`, que es un cambio de contrato (regla 10, repetir Z01).
 
 **Registro:** línea base en `90021f6`, corte congelado en `52c45ac`, Ollama 0.40.14, `qwen3.5:4b` `d8b0f5e9760c`, prompts v1 `facec305287c`, v2 `971d2fdb66db`, v3 `91effdf61f63` (SHA-256). Resúmenes en `eval/results/u-2026-12-16/*.json`; huellas de NoMIRACL-es en §3.74.
+
+### 3.76 `/v1/answer` avisa cuando la mejor nota del reordenador es baja (2026-12-17)
+
+**Pregunta:** el corte de 0,75 de §3.75 no sirve para abstenerse. ¿Sirve para avisar sin tocar la respuesta?
+
+**Cambio:** `answer` devuelve `weak_evidence`, `true` si ningún fragmento de la búsqueda llega a `ANSWER_WEAK_EVIDENCE_SCORE` (0,75). Solo toca `answer`: la nota ya estaba en el contrato público de `/v1/search`.
+
+**Medido** en NoMIRACL-es `test`, abierto una vez, con puertas escritas antes en `eval/results/u-2026-12-16/plan.md` y el corte sin reajustar:
+
+| Respuestas | Con aviso | IC de Wilson 95 % | Puerta | `dev` |
+|---|---:|---:|---:|---:|
+| A preguntas trampa (109) | 36,7 % | 28,2-46,1 | 25 % o más | 34,5 % |
+| Buenas, citando un fragmento relevante (1.224) | 4,0 % | 3,0-5,3 | 7 % o menos | 4,3 % |
+
+**Decidido:** el aviso queda activado por defecto. Desplegarlo es decisión del usuario.
+
+**Límites:** deja pasar sin aviso dos de cada tres respuestas trampa. La falsa alarma depende del corpus: con el mismo corte, en SQAC saltaría en el 11 % de las respuestas correctas (131 de 1.183). No está medida con documentos reales de usuarios.
+
+**Registro:** código en `eec0cc0`, resúmenes en `eval/results/u-2026-12-16/{dev,test}-base-warning.json`. `test` de NoMIRACL-es ya no está sellado para este corte ni para la línea base.

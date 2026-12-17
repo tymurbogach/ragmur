@@ -44,14 +44,24 @@ El cuarto es el que engaña: con este examen solo, pasaba. En otro tipo de texto
 
 Los prompts 1 y 2 prohíben contestar «no lo pone» con palabras, así que parte de su bajada es un cambio de formato y no menos invención.
 
+## Lo que sí hemos puesto: avisar en vez de callar
+
+La nota del buscador no sirve para silenciar, pero sí para avisar.
+Desde el 2026-12-17, `/v1/answer` devuelve `weak_evidence: true` cuando ningún trozo encontrado se parece mucho a la pregunta.
+
+Lo comprobamos en la mitad de examen de NoMIRACL, que no habíamos abierto, con los mínimos escritos antes de mirar:
+
+| | Tenía que dar | Dio |
+|---|---:|---:|
+| Avisa en respuestas a preguntas trampa (109) | 25 % o más | **37 %** |
+| Falsa alarma en respuestas buenas (1.224) | 7 % o menos | **4 %** |
+
+No es la solución entera: dos de cada tres trampas siguen pasando sin aviso.
+Y la falsa alarma cambia con el tipo de texto: en SQAC sería del 11 %.
+
 ## Qué queda
 
-Ragmur no cambia. La mitad de examen de NoMIRACL (1.826 preguntas) sigue sin abrir, para el próximo intento.
-
-Dos ideas sin probar:
-
-1. **Avisar en vez de callar.** La nota del buscador no sirve para silenciar, pero puede servir para poner «puede que esto no conteste a tu pregunta». Con el mismo corte, en NoMIRACL avisaría en el 34 % de las respuestas trampa y en el 4 % de las buenas; en SQAC, en el 11 % de las correctas. Una falsa alarma ahí cuesta un aviso, no una respuesta.
-2. **Que el verificador vea la pregunta.** Ataca la causa. Es más trabajo: cambia la API de `core` y hay que repetir su examen.
+**Que el verificador vea la pregunta.** Ataca la causa. Es más trabajo: cambia la API de `core` y hay que repetir su examen.
 
 ## Límites
 
