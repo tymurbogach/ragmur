@@ -26,7 +26,7 @@ from ragmur_answer.client.core import (
 )
 from ragmur_answer.core.config import LLMSettings
 from ragmur_answer.generation.evidence import is_weak
-from ragmur_answer.generation.generator import cited_numbers, generate, strip_citations
+from ragmur_answer.generation.generator import cited_numbers, generate_within, strip_citations
 from ragmur_answer.generation.policy import remove_sentences
 from ragmur_answer.llm.provider import (
     LLMAuthError,
@@ -181,11 +181,14 @@ async def answer(
 
     step = time.monotonic()
     try:
-        generated = await generate(
+        generated = await generate_within(
             body.query,
             chunks,
             settings=llm_settings,
+            fallback=resources.llm.fallback(llm_settings),
             max_context_chars=resources.settings.answer_context_chars,
+            total_seconds=resources.settings.answer_generation_timeout_seconds,
+            fallback_seconds=resources.settings.llm_fallback_timeout_seconds,
         )
     except LLMConfigError:
         return _error(503, "llm_not_configured", "No LLM model is configured")

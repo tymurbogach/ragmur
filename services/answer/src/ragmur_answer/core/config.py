@@ -82,8 +82,16 @@ class Settings(LLMSettings):
     answer_weak_evidence_score: float | None = Field(default=0.75, allow_inf_nan=False)
     llm_verifier_max_claims: int = Field(default=20, ge=1, le=100)
     llm_verifier_timeout_seconds: float = Field(default=120, gt=0, allow_inf_nan=False)
+    # Tope de toda la redacción: intentos, esperas entre ellos y modelo de reserva.
+    answer_generation_timeout_seconds: float = Field(default=120, gt=0, allow_inf_nan=False)
+    # Modelo que redacta si el activo falla o no llega a tiempo. Solo en el mismo
+    # destino que `LLM_MODEL`: un fallo nunca puede llevar documentos a otro sitio.
+    llm_fallback_model: str | None = None
+    llm_fallback_timeout_seconds: float = Field(default=30, gt=0, allow_inf_nan=False)
 
-    @field_validator("llm_verifier_model", "llm_verifier_api_key", mode="before")
+    @field_validator(
+        "llm_verifier_model", "llm_verifier_api_key", "llm_fallback_model", mode="before"
+    )
     @classmethod
     def empty_verifier_model_is_none(cls, value: object) -> object:
         """Una variable vacía deja que verifique el modelo que redacta."""
@@ -101,6 +109,28 @@ class Settings(LLMSettings):
         allowed = [self.llm_model, *self.llm_allowed_models]
         if self.llm_verifier_model is not None and self.llm_verifier_model not in allowed:
             raise ValueError("LLM_VERIFIER_MODEL must be LLM_MODEL or one of LLM_ALLOWED_MODELS")
+        return self
+
+    @model_validator(mode="after")
+    def fallback_stays_at_the_same_destination(self) -> "Settings":
+        """El modelo de reserva está permitido, va al mismo sitio y le queda tiempo."""
+        model = self.llm_fallback_model
+        if model is None:
+            return self
+        if model != self.llm_model and model not in self.llm_allowed_models:
+            raise ValueError("LLM_FALLBACK_MODEL must be LLM_MODEL or one of LLM_ALLOWED_MODELS")
+        base = self.llm_model_bases.get(
+            model, self.llm_api_base if model == self.llm_model else None
+        )
+        primary = (self.llm_model or "").split("/", 1)[0], self.llm_api_base
+        if (model.split("/", 1)[0], base) != primary:
+            raise ValueError(
+                "LLM_FALLBACK_MODEL must use the same provider and address as LLM_MODEL"
+            )
+        if self.llm_fallback_timeout_seconds >= self.answer_generation_timeout_seconds:
+            raise ValueError(
+                "LLM_FALLBACK_TIMEOUT_SECONDS must be lower than ANSWER_GENERATION_TIMEOUT_SECONDS"
+            )
         return self
 
     @field_validator("admin_token", mode="before")

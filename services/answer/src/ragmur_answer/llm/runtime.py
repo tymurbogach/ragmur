@@ -76,6 +76,18 @@ class LLMRuntime:
             return settings
         return settings.model_copy(update={"llm_api_key": self._settings.llm_verifier_api_key})
 
+    def fallback(self, active: LLMSettings) -> LLMSettings | None:
+        """Ajustes del modelo de reserva, sin reintentos; `None` si no aplica."""
+        model = self._settings.llm_fallback_model
+        if model is None or model == active.llm_model:
+            return None
+        return self._settings_for(model, self._api_base(model)).model_copy(
+            update={
+                "llm_max_retries": 0,
+                "llm_timeout_seconds": self._settings.llm_fallback_timeout_seconds,
+            }
+        )
+
     def _settings_for(self, model: str | None, api_base: str | None) -> LLMSettings:
         """Ajustes para llamar a `model` en `api_base`.
 

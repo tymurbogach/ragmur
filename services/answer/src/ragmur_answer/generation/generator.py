@@ -2,13 +2,25 @@
 
 from __future__ import annotations
 
+import asyncio
+import logging
 import re
 from dataclasses import dataclass
 
 from ragmur_answer.client.core import Chunk
 from ragmur_answer.core.config import LLMSettings
 from ragmur_answer.generation.prompt import NO_INFO, build_messages, fit_chunks
-from ragmur_answer.llm.provider import Completion, complete
+from ragmur_answer.llm.provider import (
+    Completion,
+    LLMAuthError,
+    LLMConfigError,
+    LLMError,
+    LLMQuotaExceeded,
+    LLMTimeout,
+    complete,
+)
+
+logger = logging.getLogger(__name__)
 
 _CITATION = re.compile(r"\[(\d{1,3})\]")
 # Marcador de cita con su espacio previo: `[1]`, `[1, 2]`, `[3-4]`, `[1][2]`.
@@ -63,3 +75,44 @@ async def generate(
         return Generated(None, True, used, [], completion)
     cited = [used[number - 1] for number in cited_numbers(text, len(used))]
     return Generated(text, False, used, cited, completion)
+
+
+async def generate_within(
+    question: str,
+    chunks: list[Chunk],
+    *,
+    settings: LLMSettings,
+    fallback: LLMSettings | None,
+    max_context_chars: int,
+    total_seconds: float,
+    fallback_seconds: float,
+) -> Generated:
+    """Redacta dentro de `total_seconds`, con un modelo de reserva si lo hay.
+
+    Con reserva, el modelo principal dispone de `total_seconds - fallback_seconds`.
+    Si falla o no llega, contesta el de reserva. Un error de credenciales, de crédito
+    o de configuración no cambia de modelo: taparía un problema que hay que arreglar.
+    """
+    try:
+        async with asyncio.timeout(total_seconds):
+            if fallback is None:
+                return await generate(
+                    question, chunks, settings=settings, max_context_chars=max_context_chars
+                )
+            try:
+                async with asyncio.timeout(total_seconds - fallback_seconds):
+                    return await generate(
+                        question, chunks, settings=settings, max_context_chars=max_context_chars
+                    )
+            except (LLMAuthError, LLMQuotaExceeded, LLMConfigError):
+                raise
+            except (TimeoutError, LLMError) as exc:
+                logger.warning(
+                    "llm fallback",
+                    extra={"model": fallback.llm_model, "error": type(exc).__name__},
+                )
+            return await generate(
+                question, chunks, settings=fallback, max_context_chars=max_context_chars
+            )
+    except TimeoutError as exc:
+        raise LLMTimeout("LLM generation exceeded its total deadline") from exc
