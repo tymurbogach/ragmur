@@ -1106,3 +1106,27 @@ El cuarto candidato se añadió después de ver los tres primeros, con el corte 
 **Resultado:** en español, la mejor doble llave baja el falso apoyo de 31,2 % a 28,0 % (hacían falta 8 puntos). En inglés ningún detector sube el recall sin subir el falso apoyo; por sí solos tienen un AUC de 0,55 a 0,62.
 
 **Decidido:** el verificador no cambia. Las mitades B de MEMERAG-es y MEMERAG-en siguen sin leer.
+
+### 3.81 La regla de fuentes en conflicto entra solo en inglés (2026-12-17)
+
+**Medido** (`eval/results/f-2026-12-17/conflict-informe.md`): decirle al redactor que dé los dos datos cuando dos fragmentos se contradicen sube los conflictos declarados de 56,3 % a 90,8 % y no baja el acierto en SQAC (62,0 % a 63,4 %).
+
+**Coste, visto después en NoMIRACL `test`:** el redactor contesta más preguntas sin respuesta. En español, 109 a 132 trampas de 311 (p = 0,0014), y 69 a 81 sin aviso (p = 0,029). En inglés, 178 a 205 de 342 (p = 0,0002), y 139 a 143 sin aviso (p = 0,56).
+
+**Decidido:** la regla va solo en el prompt en inglés, donde se examinó junto con la revisión de §3.82 que compensa ese coste. En español el prompt no cambia. La puerta de trampas en `dev` (87 a 97, tope 97) era demasiado floja para ver este efecto.
+
+**Límite:** la mejora al declarar conflictos se midió en español. En inglés no se ha medido.
+
+### 3.82 `/v1/answer` revisa sus respuestas en inglés antes de darlas; en español no (2026-12-17)
+
+**Qué es:** después de redactar, el mismo modelo lee la pregunta y los fragmentos y da la probabilidad de que no la contesten. Si llega a un listón, la respuesta sale con `doubtful: true`. Puertas y rondas en `eval/results/f-2026-12-17/check-plan.md`.
+
+| Examen | Trampas sin avisar | Falsas alarmas | Añade | ¿Pasa? |
+|---|---:|---:|---:|---|
+| Inglés, NoMIRACL `test`, con la regla de §3.81 y corte de búsqueda 1,75 | 40,6 % a 30,4 % (p < 0,001) | 2,9 % a 6,7 % | 0,30 s | Sí |
+| Español, NoMIRACL `test`, con la regla de §3.81 | 22,2 % a 19,3 % (p = 0,064) | 4,0 % a 10,0 % | 0,30 s | No |
+| Español, examen nuevo en MLQA, sin la regla, corte 2,0 | 19,7 % a 11,3 % (p < 0,001) | 16,3 % a 28,7 % | 0,27 s | No: tope de falsas alarmas 13 % |
+
+**Decidido:** se activa en inglés (`ANSWER_DOUBT_SIGNAL=blind`, `ANSWER_DOUBT_THRESHOLD_EN=0.929450034598652`, `ANSWER_WEAK_EVIDENCE_SCORE_EN=1.75`). En español queda construida y apagada.
+
+**Para quien lo reabra:** en el examen de MLQA el aviso de hoy ya da un 16,3 % de falsas alarmas, así que el tope absoluto de 13 % no se podía cumplir allí. Aun así, el español no se activa: la puerta estaba escrita antes. Encenderlo es poner `ANSWER_DOUBT_THRESHOLD_ES=0.986439288369006`, y es una decisión de producto: caza más trampas a cambio de avisar en más respuestas buenas.

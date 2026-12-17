@@ -50,6 +50,8 @@ class System:
 
 SYSTEMS: Final[dict[str, System]] = {
     "before": System(writer="4b", warner=lambda: cut_warner(0.75)),
+    # Solo para comparar MLQA-en: el aviso de `after` se mide en `eval.phase1.doubt`.
+    "after": System(writer="4b-r", warner=lambda: cut_warner(1.75)),
 }
 
 
