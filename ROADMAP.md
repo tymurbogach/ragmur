@@ -15,7 +15,7 @@
 Las tareas 1.1 a 1.8 están completadas. La tarea **1.7** tiene línea base en desarrollo, prueba reservada y comparación BM25 con 35 documentos y 27 consultas. La tarea **1.8** cerró el 2026-11-18 con 303 etiquetas NLI revisadas (dev 233 + test 70), umbrales calibrados 0.75/0.5/0.75 y matriz reservada publicada. La tarea **1.9** tiene despliegue endurecido en Skynet con el tenant de corpus público (10 documentos, 1395 puntos, imagen no-root, medición GPU 2026-11-19 en `benchmarks/load-gpu-2026-11-19.md`); la restauración aislada de una copia de Skynet se verificó el 2026-11-16 (`eval/skynet_reverify_2026-11-16.md`, runbook `docs/runbook-backup-restore.md`); la demo pública está descartada a petición del usuario (2026-11-19, `DECISIONS.md` 3.33).
 Las dependencias previstas en el diseño todavía requieren la aprobación de la regla 9 antes de incorporarse.
 
-Fase 2 (revisado el 2026-12-15): la fase 1 está cerrada (`DECISIONS.md` §3.70). Hechos 2.1a, el modelo local de 2.1b y el núcleo de 2.3 (`/v1/answer` con cambio de modelo global en caliente). Siguiente: el modo `verifier=llm` de 2.3, plan en `TASKS.md` («Ciclo H»).
+Fase 2 (revisado el 2026-12-17): `/v1/answer` está desplegado con verificación, aviso de respuesta sin base, autorrevisión en inglés, tiempo máximo total y modelo de reserva configurable (`TASKS.md`, «Ciclo F»). Las casillas abiertas de la fase 2 llevan escrito por qué siguen abiertas: descartadas con su medida, o trabajo por tenant que este uso de una sola persona no necesita.
 
 ## Estado final del sistema
 
@@ -398,12 +398,14 @@ cabecera de sesión. El banco usa modelo local fijo; Go solo para humo puntual.
 
 ### 2.1b Banco de pruebas con lectores (G03–G05)
 
-- [ ] XQuAD-es primero: EM y F1 del lector sobre la caché de recuperación fijada. Hecho: piloto de 100 preguntas `dev` (G04) y comparación de 4 modelos sobre 100 preguntas `dev` (`eval/results/answer-compare-2026-12-07.md`). Falta: la mitad `dev` completa (G05a)
-- [ ] NoMIRACL-es: mide abstención, no EM
-- [ ] SciFact como lector NLI sobre etiquetas humanas
+- [ ] XQuAD-es primero: EM y F1 del lector sobre la caché de recuperación fijada. Hecho: piloto de 100 preguntas `dev` (G04) y comparación de 4 modelos sobre 100 preguntas `dev` (`eval/results/answer-compare-2026-12-07.md`). Falta: la mitad `dev` completa (G05a). Sin prioridad: el acierto se mide ya con 1.500 preguntas de MLQA por idioma (`eval/results/f-2026-12-17/before.json`)
+- [x] NoMIRACL-es: mide abstención, no EM (ciclo U, `eval/results/u-2026-12-16/informe.md`; en inglés también, `eval/results/f-2026-12-17/before.json`)
+- [ ] SciFact como lector NLI sobre etiquetas humanas. No hecho: ninguna decisión pendiente depende de esta cifra
 - [x] Modelo local fijado (LM Studio u Ollama en la 5080): `ollama_chat/qwen3.5:4b` en Skynet (`DECISIONS.md` §3.55)
 
 ### 2.1c Configuración por tenant y operación (pendiente)
+
+Estado a 2026-12-17: lo que es por tenant (tablas, uso, presupuestos) no está hecho. `answer` no tiene base de datos propia (regla 10) y el uso actual es una persona con un modelo local, sin coste por llamada. Se retoma si Ragmur pasa a tener clientes o un proveedor de pago.
 
 - [ ] Tabla `llm_configs`: proveedor y modelo por tenant
 - [ ] Lista permitida de `provider/model`: llegan desde la API y determinan a quién se factura. Hecho: lista global (`LLM_MODEL` más `LLM_ALLOWED_MODELS`). Falta: por tenant
@@ -411,10 +413,10 @@ cabecera de sesión. El banco usa modelo local fijo; Go solo para humo puntual.
 - [ ] Definir esquema y migración de uso y presupuestos al abrir la fase; reservar presupuesto antes de llamadas concurrentes
 - [ ] Presupuesto por tenant con corte al superarlo
 - [x] `PUT /v1/config/llm` — cambio de proveedor y modelo sin reiniciar el servicio. Global; por tenant depende de `llm_configs`
-- [ ] Fallback configurable ante fallo del proveedor primario
-- [ ] Fallback remoto solo si la política del tenant autoriza enviar documentos fuera del servicio
-- [ ] Timeout total, cancelación y límites de tokens aplicados también a reintentos y fallback
-- [ ] Test con Ollama local y con un proveedor remoto
+- [x] Fallback configurable ante fallo del proveedor primario (`LLM_FALLBACK_MODEL`, mismo proveedor y dirección; apagado en Skynet)
+- [ ] Fallback remoto solo si la política del tenant autoriza enviar documentos fuera del servicio. No hay política por tenant, así que el fallback remoto está prohibido por validación
+- [x] Timeout total, cancelación y límites de tokens aplicados también a reintentos y fallback (`ANSWER_GENERATION_TIMEOUT_SECONDS`, 120 s)
+- [x] Test con Ollama local y con un proveedor remoto (`eval/results/answer-compare-2026-12-07.md`)
 
 **Nota.** `Settings` es solo el valor por defecto; la tabla por tenant lo sobrescribe dentro de la lista permitida. `llm_configs` no guarda credenciales del proveedor. Si un tenant configura `provider: openai`, se gasta la cuenta del operador. De ahí la lista permitida y el presupuesto; si en algún momento hacen falta credenciales por tenant, se cifran en reposo.
 
@@ -422,7 +424,7 @@ cabecera de sesión. El banco usa modelo local fijo; Go solo para humo puntual.
 
 Medido el 2026-12-16 y no construido: reescribir la consulta gana +1,3 puntos como máximo y su techo es +2,1, por debajo de los +3 fijados antes de medir (`DECISIONS.md` §3.73). Las casillas quedan sin marcar.
 
-- [ ] Detección de recuperación pobre calibrada con datos; ni el número de resultados ni RRF garantizan relevancia
+- [x] Detección de recuperación pobre calibrada con datos; ni el número de resultados ni RRF garantizan relevancia (`weak_evidence`, §3.76; autorrevisión en inglés, §3.82)
 - [ ] Reescritura de la consulta en 2–4 sub-consultas mediante el LLM
 - [ ] Reintento contra la búsqueda híbrida y fusión RRF de los resultados de todas las sub-consultas
 - [ ] Límites de reintentos y de latencia total
@@ -436,7 +438,7 @@ Medido el 2026-12-16 y no construido: reescribir la consulta gana +1,3 puntos co
 - [x] Modo `verifier=nli|llm` (`services/answer`, `verification/`; medido en el ciclo H: no mejora a B1 y no se adopta, `DECISIONS.md` §3.72)
 - [x] Métrica de acuerdo entre verificador NLI y verificador LLM sobre el golden set (25 frases: 92 % de acuerdo; kappa sin valor porque casi todas salen apoyadas. En MEMERAG-es, mitad A: kappa 0,47; `DECISIONS.md` §3.72)
 - [x] Delimitación explícita del contexto recuperado en el prompt (`<fragmento>`, `generation/prompt.py`)
-- [ ] Validar que cada cita referencia evidencia autorizada del contexto enviado; declarar conflicto y ausencia de evidencia. Hecho: un `[n]` que no existe se descarta y sin evidencia la respuesta se abstiene. Falta: declarar conflicto entre fuentes
+- [ ] Validar que cada cita referencia evidencia autorizada del contexto enviado; declarar conflicto y ausencia de evidencia. Hecho: un `[n]` que no existe se descarta y sin evidencia la respuesta se abstiene. Declarar el conflicto entre fuentes se midió con una regla en el prompt y no entra: baja 6 puntos el acierto en inglés (§3.81)
 
 **Nota sobre inyección de prompt.** El contenido ingerido llega al LLM, así que un documento con instrucciones incrustadas puede manipular la redacción. **La verificación NLI no protege de esto:** una respuesta manipulada puede ser enteramente `supported` por los chunks citados. Se documenta como riesgo asumido y se mitiga parcialmente delimitando el contexto en el prompt.
 
@@ -444,7 +446,7 @@ Medido el 2026-12-16 y no construido: reescribir la consulta gana +1,3 puntos co
 
 ### 2.4 Métricas complementarias
 
-- [ ] Integración de RAGAS
+- [ ] Integración de RAGAS. No prevista: usa un LLM como juez, y la regla 2 reserva la nota a un programa
 
 **Nota.** RAGAS va aquí y no en la fase 1 porque sus métricas principales (`faithfulness`, `answer_relevancy`, `context_precision`, `context_recall`) usan un LLM como juez, lo que chocaba con la regla de fase 1 sin LLM. Con la fase 1 cerrada (decisión del usuario del 2026-11-21), esa regla ya no lo bloquea; pero RAGAS sigue exigiendo justificación por la regla 6 y la regla 9 por su dependencia de LangChain antes de incorporarse. Si en algún momento interesa adelantarlas, solo son admisibles las variantes no-LLM (`NonLLMContextRecall`, `NonLLMContextPrecisionWithReference`).
 
