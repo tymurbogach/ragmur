@@ -1059,3 +1059,21 @@ El cuarto candidato se añadió después de ver los tres primeros, con el corte 
 **Límites:** deja pasar sin aviso dos de cada tres respuestas trampa. La falsa alarma depende del corpus: con el mismo corte, en SQAC saltaría en el 11 % de las respuestas correctas (131 de 1.183). No está medida con documentos reales de usuarios.
 
 **Registro:** reordenador `BAAI/bge-reranker-v2-m3`, revisión `953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e`. El 0,75 es una salida cruda de ese modelo: si cambia el reordenador, hay que volver a medir el umbral. Código en `eec0cc0`, resúmenes en `eval/results/u-2026-12-16/{dev,test}-base-warning.json`. `test` de NoMIRACL-es ya no está sellado para este corte ni para la línea base.
+
+### 3.77 No se entrena el reordenador: la búsqueda en español está cerca de su techo (2026-12-17)
+
+**Pregunta:** si entrenar el reordenador con SQAC `train` puede mejorar la fase 1. Un reordenador solo ordena los 30 candidatos, así que su techo es hit@30 de la fusión menos hit@5 tras reordenar. Se calculó con resultados ya medidos, sin GPU.
+
+| Examen | hit@5 tras reordenar | hit@30 antes de reordenar | Techo |
+|---|---:|---:|---:|
+| MIRACL-es `dev` (648) | 99,4 % | 99,9 % | 0,5 |
+| PDF en español, BOE y RagQuAS (221) | 99,6 % | 100 % | 0,4 |
+| MLDR-es `test` (200) | 97,0 % | 98,0 % | 1,0 |
+| SQAC `test` (1.907, índice de 306.000 párrafos) | 77,0 % | 80,9 % | 3,9 |
+| UniDoc, inglés, página (1.600) | 75,3 % | 82,6 % | 7,3 |
+
+**Decidido:** no se entrena. Ningún examen en español deja margen. UniDoc está en inglés y es la partición oficial de test.
+
+**Sobre el 62 % de §3.74:** la contención literal subestima el acierto. Contando además las respuestas con F1 de tokens de 0,5 o más sube a 64,4 %. Una lectura de 30 fallos con el fragmento delante sugiere que alrededor de la mitad están bien contestados. Y muchas preguntas de SQAC no se entienden sin su párrafo («¿Qué aspecto tenía el taxista?»), así que ningún buscador las encuentra.
+
+**Observado, sin actuar:** en UniDoc el reordenador suma solo 0,9 puntos a la fusión y resta en `crm` y `legal`. Es inglés.
