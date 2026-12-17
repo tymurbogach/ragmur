@@ -146,4 +146,9 @@ def test_only_the_exam_runner_opens_half_b() -> None:
         and "allow_exam=" in (text := path.read_text(encoding="utf-8"))
         and "memerag" in text.lower()
     }
-    assert users == {"eval/external/memerag.py", "training/select_h.py"}
+    # `detector.py` es el runner del examen del ciclo F (F03), con puerta escrita antes.
+    assert users == {
+        "eval/external/memerag.py",
+        "eval/phase1/detector.py",
+        "training/select_h.py",
+    }

@@ -22,13 +22,13 @@ from pathlib import Path
 from typing import Any, Final, Literal, cast
 
 from eval.external import memerag
-from eval.external.messirve import REPO_ROOT
 from eval.phase1.router_metrics import mcnemar_one_sided
 from eval.phase1.topk import mcnemar_p
 
 logger = logging.getLogger(__name__)
 
 Lang = Literal["es", "en"]
+REPO_ROOT: Final = memerag.REPO
 OUT: Final = REPO_ROOT / "eval" / ".datasets" / "final" / "detector"
 RESULTS: Final = REPO_ROOT / "eval" / "results" / "f-2026-12-17"
 RAW: Final = Path.home() / ".local/share/ragmur/external-benchmarks/memerag"
