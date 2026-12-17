@@ -59,3 +59,17 @@ El prompt es el de producción.
 - Queda congelado. Las tres puertas son las de arriba, sin cambios.
 - Orden: primero la puerta 3 (SQAC), que es la más barata. Solo si pasa se abre `test`, una vez.
 - Un corte solo quita respuestas, así que McNemar en las trampas sale significativo casi por construcción. Lo que decide es el tamaño de la bajada.
+
+## Añadido el 2026-12-17, antes de abrir `test`: avisar en vez de callar
+
+`/v1/answer` devuelve ahora `weak_evidence`, con el mismo corte 0,75 (commit `eec0cc0`).
+El corte no se vuelve a ajustar. La respuesta no cambia, así que las puertas de arriba no aplican.
+
+Se abre `test` una vez, con el prompt de producción, para medir dos cifras con la función de producción (`is_weak`).
+El aviso se da por bueno si cumple las dos:
+
+1. salta en el 25 % o más de las preguntas trampa que se contestaron (en `dev`, 34 %);
+2. salta en el 7 % o menos de las contestables que se contestaron citando un fragmento relevante (en `dev`, 4 %).
+
+Si falla alguna, se publica igual y se recomienda desplegar con el aviso apagado.
+SQAC (11 % de falsas alarmas en respuestas correctas) ya se había visto al escribir esto: se informa, no decide.
