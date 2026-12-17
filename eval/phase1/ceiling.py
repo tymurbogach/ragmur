@@ -81,7 +81,7 @@ def prepare(lang: str) -> None:
         sys.stdout.write(f"{lang} {which}: {len(rows)} preguntas\n")
 
 
-def retrieve(lang: str, which: str, tag: str) -> None:
+def retrieve(lang: str, which: str, tag: str, candidates: int = 30) -> None:
     questions = json.loads(questions_path(lang, which).read_text("utf-8"))
     target = final.folder(lang) / f"ceiling.{which}.{tag}.jsonl"
     done = {row["id"] for row in final.read_jsonl(target)}
@@ -93,7 +93,7 @@ def retrieve(lang: str, which: str, tag: str) -> None:
             views = {}
             for name, body in (
                 ("rrf", {"top_k": 100, "candidates": 100, "rerank": False}),
-                ("prod", {"top_k": 30, "candidates": 30, "rerank": True}),
+                ("prod", {"top_k": candidates, "candidates": candidates, "rerank": True}),
             ):
                 response = client.post(
                     topk.SEARCH_URL, json={"query": question["question"], **body}
@@ -196,13 +196,16 @@ def main() -> int:
     parser.add_argument("--lang", choices=final.LANGS, default="es")
     parser.add_argument("--set", choices=SETS, default="dev", dest="which")
     parser.add_argument("--tag", default="base")
+    parser.add_argument(
+        "--candidates", type=int, default=30, help="candidatos que ve el reordenador"
+    )
     parser.add_argument("--tags", nargs="*", default=["base"])
     args = parser.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(message)s")
     if args.command == "prepare":
         prepare(args.lang)
     elif args.command == "retrieve":
-        retrieve(args.lang, args.which, args.tag)
+        retrieve(args.lang, args.which, args.tag, args.candidates)
     elif args.command == "report":
         report(args.lang, args.which, args.tags)
     else:
