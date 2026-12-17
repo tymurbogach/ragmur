@@ -1280,3 +1280,18 @@ Los ejemplos del informe se eligen por semilla sobre el «antes», antes de ver 
 ### F.5 Siguiente acción
 
 Ninguna. Ciclo cerrado el 2026-12-17; resultado en `eval/results/f-2026-12-17/informe.md`.
+
+## Ciclo P: mejorar la fase 1 con herramientas y exámenes nuevos (desde el 2026-12-18)
+
+Plan y puertas: `eval/results/p-2026-12-18/plan.md`. Encargo de Tymur, 2026-12-18: «refinar primero la fase 1, buscar herramientas y exámenes, mejorar los números en español e inglés, carta blanca con Skynet».
+
+| Id | Tarea | Hecho cuando | Estado |
+|---|---|---|---|
+| P0 | Techo de la búsqueda y lectura de 40 fallos en español | `ceiling-{es,en}-dev.json` y lectura anotada | Pending |
+| P1 | Idioma de BM25 en español e inglés | Puerta en `dev`; una lectura en `confirm` | Pending |
+| P2 | Constante RRF | Igual | Pending |
+| P3 | Modelo de embedding | Cribado denso; la tubería completa solo para el ganador | Pending |
+| P4 | Reordenador | Solo si P0 da techo de 3 puntos o más | Pending |
+| P5 | Verificación con mmBERT | Plan propio antes de entrenar | Pending |
+| P6 | Exámenes nuevos | Inventario bajado o motivo escrito | Pending |
+| P7 | Integración | Z01 una vez, reindexado de producción solo con el visto bueno de Tymur | Pending |

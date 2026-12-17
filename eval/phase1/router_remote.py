@@ -8,6 +8,7 @@ y vuelve a arrancar el despliegue; con ``--purge`` borra también el índice).
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 from collections.abc import Sequence
@@ -29,6 +30,10 @@ DEPLOY: Final = tuple(
     f"ragmur_deploy-{name}-1" for name in ("answer", "api", "ollama", "postgres", "qdrant")
 )
 PYTHON: Final = "/app/.venv/bin/python"
+# Variables extra para el contenedor de cálculo, p. ej. ``EVAL_API_ENV=BM25_LANGUAGE=english``.
+EXTRA_ENV: Final = tuple(
+    item for item in os.environ.get("EVAL_API_ENV", "").split(",") if "=" in item
+)
 
 
 def ssh(
@@ -91,6 +96,7 @@ def up() -> None:
             "-e", "API_KEY_HMAC_SECRET=test-only-hmac-secret",
             "-e", f"QDRANT_URL=http://{QDRANT}:6333",
             "-e", "PYTHONPATH=/tmp/code/src:/tmp/code",
+            *(arg for item in EXTRA_ENV for arg in ("-e", item)),
             "ragmur_deploy-api:latest", "sleep", "infinity",
         )  # fmt: skip
     copy_code()

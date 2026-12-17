@@ -27,6 +27,8 @@ class SearchIn(BaseModel):
     top_k: int = Field(default=10, ge=1, le=100)
     candidates: int = Field(default=30, ge=1, le=100)
     space: Literal["main", "tenant_b", "owner_o2"] = "main"
+    # `false` devuelve el orden de la fusión RRF, sin reordenador (ciclo P, techo de la búsqueda).
+    rerank: bool = True
 
 
 class HitOut(BaseModel):
@@ -96,15 +98,16 @@ async def search(body: SearchIn) -> SearchOut:
             candidates=body.candidates,
             rrf_k=settings.rrf_k,
         )
-        scores: list[float] = []
-        if points:
+        scores: list[float] = [0.0] * len(points)
+        if points and body.rerank:
             scores = await asyncio.to_thread(
                 models.reranker.score,
                 body.query,
                 [str(point.payload["text"]) for point in points],
                 settings.reranker_batch_size,
             )
-    ranked = sorted(zip(points, scores, strict=True), key=lambda pair: pair[1], reverse=True)
+    pairs = list(zip(points, scores, strict=True))
+    ranked = sorted(pairs, key=lambda pair: pair[1], reverse=True) if body.rerank else pairs
     return SearchOut(
         results=[
             HitOut(
