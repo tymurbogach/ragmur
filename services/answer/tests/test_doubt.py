@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 
 from ragmur_answer.client.core import Chunk
-from ragmur_answer.core.config import LLMSettings
+from ragmur_answer.core.config import LLMSettings, Settings
 from ragmur_answer.generation import doubt
 from ragmur_answer.llm.provider import (
     ChatMessage,
@@ -93,3 +93,79 @@ async def test_both_is_the_mean_of_the_two_prompts(monkeypatch: pytest.MonkeyPat
     chunks = [Chunk("c", "d", "f", {}, "texto", 1.0)]
     score = await doubt.doubt("both", "q", chunks, "a", settings=SETTINGS)
     assert score == pytest.approx(0.4)
+
+
+SPANISH = "¿Cuál es el plazo de entrega para los pedidos de la tienda?"
+ENGLISH = "What is the delivery time for the orders from the shop?"
+
+
+def service_settings(**values: Any) -> Settings:
+    defaults: dict[str, Any] = {
+        "answer_doubt_signal": "blind",
+        "answer_doubt_threshold_es": 0.8,
+        "answer_doubt_threshold_en": 0.6,
+    }
+    return Settings(_env_file=None, **(defaults | values))
+
+
+async def check_with(
+    monkeypatch: pytest.MonkeyPatch,
+    question: str,
+    outcome: float | Exception,
+    **values: Any,
+) -> bool | None:
+    async def fake_probability(messages: Any, *, settings: Any) -> float:
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+    monkeypatch.setattr(doubt, "probability_of_no", fake_probability)
+    chunks = [Chunk("c", "d", "f", {}, "", 1.0)]
+    return await doubt.is_doubtful(
+        question, chunks, "a", settings=service_settings(**values), llm_settings=SETTINGS
+    )
+
+
+@pytest.mark.parametrize(
+    ("question", "score", "expected"),
+    [(SPANISH, 0.7, False), (SPANISH, 0.9, True), (ENGLISH, 0.7, True), (ENGLISH, 0.5, False)],
+)
+async def test_each_language_has_its_own_threshold(
+    question: str, score: float, expected: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert await check_with(monkeypatch, question, score) is expected
+
+
+async def test_a_failed_check_leaves_the_answer_without_a_verdict(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert await check_with(monkeypatch, SPANISH, LLMError("down")) is None
+
+
+async def test_a_language_without_threshold_is_not_checked(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    result = await check_with(monkeypatch, ENGLISH, 0.99, answer_doubt_threshold_en=None)
+    assert result is None
+
+
+async def test_the_check_is_off_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert await check_with(monkeypatch, SPANISH, 0.99, answer_doubt_signal="off") is None
+
+
+@pytest.mark.parametrize("flagged", [True, False])
+async def test_the_answer_endpoint_reports_the_verdict(
+    flagged: bool, client: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def fake_is_doubtful(*args: Any, **kwargs: Any) -> bool:
+        return flagged
+
+    monkeypatch.setattr("ragmur_answer.api.routes.is_doubtful", fake_is_doubtful)
+    app_settings = client._transport.app.state.resources.settings
+    monkeypatch.setattr(app_settings, "answer_doubt_signal", "blind")
+    response = await client.post(
+        "/v1/answer", json={"query": SPANISH}, headers={"X-API-Key": "rgm_test_key"}
+    )
+    assert response.status_code == 200
+    assert response.json()["doubtful"] is flagged
+    assert "check" in response.json()["timings_ms"]

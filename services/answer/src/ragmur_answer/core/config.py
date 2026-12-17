@@ -80,6 +80,13 @@ class Settings(LLMSettings):
     # Nota del reordenador por debajo de la cual la respuesta sale con `weak_evidence`.
     # Es la salida cruda del modelo (puede ser negativa). Vacío desactiva el aviso.
     answer_weak_evidence_score: float | None = Field(default=0.75, allow_inf_nan=False)
+    # Segunda pasada del redactor sobre su propia respuesta (`generation/doubt.py`).
+    # El listón es la probabilidad de «NO» a partir de la que la respuesta sale con
+    # `doubtful`. Un idioma sin listón no se revisa. Los valores salen de medir.
+    answer_doubt_signal: Literal["off", "exact", "blind", "both"] = "off"
+    answer_doubt_threshold_es: float | None = Field(default=None, gt=0, le=1)
+    answer_doubt_threshold_en: float | None = Field(default=None, gt=0, le=1)
+    answer_doubt_timeout_seconds: float = Field(default=15, gt=0, allow_inf_nan=False)
     llm_verifier_max_claims: int = Field(default=20, ge=1, le=100)
     llm_verifier_timeout_seconds: float = Field(default=120, gt=0, allow_inf_nan=False)
     # Tope de toda la redacción: intentos, esperas entre ellos y modelo de reserva.
@@ -97,7 +104,12 @@ class Settings(LLMSettings):
         """Una variable vacía deja que verifique el modelo que redacta."""
         return None if value == "" else value
 
-    @field_validator("answer_weak_evidence_score", mode="before")
+    @field_validator(
+        "answer_weak_evidence_score",
+        "answer_doubt_threshold_es",
+        "answer_doubt_threshold_en",
+        mode="before",
+    )
     @classmethod
     def empty_weak_evidence_score_is_none(cls, value: object) -> object:
         """Una variable vacía desactiva el aviso."""

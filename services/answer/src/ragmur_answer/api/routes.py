@@ -25,6 +25,7 @@ from ragmur_answer.client.core import (
     Verification,
 )
 from ragmur_answer.core.config import LLMSettings
+from ragmur_answer.generation.doubt import is_doubtful
 from ragmur_answer.generation.evidence import is_weak
 from ragmur_answer.generation.generator import cited_numbers, generate_within, strip_citations
 from ragmur_answer.generation.policy import remove_sentences
@@ -237,6 +238,17 @@ async def answer(
         text = _remove_unsupported(text, verification) or None
         kept = set(cited_numbers(text or "", len(generated.used)))
         citations = [citation for citation in citations if citation.number in kept]
+    doubtful: bool | None = None
+    if text is not None and resources.settings.answer_doubt_signal != "off":
+        step = time.monotonic()
+        doubtful = await is_doubtful(
+            body.query,
+            generated.used,
+            text,
+            settings=resources.settings,
+            llm_settings=llm_settings,
+        )
+        timings["check"] = _ms(step)
     timings["total"] = _ms(started)
     return AnswerResponse(
         answer=text,
@@ -248,6 +260,7 @@ async def answer(
         weak_evidence=None
         if text is None
         else is_weak(chunks, resources.settings.answer_weak_evidence_score),
+        doubtful=doubtful,
         provider=generated.completion.model,
         timings_ms=timings,
     )

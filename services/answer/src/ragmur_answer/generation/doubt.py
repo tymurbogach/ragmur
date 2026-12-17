@@ -7,13 +7,18 @@ probabilidad de «NO». Los prompts y los umbrales salen de medir
 
 from __future__ import annotations
 
+import asyncio
+import logging
 import re
 from collections.abc import Sequence
 from typing import Final, Literal
 
 from ragmur_answer.client.core import Chunk
-from ragmur_answer.core.config import LLMSettings
-from ragmur_answer.llm.provider import ChatMessage, probability_of_no
+from ragmur_answer.core.config import LLMSettings, Settings
+from ragmur_answer.generation.language import detect_language
+from ragmur_answer.llm.provider import ChatMessage, LLMError, probability_of_no
+
+logger = logging.getLogger(__name__)
 
 Signal = Literal["exact", "blind", "both"]
 
@@ -67,3 +72,40 @@ async def doubt(
         for name in names
     ]
     return sum(scores) / len(scores)
+
+
+def threshold_for(settings: Settings, question: str, chunks: Sequence[Chunk]) -> float | None:
+    """Listón del idioma de la pregunta y sus fragmentos; `None` si ese idioma no se revisa."""
+    language = detect_language(" ".join([question, *(chunk.text for chunk in chunks)]))
+    if language == "es":
+        return settings.answer_doubt_threshold_es
+    if language == "en":
+        return settings.answer_doubt_threshold_en
+    return None
+
+
+async def is_doubtful(
+    question: str,
+    chunks: Sequence[Chunk],
+    answer: str,
+    *,
+    settings: Settings,
+    llm_settings: LLMSettings,
+) -> bool | None:
+    """Si la respuesta debe salir con aviso. `None` si no se revisó o la revisión falló.
+
+    Un fallo de la revisión nunca tumba la respuesta: solo deja de avisar.
+    """
+    signal = settings.answer_doubt_signal
+    if signal == "off":
+        return None
+    threshold = threshold_for(settings, question, chunks)
+    if threshold is None:
+        return None
+    try:
+        async with asyncio.timeout(settings.answer_doubt_timeout_seconds):
+            score = await doubt(signal, question, chunks, answer, settings=llm_settings)
+    except (TimeoutError, LLMError) as exc:
+        logger.warning("answer check failed", extra={"error": type(exc).__name__})
+        return None
+    return score >= threshold

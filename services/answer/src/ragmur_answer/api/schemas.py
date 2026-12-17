@@ -86,6 +86,7 @@ class AnswerResponse(BaseModel):
     # `true`: ningún fragmento se parece mucho a la pregunta, así que la respuesta
     # puede ser sobre otra cosa. `null` si no hay respuesta o no se evaluó.
     weak_evidence: bool | None = None
+    doubtful: bool | None = None
     provider: str | None
     timings_ms: dict[str, float]
 
