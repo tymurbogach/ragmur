@@ -88,3 +88,30 @@ async def test_a_search_response_without_score_type_still_answers(
     response = await client.post("/v1/answer", json=BODY, headers=KEY)
     assert response.status_code == 200
     assert response.json()["weak_evidence"] is None
+
+
+@pytest.mark.parametrize(
+    ("question", "english", "expected"),
+    [
+        ("What is the delivery time for the orders from the shop?", 1.75, 1.75),
+        ("¿Cuál es el plazo de entrega para los pedidos de la tienda?", 1.75, 0.75),
+        ("plazo", 1.75, 0.75),
+        ("What is the delivery time for the orders from the shop?", None, 0.75),
+    ],
+)
+def test_the_cut_depends_on_the_language(
+    question: str, english: float | None, expected: float
+) -> None:
+    from ragmur_answer.generation.evidence import cut_for
+
+    settings = Settings(_env_file=None, answer_weak_evidence_score_en=english)
+    assert cut_for(settings, question, []) == expected
+
+
+def test_turning_the_warning_off_turns_it_off_in_english_too() -> None:
+    from ragmur_answer.generation.evidence import cut_for
+
+    settings = Settings(
+        _env_file=None, answer_weak_evidence_score=None, answer_weak_evidence_score_en=1.75
+    )
+    assert cut_for(settings, "What is the delivery time for the orders?", []) is None

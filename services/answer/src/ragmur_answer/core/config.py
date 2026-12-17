@@ -80,6 +80,8 @@ class Settings(LLMSettings):
     # Nota del reordenador por debajo de la cual la respuesta sale con `weak_evidence`.
     # Es la salida cruda del modelo (puede ser negativa). Vacío desactiva el aviso.
     answer_weak_evidence_score: float | None = Field(default=0.75, allow_inf_nan=False)
+    # El mismo corte para preguntas y fragmentos en inglés. Vacío usa el de arriba.
+    answer_weak_evidence_score_en: float | None = Field(default=None, allow_inf_nan=False)
     # Segunda pasada del redactor sobre su propia respuesta (`generation/doubt.py`).
     # El listón es la probabilidad de «NO» a partir de la que la respuesta sale con
     # `doubtful`. Un idioma sin listón no se revisa. Los valores salen de medir.
@@ -106,6 +108,7 @@ class Settings(LLMSettings):
 
     @field_validator(
         "answer_weak_evidence_score",
+        "answer_weak_evidence_score_en",
         "answer_doubt_threshold_es",
         "answer_doubt_threshold_en",
         mode="before",

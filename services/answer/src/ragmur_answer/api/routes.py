@@ -26,7 +26,7 @@ from ragmur_answer.client.core import (
 )
 from ragmur_answer.core.config import LLMSettings
 from ragmur_answer.generation.doubt import is_doubtful
-from ragmur_answer.generation.evidence import is_weak
+from ragmur_answer.generation.evidence import cut_for, is_weak
 from ragmur_answer.generation.generator import cited_numbers, generate_within, strip_citations
 from ragmur_answer.generation.policy import remove_sentences
 from ragmur_answer.llm.provider import (
@@ -259,7 +259,7 @@ async def answer(
         verification=verification,
         weak_evidence=None
         if text is None
-        else is_weak(chunks, resources.settings.answer_weak_evidence_score),
+        else is_weak(chunks, cut_for(resources.settings, body.query, chunks)),
         doubtful=doubtful,
         provider=generated.completion.model,
         timings_ms=timings,
