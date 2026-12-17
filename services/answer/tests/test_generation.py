@@ -77,3 +77,7 @@ def test_generate_passes_the_thinking_setting_to_the_provider(
 
 def test_empty_thinking_variable_means_not_set() -> None:
     assert LLMSettings(_env_file=None, llm_think="").llm_think is None
+
+
+def test_the_prompt_tells_the_writer_to_declare_conflicting_sources() -> None:
+    assert "(6) Si dos fragmentos dan datos distintos" in SYSTEM_PROMPT

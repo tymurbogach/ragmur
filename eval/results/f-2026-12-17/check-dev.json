@@ -1,0 +1,272 @@
+{
+  "es-dev exact": {
+    "today": {
+      "traps_unwarned": {
+        "count": 57,
+        "n": 245,
+        "percent": 23.3,
+        "ci95": [
+          18.4,
+          28.9
+        ]
+      },
+      "false_alarms": {
+        "count": 23,
+        "n": 536,
+        "percent": 4.3,
+        "ci95": [
+          2.9,
+          6.4
+        ]
+      }
+    },
+    "with_check": {
+      "traps_unwarned": {
+        "count": 26,
+        "n": 245,
+        "percent": 10.6,
+        "ci95": [
+          7.3,
+          15.1
+        ]
+      },
+      "false_alarms": {
+        "count": 139,
+        "n": 536,
+        "percent": 25.9,
+        "ci95": [
+          22.4,
+          29.8
+        ]
+      }
+    },
+    "relative_drop_percent": 54.4,
+    "p": 9.313225746154785e-10,
+    "p50_seconds": 0.31
+  },
+  "es-dev quote": {
+    "today": {
+      "traps_unwarned": {
+        "count": 57,
+        "n": 245,
+        "percent": 23.3,
+        "ci95": [
+          18.4,
+          28.9
+        ]
+      },
+      "false_alarms": {
+        "count": 23,
+        "n": 536,
+        "percent": 4.3,
+        "ci95": [
+          2.9,
+          6.4
+        ]
+      }
+    },
+    "with_check": {
+      "traps_unwarned": {
+        "count": 28,
+        "n": 245,
+        "percent": 11.4,
+        "ci95": [
+          8.0,
+          16.0
+        ]
+      },
+      "false_alarms": {
+        "count": 124,
+        "n": 536,
+        "percent": 23.1,
+        "ci95": [
+          19.8,
+          26.9
+        ]
+      }
+    },
+    "relative_drop_percent": 50.9,
+    "p": 3.725290298461914e-09,
+    "p50_seconds": 0.47
+  },
+  "es-dev blind": {
+    "today": {
+      "traps_unwarned": {
+        "count": 57,
+        "n": 245,
+        "percent": 23.3,
+        "ci95": [
+          18.4,
+          28.9
+        ]
+      },
+      "false_alarms": {
+        "count": 23,
+        "n": 536,
+        "percent": 4.3,
+        "ci95": [
+          2.9,
+          6.4
+        ]
+      }
+    },
+    "with_check": {
+      "traps_unwarned": {
+        "count": 9,
+        "n": 245,
+        "percent": 3.7,
+        "ci95": [
+          1.9,
+          6.8
+        ]
+      },
+      "false_alarms": {
+        "count": 237,
+        "n": 536,
+        "percent": 44.2,
+        "ci95": [
+          40.1,
+          48.4
+        ]
+      }
+    },
+    "relative_drop_percent": 84.2,
+    "p": 7.105427357601002e-15,
+    "p50_seconds": 0.32
+  },
+  "en-dev exact": {
+    "today": {
+      "traps_unwarned": {
+        "count": 119,
+        "n": 270,
+        "percent": 44.1,
+        "ci95": [
+          38.3,
+          50.0
+        ]
+      },
+      "false_alarms": {
+        "count": 31,
+        "n": 676,
+        "percent": 4.6,
+        "ci95": [
+          3.2,
+          6.4
+        ]
+      }
+    },
+    "with_check": {
+      "traps_unwarned": {
+        "count": 69,
+        "n": 270,
+        "percent": 25.6,
+        "ci95": [
+          20.7,
+          31.1
+        ]
+      },
+      "false_alarms": {
+        "count": 123,
+        "n": 676,
+        "percent": 18.2,
+        "ci95": [
+          15.5,
+          21.3
+        ]
+      }
+    },
+    "relative_drop_percent": 42.0,
+    "p": 1.7763568394002505e-15,
+    "p50_seconds": 0.3
+  },
+  "en-dev quote": {
+    "today": {
+      "traps_unwarned": {
+        "count": 119,
+        "n": 270,
+        "percent": 44.1,
+        "ci95": [
+          38.3,
+          50.0
+        ]
+      },
+      "false_alarms": {
+        "count": 31,
+        "n": 676,
+        "percent": 4.6,
+        "ci95": [
+          3.2,
+          6.4
+        ]
+      }
+    },
+    "with_check": {
+      "traps_unwarned": {
+        "count": 78,
+        "n": 270,
+        "percent": 28.9,
+        "ci95": [
+          23.8,
+          34.6
+        ]
+      },
+      "false_alarms": {
+        "count": 105,
+        "n": 676,
+        "percent": 15.5,
+        "ci95": [
+          13.0,
+          18.5
+        ]
+      }
+    },
+    "relative_drop_percent": 34.5,
+    "p": 9.094947017729282e-13,
+    "p50_seconds": 0.47
+  },
+  "en-dev blind": {
+    "today": {
+      "traps_unwarned": {
+        "count": 119,
+        "n": 270,
+        "percent": 44.1,
+        "ci95": [
+          38.3,
+          50.0
+        ]
+      },
+      "false_alarms": {
+        "count": 31,
+        "n": 676,
+        "percent": 4.6,
+        "ci95": [
+          3.2,
+          6.4
+        ]
+      }
+    },
+    "with_check": {
+      "traps_unwarned": {
+        "count": 36,
+        "n": 270,
+        "percent": 13.3,
+        "ci95": [
+          9.8,
+          17.9
+        ]
+      },
+      "false_alarms": {
+        "count": 229,
+        "n": 676,
+        "percent": 33.9,
+        "ci95": [
+          30.4,
+          37.5
+        ]
+      }
+    },
+    "relative_drop_percent": 69.7,
+    "p": 2.0679515313825692e-25,
+    "p50_seconds": 0.35
+  }
+}

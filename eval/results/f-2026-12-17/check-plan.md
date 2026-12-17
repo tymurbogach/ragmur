@@ -47,3 +47,21 @@ Confirmación en NoMIRACL `test`, una vez por idioma, solo con el elegido. Pasa 
 
 Si pasa en un idioma y en el otro no, se activa solo en el que pasa.
 Si ningún prompt llega a la puerta de `dev`, se cierra con sus números.
+
+## Resultado de la primera ronda
+
+Ningún prompt llegó a la puerta de `dev` (`check-dev.json`): cortan del 35 % al 84 % de las trampas sin avisar, con 15 % a 44 % de falsas alarmas. NoMIRACL `test` no se ha tocado.
+
+## Segunda ronda, escrita antes de medirla
+
+El fallo de la primera ronda es que un SI o NO no tiene listón que mover.
+Ollama devuelve la probabilidad de cada palabra, así que el revisor puede dar un número: la probabilidad de NO.
+
+- Señales: `exact`, `blind` y la media de las dos. Mismos prompts, sin cambiar una palabra.
+- Aviso: nota de búsqueda baja **o** probabilidad de NO mayor o igual que `t`.
+- `t` se elige por idioma en `dev`: el valor que menos trampas deja sin avisar con 11,5 % de falsas alarmas o menos.
+- Las respuestas que se revisan son las del redactor final, con la regla de fuentes en conflicto.
+- «Hoy», para calcular la bajada, es el sistema de antes: su redactor y solo la nota de búsqueda.
+
+Las puertas no cambian: en `dev`, bajada del 30 % o más con 12 % de falsas alarmas o menos; en `test`, bajada del 25 % o más con p < 0,05, falsas alarmas del 13 % o menos y 1 s o menos añadido.
+Se elige la señal que pasa en más idiomas y, a igualdad, la que deja menos trampas sin avisar. Un idioma que no llega en `dev` no lee su `test`.

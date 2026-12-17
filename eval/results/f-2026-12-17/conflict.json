@@ -1,0 +1,35 @@
+{
+  "n": 119,
+  "today": {
+    "count": 67,
+    "n": 119,
+    "percent": 56.3,
+    "ci95": [
+      47.3,
+      64.9
+    ]
+  },
+  "rule": {
+    "count": 108,
+    "n": 119,
+    "percent": 90.8,
+    "ci95": [
+      84.2,
+      94.8
+    ]
+  },
+  "passes_gate_1": true,
+  "sqac": {
+    "count": 1209,
+    "n": 1907,
+    "percent": 63.4,
+    "ci95": [
+      61.2,
+      65.5
+    ]
+  },
+  "traps_answered": 97,
+  "passes_gate_2": true,
+  "passes_gate_3": true,
+  "passed": true
+}

@@ -39,7 +39,12 @@ SEED: Final = 20261217
 TOP_K: Final = 5
 CANDIDATES: Final = 30
 DECOYS: Final = 50
-WRITERS: Final = {"4b": "ollama_chat/qwen3.5:4b", "9b": "ollama_chat/qwen3.5:9b"}
+# `4b-r` es el 4b con la regla de fuentes en conflicto ya en el prompt de producción.
+WRITERS: Final = {
+    "4b": "ollama_chat/qwen3.5:4b",
+    "4b-r": "ollama_chat/qwen3.5:4b",
+    "9b": "ollama_chat/qwen3.5:9b",
+}
 SETS: Final = ("mlqa", "dev", "test")
 
 

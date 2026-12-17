@@ -117,7 +117,8 @@ async def generate_into(name: str, cases: Sequence[dict[str, Any]], *, rule: boo
     from ragmur_answer.generation import prompt as prompt_module
     from ragmur_answer.generation.generator import generate
 
-    base = prompt_module.SYSTEM_PROMPT
+    production = prompt_module.SYSTEM_PROMPT
+    base = production.removesuffix(RULE)
     setattr(prompt_module, "SYSTEM_PROMPT", base + RULE if rule else base)  # noqa: B010
     settings = LLMSettings(
         llm_model=final.WRITERS["4b"],
@@ -147,7 +148,7 @@ async def generate_into(name: str, cases: Sequence[dict[str, Any]], *, rule: boo
                 out.write(json.dumps(row, ensure_ascii=False) + "\n")
                 out.flush()
     finally:
-        setattr(prompt_module, "SYSTEM_PROMPT", base)  # noqa: B010
+        setattr(prompt_module, "SYSTEM_PROMPT", production)  # noqa: B010
 
 
 def answers(name: str) -> dict[str, str | None]:
