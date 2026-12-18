@@ -89,3 +89,11 @@ Lectura única de `reserve` (es 853 preguntas, en 1.500), sin puerta nueva: cifr
 - Inglés: base frente a `BM25_EXTRA_LANGUAGES=["english"]` con 30 candidatos y con 100. Esto prueba también el diseño que está en `core` (reductor por idioma del documento y unión de las palabras de la consulta), que no se había medido: lo medido hasta ahora usaba el reductor inglés en todo el índice.
 
 Si el diseño de `core` queda por debajo del inglés global en `reserve` por más de 0,5 puntos, no se activa y se vuelve a revisar.
+
+## Segunda adenda del 2026-12-18 (escrita antes de leer `reserve2`)
+
+Lectura de `reserve` en inglés: con el diseño de `core` de entonces (consulta con la unión de los dos reductores), el reductor inglés dio 84,5 a 83,7 en hit@5 (p = 0,16) y bajó el hit@30 de la fusión en 0,9. Mi regla de la primera adenda lo descarta. Los 1,1 puntos de `dev` y `confirm` salían de poner el reductor inglés en todo el índice y en la consulta.
+
+Cambio: la consulta usa solo el reductor de su idioma detectado (97 % de las preguntas inglesas se reconocen); si no se reconoce, usa la unión. Los documentos no cambian (el 99,6 % de los fragmentos ingleses se reconocen).
+
+Prueba nueva, una sola lectura, 1.500 preguntas de inglés (`reserve2`), 30 candidatos: base frente a `BM25_EXTRA_LANGUAGES=english`. Puerta: hit@5 sube al menos 0,7 puntos y McNemar p < 0,05. Después, con el mismo índice, 100 candidatos para la cifra final.

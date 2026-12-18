@@ -39,7 +39,7 @@ logger = logging.getLogger(__name__)
 
 SEED: Final = 20261218
 CONFIRM_SIZE: Final = 1500
-SETS: Final = ("dev", "confirm", "reserve")
+SETS: Final = ("dev", "confirm", "reserve", "reserve2")
 KS: Final = (1, 5, 10, 30, 100)
 RESULTS: Final = scoring.RESULTS.parent / "p-2026-12-18"
 
@@ -80,8 +80,11 @@ def prepare(lang: str) -> None:
         "dev": sorted(dev, key=lambda q: str(q["id"])),
         "confirm": free[:CONFIRM_SIZE],
         "reserve": free[CONFIRM_SIZE : 2 * CONFIRM_SIZE],
+        "reserve2": free[2 * CONFIRM_SIZE : 3 * CONFIRM_SIZE],
     }
     for which, rows in chosen.items():
+        if not rows:
+            continue
         questions_path(lang, which).write_text(json.dumps(rows, ensure_ascii=False), "utf-8")
         sys.stdout.write(f"{lang} {which}: {len(rows)} preguntas\n")
 

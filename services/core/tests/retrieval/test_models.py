@@ -113,11 +113,21 @@ def test_sparse_documents_use_the_stemmer_of_their_language(
     assert models["spanish"].embed.call_args.args[0] == texts[1:]
 
 
-def test_sparse_query_is_the_union_of_all_languages(
+def test_sparse_query_uses_the_stemmer_of_its_language(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    embedder, models = _two_language_embedder(monkeypatch, tmp_path)
+    query = embedder.query_embed("Who built the oldest bridge of the region and when was it built?")
+    assert dict(zip(query.indices, query.values, strict=True)) == {107: 1.0, 5: 0.5}
+    models["english"].query_embed.assert_called_once()
+    models["spanish"].query_embed.assert_not_called()
+
+
+def test_sparse_query_of_unknown_language_is_the_union_of_all_languages(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     embedder, _ = _two_language_embedder(monkeypatch, tmp_path)
-    query = embedder.query_embed("question")
+    query = embedder.query_embed("Zxqv")
     assert dict(zip(query.indices, query.values, strict=True)) == {107: 1.0, 5: 0.5, 7: 1.0}
 
 

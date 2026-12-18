@@ -79,16 +79,16 @@ class SparseEmbedder:
             "token_max_length": inner.token_max_length,
         }
 
-    def language_of(self, text: str) -> str:
-        """Idioma de BM25 para un texto de documento: el suyo si se carga, si no el por defecto."""
+    def language_of(self, text: str) -> str | None:
+        """Idioma de BM25 de un texto: el suyo si se carga, si no ``None``."""
         name = _LANGUAGE_NAMES.get(detect_language(text))
-        return name if name in self._models else self.metadata["language"]
+        return name if name in self._models else None
 
     def embed(self, texts: list[str], batch_size: int) -> list[SparseVector]:
         """Calcula pesos documentales BM25, cada texto con el reductor de su idioma."""
         groups: dict[str, list[int]] = {}
         for number, text in enumerate(texts):
-            name = self.language_of(text) if len(self._models) > 1 else self.metadata["language"]
+            name = (len(self._models) > 1 and self.language_of(text)) or self.metadata["language"]
             groups.setdefault(name, []).append(number)
         vectors: list[SparseVector | None] = [None] * len(texts)
         for name, numbers in groups.items():
@@ -98,13 +98,14 @@ class SparseEmbedder:
         return cast(list[SparseVector], vectors)
 
     def query_embed(self, text: str) -> SparseVector:
-        """Pesos de una consulta BM25: la unión de las palabras reducidas de todos los idiomas.
+        """Pesos de una consulta BM25 con el reductor del idioma de la consulta.
 
-        Así una consulta encuentra tanto los documentos nuevos, con el reductor de su idioma,
-        como los antiguos, indexados solo con el idioma por defecto.
+        Si no se reconoce el idioma, usa la unión de las palabras reducidas de todos los idiomas.
         """
+        known = self.language_of(text) if len(self._models) > 1 else None
+        models = [self._models[known]] if known else list(self._models.values())
         merged: dict[int, float] = {}
-        for model in self._models.values():
+        for model in models:
             vector = next(iter(model.query_embed(text)))
             for index, value in zip(vector.indices.tolist(), vector.values.tolist(), strict=True):
                 merged[index] = max(value, merged.get(index, 0.0))
