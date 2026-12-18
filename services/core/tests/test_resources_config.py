@@ -73,3 +73,10 @@ async def test_engine_disposed_when_client_close_fails(monkeypatch: pytest.Monke
         async with lifespan(FastAPI()):
             pass
     engine.dispose.assert_awaited_once()
+
+
+def test_extra_bm25_languages_read_from_plain_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("BM25_EXTRA_LANGUAGES", "english, spanish")
+    assert _base_settings().bm25_extra_languages == ["english", "spanish"]
+    monkeypatch.setenv("BM25_EXTRA_LANGUAGES", "")
+    assert _base_settings().bm25_extra_languages == []

@@ -3,10 +3,10 @@
 import re
 from functools import cached_property, lru_cache
 from pathlib import Path
-from typing import Final, Literal
+from typing import Annotated, Final, Literal
 
 from pydantic import Field, SecretStr, field_validator, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 # Un modelo NLI local se nombra con una ruta explícita. Ningún nombre de Hugging Face
 # empieza así, de modo que una carpeta que falta nunca se confunde con una descarga.
@@ -80,7 +80,7 @@ class Settings(BaseSettings):
     bm25_disable_stemmer: bool = False
     # Idiomas extra de BM25 (ciclo P, `DECISIONS.md` §3.84). Vacío: todo se reduce con
     # `bm25_language`. Con ``["english"]``, los textos ingleses se reducen como inglés.
-    bm25_extra_languages: list[str] = Field(default_factory=list)
+    bm25_extra_languages: Annotated[list[str], NoDecode] = Field(default_factory=list)
     bm25_k: float = Field(default=1.2, gt=0, allow_inf_nan=False)
     bm25_b: float = Field(default=0.75, ge=0, le=1, allow_inf_nan=False)
     # 256 de BM25 sin relación con owner_id ni con el paginado de scroll.
@@ -133,6 +133,14 @@ class Settings(BaseSettings):
     verify_en_weak_threshold: float = Field(default=0.3076, ge=0, le=1)
 
     log_level: str = "INFO"
+
+    @field_validator("bm25_extra_languages", mode="before")
+    @classmethod
+    def split_extra_languages(cls, value: object) -> object:
+        """Acepta ``english`` o ``english,spanish`` en la variable de entorno."""
+        if isinstance(value, str):
+            return [item.strip() for item in value.split(",") if item.strip()]
+        return value
 
     @field_validator("nli_tokenizer", "nli_tokenizer_revision", mode="before")
     @classmethod
