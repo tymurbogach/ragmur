@@ -1295,3 +1295,19 @@ Plan y puertas: `eval/results/p-2026-12-18/plan.md`. Encargo de Tymur, 2026-12-1
 | P5 | Verificación con mmBERT | Plan propio antes de entrenar | Pending |
 | P6 | Exámenes nuevos | Inventario bajado o motivo escrito | Pending |
 | P7 | Integración | Z01 una vez, reindexado de producción solo con el visto bueno de Tymur | Pending: 100 candidatos mejoran 1,2 a 2,2 pts (§3.85); falta medir `weak_evidence` en NoMIRACL y el visto bueno de Tymur para activarlo. Sin cambio de contrato, no hace falta Z01 |
+
+## Ciclo G: el redactor en español, la regla de medir y los 100 candidatos (plan, 2026-12-18)
+
+Plan, puertas y reparto de preguntas: `eval/results/g-2026-12-18/plan.md`. Encargo de Tymur, 2026-12-18: «revisa y crea un plan para continuar mejorando, sea fase 1 o fase 2».
+
+Punto de partida, medido sin GPU sobre datos de los ciclos F y P: con el párrafo bueno delante, el redactor en español dice `NO_INFO` en el 9,9 % de los casos (inglés 4,6 %). El corrector literal se deja unos 3 puntos por idioma. La fase 1 solo tiene una palanca, que ya está construida: los 100 candidatos.
+
+| Id | Tarea | Hecho cuando | Estado |
+|---|---|---|---|
+| G1 | Corrector tolerante congelado como programa, con tests | Falsos aciertos por construcción ≤ 1 %; cifras base de los dos correctores | Pending |
+| G2 | 100 candidatos de extremo a extremo | Puertas del aviso de §3.76 y §3.82 en NoMIRACL `dev`; el acierto no baja | Pending |
+| G3 | El redactor en español deja de negarse (prompt, razonamiento, `gemma4:e4b`) | Puertas de selección del plan; una lectura de `confirm` para el mejor | Pending |
+| G4 | Revisor `gemma4:e4b` para las trampas en español (opcional) | Solo si cabe en la GPU; puertas de F04 | Pending |
+| G5 | Combinación final, informe y despliegue | Una lectura de `reserve`; despliegue solo con el visto bueno de Tymur | Pending |
+
+Orden: G1 primero, porque todas las puertas usan su corrector. G2 y G3 pueden compartir las sesiones de GPU. P4, P5 y P6 quedan aparcadas con su condición escrita en el plan.

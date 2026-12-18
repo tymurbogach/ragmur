@@ -1,0 +1,123 @@
+# Ciclo G: plan para seguir mejorando (2026-12-18)
+
+Escrito antes de medir ninguna palanca de este ciclo. Las cifras de «Punto de partida» salen de datos ya medidos en los ciclos F y P, sin GPU.
+
+## Punto de partida
+
+Producción hoy: búsqueda con 30 candidatos y redactor `qwen3.5:4b` sin razonamiento (`LLM_THINK=false`). Inglés con la línea «Answer in English.» (respuestas `answers.mlqa.4b-l.jsonl`, el 69,1 % del informe F). Español con el prompt de siempre (`answers.mlqa.4b.jsonl`).
+
+MLQA, 1.500 preguntas por idioma (el marcador del ciclo F):
+
+| | Español | Inglés |
+|---|---:|---:|
+| La búsqueda manda el párrafo bueno entre los 5 fragmentos | 81,1 % | 84,6 % |
+| De esas, el redactor acierta (contención literal) | 68,2 % | 80,7 % |
+| De esas, el redactor dice `NO_INFO` | **9,9 % (120)** | 4,6 % (58) |
+| De esas, otra respuesta | 18,4 % (224) | 12,1 % (154) |
+| Acierto total, corrector literal | 56,3 % | 69,1 % |
+| Acierto total, corrector tolerante (borrador, abajo) | 59,7 % | 71,6 % |
+
+Lo que dicen estos números:
+
+1. **El mayor fallo arreglable está en la fase 2, en español:** con la respuesta delante, el redactor dice `NO_INFO` en 120 preguntas, unos 8 puntos del total. En 12 casos leídos, en la mayoría la respuesta está escrita tal cual en el fragmento [1] (por ejemplo «Invincible Youth 2», «1998», «X-Files»). Otros 20 de los «otra respuesta» son también negativas, dichas con palabras («no se especifica...»).
+2. **Parte del 56 % es el corrector.** La contención literal no acepta «oscuros» si la respuesta humana es «oscuras», ni una respuesta correcta más corta que una respuesta humana de una frase entera. Un corrector tolerante, hecho por programa, sube 3,4 puntos en español y 2,5 en inglés sin tocar el sistema.
+3. **La nota del reordenador no separa** esas 120 negativas de las preguntas trampa de NoMIRACL-es `dev`: sus deciles son casi iguales (mediana 0,97 frente a 0,58; con el corte 0,75 quedan por encima el 53 % y el 48 %). Una «segunda oportunidad solo si la nota es alta» no tiene techo. Se descarta sin gastar GPU.
+4. **La fase 1 casi no tiene margen.** El ciclo P dejó una sola palanca: 100 candidatos (+1,2 a +2,2 puntos de búsqueda). Al total llegan unos 1,4 puntos (acierto del redactor × ganancia de búsqueda). El 88 % de los fallos de búsqueda en español son preguntas sin contexto que ningún buscador encuentra; no se persiguen.
+
+## Reglas del ciclo
+
+- Fase 2 (`answer`): un LLM redacta y puede revisar. La nota la calcula siempre un programa (regla 2). Ningún LLM, tampoco el asistente que escribe este plan, etiqueta ni juzga respuestas.
+- La cifra principal sigue siendo la contención literal, para comparar con el ciclo F. El corrector tolerante se informa al lado y una palanca no puede bajarlo.
+- Cada puerta se escribe antes de leer su examen. Se ajusta en selección; se confirma una vez.
+- Producción no cambia sin el visto bueno de Tymur. Antes de cambiarla: etiqueta de vuelta atrás de la imagen y copia de `.env.answer`.
+- GPU de Skynet: comprobar antes que no hay un juego en marcha (uso < 25 %). Todo en contenedores desechables `ragmur-p2-j-*`; el tenant `tymur` no se toca.
+
+## Reparto de preguntas (fijado antes de medir)
+
+Las preguntas de MLQA-es `test` ya están todas repartidas: marcador (1.500), examen nuevo de F04 (1.400), `confirm` (1.500) y `reserve` (853).
+
+| Uso | Español | Inglés |
+|---|---|---|
+| Selección del redactor (se lee muchas veces) | MLQA `dev` (500) + marcador F (1.500, ya tiene respuestas de la base) | MLQA `dev` (1.148) + marcador F (1.500) |
+| Trampas en selección | NoMIRACL-es `dev` (245 trampas) + examen F04 (700 trampas por construcción) | NoMIRACL-en `dev` |
+| Confirmación, una lectura por palanca | `confirm` (1.500): la mitad por SHA-256 del id pasa a trampa por construcción | 1.500 preguntas nuevas de MLQA-en `test` (quedan unas 5.500 sin usar), igual partidas |
+| Combinación final, una lectura | `reserve` (853), igual partida | 1.500 nuevas más |
+
+**Trampa por construcción** (patrón de `eval/phase1/fresh_es.py`): se quitan de la lista los fragmentos del párrafo de origen y los que contienen la respuesta humana, y el redactor recibe los 5 mejores que quedan. La respuesta correcta es no contestar o contestar con aviso.
+
+`confirm` y `reserve` ya se leyeron en el ciclo P, pero solo la búsqueda. Las respuestas del redactor sobre ellas no se han visto nunca.
+
+## Fases
+
+### G1. La regla de medir (sin GPU)
+
+Congelar el corrector tolerante como programa en `eval/phase1/`, con tests. Borrador medido arriba:
+
+- quita tildes, mayúsculas y signos;
+- quita la terminación ligera (`o`, `a`, `os`, `as`, `es`, `s`) en palabras de más de 3 letras;
+- acepta la respuesta dentro de una respuesta humana larga (4 palabras o más) si la respuesta tiene 2 palabras o más;
+- acepta F1 de palabras de 0,5 o más;
+- una respuesta con `NO_INFO` nunca acierta.
+
+Contar también las negativas dichas con palabras, con una lista fija de expresiones.
+
+**Hecho cuando:** el corrector tiene tests y una prueba de falsos aciertos por construcción. Esa prueba empareja cada respuesta con la respuesta humana de otra pregunta al azar y debe aceptar el 1 % o menos. Si pasa del 1 %, se endurece la regla antes de usarlo, nunca después de ver una palanca.
+
+### G2. Activar los 100 candidatos de búsqueda
+
+`ANSWER_SEARCH_CANDIDATES=100` ya existe y está apagado (§3.85).
+
+1. Selección: redactor de producción con 100 candidatos sobre MLQA de selección y NoMIRACL `dev`, en los dos idiomas.
+2. Puertas del aviso sobre NoMIRACL `dev`. Español (§3.76): `weak_evidence` avisa en el 25 % o más de las trampas contestadas y la falsa alarma es del 7 % o menos. Inglés (§3.82): el aviso total, de búsqueda más autorrevisión, deja como mucho 2 puntos más de trampas sin avisar y la falsa alarma es del 13 % o menos. Si un corte las rompe, se recalcula en `dev` con la misma regla con la que se eligió.
+3. Acierto total: no baja (McNemar). La ganancia esperada es pequeña, unos 1,4 puntos.
+
+**Hecho cuando:** pasa las puertas y se suma a la combinación final (G5). No se despliega sola.
+
+### G3. El redactor en español deja de negarse con la respuesta delante
+
+Candidatos, del más barato al más caro. Cada uno se mide solo frente a la base, sobre la selección:
+
+| Id | Candidato | Coste |
+|---|---|---|
+| G3a | Regla 3 del prompt reescrita: `NO_INFO` solo si ningún fragmento trata de lo que se pregunta; si uno lo dice, contestar con él y citarlo | Ninguno |
+| G3b | `LLM_THINK=true` (nunca medido) | Latencia; se mide |
+| G3c | `gemma4:e4b` como redactor (ya está en Skynet; solo se midió como verificador) | 6,6 GB frente a 3,3 GB; comprobar que cabe con `core` |
+
+**Puertas en selección** (las dos a la vez, en español; en inglés solo se exige no empeorar):
+
+1. Acierto literal +2,0 puntos o más y McNemar p < 0,05 en MLQA de selección (2.000 preguntas). El acierto tolerante no baja.
+2. Trampas contestadas sin aviso: como mucho +2 puntos en NoMIRACL-es `dev` y en las 700 trampas de F04. §3.75 mostró que los cambios de prompt mueven las dos cifras juntas; esta puerta es la que manda.
+3. Mediana del tiempo de redacción: como mucho +1,5 s (G3b). Memoria de GPU: cabe con el despliegue entero (G3c).
+
+**Confirmación:** el mejor candidato que pase se lee una vez en `confirm` (español) y en las 1.500 nuevas (inglés): +1,5 puntos o más con p < 0,05, y trampas sin aviso +2 puntos como mucho. Si ninguno pasa en selección, `confirm` queda sin leer.
+
+### G4. Menos trampas sin aviso en español (opcional, solo si G3 termina)
+
+Hoy en español el 22,2 % de las trampas sale sin aviso. La autorrevisión con el propio 4b suspendió por falsas alarmas (16 % a 29 %, §3.82). Candidato: `gemma4:e4b` como revisor `blind`, con el redactor que salga de G3. Puertas de F04: trampas sin aviso −25 % o más, McNemar p < 0,05, falsas alarmas 13 % o menos, +1 s o menos. Antes de medir: comprobar que el 4b y el e4b caben juntos con `core` en 16 GB. Si no caben, G4 se cierra sin medir.
+
+### G5. Combinación final y despliegue
+
+1. Una lectura de `reserve` (español) y de 1.500 preguntas nuevas (inglés) con todo lo que pasó, frente a producción.
+2. Informe a Tymur: búsqueda, redactor y regla de medir por separado, con intervalos y p.
+3. Despliegue solo con su visto bueno, con etiqueta de vuelta atrás y copia de `.env.answer`.
+
+## No se hace en este ciclo (y por qué)
+
+| Idea | Motivo | Condición para reabrirla |
+|---|---|---|
+| Segunda oportunidad según la nota del reordenador | Las notas de las negativas con respuesta y de las trampas casi coinciden (punto 3) | Una señal nueva que las separe |
+| Reordenador nuevo (P4) | El hueco que queda es sobre todo de preguntas sin contexto | Un examen con preguntas que se entienden solas y techo de 3 puntos o más |
+| Verificador mmBERT o PsiloQA (P5) | LettuceDetect, de la misma familia, suspendió (§3.80) | Tras G4, si las trampas siguen por encima del 20 % |
+| MIRACL con negativos difíciles (P6) | En MIRACL-es la búsqueda ya está en el 99,4 % (§3.77) | Para confirmar un cambio de búsqueda futuro |
+| Modelo de embedding nuevo | No mejora la tubería completa (§3.84) | Un reordenador nuevo que cambie el reparto |
+| Reductor inglés por idioma | No pasó en `reserve2` (§3.85) | Medir el reductor global sobre `reserve2` |
+| Redactor `qwen3.5:9b` | Acierta menos (§3.78) | — |
+| Las preguntas MLQA sin contexto | Ningún buscador puede encontrarlas | — |
+
+## Coste estimado
+
+GPU de Skynet: unos 40 minutos por candidato de redactor en selección, unas 4 horas para G2 y G3 enteras, 1 hora para cada lectura de confirmación o final. G1 no usa GPU.
+
+## Registro del dimensionado
+
+Script de un solo uso que dio estas cifras (G1 lo convierte en código con tests): corrector tolerante, negativas con palabras y deciles de la nota del reordenador. Datos: `eval/.datasets/final/{es,en}/` y `eval/.datasets/nomiracl/dev.*`.
