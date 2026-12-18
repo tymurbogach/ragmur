@@ -121,3 +121,18 @@ GPU de Skynet: unos 40 minutos por candidato de redactor en selección, unas 4 h
 ## Registro del dimensionado
 
 Script de un solo uso que dio estas cifras (G1 lo convierte en código con tests): corrector tolerante, negativas con palabras y deciles de la nota del reordenador. Datos: `eval/.datasets/final/{es,en}/` y `eval/.datasets/nomiracl/dev.*`.
+
+## Adenda del 2026-12-18, antes de medir G2 y G3
+
+**G1 cerrada:** el corrector tolerante acepta el 0,31 % (es) y el 0,29 % (en) de respuestas emparejadas con otra pregunta. Base: español 56,3 % literal y 59,3 % tolerante; inglés 69,1 % y 71,1 % (`g1-corrector.json`).
+
+**G2, cambio de examen para el aviso.** NoMIRACL no pasa por el índice: reordena su propia lista de pasajes, así que el número de candidatos no le afecta. El aviso con 100 candidatos se mide con trampas por construcción: en español el examen de F04 (699 trampas y 566 contestables usables), en inglés 700 trampas y 700 contestables nuevas (`eval/.datasets/final/g/en.trap.json`). Puertas de G2 sobre esos exámenes: trampas sin aviso como mucho +2 puntos, falsas alarmas como mucho +2 puntos, y el acierto literal en la selección no baja (McNemar).
+
+**G3, orden de las medidas.**
+
+- El prompt nuevo (G3a) es `PROMPT_G3A` en `eval/phase1/writer_g.py`, escrito antes de medir. Solo cambia la regla 3.
+- El razonamiento (G3b) se mide primero en 400 casos de la selección. Si la mediana sube más de 1,5 s, se cierra sin medir el resto.
+- El inglés solo se mide para un candidato que pase en español.
+- Trampas en selección en español: NoMIRACL-es `dev` (245) y F04 (699). Base de hoy: 23,3 % y 19,7 % sin aviso.
+
+**Preguntas inglesas nuevas fijadas hoy** (`eval/.datasets/final/g/en.{trap,confirm,final}.json`): 1.400 para trampas de selección, 1.500 para confirmación y 1.500 para la prueba final, sin repetir ninguna de MLQA-en `test` ya usada.
