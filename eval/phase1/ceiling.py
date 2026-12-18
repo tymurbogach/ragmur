@@ -25,6 +25,7 @@ import logging
 import random
 import statistics
 import sys
+import time
 from collections.abc import Mapping, Sequence
 from typing import Any, Final
 
@@ -81,6 +82,20 @@ def prepare(lang: str) -> None:
         sys.stdout.write(f"{lang} {which}: {len(rows)} preguntas\n")
 
 
+def post(client: httpx.Client, payload: Mapping[str, Any]) -> dict[str, Any]:
+    """Una búsqueda, con tres intentos si el buscador corta la conexión."""
+    for attempt in range(3):
+        try:
+            response = client.post(topk.SEARCH_URL, json=payload)
+            response.raise_for_status()
+            return dict(response.json())
+        except httpx.TransportError:
+            if attempt == 2:
+                raise
+            time.sleep(10)
+    raise AssertionError("unreachable")
+
+
 def retrieve(lang: str, which: str, tag: str, candidates: int = 30) -> None:
     questions = json.loads(questions_path(lang, which).read_text("utf-8"))
     target = final.folder(lang) / f"ceiling.{which}.{tag}.jsonl"
@@ -91,24 +106,23 @@ def retrieve(lang: str, which: str, tag: str, candidates: int = 30) -> None:
             if question["id"] in done:
                 continue
             views = {}
+            milliseconds = {}
             for name, body in (
                 ("rrf", {"top_k": 100, "candidates": 100, "rerank": False}),
                 ("prod", {"top_k": candidates, "candidates": candidates, "rerank": True}),
             ):
-                response = client.post(
-                    topk.SEARCH_URL, json={"query": question["question"], **body}
-                )
-                response.raise_for_status()
-                data = response.json()
+                data = post(client, {"query": question["question"], **body})
                 if data["foreign"]:
                     raise SystemExit("la búsqueda devolvió fragmentos de otro tenant o dueño")
                 views[name] = [hit["docid"] for hit in data["results"]]
+                milliseconds[name] = data["ms"]
             row = {
                 "id": question["id"],
                 "gold": question["docid"],
                 "rrf": position(question["docid"], views["rrf"]),
                 "prod": position(question["docid"], views["prod"]),
                 "top1": views["prod"][:1],
+                "ms": round(float(milliseconds["prod"]), 1),
             }
             out.write(json.dumps(row) + "\n")
             out.flush()
@@ -123,6 +137,10 @@ def figures(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "rrf_hit": {f"@{k}": round(hit_rate(rrf, k), 1) for k in KS},
         "prod_hit": {f"@{k}": round(hit_rate(prod, k), 1) for k in KS if k <= 30},
         "prod_mrr10": round(mrr(prod), 4),
+        # Mediana de la búsqueda con reordenador, en milisegundos; solo si todas las filas la traen.
+        "prod_ms_p50": round(statistics.median(r["ms"] for r in rows), 1)
+        if rows and all("ms" in r for r in rows)
+        else None,
         "rrf_mrr10": round(mrr(rrf), 4),
         # Lo que puede ganar solo el reordenador: está entre los 30 candidatos y no entre los 5.
         "reranker_ceiling": round(hit_rate(rrf, 30) - hit_rate(prod, 5), 1),

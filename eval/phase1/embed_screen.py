@@ -24,10 +24,6 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Final
 
-from eval.phase1 import ceiling, final
-from eval.phase1 import final_score as scoring
-from eval.phase1 import router_remote as remote
-
 logger = logging.getLogger(__name__)
 
 # Cada modelo: id de Hugging Face, prompt de la consulta (nombre de ST o texto) y del documento.
@@ -46,7 +42,18 @@ MODELS: Final[Mapping[str, Mapping[str, Any]]] = {
 }
 MAX_LENGTH: Final = 512
 REMOTE_DIR: Final = "/tmp/data"
-LOCAL: Final = final.DATA / "embed-screen"
+
+
+def position(gold: str, docids: list[str]) -> int | None:
+    """Posición (desde 1) del primer resultado igual a ``gold``. Igual que `ceiling.position`.
+
+    Se repite aquí porque `ceiling` importa `final`, que necesita `pyarrow`, y el contenedor
+    desechable no lo trae.
+    """
+    for number, docid in enumerate(docids, start=1):
+        if docid == gold:
+            return number
+    return None
 
 
 def passages(path: Path) -> list[tuple[str, str]]:
@@ -102,7 +109,7 @@ def compute(lang: str, names: list[str]) -> None:
         top = torch.topk(queries @ vectors.T, k=100, dim=1).indices.cpu().tolist()
         ids = [docid for docid, _ in docs]
         ranks = {
-            q["id"]: ceiling.position(q["docid"], [ids[i] for i in row])
+            q["id"]: position(q["docid"], [ids[i] for i in row])
             for q, row in zip(questions, top, strict=True)
         }
         result = {
@@ -120,23 +127,34 @@ def compute(lang: str, names: list[str]) -> None:
 
 
 def push(lang: str) -> None:
+    from eval.phase1 import final
+    from eval.phase1 import router_remote as remote
+
     for name in ("passages.jsonl.gz", "questions.dev.json"):
         remote.put(final.folder(lang) / name, f"{REMOTE_DIR}/{name}")
 
 
 def pull(lang: str) -> None:
-    LOCAL.mkdir(parents=True, exist_ok=True)
+    from eval.phase1 import final
+    from eval.phase1 import router_remote as remote
+
+    local = final.DATA / "embed-screen"
+    local.mkdir(parents=True, exist_ok=True)
     listing = remote.docker("exec", remote.API, "ls", f"{REMOTE_DIR}/screen").split()
     for name in listing:
         if name.startswith(f"{lang}."):
             text = remote.docker("exec", remote.API, "cat", f"{REMOTE_DIR}/screen/{name}")
-            (LOCAL / name).write_text(text, "utf-8")
+            (local / name).write_text(text, "utf-8")
 
 
 def report(lang: str) -> None:
+    from eval.phase1 import ceiling, final
+    from eval.phase1 import final_score as scoring
+
+    local = final.DATA / "embed-screen"
     results = {
         p.name.split(".", 1)[1].removesuffix(".json"): json.loads(p.read_text("utf-8"))
-        for p in sorted(LOCAL.glob(f"{lang}.*.json"))
+        for p in sorted(local.glob(f"{lang}.*.json"))
     }
     base = results["bge-m3"]["ranks"]
     out: dict[str, Any] = {"lang": lang, "set": "dev", "models": {}}
@@ -169,7 +187,7 @@ def report(lang: str) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(prog="python -m eval.phase1.embed_screen")
     parser.add_argument("command", choices=["push", "compute", "pull", "report"])
-    parser.add_argument("--lang", choices=final.LANGS, default="es")
+    parser.add_argument("--lang", choices=("es", "en"), default="es")
     parser.add_argument("--models", nargs="*", default=["bge-m3"], choices=sorted(MODELS))
     args = parser.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(message)s")
