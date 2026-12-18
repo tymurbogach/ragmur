@@ -115,9 +115,12 @@ class CoreClient:
         top_k: int,
         owner_id: str | None,
         document_ids: list[str] | None,
+        candidates: int | None = None,
     ) -> list[Chunk]:
         """Recupera fragmentos con `POST /v1/search`."""
         payload: dict[str, Any] = {"query": query, "top_k": top_k}
+        if candidates is not None:
+            payload["candidates"] = max(candidates, top_k)
         if owner_id is not None:
             payload["owner_id"] = owner_id
         if document_ids is not None:

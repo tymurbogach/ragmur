@@ -62,6 +62,10 @@ class Settings(LLMSettings):
     # Sin token de administración, `PUT /v1/config/llm` queda desactivado (403).
     admin_token: SecretStr | None = None
     answer_top_k: int = Field(default=5, ge=1, le=20)
+    # Candidatos que ve el reordenador de `core`. Vacío usa el valor de `core` (30).
+    # Con 100 sube el acierto entre los 5 primeros unos 2 puntos y la búsqueda tarda
+    # unos 260 ms más (DECISIONS §3.85). Los cortes de `weak_evidence` salen de 30.
+    answer_search_candidates: int | None = Field(default=None, ge=1, le=100)
     # Tope de texto de fragmentos que viaja al LLM, en caracteres.
     answer_context_chars: int = Field(default=12000, ge=500)
     log_level: str = "INFO"

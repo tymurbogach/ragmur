@@ -1,5 +1,7 @@
 """El cliente de `core` falla de forma controlada ante respuestas raras."""
 
+import json
+
 import httpx
 import pytest
 
@@ -41,3 +43,22 @@ async def test_timeout_is_unavailable() -> None:
 
     with pytest.raises(CoreUnavailableError):
         await _client(httpx.MockTransport(slow)).search("k", "q", 5, None, None)
+
+
+def _recording_client(seen: list[dict[str, object]]) -> CoreClient:
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json={"results": []})
+
+    return _client(httpx.MockTransport(handler))
+
+
+async def test_search_sends_candidates_only_when_asked() -> None:
+    seen: list[dict[str, object]] = []
+    client = _recording_client(seen)
+    await client.search("k", "q", 5, None, None)
+    await client.search("k", "q", 5, None, None, 100)
+    await client.search("k", "q", 8, None, None, 3)
+    assert "candidates" not in seen[0]
+    assert seen[1]["candidates"] == 100
+    assert seen[2]["candidates"] == 8  # nunca menos que top_k

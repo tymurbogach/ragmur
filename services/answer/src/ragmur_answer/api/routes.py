@@ -153,7 +153,12 @@ async def answer(
     step = time.monotonic()
     try:
         chunks = await resources.core.search(
-            api_key, body.query, top_k, body.owner_id, document_ids
+            api_key,
+            body.query,
+            top_k,
+            body.owner_id,
+            document_ids,
+            resources.settings.answer_search_candidates,
         )
     except CoreRejectedError as exc:
         return JSONResponse(

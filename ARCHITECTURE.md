@@ -546,6 +546,7 @@ Cabecera `X-API-Key` del cliente: `answer` la reenvía a `core` y no la valida. 
 - La verificación usa todos los fragmentos que viajaron al LLM. Si `core` no puede verificar, la respuesta sale igual con `verification_status` en `unavailable` o `rejected`: no se pierde una generación ya pagada.
 - Errores: los 4xx de `core` (401, 429 con `Retry-After`...) pasan tal cual; `core` caído da `502 core_unavailable`; sin modelo `503 llm_not_configured`; plazo `504 llm_timeout`; cuota `429 llm_rate_limited`; resto `502 llm_unavailable` sin detalle del proveedor.
 - Aviso por idioma: `ANSWER_WEAK_EVIDENCE_SCORE_EN` da su propio corte de `weak_evidence` a las preguntas en inglés.
+- Candidatos: `ANSWER_SEARCH_CANDIDATES` (1 a 100, vacío usa los 30 de `core`) fija cuántos candidatos reordena `core`. Con 100 la búsqueda sube unos 2 puntos de acierto en el top 5 y tarda unos 260 ms más (DECISIONS §3.85). El contrato de `/v1/search` no cambia: el campo `candidates` ya existía.
 - Revisión: con `ANSWER_DOUBT_SIGNAL` distinto de `off`, el modelo que redacta lee otra vez la pregunta y los fragmentos usados y da la probabilidad de que no la contesten. Si llega al listón del idioma, la respuesta sale con `doubtful: true`. `doubtful` es `null` si no se revisó o si la revisión falló. Solo funciona con un modelo `ollama_chat/` (necesita las probabilidades de Ollama).
 - Tiempo: la redacción entera cabe en `ANSWER_GENERATION_TIMEOUT_SECONDS` (120 s), con reintentos y modelo de reserva incluidos. Al agotarse, `504 llm_timeout`.
 - Modelo de reserva: con `LLM_FALLBACK_MODEL`, un fallo o un plazo agotado del modelo activo pasa la pregunta a ese modelo, con `LLM_FALLBACK_TIMEOUT_SECONDS` (30 s) reservados. Debe usar el mismo proveedor y la misma dirección que `LLM_MODEL`; si no, el servicio no arranca. Los errores de credenciales, de crédito y de configuración no cambian de modelo. El campo `provider` de la respuesta dice quién redactó.
@@ -605,6 +606,8 @@ El BM25 de FastEmbed aplica stemming y eliminación de palabras vacías antes de
 El valor se declara explícitamente y forma parte de lo que la tarea 1.7 evalúa: con corpus mixto español/inglés hay que comparar `language="spanish"` contra `disable_stemmer=True`, porque un stemmer de un idioma aplicado al otro puede ser peor que ninguno.
 
 Los documentos usan `embed`; las consultas usan `query_embed`. Sus pesos son distintos en la [implementación de FastEmbed](https://github.com/qdrant/fastembed/blob/main/fastembed/sparse/bm25.py).
+
+Con `BM25_EXTRA_LANGUAGES` (por ejemplo `english`), cada documento se reduce con el reductor de su idioma detectado, y cada consulta con el de su idioma. Si no se reconoce, la consulta usa la unión de todos. La colección no cambia de metadatos, así que activarlo no obliga a reindexar, pero el efecto completo llega al reindexar los documentos de ese idioma. Quitar un idioma ya usado exige reindexar. Apagado por defecto (DECISIONS §3.84, §3.85).
 La configuración registra modelo, versión, idioma, stopwords, stemmer, `k`, `b` y `avg_len`.
 Cambiar la tokenización o los pesos documentales requiere reindexar; no se mezclan configuraciones dentro de una colección.
 

@@ -1155,3 +1155,22 @@ El inglés se leyó dos veces: la primera con la regla de §3.81 (también pasó
 **Decidido:** entra. Solo se añade si la pregunta se detecta como inglesa; una pregunta en español recibe el mismo prompt de antes.
 
 **Descartado:** traducir el prompt entero al inglés. Cambia mucho más de una vez y obliga a volver a medir todo; una línea ya resuelve el fallo.
+
+### 3.84 Ciclo P: lo que se midió en la búsqueda de la fase 1 (2026-12-18)
+
+**Pregunta:** si con herramientas y exámenes nuevos se puede subir la búsqueda en español y en inglés. Plan, puertas y adendas escritas antes de leer: `eval/results/p-2026-12-18/plan.md`. Exámenes: MLQA a nivel de párrafo, sin LLM, GPU RTX 5080 de Skynet. `dev` (es 500, en 1.148) se puede leer varias veces; `confirm` (1.500) y `reserve` (es 853, en 1.500) se leen una vez por palanca.
+
+**Techo (P0).** En `dev`, el acierto entre los 5 primeros es 79,8 % en español y 84,8 % en inglés. El reordenador con 30 candidatos pierde 4,0 y 3,1 puntos respecto a lo que la fusión tiene entre sus 30. De 40 fallos en español leídos a mano (`p0-lectura-es.md`), 35 son preguntas sin contexto («¿Cuántos años tenía entonces?») que ninguna búsqueda puede encontrar. El techo real del español está cerca de +2 puntos.
+
+| Palanca | Resultado | Decisión |
+|---|---|---|
+| Constante RRF (k = 10 y 60 en vez de 2) | Cero cambios en el top 5 en los dos idiomas | Cerrada |
+| Español: sin reductor de palabras | +0,4 puntos (399 a 401, p = 0,77) | Cerrada, se queda el reductor español |
+| Inglés: reductor inglés en todo el índice y la consulta | `dev` +1,1 (p = 0,017); `confirm` 83,1 a 84,2 (+1,1; 35 a favor y 18 en contra; p = 0,027) | Pasa. Ver §3.85 sobre cómo entra |
+| Embedding: `harrier-oss-v1-0.6b` en vez de BGE-M3 | Solo denso, en inglés hit@30 80,1 a 84,9 (p < 0,001). En la tubería completa hit@5 84,8 a 84,7 | No pasa: el reordenador y BM25 ya cubren esos casos |
+| Embedding: Qwen3-Embedding 0,6B y 4B, e5-large-instruct, arctic-embed-l-v2 | Ninguno supera a BGE-M3 en 2 puntos en los dos idiomas | Cerrada |
+| Embedding en español | El mejor (`harrier-0.6b`) +1,8 en hit@30 denso, p = 0,26 | No llega a la puerta |
+
+`harrier-oss-v1-270m` dio un acierto casi nulo con 640 dimensiones; no se investigó porque Qdrant exige 1.024. Los modelos Qwen3 y `harrier` son decodificadores entrenados como LLM: aunque se usen solo como codificadores, la regla 2 los pone en duda. No hizo falta decidirlo, ninguno entra.
+
+**Registro:** cribado de embeddings en `eval/results/p-2026-12-18/embed-screen-{es,en}.json`, código en `eval/phase1/embed_screen.py`.
