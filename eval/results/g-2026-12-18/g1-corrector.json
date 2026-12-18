@@ -1,0 +1,20 @@
+{
+  "es": {
+    "answers": "answers.mlqa.4b.jsonl",
+    "n": 1500,
+    "strict_percent": 56.3,
+    "lenient_percent": 59.3,
+    "verbal_no": 95,
+    "false_accept_percent": 0.31,
+    "passes": true
+  },
+  "en": {
+    "answers": "answers.mlqa.4b-l.jsonl",
+    "n": 1500,
+    "strict_percent": 69.1,
+    "lenient_percent": 71.1,
+    "verbal_no": 22,
+    "false_accept_percent": 0.29,
+    "passes": true
+  }
+}

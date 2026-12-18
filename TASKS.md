@@ -1304,7 +1304,7 @@ Punto de partida, medido sin GPU sobre datos de los ciclos F y P: con el párraf
 
 | Id | Tarea | Hecho cuando | Estado |
 |---|---|---|---|
-| G1 | Corrector tolerante congelado como programa, con tests | Falsos aciertos por construcción ≤ 1 %; cifras base de los dos correctores | Pending |
+| G1 | Corrector tolerante congelado como programa, con tests | Falsos aciertos por construcción ≤ 1 %; cifras base de los dos correctores | Done: falsos aciertos 0,3 %; base es 56,3 literal / 59,3 tolerante, en 69,1 / 71,1 (`g1-corrector.json`) |
 | G2 | 100 candidatos de extremo a extremo | Puertas del aviso de §3.76 y §3.82 en NoMIRACL `dev`; el acierto no baja | Pending |
 | G3 | El redactor en español deja de negarse (prompt, razonamiento, `gemma4:e4b`) | Puertas de selección del plan; una lectura de `confirm` para el mejor | Pending |
 | G4 | Revisor `gemma4:e4b` para las trampas en español (opcional) | Solo si cabe en la GPU; puertas de F04 | Pending |

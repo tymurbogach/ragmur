@@ -20,6 +20,7 @@ from typing import Any, Final
 from eval.external.messirve import REPO_ROOT
 from eval.nli_run import wilson_interval
 from eval.phase1 import final, topk
+from eval.phase1.lenient import lenient
 from eval.phase1.topk import mcnemar_p
 from eval.reader.scoring import token_f1
 
@@ -76,6 +77,7 @@ def mlqa_outcomes(
         out[question["id"]] = {
             "answered": not row["abstained"],
             "correct": any(topk.has_gold(text, gold) for gold in golds),
+            "lenient": not row["abstained"] and lenient(text, golds),
             "f1": token_f1(text, golds),
             "seconds": row["seconds"],
         }
@@ -124,6 +126,7 @@ def summarize_mlqa(outcomes: Outcomes) -> dict[str, Any]:
     seconds = [row["seconds"] for row in rows]
     return {
         "containment": share(sum(row["correct"] for row in rows), len(rows)),
+        "lenient": share(sum(row["correct"] or row["lenient"] for row in rows), len(rows)),
         "answered": share(sum(row["answered"] for row in rows), len(rows)),
         "mean_f1": round(statistics.fmean(row["f1"] for row in rows), 4),
         "p50_seconds": round(percentile(seconds, 0.50), 2),

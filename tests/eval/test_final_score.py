@@ -33,7 +33,13 @@ def test_english_articles_do_not_break_containment() -> None:
 
 def test_abstention_is_not_correct() -> None:
     out = fs.mlqa_outcomes([{"id": "a", "golds": ["1987"]}], [answer("a", None)], "es")
-    assert out["a"] == {"answered": False, "correct": False, "f1": 0.0, "seconds": 1.0}
+    assert out["a"] == {
+        "answered": False,
+        "correct": False,
+        "lenient": False,
+        "f1": 0.0,
+        "seconds": 1.0,
+    }
 
 
 def test_missing_answers_stop_the_scoring() -> None:
