@@ -77,6 +77,9 @@ class Settings(BaseSettings):
     bm25_revision: str = "22b8d2af71a76161e18dd432d2cee0eefa66e412"
     bm25_language: str = "spanish"
     bm25_disable_stemmer: bool = False
+    # Idiomas extra de BM25 (ciclo P, `DECISIONS.md` §3.84). Vacío: todo se reduce con
+    # `bm25_language`. Con ``["english"]``, los textos ingleses se reducen como inglés.
+    bm25_extra_languages: list[str] = Field(default_factory=list)
     bm25_k: float = Field(default=1.2, gt=0, allow_inf_nan=False)
     bm25_b: float = Field(default=0.75, ge=0, le=1, allow_inf_nan=False)
     # 256 de BM25 sin relación con owner_id ni con el paginado de scroll.
