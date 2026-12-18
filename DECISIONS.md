@@ -1174,3 +1174,36 @@ El inglés se leyó dos veces: la primera con la regla de §3.81 (también pasó
 `harrier-oss-v1-270m` dio un acierto casi nulo con 640 dimensiones; no se investigó porque Qdrant exige 1.024. Los modelos Qwen3 y `harrier` son decodificadores entrenados como LLM: aunque se usen solo como codificadores, la regla 2 los pone en duda. No hizo falta decidirlo, ninguno entra.
 
 **Registro:** cribado de embeddings en `eval/results/p-2026-12-18/embed-screen-{es,en}.json`, código en `eval/phase1/embed_screen.py`.
+
+### 3.85 Cien candidatos para el reordenador suben el acierto; el reductor inglés por idioma no se activa (2026-12-18)
+
+**Reabre §3.40 con un examen nuevo.** §3.40 midió documentos (no párrafos) en un examen de 1.595 consultas y vio +0,9 puntos con 100 candidatos. Aquí se mide el párrafo exacto en MLQA, con más consultas y tres lecturas separadas. El coste es la latencia: la mediana de `/v1/search` pasa de 200 a 465-485 ms (RTX 5080).
+
+| Examen | Acierto entre los 5 primeros, 30 a 100 candidatos | A favor / en contra | p |
+|---|---|---|---:|
+| Español `dev` (500) | 80,0 a 81,8 | 13 / 4 | 0,049 |
+| Español `confirm` (1.500) | 81,1 a 83,3 | 40 / 8 | < 0,001 |
+| Español `reserve` (853) | 80,3 a 81,6 | 21 / 10 | 0,071 |
+| Inglés `dev` (1.148) | 84,8 a 86,0 | 23 / 10 | 0,035 |
+| Inglés `confirm` (1.500) | 82,9 a 84,9 | 44 / 15 | < 0,001 |
+| Inglés `reserve2` (1.500, con el reductor inglés por idioma) | 86,0 a 87,1 | 47 / 21 | 0,002 |
+
+La ganancia es de 1,2 a 2,2 puntos en las seis lecturas y nunca baja. Solo `reserve` en español no llega a p < 0,05 por tamaño. El MRR@10 sube en todas.
+
+**Decidido:** `answer` puede pedir 100 candidatos con `ANSWER_SEARCH_CANDIDATES=100`. El valor por defecto de `core` y de `answer` sigue en 30. Ningún despliegue cambia con este commit. No se activa en producción todavía por dos motivos medibles que quedan pendientes:
+
+1. Los cortes de `weak_evidence` (0,75 en español, 1,75 en inglés) salen de 30 candidatos. Con 100, la mejor nota de una pregunta sin respuesta puede subir y el aviso saltaría menos. Hay que medirlo en NoMIRACL antes de activarlo.
+2. Cada búsqueda cuesta unos 260 ms más. `/v1/answer` tarda varios segundos por el redactor, así que la proporción es pequeña, pero se anota.
+
+**Reductor inglés por idioma (`BM25_EXTRA_LANGUAGES=english`).** El reductor inglés en todo el índice dio +1,1 en dos exámenes (§3.84). Un índice real mezcla idiomas, así que se implementó un reductor por idioma detectado. Resultado:
+
+| Diseño | Examen | Acierto hit@5 | p |
+|---|---|---:|---:|
+| Consulta con la unión de los dos reductores | `reserve` (1.500) | 84,5 a 83,7 | 0,16 |
+| Consulta con el reductor de su idioma | `reserve2` (1.500) | 85,4 a 86,0 | 0,24 |
+
+La puerta (al menos +0,7 y p < 0,05) no se cumple. **No se activa.** El código queda apagado por defecto. Hay una explicación posible que no se probó: un 3 % de las preguntas inglesas no se reconocen y caen en la unión, pero no explica la diferencia con el reductor global. Quien lo reabra necesita más preguntas o medir el reductor global sobre `reserve2`.
+
+**Combinación final** (preguntas que no se usaron para elegir nada): inglés `reserve2`, 30 candidatos y reductor de siempre 85,4; 100 candidatos más reductor inglés por idioma 87,1 (+1,7; 47 a favor y 21 en contra; p = 0,002).
+
+**Registro:** resúmenes en `eval/results/p-2026-12-18/ceiling-{es,en}-{dev,confirm,reserve,reserve2}.json`; código en `eval/phase1/ceiling.py`.
