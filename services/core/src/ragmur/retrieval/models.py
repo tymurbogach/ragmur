@@ -45,6 +45,7 @@ def load_models(settings: Settings) -> EmbeddingModels:
         settings.embedding_revision,
         settings.resolved_device,
         settings.model_cache_dir,
+        settings.embedding_query_prompt_name,
     )
     sparse = SparseEmbedder(
         settings.bm25_model,

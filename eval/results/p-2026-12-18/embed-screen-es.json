@@ -1,0 +1,159 @@
+{
+  "lang": "es",
+  "set": "dev",
+  "models": {
+    "arctic-l-v2": {
+      "model": "Snowflake/snowflake-arctic-embed-l-v2.0",
+      "dimensions": 1024,
+      "peak_vram_gb": 1.58,
+      "seconds_total": 82.0,
+      "n": 500,
+      "dense_hit": {
+        "@1": 53.6,
+        "@5": 65.8,
+        "@10": 69.4,
+        "@30": 76.0,
+        "@100": 82.2
+      },
+      "dense_mrr10": 0.5878,
+      "vs_bge_m3_hit30": {
+        "n": 500,
+        "before": 401,
+        "after": 380,
+        "turned_on": 15,
+        "turned_off": 36,
+        "p": 0.0046013097117665325
+      }
+    },
+    "bge-m3": {
+      "model": "BAAI/bge-m3",
+      "dimensions": 1024,
+      "peak_vram_gb": 1.58,
+      "seconds_total": 90.6,
+      "n": 500,
+      "dense_hit": {
+        "@1": 55.8,
+        "@5": 67.6,
+        "@10": 73.4,
+        "@30": 80.2,
+        "@100": 87.6
+      },
+      "dense_mrr10": 0.6134
+    },
+    "e5-large-instruct": {
+      "model": "intfloat/multilingual-e5-large-instruct",
+      "dimensions": 1024,
+      "peak_vram_gb": 1.57,
+      "seconds_total": 69.0,
+      "n": 500,
+      "dense_hit": {
+        "@1": 54.8,
+        "@5": 67.8,
+        "@10": 72.0,
+        "@30": 80.4,
+        "@100": 87.4
+      },
+      "dense_mrr10": 0.6035,
+      "vs_bge_m3_hit30": {
+        "n": 500,
+        "before": 401,
+        "after": 402,
+        "turned_on": 23,
+        "turned_off": 22,
+        "p": 1.0
+      }
+    },
+    "harrier-0.6b": {
+      "model": "microsoft/harrier-oss-v1-0.6b",
+      "dimensions": 1024,
+      "peak_vram_gb": 1.72,
+      "seconds_total": 156.0,
+      "n": 500,
+      "dense_hit": {
+        "@1": 57.0,
+        "@5": 69.8,
+        "@10": 74.8,
+        "@30": 82.0,
+        "@100": 88.4
+      },
+      "dense_mrr10": 0.624,
+      "vs_bge_m3_hit30": {
+        "n": 500,
+        "before": 401,
+        "after": 410,
+        "turned_on": 30,
+        "turned_off": 21,
+        "p": 0.2624375357110438
+      }
+    },
+    "harrier-270m": {
+      "model": "microsoft/harrier-oss-v1-270m",
+      "dimensions": 640,
+      "peak_vram_gb": 0.89,
+      "seconds_total": 51.4,
+      "n": 500,
+      "dense_hit": {
+        "@1": 0.2,
+        "@5": 1.0,
+        "@10": 2.0,
+        "@30": 6.6,
+        "@100": 23.4
+      },
+      "dense_mrr10": 0.0059,
+      "vs_bge_m3_hit30": {
+        "n": 500,
+        "before": 401,
+        "after": 33,
+        "turned_on": 9,
+        "turned_off": 377,
+        "p": 6.2030588959241746e-99
+      }
+    },
+    "qwen3-0.6b": {
+      "model": "Qwen/Qwen3-Embedding-0.6B",
+      "dimensions": 1024,
+      "peak_vram_gb": 1.72,
+      "seconds_total": 143.7,
+      "n": 500,
+      "dense_hit": {
+        "@1": 48.0,
+        "@5": 60.0,
+        "@10": 65.6,
+        "@30": 73.4,
+        "@100": 80.8
+      },
+      "dense_mrr10": 0.5311,
+      "vs_bge_m3_hit30": {
+        "n": 500,
+        "before": 401,
+        "after": 367,
+        "turned_on": 18,
+        "turned_off": 52,
+        "p": 5.849547318695842e-05
+      }
+    },
+    "qwen3-4b": {
+      "model": "Qwen/Qwen3-Embedding-4B",
+      "dimensions": 2560,
+      "peak_vram_gb": 9.52,
+      "seconds_total": 734.9,
+      "n": 500,
+      "dense_hit": {
+        "@1": 55.8,
+        "@5": 68.8,
+        "@10": 74.6,
+        "@30": 82.0,
+        "@100": 88.2
+      },
+      "dense_mrr10": 0.6168,
+      "vs_bge_m3_hit30": {
+        "n": 500,
+        "before": 401,
+        "after": 410,
+        "turned_on": 25,
+        "turned_off": 16,
+        "p": 0.21102359760880063
+      }
+    }
+  }
+}

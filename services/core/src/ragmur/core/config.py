@@ -66,6 +66,7 @@ class Settings(BaseSettings):
     chunk_overlap: int = Field(default=120, ge=0)
     embedding_model: str = "BAAI/bge-m3"
     embedding_revision: str = "5617a9f61b028005a4858fdac845db406aefb181"
+    embedding_query_prompt_name: str | None = None
     embedding_device: Literal["auto", "cpu", "cuda"] = "auto"
     model_cache_dir: Path = Path("./models/huggingface")
     embedding_batch_size: int = Field(default=16, gt=0)
