@@ -78,3 +78,14 @@ Una palanca entra solo si pasa su puerta en `dev` y se confirma una vez en `conf
 - [Comparación de 36 estrategias de troceado](https://arxiv.org/html/2603.06976): gana la agrupación por párrafos; no hay motivo nuevo para reabrir el troceado
 - [PsiloQA: detección de alucinaciones por tramos con mmBERT](https://arxiv.org/pdf/2510.04849)
 - [MessIRve](https://arxiv.org/pdf/2409.05994), [MIRACL con negativos difíciles](https://huggingface.co/datasets/datalama/miracl-hard-negatives), [UNED-RAG ES](https://portalcientifico.uned.es/documentos/6aee704373566bb0bdbc53fe)
+
+## Adenda del 2026-12-18 (escrita antes de leer `reserve`)
+
+Resultados ya leídos: P1 inglés pasa, P1 español no, P2 cerrado, P3 inglés no pasa en la tubería completa (harrier-0.6b: hit@5 84,7 frente a 84,8), P3 español no llega a la puerta. Los candidatos del reordenador pasan en `dev` y en `confirm` en los dos idiomas.
+
+Lectura única de `reserve` (es 853 preguntas, en 1.500), sin puerta nueva: cifra final de lo que se adopta.
+
+- Español: base (30 candidatos) frente a 100 candidatos.
+- Inglés: base frente a `BM25_EXTRA_LANGUAGES=["english"]` con 30 candidatos y con 100. Esto prueba también el diseño que está en `core` (reductor por idioma del documento y unión de las palabras de la consulta), que no se había medido: lo medido hasta ahora usaba el reductor inglés en todo el índice.
+
+Si el diseño de `core` queda por debajo del inglés global en `reserve` por más de 0,5 puntos, no se activa y se vuelve a revisar.

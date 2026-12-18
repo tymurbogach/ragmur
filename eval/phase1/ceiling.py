@@ -39,7 +39,7 @@ logger = logging.getLogger(__name__)
 
 SEED: Final = 20261218
 CONFIRM_SIZE: Final = 1500
-SETS: Final = ("dev", "confirm")
+SETS: Final = ("dev", "confirm", "reserve")
 KS: Final = (1, 5, 10, 30, 100)
 RESULTS: Final = scoring.RESULTS.parent / "p-2026-12-18"
 
@@ -76,7 +76,11 @@ def prepare(lang: str) -> None:
         taken |= {row["id"] for row in final.read_jsonl(fresh)}
     free = sorted((q for q in test if q["id"] not in taken), key=lambda q: str(q["id"]))
     random.Random(SEED).shuffle(free)
-    chosen = {"dev": sorted(dev, key=lambda q: str(q["id"])), "confirm": free[:CONFIRM_SIZE]}
+    chosen = {
+        "dev": sorted(dev, key=lambda q: str(q["id"])),
+        "confirm": free[:CONFIRM_SIZE],
+        "reserve": free[CONFIRM_SIZE : 2 * CONFIRM_SIZE],
+    }
     for which, rows in chosen.items():
         questions_path(lang, which).write_text(json.dumps(rows, ensure_ascii=False), "utf-8")
         sys.stdout.write(f"{lang} {which}: {len(rows)} preguntas\n")

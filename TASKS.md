@@ -1287,9 +1287,9 @@ Plan y puertas: `eval/results/p-2026-12-18/plan.md`. Encargo de Tymur, 2026-12-1
 
 | Id | Tarea | Hecho cuando | Estado |
 |---|---|---|---|
-| P0 | Techo de la búsqueda y lectura de 40 fallos en español | `ceiling-{es,en}-dev.json` y lectura anotada | Pending |
-| P1 | Idioma de BM25 en español e inglés | Puerta en `dev`; una lectura en `confirm` | Pending |
-| P2 | Constante RRF | Igual | Pending |
+| P0 | Techo de la búsqueda y lectura de 40 fallos en español | `ceiling-{es,en}-dev.json` y lectura anotada | Done: techo es 4,0 pts, en 3,1; 88 % de los fallos en español no se pueden encontrar |
+| P1 | Idioma de BM25 en español e inglés | Puerta en `dev`; una lectura en `confirm` | Done: inglés pasa (+1,1 pt, p = 0,027 en `confirm`), español no; implementado apagado en `core` |
+| P2 | Constante RRF | Igual | Done: sin cambios en el top 5; cerrado |
 | P3 | Modelo de embedding | Cribado denso; la tubería completa solo para el ganador | Pending |
 | P4 | Reordenador | Solo si P0 da techo de 3 puntos o más | Pending |
 | P5 | Verificación con mmBERT | Plan propio antes de entrenar | Pending |
