@@ -59,3 +59,6 @@ conversación en que salió.
 - Umbral sobre la nota del reordenador — La nota es un número crudo de un modelo concreto (puede ser negativo): solo se compara con otras notas de ese modelo, nunca con las de RRF, y si cambia el modelo hay que volver a medir el corte — services/answer/src/ragmur_answer/generation/evidence.py
 - Avisar frente a abstenerse — Una señal que se equivoca a veces puede ser mala para callar respuestas y buena para marcarlas, porque una falsa alarma cuesta un aviso y no una respuesta — services/answer/src/ragmur_answer/api/routes.py
 - Examen sellado — Datos que no se miran hasta tener el arreglo terminado y los mínimos escritos; si se ajusta mirándolos, la nota sale mejor de lo que es — eval/results/u-2026-12-16/plan.md
+- Candidatos del reordenador — Cuántos fragmentos de la búsqueda rápida reordena el modelo lento; más candidatos encuentran más respuestas pero tardan más — services/answer/src/ragmur_answer/client/core.py
+- Reductor de palabras (stemmer) — Corta las palabras a su raíz («corriendo» y «corre» coinciden); es de un solo idioma, y con el idioma equivocado pierde coincidencias — services/core/src/ragmur/retrieval/sparse.py
+- Conjunto de reserva — Preguntas que no se usan para elegir nada y se leen una sola vez para dar la cifra honesta — eval/phase1/ceiling.py
