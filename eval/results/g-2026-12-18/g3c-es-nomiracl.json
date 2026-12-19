@@ -1,0 +1,38 @@
+{
+  "lang": "es",
+  "set": "nomiracl",
+  "runs": {
+    "c30:base": {
+      "summary": {
+        "n": 884,
+        "p50_seconds": 0.76,
+        "traps": 245,
+        "traps_answered_percent": 35.5,
+        "traps_unwarned_percent": 23.3,
+        "answerable": 0,
+        "answerable_strict_percent": null,
+        "false_alarm_percent": null
+      }
+    },
+    "c30:e4b": {
+      "summary": {
+        "n": 884,
+        "p50_seconds": 0.3,
+        "traps": 245,
+        "traps_answered_percent": 26.1,
+        "traps_unwarned_percent": 19.2,
+        "answerable": 0,
+        "answerable_strict_percent": null,
+        "false_alarm_percent": null
+      },
+      "traps_unwarned": {
+        "n": 245,
+        "before_percent": 23.3,
+        "after_percent": 19.2,
+        "gained": 10,
+        "lost": 20,
+        "p": 0.09873714670538902
+      }
+    }
+  }
+}

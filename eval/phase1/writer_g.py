@@ -80,6 +80,8 @@ ARMS: Final[dict[str, Arm]] = {
     # El razonamiento consume tokens de salida antes de la respuesta.
     "think": Arm("ollama_chat/qwen3.5:4b", think=True, max_tokens=4096),
     "e4b": Arm("ollama_chat/gemma4:e4b"),
+    # Añadido después de ver G3a y G3c (adenda del 2026-12-19): mismas puertas.
+    "e4b-prompt": Arm("ollama_chat/gemma4:e4b", prompt=PROMPT_G3A),
 }
 
 

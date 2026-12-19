@@ -1,0 +1,38 @@
+{
+  "lang": "es",
+  "set": "trap",
+  "runs": {
+    "c30:base": {
+      "summary": {
+        "n": 1265,
+        "p50_seconds": null,
+        "traps": 699,
+        "traps_answered_percent": 46.2,
+        "traps_unwarned_percent": 19.7,
+        "answerable": 566,
+        "answerable_strict_percent": 72.6,
+        "false_alarm_percent": 16.3
+      }
+    },
+    "c30:prompt": {
+      "summary": {
+        "n": 1265,
+        "p50_seconds": 0.51,
+        "traps": 699,
+        "traps_answered_percent": 67.1,
+        "traps_unwarned_percent": 21.7,
+        "answerable": 566,
+        "answerable_strict_percent": 73.5,
+        "false_alarm_percent": 16.1
+      },
+      "traps_unwarned": {
+        "n": 699,
+        "before_percent": 19.7,
+        "after_percent": 21.7,
+        "gained": 17,
+        "lost": 3,
+        "p": 0.0025768280029296875
+      }
+    }
+  }
+}

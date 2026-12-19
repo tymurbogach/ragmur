@@ -136,3 +136,17 @@ Script de un solo uso que dio estas cifras (G1 lo convierte en código con tests
 - Trampas en selección en español: NoMIRACL-es `dev` (245) y F04 (699). Base de hoy: 23,3 % y 19,7 % sin aviso.
 
 **Preguntas inglesas nuevas fijadas hoy** (`eval/.datasets/final/g/en.{trap,confirm,final}.json`): 1.400 para trampas de selección, 1.500 para confirmación y 1.500 para la prueba final, sin repetir ninguna de MLQA-en `test` ya usada.
+
+## Segunda adenda del 2026-12-19, antes de medir `e4b-prompt`
+
+G3 en selección, español (`g3a-es-*.json`, `g3c-es-*.json`):
+
+| Candidato | Acierto literal (2.000) | Trampas sin aviso, NoMIRACL-es `dev` | Trampas sin aviso, F04 | Mediana | ¿Pasa? |
+|---|---|---|---|---|---|
+| G3a, prompt | 57,6 a 59,6 (77 / 37, p = 0,0002) | 23,3 a 36,7 % | 19,7 a 21,7 % | 0,5 s | No: trampas |
+| G3b, razonamiento | sin medir entero | — | — | 19 s (43 casos) | No: tiempo |
+| G3c, `gemma4:e4b` | 57,6 a 58,0 (p = 0,64) | 23,3 a 19,2 % | 19,7 a 18,2 % | 0,27 s | No: acierto |
+
+Ninguno pasa: `confirm` sigue sin leer.
+
+Candidato añadido después de ver estos números, y por eso marcado como tal: `gemma4:e4b` con el prompt de G3a (`e4b-prompt`). Idea: G3a contesta más y `gemma4:e4b` inventa menos. Mismas puertas de selección que G3, sin cambiar ninguna.
