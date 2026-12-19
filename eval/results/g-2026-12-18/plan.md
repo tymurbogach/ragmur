@@ -150,3 +150,30 @@ G3 en selección, español (`g3a-es-*.json`, `g3c-es-*.json`):
 Ninguno pasa: `confirm` sigue sin leer.
 
 Candidato añadido después de ver estos números, y por eso marcado como tal: `gemma4:e4b` con el prompt de G3a (`e4b-prompt`). Idea: G3a contesta más y `gemma4:e4b` inventa menos. Mismas puertas de selección que G3, sin cambiar ninguna.
+
+## Tercera adenda del 2026-12-19, con la base de hoy y antes de leer G5
+
+**Base del mismo día.** La GPU no da siempre la misma respuesta: con los mismos fragmentos y temperatura 0, la base de hoy (`fresh`) cambia el 3 % de las respuestas frente a la del ciclo F, en los dos sentidos (español 37 a favor y 34 en contra sobre 2.000; inglés 38 y 35 sobre 2.648). Ese es el ruido de fondo. Todas las cifras de abajo se comparan con `fresh` (`gx-*.json`). En las trampas inglesas la base es `base`, generada también hoy.
+
+| Palanca | Acierto literal, selección | Trampas sin aviso, F04 o inglés | Trampas sin aviso, NoMIRACL-es | Falsas alarmas (mismos casos) | ¿Pasa? |
+|---|---|---|---|---|---|
+| G2, 100 candidatos, español | 57,5 a 57,2 (81 / 86, p = 0,76) | 19,6 a 20,0 (p = 0,61) | no le afecta | 16,7 a 15,6 | Sí: no baja |
+| G2, 100 candidatos, inglés | 70,0 a 72,1 (140 / 84, p = 0,0002) | 9,2 a 9,4 (p = 1) | — | 36,6 a 36,5 | Sí |
+| G3a, prompt | 57,5 a 59,6 (79 / 36, p < 0,001) | 19,6 a 21,7 (+2,1) | 23,7 a 36,7 | — | No: trampas |
+| G3c, `gemma4:e4b` | 57,5 a 58,0 (p = 0,52) | 19,6 a 18,2 | 23,7 a 19,2 | — | No: acierto |
+| `e4b-prompt` (añadido tarde) | 57,5 a 57,5 (p = 0,95) | 19,6 a 17,7 (p = 0,015) | 23,7 a 18,8 (p = 0,043) | — | No: acierto |
+
+Lecturas:
+
+- En español, los 100 candidatos ponen el párrafo bueno delante en 28 casos más de 2.000. Es menos que el ruido de fondo, y por eso el acierto no se mueve.
+- El aviso medido aquí es solo el corte de la nota del reordenador. En inglés, producción también usa la autorrevisión (`blind`), que este arnés no repite con 100 candidatos.
+- `e4b-prompt` deja menos trampas sin aviso, pero son dos pruebas sobre un brazo añadido tarde. Es una pista para G4, no una prueba.
+- G3 se cierra sin ganador. `confirm` queda sin leer.
+
+**Puertas de G5, fijadas antes de leer.** Una sola lectura de `reserve` (español, 853) y de las 1.500 preguntas finales inglesas (`en.final.json`), con el redactor de producción, 30 frente a 100 candidatos:
+
+1. Inglés: el acierto literal sube con p < 0,05 (McNemar).
+2. Español: el acierto literal no baja con p < 0,05.
+3. Antes de desplegar, el aviso inglés completo (corte más autorrevisión) se mide en las trampas inglesas con 30 y con 100 candidatos: como mucho +2 puntos de trampas sin aviso.
+
+Si 1 o 2 fallan, los 100 candidatos no se despliegan y el ciclo se cierra con el informe. G4 se puede hacer antes o después: primero se comprueba que el 4b y el e4b caben juntos con `core` en 16 GB.

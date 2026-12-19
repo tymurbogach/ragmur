@@ -1,0 +1,118 @@
+{
+  "lang": "es",
+  "set": "trap",
+  "runs": {
+    "c30:fresh": {
+      "summary": {
+        "n": 1265,
+        "p50_seconds": 0.54,
+        "traps": 699,
+        "traps_answered_percent": 48.4,
+        "traps_unwarned_percent": 19.6,
+        "answerable": 566,
+        "answerable_strict_percent": 74.9,
+        "false_alarm_percent": 17.2
+      }
+    },
+    "c30:base": {
+      "summary": {
+        "n": 1265,
+        "p50_seconds": null,
+        "traps": 699,
+        "traps_answered_percent": 46.2,
+        "traps_unwarned_percent": 19.7,
+        "answerable": 566,
+        "answerable_strict_percent": 72.6,
+        "false_alarm_percent": 16.3
+      },
+      "traps_unwarned": {
+        "n": 699,
+        "before_percent": 19.6,
+        "after_percent": 19.7,
+        "gained": 4,
+        "lost": 3,
+        "p": 1.0
+      }
+    },
+    "c30:prompt": {
+      "summary": {
+        "n": 1265,
+        "p50_seconds": 0.51,
+        "traps": 699,
+        "traps_answered_percent": 67.1,
+        "traps_unwarned_percent": 21.7,
+        "answerable": 566,
+        "answerable_strict_percent": 73.5,
+        "false_alarm_percent": 16.1
+      },
+      "traps_unwarned": {
+        "n": 699,
+        "before_percent": 19.6,
+        "after_percent": 21.7,
+        "gained": 17,
+        "lost": 2,
+        "p": 0.000728607177734375
+      }
+    },
+    "c30:e4b": {
+      "summary": {
+        "n": 1265,
+        "p50_seconds": 0.23,
+        "traps": 699,
+        "traps_answered_percent": 38.2,
+        "traps_unwarned_percent": 18.2,
+        "answerable": 566,
+        "answerable_strict_percent": 72.8,
+        "false_alarm_percent": 15.0
+      },
+      "traps_unwarned": {
+        "n": 699,
+        "before_percent": 19.6,
+        "after_percent": 18.2,
+        "gained": 7,
+        "lost": 17,
+        "p": 0.06391465663909912
+      }
+    },
+    "c30:e4b-prompt": {
+      "summary": {
+        "n": 1265,
+        "p50_seconds": 0.22,
+        "traps": 699,
+        "traps_answered_percent": 36.6,
+        "traps_unwarned_percent": 17.7,
+        "answerable": 566,
+        "answerable_strict_percent": 71.7,
+        "false_alarm_percent": 14.0
+      },
+      "traps_unwarned": {
+        "n": 699,
+        "before_percent": 19.6,
+        "after_percent": 17.7,
+        "gained": 6,
+        "lost": 19,
+        "p": 0.01463329792022705
+      }
+    },
+    "c100:base": {
+      "summary": {
+        "n": 1275,
+        "p50_seconds": 0.55,
+        "traps": 700,
+        "traps_answered_percent": 46.9,
+        "traps_unwarned_percent": 20.0,
+        "answerable": 575,
+        "answerable_strict_percent": 73.2,
+        "false_alarm_percent": 16.6
+      },
+      "traps_unwarned": {
+        "n": 699,
+        "before_percent": 19.6,
+        "after_percent": 20.0,
+        "gained": 9,
+        "lost": 6,
+        "p": 0.60723876953125
+      }
+    }
+  }
+}

@@ -1207,3 +1207,23 @@ La puerta (al menos +0,7 y p < 0,05) no se cumple. **No se activa.** El código 
 **Combinación final** (preguntas que no se usaron para elegir nada): inglés `reserve2`, 30 candidatos y reductor de siempre 85,4; 100 candidatos más reductor inglés por idioma 87,1 (+1,7; 47 a favor y 21 en contra; p = 0,002).
 
 **Registro:** resúmenes en `eval/results/p-2026-12-18/ceiling-{es,en}-{dev,confirm,reserve,reserve2}.json`; código en `eval/phase1/ceiling.py`.
+
+### 3.86 Ciclo G en selección: los 100 candidatos pasan; ningún redactor nuevo pasa (2026-12-19)
+
+**Pregunta:** si los 100 candidatos de §3.85 mejoran la respuesta completa, y si un cambio de redactor en español deja de negarse con la respuesta delante. Plan, puertas y tres adendas escritas antes de leer: `eval/results/g-2026-12-18/plan.md`. Redactor `qwen3.5:4b` en Ollama, GPU RTX 5080 de Skynet. Nota con el corrector literal y el tolerante de G1 (`eval/phase1/lenient.py`), siempre por programa.
+
+**Ruido de la GPU.** Con los mismos fragmentos y temperatura 0, repetir la base otro día cambia el 3 % de las respuestas, en los dos sentidos. Por eso cada palanca se compara con una base generada el mismo día (`fresh`), nunca con respuestas de un ciclo anterior.
+
+| Palanca | Acierto literal en selección | Trampas sin aviso | Decisión |
+|---|---|---|---|
+| 100 candidatos, inglés (2.648) | 70,0 a 72,1 (p = 0,0002) | 9,2 a 9,4 | Pasa a G5 |
+| 100 candidatos, español (2.000) | 57,5 a 57,2 (p = 0,76) | F04 19,6 a 20,0 | Pasa (no baja); no gana |
+| Prompt con la regla 3 reescrita | 57,5 a 59,6 (p < 0,001) | F04 19,6 a 21,7; NoMIRACL-es 23,7 a 36,7 | No: contesta también a las trampas |
+| Razonamiento (`LLM_THINK=true`) | sin medir entero | — | No: mediana de 19 s en 43 casos |
+| `gemma4:e4b` como redactor | 57,5 a 58,0 (p = 0,52) | F04 19,6 a 18,2 | No: no sube el acierto |
+
+**Límite:** el aviso medido es el corte de la nota del reordenador. En inglés falta medir la autorrevisión con 100 candidatos; la tercera adenda lo exige antes de desplegar.
+
+**Siguiente:** G5 lee una vez `reserve` (español) y 1.500 preguntas inglesas nuevas con las puertas fijadas en la tercera adenda. Ningún despliegue cambia con esta entrada.
+
+**Registro:** resúmenes en `eval/results/g-2026-12-18/gx-{es,en}-*.json` (base del mismo día). Los `g3a-*` y `g3c-*` comparan con la base del ciclo F y quedan como histórico. Código en `eval/phase1/writer_g.py`.

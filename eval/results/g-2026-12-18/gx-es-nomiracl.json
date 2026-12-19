@@ -1,0 +1,98 @@
+{
+  "lang": "es",
+  "set": "nomiracl",
+  "runs": {
+    "c30:fresh": {
+      "summary": {
+        "n": 884,
+        "p50_seconds": 0.77,
+        "traps": 245,
+        "traps_answered_percent": 33.9,
+        "traps_unwarned_percent": 23.7,
+        "answerable": 0,
+        "answerable_strict_percent": null,
+        "false_alarm_percent": null
+      }
+    },
+    "c30:base": {
+      "summary": {
+        "n": 884,
+        "p50_seconds": 0.76,
+        "traps": 245,
+        "traps_answered_percent": 35.5,
+        "traps_unwarned_percent": 23.3,
+        "answerable": 0,
+        "answerable_strict_percent": null,
+        "false_alarm_percent": null
+      },
+      "traps_unwarned": {
+        "n": 245,
+        "before_percent": 23.7,
+        "after_percent": 23.3,
+        "gained": 4,
+        "lost": 5,
+        "p": 1.0
+      }
+    },
+    "c30:prompt": {
+      "summary": {
+        "n": 884,
+        "p50_seconds": 0.76,
+        "traps": 245,
+        "traps_answered_percent": 65.3,
+        "traps_unwarned_percent": 36.7,
+        "answerable": 0,
+        "answerable_strict_percent": null,
+        "false_alarm_percent": null
+      },
+      "traps_unwarned": {
+        "n": 245,
+        "before_percent": 23.7,
+        "after_percent": 36.7,
+        "gained": 38,
+        "lost": 6,
+        "p": 9.430375484953402e-07
+      }
+    },
+    "c30:e4b": {
+      "summary": {
+        "n": 884,
+        "p50_seconds": 0.3,
+        "traps": 245,
+        "traps_answered_percent": 26.1,
+        "traps_unwarned_percent": 19.2,
+        "answerable": 0,
+        "answerable_strict_percent": null,
+        "false_alarm_percent": null
+      },
+      "traps_unwarned": {
+        "n": 245,
+        "before_percent": 23.7,
+        "after_percent": 19.2,
+        "gained": 10,
+        "lost": 21,
+        "p": 0.07075554598122835
+      }
+    },
+    "c30:e4b-prompt": {
+      "summary": {
+        "n": 884,
+        "p50_seconds": 0.28,
+        "traps": 245,
+        "traps_answered_percent": 26.1,
+        "traps_unwarned_percent": 18.8,
+        "answerable": 0,
+        "answerable_strict_percent": null,
+        "false_alarm_percent": null
+      },
+      "traps_unwarned": {
+        "n": 245,
+        "before_percent": 23.7,
+        "after_percent": 18.8,
+        "gained": 9,
+        "lost": 21,
+        "p": 0.04277394525706768
+      }
+    }
+  }
+}

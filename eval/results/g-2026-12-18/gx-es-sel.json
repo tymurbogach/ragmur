@@ -1,0 +1,140 @@
+{
+  "lang": "es",
+  "set": "sel",
+  "runs": {
+    "c30:fresh": {
+      "summary": {
+        "n": 2000,
+        "p50_seconds": 0.55,
+        "strict_percent": 57.5,
+        "lenient_percent": 60.6,
+        "answered_percent": 87.5
+      }
+    },
+    "c30:base": {
+      "summary": {
+        "n": 2000,
+        "p50_seconds": 0.5,
+        "strict_percent": 57.6,
+        "lenient_percent": 60.4,
+        "answered_percent": 87.0
+      },
+      "strict": {
+        "n": 2000,
+        "before_percent": 57.5,
+        "after_percent": 57.6,
+        "gained": 37,
+        "lost": 34,
+        "p": 0.8125886494061618
+      },
+      "lenient": {
+        "n": 2000,
+        "before_percent": 60.6,
+        "after_percent": 60.4,
+        "gained": 33,
+        "lost": 38,
+        "p": 0.6353076420876662
+      }
+    },
+    "c30:prompt": {
+      "summary": {
+        "n": 2000,
+        "p50_seconds": 0.5,
+        "strict_percent": 59.6,
+        "lenient_percent": 62.9,
+        "answered_percent": 93.5
+      },
+      "strict": {
+        "n": 2000,
+        "before_percent": 57.5,
+        "after_percent": 59.6,
+        "gained": 79,
+        "lost": 36,
+        "p": 7.516458966444587e-05
+      },
+      "lenient": {
+        "n": 2000,
+        "before_percent": 60.6,
+        "after_percent": 62.9,
+        "gained": 84,
+        "lost": 39,
+        "p": 6.0996362368444804e-05
+      }
+    },
+    "c30:e4b": {
+      "summary": {
+        "n": 2000,
+        "p50_seconds": 0.27,
+        "strict_percent": 58.0,
+        "lenient_percent": 60.8,
+        "answered_percent": 83.5
+      },
+      "strict": {
+        "n": 2000,
+        "before_percent": 57.5,
+        "after_percent": 58.0,
+        "gained": 152,
+        "lost": 140,
+        "p": 0.51982330073533
+      },
+      "lenient": {
+        "n": 2000,
+        "before_percent": 60.6,
+        "after_percent": 60.8,
+        "gained": 147,
+        "lost": 145,
+        "p": 0.9533472972446337
+      }
+    },
+    "c30:e4b-prompt": {
+      "summary": {
+        "n": 2000,
+        "p50_seconds": 0.25,
+        "strict_percent": 57.5,
+        "lenient_percent": 60.4,
+        "answered_percent": 82.5
+      },
+      "strict": {
+        "n": 2000,
+        "before_percent": 57.5,
+        "after_percent": 57.5,
+        "gained": 153,
+        "lost": 151,
+        "p": 0.9542757995211834
+      },
+      "lenient": {
+        "n": 2000,
+        "before_percent": 60.6,
+        "after_percent": 60.4,
+        "gained": 149,
+        "lost": 155,
+        "p": 0.7743442203515085
+      }
+    },
+    "c100:base": {
+      "summary": {
+        "n": 2000,
+        "p50_seconds": 0.56,
+        "strict_percent": 57.2,
+        "lenient_percent": 60.5,
+        "answered_percent": 87.8
+      },
+      "strict": {
+        "n": 2000,
+        "before_percent": 57.5,
+        "after_percent": 57.2,
+        "gained": 81,
+        "lost": 86,
+        "p": 0.757026167183961
+      },
+      "lenient": {
+        "n": 2000,
+        "before_percent": 60.6,
+        "after_percent": 60.5,
+        "gained": 83,
+        "lost": 86,
+        "p": 0.8777899471847899
+      }
+    }
+  }
+}
