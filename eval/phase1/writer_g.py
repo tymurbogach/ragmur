@@ -76,6 +76,9 @@ class Arm:
 
 ARMS: Final[dict[str, Arm]] = {
     "base": Arm("ollama_chat/qwen3.5:4b"),
+    # La misma base generada hoy: las respuestas del ciclo F son de otra sesión de GPU y,
+    # con la misma entrada, cambian en un 3 % de los casos (adenda del 2026-12-19).
+    "fresh": Arm("ollama_chat/qwen3.5:4b"),
     "prompt": Arm("ollama_chat/qwen3.5:4b", prompt=PROMPT_G3A),
     # El razonamiento consume tokens de salida antes de la respuesta.
     "think": Arm("ollama_chat/qwen3.5:4b", think=True, max_tokens=4096),
