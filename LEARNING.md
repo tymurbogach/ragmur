@@ -62,3 +62,6 @@ conversación en que salió.
 - Candidatos del reordenador — Cuántos fragmentos de la búsqueda rápida reordena el modelo lento; más candidatos encuentran más respuestas pero tardan más — services/answer/src/ragmur_answer/client/core.py
 - Reductor de palabras (stemmer) — Corta las palabras a su raíz («corriendo» y «corre» coinciden); es de un solo idioma, y con el idioma equivocado pierde coincidencias — services/core/src/ragmur/retrieval/sparse.py
 - Conjunto de reserva — Preguntas que no se usan para elegir nada y se leen una sola vez para dar la cifra honesta — eval/phase1/ceiling.py
+- Regresión logística — Suma con pesos de varios números que se convierte en una probabilidad entre 0 y 1; los pesos se aprenden de ejemplos con su respuesta conocida — eval/phase1/answerability.py
+- Lector con «sin respuesta» (SQuAD 2.0) — Modelo que busca la respuesta dentro de un párrafo y también puntúa «aquí no está»; la diferencia entre las dos notas dice cuánto contesta el párrafo — eval/phase1/reader_model.py
+- Comparar a igual falsa alarma — Para saber si una señal de aviso es mejor que otra, se fijan las dos para que molesten igual a las respuestas buenas y se cuenta cuántas trampas caza cada una — eval/phase1/answerability.py
