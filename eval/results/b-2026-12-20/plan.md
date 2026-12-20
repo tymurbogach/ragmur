@@ -90,3 +90,11 @@ La calibración de la revisión usa la regla de §3.82 con el corte del reordena
 ## Coste
 
 GPU de Skynet: unas 5 horas para B4 y 2 para B6. Antes de cada tanda se comprueba que nadie está jugando.
+
+## Adenda del 2026-12-20, antes de medir el panel
+
+**Corrección de una puerta mal escrita.** En las trampas inglesas por construcción, el corte del reordenador solo (1,75) ya da un 36,6 % de falsas alarmas (§3.86). La puerta «13 % o menos» no se podía cumplir y no medía la revisión. Queda así: con el listón calibrado para cada modelo, la revisión añade 3 puntos de falsa alarma como mucho sobre el corte solo. Cuánto baja las trampas sin aviso se informa, sin puerta.
+
+**Tamaños fijados por el programa** (`eval/phase1/panel.py`): `es:sel` 1.000, `en:sel` 1.000, `es:trap` 1.275, `en:trap` 1.287 y NoMIRACL-en `dev` 1.048. NoMIRACL-es queda fuera: la revisión en español está apagada (§3.82) y F04 ya mide el aviso. Límite de salida: el de producción (512 tokens); una respuesta que lo agota cuenta como cortada en el contrato.
+
+**Orden en Skynet:** `qwen3.5:4b`, `gemma4:e4b`, `qwen3.5:9b` y `gemma3:12b`. Con cada uno, `LLM_THINK=false` como en producción. Si un modelo rechaza ese ajuste, se anota como fallo de contrato y se repite sin enviarlo.
