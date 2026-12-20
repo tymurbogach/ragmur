@@ -176,7 +176,7 @@ def train(data: Path, out: Path) -> dict[str, Any]:
             optimizer.step()
             scheduler.step()
             optimizer.zero_grad(set_to_none=True)
-            total += float(loss) * len(part)
+            total += float(loss.detach()) * len(part)
             count += len(part)
         target = out / f"epoch{epoch}"
         model.save_pretrained(target)

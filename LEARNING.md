@@ -65,3 +65,6 @@ conversación en que salió.
 - Regresión logística — Suma con pesos de varios números que se convierte en una probabilidad entre 0 y 1; los pesos se aprenden de ejemplos con su respuesta conocida — eval/phase1/answerability.py
 - Lector con «sin respuesta» (SQuAD 2.0) — Modelo que busca la respuesta dentro de un párrafo y también puntúa «aquí no está»; la diferencia entre las dos notas dice cuánto contesta el párrafo — eval/phase1/reader_model.py
 - Comparar a igual falsa alarma — Para saber si una señal de aviso es mejor que otra, se fijan las dos para que molesten igual a las respuestas buenas y se cuenta cuántas trampas caza cada una — eval/phase1/answerability.py
+- Área bajo la curva ROC — Probabilidad de que un ejemplo positivo puntúe más que uno negativo, elegidos al azar; 0,5 es azar y 1 es perfecto — training/answerable_model.py
+- Ajuste fino puntual — Entrenar con un sí o no por cada par, para que una misma nota signifique lo mismo en cualquier pregunta y sirva para un corte fijo — training/answerable_model.py
+- Reparto con sal — Añadir un texto fijo antes de calcular la huella, para que un reparto nuevo no siga el mismo patrón que otro reparto por huella — eval/phase1/answerable.py

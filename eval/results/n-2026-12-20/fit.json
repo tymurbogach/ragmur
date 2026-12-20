@@ -1,0 +1,65 @@
+{
+  "select": {
+    "pairs": 2587,
+    "positives": 1142,
+    "auc": {
+      "base": 0.80449,
+      "epoch1": 0.85496,
+      "epoch2": 0.8497
+    },
+    "chosen": "epoch1"
+  },
+  "base_check_max_difference": 5.9604644775390625e-06,
+  "validation": {
+    "val": {
+      "threshold": 0.40795013308525085,
+      "traps_warned": {
+        "n": 130,
+        "before_percent": 30.0,
+        "after_percent": 28.5,
+        "gained": 15,
+        "lost": 17,
+        "p": 0.860050065908581
+      },
+      "false_alarm": {
+        "n": 147,
+        "before_percent": 7.5,
+        "after_percent": 7.5,
+        "gained": 5,
+        "lost": 5,
+        "p": 1.0
+      },
+      "gain_points": -1.5
+    },
+    "dev": {
+      "threshold": 0.4083804786205292,
+      "traps_warned": {
+        "n": 245,
+        "before_percent": 51.8,
+        "after_percent": 60.0,
+        "gained": 39,
+        "lost": 19,
+        "p": 0.011928139715763175
+      },
+      "false_alarm": {
+        "n": 639,
+        "before_percent": 7.7,
+        "after_percent": 7.7,
+        "gained": 16,
+        "lost": 16,
+        "p": 1.0
+      },
+      "gain_points": 8.2
+    }
+  },
+  "passed": false,
+  "threshold": 0.4083804786205292,
+  "matched_false_alarm_percent": 7.67,
+  "model": {
+    "base": [
+      "BAAI/bge-reranker-v2-m3",
+      "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    ],
+    "epoch": "epoch1"
+  }
+}

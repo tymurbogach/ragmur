@@ -90,3 +90,33 @@ Se informa sin puerta: NoMIRACL-es `test`, ya leído seis veces.
 - Antes de desplegar: releer el panel de cuatro redactores con el aviso nuevo y pasar la puerta de B7 (los antiguos D2 y D3). Etiqueta de vuelta atrás, copia del `.env` y prueba de humo.
 
 **Al terminar, pase o no, se para.**
+
+## Resultado (2026-12-20): la puerta de validación no pasa y el examen no se abre
+
+`fit.json`. El examen (728 preguntas, 567 casos) sigue sin leer para este modelo.
+
+**Entrenamiento (N1).** 8.249 pares, 2 épocas en 2,8 minutos. Producción estuvo parada de 20:27 a 20:36 y volvió a arrancar sana. Las notas del modelo base en Skynet coinciden con las de producción (diferencia máxima 0,000006).
+
+| Modelo | Área bajo la curva en 2.587 pares de validación |
+|---|---:|
+| Reordenador de hoy | 0,804 |
+| Época 1 (elegida) | 0,855 |
+| Época 2 | 0,850 |
+
+**Puerta de validación (N2),** con la misma falsa alarma que el corte de 0,75:
+
+| Conjunto | Trampas | Falsa alarma | Corte | Modelo nuevo | A favor / en contra | p | Puerta (+5) |
+|---|---:|---:|---:|---:|---|---:|---|
+| Validación de MIRACL-es `train` | 130 | 7,5 % | 30,0 % | 28,5 % | 15 / 17 | 0,86 | No |
+| NoMIRACL-es `dev` | 245 | 7,7 % | 51,8 % | 60,0 % | 39 / 19 | 0,01 | Sí |
+
+La puerta pedía los dos. No pasa, y el ciclo se para como decía el plan. El listón calculado en `dev` (0,408) queda anotado, sin uso.
+
+**Lo que enseña:**
+
+1. El ajuste sí aprende el juicio humano por pasaje: el área sube 5 puntos.
+2. En las trampas de NoMIRACL, preguntas sin ningún pasaje bueno entre los encontrados, avisa más.
+3. En las trampas del ciclo E no avisa más. Allí se quitaron los pasajes buenos y quedan los que tratan el mismo tema sin contestar. Son las más difíciles, y ahí el modelo nuevo no separa mejor que el reordenador.
+4. La ganancia en `dev` es una pista, no un resultado. Confirmarla pediría un examen nuevo del mismo tipo, fijado antes de leerlo.
+
+**Guardado fuera de Git:** el modelo elegido está en Skynet, en `C:\Users\Timur\ragmur-n\out\epoch1`. La huella SHA-256 de `model.safetensors` es `f1abfcf03b659db9203a36ada6707623f416d3c9fe638b6d1be1666f8cc97c1d`. La época 2 y la copia del modelo base se borraron.

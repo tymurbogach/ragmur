@@ -1312,3 +1312,15 @@ En la selección el español no se movió; con `reserve` la ganancia real en esp
 **Para quien lo reabra:** el siguiente paso ya no es una señal barata. Sería entrenar un modelo propio para decir si un fragmento contesta, con datos como MIRACL `train`, que ahora ya está leído. Eso es trabajo de fase 1 con una dependencia nueva y pide acuerdo previo.
 
 **Registro:** `eval/phase1/fresh_traps.py`, `eval/results/e-2026-12-20/{combo-fit.json,combo-exam.json}`.
+
+### 3.93 Un modelo propio afinado con MIRACL-es no pasa la puerta previa (2026-12-20)
+
+**Probado (ciclo N):** una copia del reordenador de producción, afinada con entropía cruzada binaria sobre 8.249 juicios humanos de MIRACL-es `train`. Solo puntúa los 5 fragmentos que ya elige producción. Plan, reparto en tres partes y puertas en `eval/results/n-2026-12-20/plan.md`, fijados en el commit `d96fb8e` antes de entrenar.
+
+**Resultado:** el modelo acierta más el juicio humano por pasaje (área bajo la curva de 0,804 a 0,855). Como aviso, con la misma falsa alarma que el corte de 0,75, gana 8,2 puntos en NoMIRACL-es `dev` (p = 0,01) y pierde 1,5 en la validación de MIRACL-es `train` (15 a favor, 17 en contra). La puerta pedía +5 en los dos. No pasa y el examen no se abre.
+
+**Lo que enseña:** avisa mejor en trampas sin ningún pasaje bueno cerca, como las de NoMIRACL. No avisa mejor en trampas con pasajes del mismo tema que no contestan, las del ciclo E. El corte de 0,75 sigue siendo el aviso.
+
+**Para quien lo reabra:** la ganancia en `dev` es una pista. Confirmarla pide un examen del mismo tipo que nadie haya leído con este modelo, fijado antes, por ejemplo NoMIRACL-es `test`. Llevarlo a un servicio sigue necesitando el cambio de contrato, Z01, el panel y la puerta de B7. El modelo está en Skynet (`ragmur-n\out\epoch1`, SHA-256 `f1abfcf0…`), fuera de Git.
+
+**Registro:** `eval/phase1/answerable.py`, `training/answerable_model.py`, `eval/results/n-2026-12-20/{plan.md,split.json,fit.json}`.

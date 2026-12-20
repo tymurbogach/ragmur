@@ -1361,11 +1361,11 @@ Plan en `eval/results/n-2026-12-20/plan.md`. Aprobado por Tymur el 2026-12-20.
 | Id | Tarea | Puerta | Estado |
 |---|---|---|---|
 | N0 | Plan, reparto de MIRACL-es `train`, código y pruebas | Commit antes de entrenar | Done |
-| N1 | Entrenar, elegir época y puntuar en Skynet | Producción vuelve a arrancar | Pending |
-| N2 | Puerta de validación y listón congelado | +5 puntos en validación y en `dev`; commit antes de N3 | Pending |
-| N3 | Examen, lectura única | Las dos del ciclo E y MLQA sin daño | Pending |
-| N4 | Inglés con MIRACL-en `train` | Solo si N3 pasa | Pending |
-| N5 | Llevarlo a producción | Solo si N3 pasa; contrato, Z01, panel y B7 | Pending |
+| N1 | Entrenar, elegir época y puntuar en Skynet | Producción vuelve a arrancar | Done: época 1; área en validación 0,804 a 0,855; producción parada 9 minutos y sana |
+| N2 | Puerta de validación y listón congelado | +5 puntos en validación y en `dev`; commit antes de N3 | Done: no pasa. Validación −1,5 puntos (15 / 17); `dev` +8,2 (p = 0,01) |
+| N3 | Examen, lectura única | Las dos del ciclo E y MLQA sin daño | Cancelled: N2 no pasa; el examen sigue sin leer |
+| N4 | Inglés con MIRACL-en `train` | Solo si N3 pasa | Cancelled: N2 no pasa |
+| N5 | Llevarlo a producción | Solo si N3 pasa; contrato, Z01, panel y B7 | Cancelled: N2 no pasa |
 
 
 Tareas de Tymur, sin bloquear: revisar 100 fallos a mano (corrector) y escribir preguntas sobre documentos propios.
