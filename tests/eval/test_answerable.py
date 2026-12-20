@@ -41,6 +41,7 @@ def test_pairs_keep_single_chunk_passages_of_the_fold_only() -> None:
         (f"{query}#short-no", 0),
     ]
     assert found[0]["text"] == "T\n\ncorto"
+    assert found[0]["docid"] == "short-yes"
 
 
 def test_questions_skip_blocked_text_and_judged_reads_labels() -> None:

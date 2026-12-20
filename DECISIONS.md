@@ -1319,8 +1319,15 @@ En la selección el español no se movió; con `reserve` la ganancia real en esp
 
 **Resultado:** el modelo acierta más el juicio humano por pasaje (área bajo la curva de 0,804 a 0,855). Como aviso, con la misma falsa alarma que el corte de 0,75, gana 8,2 puntos en NoMIRACL-es `dev` (p = 0,01) y pierde 1,5 en la validación de MIRACL-es `train` (15 a favor, 17 en contra). La puerta pedía +5 en los dos. No pasa y el examen no se abre.
 
-**Lo que enseña:** avisa mejor en trampas sin ningún pasaje bueno cerca, como las de NoMIRACL. No avisa mejor en trampas con pasajes del mismo tema que no contestan, las del ciclo E. El corte de 0,75 sigue siendo el aviso.
+**Lo que enseña:** la parte de validación sale de la misma población que el entrenamiento, y aun así el aviso no mejora allí. Con 130 trampas, es «sin prueba de mejora», no «prueba de que no mejora». Las dos poblaciones se construyen distinto: en NoMIRACL la trampa no tiene ningún pasaje relevante entre los juzgados; en el ciclo E se quitaron los relevantes de una pregunta contestable. Qué diferencia explica el resultado es una hipótesis. Los 358 pasajes de entrenamiento que también están en NoMIRACL-es, juzgados para otras preguntas, no explican la ganancia: sin los casos que los llevan, `dev` sigue en +7,7. El corte de 0,75 sigue siendo el aviso.
 
-**Para quien lo reabra:** la ganancia en `dev` es una pista. Confirmarla pide un examen del mismo tipo que nadie haya leído con este modelo, fijado antes, por ejemplo NoMIRACL-es `test`. Llevarlo a un servicio sigue necesitando el cambio de contrato, Z01, el panel y la puerta de B7. El modelo está en Skynet (`ragmur-n\out\epoch1`, SHA-256 `f1abfcf0…`), fuera de Git.
+**Para quien lo reabra:** la ganancia en `dev` es una pista. El candidato natural para confirmarla es NoMIRACL-es `test`, con cuatro avisos:
+
+1. Sus notas ya están calculadas en `eval/.datasets/answerable/out/scores.jsonl` y no se han leído.
+2. Ese conjunto ya se leyó seis veces con otras señales.
+3. Usarlo pide un plan nuevo con su puerta escrita antes y la decisión de Tymur.
+4. Aunque pase, las trampas del tipo del ciclo E seguirían avisadas en un 30 %.
+
+Llevarlo a un servicio pediría además el cambio de contrato, Z01, el panel y la puerta de B7. El modelo está en Skynet (`ragmur-n\out\epoch1`, SHA-256 `f1abfcf0…`), fuera de Git.
 
 **Registro:** `eval/phase1/answerable.py`, `training/answerable_model.py`, `eval/results/n-2026-12-20/{plan.md,split.json,fit.json}`.

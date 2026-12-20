@@ -40,7 +40,8 @@ Las preguntas de MIRACL-es `train` se reparten en tres partes por su huella SHA-
 | Examen | 728 | 567 casos: 293 trampas y 274 contestables |
 
 - **Pares:** pregunta y texto del pasaje (título y cuerpo, como al indexar) con su etiqueta humana. Solo entran los pasajes que el troceador real (800 caracteres, 120 de solape) deja en un trozo. Así el texto es el que verá el modelo en producción y la etiqueta es limpia. Los pasajes largos se quitan con las dos etiquetas, para que «sin título» no sea un atajo hacia «no contesta». Quedan 8.249 de 10.859 pares.
-- **Lo que nunca entra:** MIRACL `dev`, de donde sale NoMIRACL. Ningún pasaje de entrenamiento aparece en NoMIRACL-es (0 comunes).
+- **Lo que nunca entra:** MIRACL `dev`, de donde sale NoMIRACL.
+- **Corrección tras entrenar:** este plan decía «0 pasajes comunes con NoMIRACL-es». Era un fallo al leer el `docid`. Son 358 de 8.161 pasajes de entrenamiento, juzgados allí para otras preguntas; 60 salen entre los fragmentos de `dev`.
 - **Casos de validación y de examen:** los del ciclo E (`ranked.json`), ya troceados y reordenados. No hace falta otra pasada en Skynet.
 - **El examen se lee por segunda vez como población:** el ciclo E lo leyó entero para el corte y la combinación. Para este modelo es la primera lectura.
 
@@ -115,8 +116,9 @@ La puerta pedía los dos. No pasa, y el ciclo se para como decía el plan. El li
 **Lo que enseña:**
 
 1. El ajuste sí aprende el juicio humano por pasaje: el área sube 5 puntos.
-2. En las trampas de NoMIRACL, preguntas sin ningún pasaje bueno entre los encontrados, avisa más.
-3. En las trampas del ciclo E no avisa más. Allí se quitaron los pasajes buenos y quedan los que tratan el mismo tema sin contestar. Son las más difíciles, y ahí el modelo nuevo no separa mejor que el reordenador.
-4. La ganancia en `dev` es una pista, no un resultado. Confirmarla pediría un examen nuevo del mismo tipo, fijado antes de leerlo.
+2. La parte de validación sale de la misma población que el entrenamiento, y aun así el aviso no mejora allí. Con 130 trampas (15 a favor, 17 en contra), esto es «sin prueba de mejora», no «prueba de que no mejora».
+3. Las dos poblaciones se construyen distinto. En NoMIRACL, la trampa es una pregunta sin ningún pasaje relevante entre los juzgados. En el ciclo E, es una pregunta contestable a la que se le quitaron los pasajes relevantes. En las dos, los pasajes que quedan se recuperaron por su tema y una persona los juzgó no relevantes. Qué diferencia explica el resultado distinto es una hipótesis sin probar.
+4. Los pasajes comunes no explican la ganancia en `dev`. Sin los 48 casos que llevan alguno, sigue en +7,7 puntos (53,6 % a 61,3 %, p = 0,02).
+5. La ganancia en `dev` es una pista, no un resultado.
 
 **Guardado fuera de Git:** el modelo elegido está en Skynet, en `C:\Users\Timur\ragmur-n\out\epoch1`. La huella SHA-256 de `model.safetensors` es `f1abfcf03b659db9203a36ada6707623f416d3c9fe638b6d1be1666f8cc97c1d`. La época 2 y la copia del modelo base se borraron.

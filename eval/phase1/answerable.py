@@ -119,9 +119,8 @@ def pairs(
             found = pieces(passage["title"], passage["text"])
             if len(found) != 1:
                 continue
-            out.append(
-                {"id": f"{query}#{docid}", "question": question, "text": found[0], "label": label}
-            )
+            row = {"id": f"{query}#{docid}", "docid": docid, "question": question}
+            out.append(row | {"text": found[0], "label": label})
     return out
 
 
@@ -194,13 +193,14 @@ def prepare() -> dict[str, Any]:
     }
     judged_pairs = sum(len(labels[q]) for q in asked if q in labels and fold_of(q) == "train")
     out["train_judged"] = judged_pairs
+    # Mismo texto, juzgado para otra pregunta: no filtra la etiqueta, pero se informa.
+    trained = {str(row["docid"]) for row in train_rows}
     nomiracl = {
-        str(chunk["docid"])
-        for which in ("dev", "test")
-        for case in final.cases(LANG, which)
-        for chunk in case["chunks"]
+        line.split()[2]
+        for path in sorted((fresh_traps.BENCH / "nomiracl_es" / "qrels").glob("*.tsv"))
+        for line in path.read_text("utf-8").splitlines()
+        if line.strip()
     }
-    trained = {str(row["id"]).split("#", 1)[1] for row in train_rows}
     out["train_passages_also_in_nomiracl"] = len(trained & nomiracl)
     lines = []
     for which, load in case_sources().items():
