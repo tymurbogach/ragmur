@@ -1,0 +1,20 @@
+{
+  "model": "deepset/xlm-roberta-large-squad2",
+  "revision": "dafe59921a75cdffc06ed3ad6e45c581b22b85cc",
+  "es": {
+    "threshold": 2.066092610359192,
+    "matched_false_alarm_percent": 21.9,
+    "fit_cases": {
+      "traps": 700,
+      "good": 1402
+    }
+  },
+  "en": {
+    "threshold": 8.737144708633423,
+    "matched_false_alarm_percent": 39.59,
+    "fit_cases": {
+      "traps": 692,
+      "good": 1480
+    }
+  }
+}
