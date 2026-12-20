@@ -37,9 +37,10 @@ Así se mide lo que falló en §3.75: si un listón pasa de un corpus a otro.
 | D3 | Repetir la puerta 3 de B7 (`gemma3:12b` frente a `qwen3.5:4b`) con el aviso nuevo | La de B7 | Portátil |
 | D4 | Llevar el aviso a `answer`, con pesos en configuración atados a la revisión del reordenador | Tests, `mypy`, humo en Skynet | Skynet |
 | D5 | Si D3 pasa: medir la memoria (puerta 5 de B7) y cambiar de redactor | Puerta 5 de B7 | Skynet |
-| D6 | Si D1 falla: proponer un modelo entrenado para decir si un fragmento contesta | Lo decide Tymur | No se empieza |
+| D6a | Si D1 falla: medir fuera de los servicios un modelo entrenado para decir si un fragmento contesta | Las de D1 | Portátil o Skynet |
+| D6b | Si D6a pasa: llevarlo a un servicio | Lo decide Tymur | No se empieza |
 
-D6 añadiría un modelo nuevo a un servicio. Eso pide acuerdo previo (reglas 9 y 10): se propone, no se construye.
+D6b añadiría un modelo nuevo a un servicio. Eso pide acuerdo previo (reglas 9 y 10): se propone, no se construye. D6a solo mide en `eval/` y no adopta nada.
 
 ## Puertas
 
@@ -72,3 +73,23 @@ Con el listón congelado caza más trampas, pero solo porque avisa mucho más: l
 **Por qué:** la regresión pesa casi solo las notas del reordenador; las palabras compartidas no aportan. Una nota media alta empuja hacia «trampa». En MLQA eso es cierto, porque las trampas se fabrican quitando el párrafo bueno y quedan varios fragmentos parecidos del mismo artículo. En NoMIRACL no pasa: el ajuste aprendió cómo se construyeron las trampas, no qué es una trampa. Es el mismo fallo de §3.75, ahora con cinco rasgos.
 
 **Decidido:** no se adopta. D2, D3, D4 y D5 no se hacen. Según el plan, no se prueban más rasgos de este tipo sobre estos datos.
+
+## D6a, fijado antes de medir (2026-12-20)
+
+Tras el fallo de D1 se parte D6 en dos: D6a mide en `eval/`, D6b espera a Tymur.
+
+**Modelo, uno solo:** `deepset/xlm-roberta-large-squad2`, revisión `dafe59921a75cdffc06ed3ad6e45c581b22b85cc`, licencia CC-BY-4.0. Es un lector de preguntas (marca dónde está la respuesta dentro de un párrafo) entrenado con SQuAD 2.0, que incluye preguntas sin respuesta: aprende a decir «aquí no está». La base es multilingüe. No vio MLQA ni NoMIRACL al entrenar. Los pesos quedan en la caché de Hugging Face, fuera del repositorio.
+
+**Nota por caso, fija:**
+
+1. Cada fragmento se lee con la pregunta en ventanas de 384 piezas de texto, con solape de 128.
+2. Nota del fragmento: la mejor respuesta posible (inicio + fin, de 30 piezas como mucho) menos la nota de «sin respuesta». Si hay varias ventanas, manda la mejor.
+3. Nota del caso: la del fragmento que más contesta, de entre los 5.
+
+**Brazo, uno solo:** la nota sustituye al corte del reordenador. Avisa si la nota del caso queda bajo el listón.
+
+**Listón y examen:** como en D1. Listón congelado en MLQA a la misma falsa alarma que el corte de hoy; examen en NoMIRACL `test` (los dos idiomas) y `dev` inglés; mismas puertas y misma curva a igual falsa alarma.
+
+**Orden:** (1) calcular y guardar las notas por fragmento en `eval/.datasets/final/answerability/`; (2) congelar el listón; (3) leer el examen una vez. No se prueba otro modelo sobre NoMIRACL `test`: ya lo han leído §3.76, §3.82, B7 y D1.
+
+**Al terminar, pase o no, se para.** Si pasa, Tymur decide cómo llevarlo a producción: un modelo dentro de `answer` (dependencia de ejecución nueva) o una nota nueva en `/v1/search` de `core` (cambio de contrato, repetir Z01). Si falla, el ciclo D se cierra.

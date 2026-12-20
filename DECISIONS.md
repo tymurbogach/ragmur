@@ -1276,3 +1276,13 @@ En la selección el español no se movió; con `reserve` la ganancia real en esp
 **Conclusión:** el techo actual no está en la lectura ni en el modelo, sino en el aviso de trampas. Un redactor que se niega menos acierta más, y el corte del reordenador no compensa las trampas que contesta. Hace falta un aviso que no dependa del redactor.
 
 **Registro:** `eval/results/b-2026-12-20/{plan.md,panel.json,confirm-writer.json,wide-k8.json}`.
+
+### 3.90 La forma de las notas del reordenador no sirve para avisar de trampas (2026-12-20)
+
+**Probado (ciclo D, D1):** una regresión logística por idioma con cinco rasgos: mejor nota del reordenador, distancia a la segunda, nota media y palabras de la pregunta presentes en el primer fragmento y en el que más comparte. Ajustada en las trampas por construcción de MLQA y examinada en NoMIRACL.
+
+**Resultado:** a la misma falsa alarma, caza 10 a 13 puntos **menos** trampas que la mejor nota sola. Con su listón, avisa en 7 a 15 puntos más de respuestas buenas. Aprendió cómo se fabrican las trampas de MLQA (varios fragmentos parecidos del mismo artículo, sin el párrafo bueno), no qué es una trampa.
+
+**Para quien lo reabra:** no basta con cambiar los rasgos sobre estos mismos datos. Hace falta otra señal (siguiente: D6a, un lector entrenado con preguntas sin respuesta) o trampas de entrenamiento de otra forma. La herramienta de medida es `eval/phase1/answerability.py`, sin dependencias nuevas (`numpy` ya estaba).
+
+**Registro:** `eval/results/d-2026-12-20/{plan.md,exam.json,model-es.json,model-en.json}`.
