@@ -12,6 +12,7 @@ Comandos, en este orden:
 - En Skynet, ``training/answerable_model.py all`` entrena y puntúa.
 - ``gate``: puerta de validación y listón congelado en NoMIRACL-es ``dev``.
 - ``exam``: lectura única del examen.
+- ``confirm``: NoMIRACL-es ``test``, decidido después de que la puerta no pasara.
 """
 
 from __future__ import annotations
@@ -293,25 +294,18 @@ def gate() -> dict[str, Any]:
     return out
 
 
-def exam() -> dict[str, Any]:
-    fit = json.loads((RESULTS / "fit.json").read_text("utf-8"))
-    if not fit["passed"]:
-        raise SystemExit("la puerta de validación no pasó: el examen no se abre")
-    scores = scored(DATA / "out" / "scores.jsonl")
+def verdict(data: Mapping[str, Row], mlqa: Mapping[str, Row], threshold: float) -> dict[str, Any]:
+    """Puertas del examen: misma falsa alarma, listón congelado y MLQA sin daño."""
     cut = answerability.under(writer_g.CUTS[LANG])
-    frozen = reader.below(float(fit["threshold"]))
-    data = rows("exam", scores)
+    frozen = reader.below(threshold)
     traps = sum(t for _, t in data.values())
     out: dict[str, Any] = {
         "cases": {"traps": traps, "good": len(data) - traps},
+        "threshold": threshold,
         "frozen": answerability.compare(data, cut, frozen),
         "same_false_alarm": same_alarm(data),
+        "mlqa_frozen": answerability.compare(mlqa, cut, frozen),
     }
-    mlqa = {**rows("sel", scores), **rows("trap", scores)}
-    out["mlqa_frozen"] = answerability.compare(mlqa, cut, frozen)
-    test = rows("nomtest", scores)
-    out["nomtest_frozen"] = answerability.compare(test, cut, frozen)
-    out["nomtest_same_false_alarm"] = same_alarm(test)
     frozen_ok = wins(out["frozen"]) and gain(out["frozen"], "false_alarm") <= ALARM_SLACK
     out["gates"] = {
         "same_false_alarm": wins(out["same_false_alarm"]),
@@ -319,20 +313,50 @@ def exam() -> dict[str, Any]:
         "mlqa_false_alarm": gain(out["mlqa_frozen"], "false_alarm") <= ALARM_SLACK,
     }
     out["passed"] = all(out["gates"].values())
+    return out
+
+
+def mlqa_rows(scores: Mapping[tuple[str, str], list[float]]) -> dict[str, Row]:
+    return {**rows("sel", scores), **rows("trap", scores)}
+
+
+def exam() -> dict[str, Any]:
+    fit = json.loads((RESULTS / "fit.json").read_text("utf-8"))
+    if not fit["passed"]:
+        raise SystemExit("la puerta de validación no pasó: el examen no se abre")
+    scores = scored(DATA / "out" / "scores.jsonl")
+    out = verdict(rows("exam", scores), mlqa_rows(scores), float(fit["threshold"]))
+    test = rows("nomtest", scores)
+    cut = answerability.under(writer_g.CUTS[LANG])
+    out["nomtest_frozen"] = answerability.compare(test, cut, reader.below(out["threshold"]))
+    out["nomtest_same_false_alarm"] = same_alarm(test)
     (RESULTS / "exam.json").write_text(json.dumps(out, indent=2) + "\n", "utf-8")
+    return out
+
+
+def confirm() -> dict[str, Any]:
+    """Confirmación decidida por Tymur: NoMIRACL-es ``test`` con el listón de ``fit.json``.
+
+    Corre aunque la puerta de validación no pasara; el examen de MIRACL-es sigue cerrado.
+    """
+    fit = json.loads((RESULTS / "fit.json").read_text("utf-8"))
+    scores = scored(DATA / "out" / "scores.jsonl")
+    out = verdict(rows("nomtest", scores), mlqa_rows(scores), float(fit["threshold"]))
+    (RESULTS / "confirm.json").write_text(json.dumps(out, indent=2) + "\n", "utf-8")
     return out
 
 
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     parser = argparse.ArgumentParser(prog="python -m eval.phase1.answerable")
-    parser.add_argument("command", choices=("split", "prepare", "gate", "exam"))
+    parser.add_argument("command", choices=("split", "prepare", "gate", "exam", "confirm"))
     args = parser.parse_args()
     commands: dict[str, Callable[[], dict[str, Any]]] = {
         "split": split,
         "prepare": prepare,
         "gate": gate,
         "exam": exam,
+        "confirm": confirm,
     }
     sys.stdout.write(json.dumps(commands[args.command](), indent=2) + "\n")
     return 0

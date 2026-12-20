@@ -66,3 +66,27 @@ def test_wins_needs_margin_direction_and_significance() -> None:
     assert answerable.wins(result(30.0, 36.0, 30, 10, 0.01))
     assert not answerable.wins(result(30.0, 34.0, 30, 18, 0.01))
     assert not answerable.wins(result(30.0, 36.0, 30, 10, 0.2))
+
+
+def _cases(model_trap: float) -> dict[str, tuple[list[float], int]]:
+    good = {f"g{n}": ([2.0, 2.0 + n / 100], 0) for n in range(100)}
+    traps = {f"t{n}": ([1.0, model_trap], 1) for n in range(100)}
+    return good | traps
+
+
+def test_verdict_passes_a_signal_that_warns_more_traps_at_the_same_alarm() -> None:
+    data = _cases(model_trap=-1.0)
+    result = answerable.verdict(data, data, threshold=0.0)
+    assert result["cases"] == {"traps": 100, "good": 100}
+    assert result["gates"] == {"same_false_alarm": True, "frozen": True, "mlqa_false_alarm": True}
+    assert result["passed"]
+
+
+def test_verdict_fails_a_signal_that_only_copies_the_cut() -> None:
+    good = {f"g{n}": ([n / 50, n / 50], 0) for n in range(100)}
+    traps = {f"t{n}": ([n / 100, n / 100], 1) for n in range(100)}
+    data = good | traps
+    result = answerable.verdict(data, data, threshold=0.75)
+    assert result["same_false_alarm"]["traps_warned"]["gained"] <= 1
+    assert not result["gates"]["same_false_alarm"]
+    assert not result["passed"]

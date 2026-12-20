@@ -122,3 +122,24 @@ La puerta pedía los dos. No pasa, y el ciclo se para como decía el plan. El li
 5. La ganancia en `dev` es una pista, no un resultado.
 
 **Guardado fuera de Git:** el modelo elegido está en Skynet, en `C:\Users\Timur\ragmur-n\out\epoch1`. La huella SHA-256 de `model.safetensors` es `f1abfcf03b659db9203a36ada6707623f416d3c9fe638b6d1be1666f8cc97c1d`. La época 2 y la copia del modelo base se borraron.
+
+## Confirmación en NoMIRACL-es `test` (decidida por Tymur el 2026-12-21, escrita antes de leer)
+
+La puerta de validación falló, y el plan decía parar. Tymur decidió mirar la pista de `dev` en otro conjunto del mismo tipo. Este apartado fija la regla antes de leer nada.
+
+**Qué se lee:** NoMIRACL-es `test`, todos los casos utilizables. Las notas se calcularon en N1 y nadie las ha mirado. Ese conjunto ya se leyó seis veces con otras señales; con este modelo es la primera vez. El examen de MIRACL-es `train` sigue cerrado.
+
+**Listón:** el congelado en `fit.json` (0,408, NoMIRACL-es `dev`, commit `cbdbeef`). No se cambia nada del modelo.
+
+**Puertas, las mismas que tenía el examen:**
+
+1. Misma falsa alarma que el corte: +5 puntos de trampas avisadas o más, McNemar p < 0,05.
+2. Listón congelado: +5 puntos de trampas o más (p < 0,05) y falsas alarmas +2 puntos como mucho.
+3. MLQA-es (`sel` y `trap`), con el listón congelado: falsas alarmas +2 puntos como mucho.
+
+**Después:**
+
+- **Si pasa:** queda confirmado que el modelo avisa mejor en trampas como las de NoMIRACL. No cambia el fallo en las del ciclo E. Llevarlo a producción sigue pidiendo la decisión de Tymur, el paso de inglés, el cambio de contrato, Z01, el panel y la puerta de B7.
+- **Si falla:** la línea del modelo propio se cierra y se propone borrar el modelo de Skynet. Se puede reproducir: la semilla y la receta están fijadas.
+
+Comando: `python -m eval.phase1.answerable confirm`, que escribe `confirm.json`.
