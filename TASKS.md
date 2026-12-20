@@ -1342,5 +1342,17 @@ Plan en `eval/results/d-2026-12-20/plan.md`.
 | D6a | Medir en `eval/` un lector entrenado con preguntas sin respuesta | Las de D1 | Done: no pasa. A igual falsa alarma no caza más que el corte (en inglés `test`, 12 menos); con su listón, +14 a +31 de falsas alarmas |
 | D6b | Llevarlo a un servicio, si D6a pasa | Decisión de Tymur | Cancelled: D6a no pasa |
 
+### Ciclo E: examen de trampas nuevo y combinación lector + reordenador
+
+Plan en `eval/results/e-2026-12-20/plan.md`.
+
+| Id | Tarea | Puerta | Estado |
+|---|---|---|---|
+| E1 | Casos de MIRACL-es `train` | Construcción fijada en el plan | Pending |
+| E2 | Trocear y reordenar en Skynet | Producción vuelve a arrancar | Pending |
+| E3 | Notas del lector | Mismas notas que en D6a para un caso repetido | Pending |
+| E4 | Ajustar en NoMIRACL-es `dev` y congelar | Commit antes de E5 | Pending |
+| E5 | Leer el examen una vez | Curva +5 y listón congelado | Pending |
+
 
 Tareas de Tymur, sin bloquear: revisar 100 fallos a mano (corrector) y escribir preguntas sobre documentos propios.
