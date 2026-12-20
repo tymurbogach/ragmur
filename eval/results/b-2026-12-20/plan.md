@@ -162,3 +162,5 @@ Si una falla, producción sigue con `qwen3.5:4b`. El 12b ocupa 8,2 GB frente a 3
 La puerta 5 (memoria) no se midió: el 12b ya no se despliega. **Producción sigue con `qwen3.5:4b`.**
 
 **Lectura:** es el mismo intercambio que el prompt G3a (§3.86). Un redactor que se niega menos acierta más y contesta también más trampas. Ni el corte del reordenador ni la revisión del propio modelo (listón 0,999) lo compensan. Para aprovechar un redactor mejor hace falta un aviso de trampas que no dependa del redactor.
+
+**Exploración sin puerta (solo datos de selección, sin GPU): avisar con la nota del fragmento citado.** La idea era un aviso que no dependa del redactor: mirar la nota del reordenador del fragmento que el modelo cita, no la del mejor fragmento. Funciona igual con los tres modelos probados. Pero, a la misma tasa de falsas alarmas, deja pasar las mismas trampas que subir el corte actual: unas veces 2 puntos más, otras 2 menos. No es una señal mejor, solo otro punto de la misma curva. No se sigue.
