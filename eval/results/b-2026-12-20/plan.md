@@ -164,3 +164,19 @@ La puerta 5 (memoria) no se midió: el 12b ya no se despliega. **Producción sig
 **Lectura:** es el mismo intercambio que el prompt G3a (§3.86). Un redactor que se niega menos acierta más y contesta también más trampas. Ni el corte del reordenador ni la revisión del propio modelo (listón 0,999) lo compensan. Para aprovechar un redactor mejor hace falta un aviso de trampas que no dependa del redactor.
 
 **Exploración sin puerta (solo datos de selección, sin GPU): avisar con la nota del fragmento citado.** La idea era un aviso que no dependa del redactor: mirar la nota del reordenador del fragmento que el modelo cita, no la del mejor fragmento. Funciona igual con los tres modelos probados. Pero, a la misma tasa de falsas alarmas, deja pasar las mismas trampas que subir el corte actual: unas veces 2 puntos más, otras 2 menos. No es una señal mejor, solo otro punto de la misma curva. No se sigue.
+
+## Resultado de B6 (2026-12-20): ocho fragmentos no pasan
+
+`wide-k8.json`. Mismos casos con 5 y con 8 fragmentos, lectura de producción.
+
+| Modelo | Acierto literal es | Acierto literal en | Trampas sin aviso es / en | Mediana |
+|---|---|---|---|---|
+| `qwen3.5:4b` | 56,2 a 57,6 (p = 0,22) | 72,3 a 73,7 (p = 0,17) | 20,1 a 20,4 / 9,3 a 9,4 | +0,04 s |
+| `gemma3:12b` | 60,7 a 60,2 (p = 0,68) | 74,9 a 74,2 (p = 0,52) | 21,7 a 19,4 / 10,2 a 9,6 | +0,23 s |
+
+El párrafo bueno llega en 20 casos más de 1.000 en cada idioma. Ningún modelo pierde de forma significativa, pero la media sube 0,45 (es) y 0,35 (en), por debajo del punto exigido. **No se adopta**; coincide con §3.74 (10 fragmentos). `ANSWER_TOP_K` sigue en 5.
+
+## Cierre del ciclo B
+
+- B8 no despliega nada nuevo: ni el 12b ni los 8 fragmentos pasaron. Producción queda como en B5.
+- Siguiente paso: un aviso de trampas que no dependa del redactor. Plan en `eval/results/d-2026-12-20/plan.md`.

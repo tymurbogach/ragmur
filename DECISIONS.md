@@ -1258,3 +1258,21 @@ En la selección el español no se movió; con `reserve` la ganancia real en esp
 **Descartado por este principio:** reentrenar `qwen3.5:4b`, `gemma4:e4b` como revisor fijo (G4) y el prompt G3a.
 
 **Plan:** ciclo B, `eval/results/b-2026-12-20/plan.md`.
+
+### 3.89 Ciclo B: `answer` lee igual a cualquier redactor; producción sigue con `qwen3.5:4b` (2026-12-20)
+
+**Hecho y desplegado (B1, B5):** 100 candidatos; citas agrupadas (`[1, 2]`, `[2-4]`); variantes de `NO_INFO`; bloques de razonamiento fuera; detector de negativas encendido; revisión atada a su modelo (`ANSWER_DOUBT_MODEL`). Vuelta atrás: imagen `ragmur_deploy-answer:pre-b5`, `.env.answer.pre-b5` y `ragmur-deploy-20261207-pre-b5.tar`.
+
+**Panel de cuatro redactores** (`eval/phase1/panel.py`, misma sesión, 5.610 casos cada uno). Los cuatro cumplen el contrato mínimo. Los dos `gemma` citan con `[1, 2]` y, con la lectura anterior, perdían esas citas. Los listones de la revisión van de 0,932 a 0,999 según el modelo. Lo que más cambia entre modelos es cuánto se niegan con la respuesta delante (5 % a 30 % en español).
+
+**No adoptado:**
+
+| Cambio | Resultado | Motivo |
+|---|---|---|
+| `gemma3:12b` como redactor | Español 59,8 a 64,4 (p = 0,002); inglés sin bajar | Trampas sin aviso +2,2 (es) y +4,7 (en, p = 0,009) |
+| Ocho fragmentos | Media +0,45 (es) y +0,35 (en) | Por debajo de +1 punto; el 12b baja un poco |
+| Aviso por la nota del fragmento citado | Misma curva que subir el corte actual | No es mejor señal |
+
+**Conclusión:** el techo actual no está en la lectura ni en el modelo, sino en el aviso de trampas. Un redactor que se niega menos acierta más, y el corte del reordenador no compensa las trampas que contesta. Hace falta un aviso que no dependa del redactor.
+
+**Registro:** `eval/results/b-2026-12-20/{plan.md,panel.json,confirm-writer.json,wide-k8.json}`.

@@ -1,0 +1,205 @@
+{
+  "k": 8,
+  "models": {
+    "qwen4b": {
+      "es:sel": {
+        "strict": {
+          "n": 1000,
+          "before_percent": 56.2,
+          "after_percent": 57.6,
+          "gained": 62,
+          "lost": 48,
+          "p": 0.21497653774329686
+        },
+        "lenient": {
+          "n": 1000,
+          "before_percent": 59.7,
+          "after_percent": 60.9,
+          "gained": 58,
+          "lost": 46,
+          "p": 0.28069032903417923
+        },
+        "gold_sent": [
+          827,
+          847
+        ],
+        "p50_seconds": [
+          0.56,
+          0.6
+        ]
+      },
+      "en:sel": {
+        "strict": {
+          "n": 1000,
+          "before_percent": 72.3,
+          "after_percent": 73.7,
+          "gained": 51,
+          "lost": 37,
+          "p": 0.1654405129339897
+        },
+        "lenient": {
+          "n": 1000,
+          "before_percent": 74.0,
+          "after_percent": 75.3,
+          "gained": 50,
+          "lost": 37,
+          "p": 0.1979791406725175
+        },
+        "gold_sent": [
+          885,
+          906
+        ],
+        "p50_seconds": [
+          0.51,
+          0.53
+        ]
+      },
+      "es:trap": {
+        "cases": 1271,
+        "warning": [
+          {
+            "traps": 696,
+            "traps_unwarned_percent": 20.11,
+            "false_alarm_percent": 16.63
+          },
+          {
+            "traps": 696,
+            "traps_unwarned_percent": 20.4,
+            "false_alarm_percent": 17.84
+          }
+        ],
+        "traps_unwarned": {
+          "n": 696,
+          "before_percent": 20.1,
+          "after_percent": 20.4,
+          "gained": 9,
+          "lost": 7,
+          "p": 0.803619384765625
+        }
+      },
+      "en:trap": {
+        "cases": 1274,
+        "warning": [
+          {
+            "traps": 679,
+            "traps_unwarned_percent": 9.28,
+            "false_alarm_percent": 38.0
+          },
+          {
+            "traps": 679,
+            "traps_unwarned_percent": 9.43,
+            "false_alarm_percent": 36.76
+          }
+        ],
+        "traps_unwarned": {
+          "n": 679,
+          "before_percent": 9.3,
+          "after_percent": 9.4,
+          "gained": 3,
+          "lost": 2,
+          "p": 1.0
+        }
+      }
+    },
+    "g12b": {
+      "es:sel": {
+        "strict": {
+          "n": 1000,
+          "before_percent": 60.7,
+          "after_percent": 60.2,
+          "gained": 44,
+          "lost": 49,
+          "p": 0.6785320136533252
+        },
+        "lenient": {
+          "n": 1000,
+          "before_percent": 63.5,
+          "after_percent": 62.6,
+          "gained": 43,
+          "lost": 52,
+          "p": 0.41191007368097654
+        },
+        "gold_sent": [
+          827,
+          847
+        ],
+        "p50_seconds": [
+          0.84,
+          1.07
+        ]
+      },
+      "en:sel": {
+        "strict": {
+          "n": 1000,
+          "before_percent": 74.9,
+          "after_percent": 74.2,
+          "gained": 40,
+          "lost": 47,
+          "p": 0.5202915935750737
+        },
+        "lenient": {
+          "n": 1000,
+          "before_percent": 76.2,
+          "after_percent": 75.9,
+          "gained": 39,
+          "lost": 42,
+          "p": 0.8243132151052077
+        },
+        "gold_sent": [
+          885,
+          906
+        ],
+        "p50_seconds": [
+          0.81,
+          1.04
+        ]
+      },
+      "es:trap": {
+        "cases": 1271,
+        "warning": [
+          {
+            "traps": 696,
+            "traps_unwarned_percent": 21.7,
+            "false_alarm_percent": 17.38
+          },
+          {
+            "traps": 696,
+            "traps_unwarned_percent": 19.4,
+            "false_alarm_percent": 17.79
+          }
+        ],
+        "traps_unwarned": {
+          "n": 696,
+          "before_percent": 21.7,
+          "after_percent": 19.4,
+          "gained": 7,
+          "lost": 23,
+          "p": 0.005222879350185394
+        }
+      },
+      "en:trap": {
+        "cases": 1274,
+        "warning": [
+          {
+            "traps": 679,
+            "traps_unwarned_percent": 10.16,
+            "false_alarm_percent": 39.61
+          },
+          {
+            "traps": 679,
+            "traps_unwarned_percent": 9.57,
+            "false_alarm_percent": 39.48
+          }
+        ],
+        "traps_unwarned": {
+          "n": 679,
+          "before_percent": 10.2,
+          "after_percent": 9.6,
+          "gained": 1,
+          "lost": 5,
+          "p": 0.21875
+        }
+      }
+    }
+  }
+}
