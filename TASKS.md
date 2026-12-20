@@ -1308,6 +1308,22 @@ Punto de partida, medido sin GPU sobre datos de los ciclos F y P: con el párraf
 | G2 | 100 candidatos de extremo a extremo | Puertas de la adenda del 2026-12-18 (trampas por construcción); el acierto no baja | Done: inglés +2,1 (p = 0,0002); español sin cambio (p = 0,76); trampas y falsas alarmas sin empeorar (`gx-*.json`). Pasa a G5 |
 | G3 | El redactor en español deja de negarse (prompt, razonamiento, `gemma4:e4b`) | Puertas de selección del plan; una lectura de `confirm` para el mejor | Cerrada sin ganador: el prompt sube el acierto pero deja más trampas sin aviso; el razonamiento es lento; `gemma4:e4b` no sube el acierto. `confirm` sin leer |
 | G4 | Revisor `gemma4:e4b` para las trampas en español (opcional) | Solo si cabe en la GPU; puertas de F04 | Pending: primero, comprobar la memoria de la GPU |
-| G5 | Combinación final, informe y despliegue | Puertas de la tercera adenda del plan; despliegue solo con el visto bueno de Tymur | Medida: pasan las tres puertas (inglés 71,9 a 74,0, p = 0,006; español 58,1 a 60,4, p = 0,03; trampas inglesas sin aviso +0,3). Falta el visto bueno para desplegar |
+| G5 | Combinación final, informe y despliegue | Puertas de la tercera adenda del plan; despliegue solo con el visto bueno de Tymur | Medida: pasan las tres puertas (inglés 71,9 a 74,0, p = 0,006; español 58,1 a 60,4, p = 0,03; trampas inglesas sin aviso +0,3). Visto bueno de Tymur el 2026-12-20 («te dejo al mando de todo»): se despliega en B1 |
 
 Orden: G1 primero, porque todas las puertas usan su corrector. G2 y G3 pueden compartir las sesiones de GPU. P4, P5 y P6 quedan aparcadas con su condición escrita en el plan.
+
+## Ciclo B: Ragmur sólido con cualquier redactor (plan, 2026-12-20)
+
+Plan, puertas y revisión del código: `eval/results/b-2026-12-20/plan.md`. Encargo de Tymur: el LLM puede cambiar mañana; Ragmur tiene que ser sólido con cualquiera. Principio en `DECISIONS.md` §3.88. Ciclo G cerrado: G3 sin ganador, G4 descartada por el principio, G5 pasa y se despliega en B1.
+
+| Id | Tarea | Hecho cuando | Estado |
+|---|---|---|---|
+| B0 | Plan, principio y sección | Commit antes de medir | Done |
+| B1 | Desplegar los 100 candidatos | Etiqueta, copia de `.env.answer`, humo en español e inglés | Pending |
+| B2 | `answer` independiente del modelo: citas agrupadas, variantes de `NO_INFO`, detector de negativas (apagado), bloques de razonamiento, revisión atada a su modelo | Tests, `ruff`, `mypy` | Pending |
+| B3 | Examen de homologación de redactores, con salida cruda | Tests | Pending |
+| B4 | Panel en Skynet: `qwen3.5:4b`, `qwen3.5:9b`, `gemma4:e4b`, `gemma3:12b` | Los cuatro en la misma sesión | Pending |
+| B5 | Decidir con las puertas y desplegar lo que pase | Etiqueta, copia, humo | Pending |
+| B6 | Ocho fragmentos en todo el panel (opcional) | Puertas de cambio de tubería | Pending |
+
+Tareas de Tymur, sin bloquear: revisar 100 fallos a mano (corrector) y escribir preguntas sobre documentos propios.

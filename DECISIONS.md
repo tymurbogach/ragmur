@@ -1243,3 +1243,18 @@ En la selección el español no se movió; con `reserve` la ganancia real en esp
 **Propuesto, sin desplegar:** `ANSWER_SEARCH_CANDIDATES=100` en `.env.answer`. Cuesta unos 270 ms por búsqueda (§3.85). El despliegue espera el visto bueno de Tymur, con etiqueta de vuelta atrás y copia de `.env.answer`.
 
 **Registro:** `eval/results/g-2026-12-18/g5-{es-reserve,en-final}.json` y `g5-doubt-en-trap.json`.
+
+### 3.88 El redactor es una pieza cambiable: Ragmur no se afina a un modelo (2026-12-20)
+
+**Decisión del usuario:** el modelo que redacta hoy puede ser otro mañana. Lo importante es que Ragmur sea sólido con cualquiera, no afinarlo a uno.
+
+**Consecuencias:**
+
+1. No se reentrena ni se ajusta el prompt para un solo modelo.
+2. Un cambio de la tubería se adopta si no empeora a ningún modelo de un panel de al menos dos familias, medido en la misma sesión, y mejora la media.
+3. Toda calibración que depende del modelo, como el listón de la revisión de §3.82, se ata al modelo con el que se midió. Con otro modelo esa parte se apaga y lo registra. Recalibrar es una orden de `eval/`.
+4. Las señales sin LLM tienen prioridad: corte del reordenador, verificador NLI y número de candidatos.
+
+**Descartado por este principio:** reentrenar `qwen3.5:4b`, `gemma4:e4b` como revisor fijo (G4) y el prompt G3a.
+
+**Plan:** ciclo B, `eval/results/b-2026-12-20/plan.md`.
