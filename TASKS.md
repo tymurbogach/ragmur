@@ -1319,8 +1319,8 @@ Plan, puertas y revisión del código: `eval/results/b-2026-12-20/plan.md`. Enca
 | Id | Tarea | Hecho cuando | Estado |
 |---|---|---|---|
 | B0 | Plan, principio y sección | Commit antes de medir | Done |
-| B1 | Desplegar los 100 candidatos | Etiqueta, copia de `.env.answer`, humo en español e inglés | Pending |
-| B2 | `answer` independiente del modelo: citas agrupadas, variantes de `NO_INFO`, detector de negativas (apagado), bloques de razonamiento, revisión atada a su modelo | Tests, `ruff`, `mypy` | Pending |
+| B1 | Desplegar los 100 candidatos | Etiqueta, copia de `.env.answer`, humo en español e inglés | Done 2026-12-20: `ANSWER_SEARCH_CANDIDATES='100'`; vuelta atrás con `.env.answer.pre-b1` e imagen `ragmur_deploy-answer:pre-b1`; `deploy/smoke_answer.py` en verde (documento en español; el inglés usa la misma búsqueda y no tiene humo propio) |
+| B2 | `answer` independiente del modelo: citas agrupadas, variantes de `NO_INFO`, detector de negativas (apagado), bloques de razonamiento, revisión atada a su modelo | Tests, `ruff`, `mypy` | Done: 1.615 tests. Ojo al desplegar: `ANSWER_DOUBT_MODEL` es obligatorio con la revisión encendida; sin él `answer` no arranca |
 | B3 | Examen de homologación de redactores, con salida cruda | Tests | Pending |
 | B4 | Panel en Skynet: `qwen3.5:4b`, `qwen3.5:9b`, `gemma4:e4b`, `gemma3:12b` | Los cuatro en la misma sesión | Pending |
 | B5 | Decidir con las puertas y desplegar lo que pase | Etiqueta, copia, humo | Pending |

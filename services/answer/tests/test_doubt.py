@@ -104,6 +104,7 @@ def service_settings(**values: Any) -> Settings:
         "answer_doubt_signal": "blind",
         "answer_doubt_threshold_es": 0.8,
         "answer_doubt_threshold_en": 0.6,
+        "answer_doubt_model": SETTINGS.llm_model,
     }
     return Settings(_env_file=None, **(defaults | values))
 
@@ -169,3 +170,16 @@ async def test_the_answer_endpoint_reports_the_verdict(
     assert response.status_code == 200
     assert response.json()["doubtful"] is flagged
     assert "check" in response.json()["timings_ms"]
+
+
+async def test_another_model_is_not_checked_with_these_thresholds(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    result = await check_with(monkeypatch, SPANISH, 0.99, answer_doubt_model="ollama_chat/other")
+    assert result is None
+
+
+def test_thresholds_must_name_their_model() -> None:
+    with pytest.raises(ValueError, match="ANSWER_DOUBT_MODEL"):
+        service_settings(answer_doubt_model=None)
+    assert service_settings(answer_doubt_signal="off", answer_doubt_model=None)

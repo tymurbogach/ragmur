@@ -7,7 +7,12 @@ import pytest
 from ragmur_answer.client.core import Chunk
 from ragmur_answer.core.config import LLMSettings
 from ragmur_answer.generation import generator
-from ragmur_answer.generation.generator import cited_numbers, strip_citations
+from ragmur_answer.generation.generator import (
+    cited_numbers,
+    read_answer,
+    strip_citations,
+    strip_reasoning,
+)
 from ragmur_answer.generation.prompt import SYSTEM_PROMPT, build_messages, fit_chunks
 from ragmur_answer.llm.provider import Completion
 
@@ -93,3 +98,64 @@ def test_only_english_questions_get_the_language_reminder(question: str, reminde
     user = build_messages(question, [])[1].content
     assert user.endswith("\n\nAnswer in English.") is reminded
     assert question in user
+
+
+def test_grouped_and_ranged_citations_are_read() -> None:
+    assert cited_numbers("a [1, 3] b [4-5] c [2][1]", 5) == [1, 3, 4, 5, 2]
+    assert cited_numbers("a [2\u20133]", 5) == [2, 3]
+    assert cited_numbers("a [1-99] b [4-2]", 5) == [1, 4, 2]
+
+
+@pytest.mark.parametrize("raw", ["NO_INFO", "**NO_INFO**", "NO INFO.", "NO-INFO", "  ", ""])
+def test_no_info_variants_and_empty_text_abstain(raw: str) -> None:
+    assert read_answer(raw, 3, detect_refusals=False)[0] is None
+
+
+def test_lowercase_no_info_in_prose_is_an_answer() -> None:
+    text, reason = read_answer("There is no info on fees [1].", 3, detect_refusals=False)
+    assert text is not None and reason == "answer"
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("<think>pienso</think>Es 1905 [1].", "Es 1905 [1]."),
+        ("<THINKING>a\nb</THINKING>\nEs 1905 [1].", "Es 1905 [1]."),
+        ("razono en voz alta</think>Es 1905 [1].", "Es 1905 [1]."),
+        ("<think>sin cerrar, todo es razonamiento", ""),
+        ("Es 1905 [1].", "Es 1905 [1]."),
+    ],
+)
+def test_reasoning_blocks_never_reach_the_answer(raw: str, expected: str) -> None:
+    assert strip_reasoning(raw) == expected
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "Los fragmentos no mencionan la fecha.",
+        "No se especifica en el texto.",
+        "The fragments do not mention the year.",
+        "This cannot be determined from the text.",
+    ],
+)
+def test_a_whole_verbal_refusal_abstains_only_when_detection_is_on(raw: str) -> None:
+    assert read_answer(raw, 3, detect_refusals=True) == (None, "refusal")
+    assert read_answer(raw, 3, detect_refusals=False) == (raw, "answer")
+
+
+def test_a_refusal_that_cites_a_fragment_stays_an_answer() -> None:
+    raw = "No se menciona el precio, pero el plazo es de 48 horas [2]."
+    assert read_answer(raw, 3, detect_refusals=True) == (raw, "answer")
+
+
+def test_generate_reports_why_it_abstained(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def fake_complete(messages: object, **kwargs: object) -> Completion:
+        return Completion("<think>x</think>NO INFO", "m", 1, 1, 1.0, 1)
+
+    monkeypatch.setattr(generator, "complete", fake_complete)
+    settings = LLMSettings(_env_file=None, llm_model="m")
+    result = asyncio.run(
+        generator.generate("q", [_chunk("t")], settings=settings, max_context_chars=500)
+    )
+    assert result.abstained and result.text is None and result.reason == "no_info"

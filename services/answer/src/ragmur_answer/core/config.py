@@ -93,6 +93,12 @@ class Settings(LLMSettings):
     answer_doubt_threshold_es: float | None = Field(default=None, gt=0, le=1)
     answer_doubt_threshold_en: float | None = Field(default=None, gt=0, le=1)
     answer_doubt_timeout_seconds: float = Field(default=15, gt=0, allow_inf_nan=False)
+    # Modelo con el que se midieron esos listones. La probabilidad de «NO» es propia de
+    # cada modelo: con otro modelo activo la revisión no corre (DECISIONS §3.88).
+    answer_doubt_model: str | None = None
+    # Una respuesta sin citas que solo dice con palabras que el dato no está («no se
+    # menciona») sale como abstención. Apagado hasta medirlo con varios modelos (ciclo B).
+    answer_refusal_detector: bool = False
     llm_verifier_max_claims: int = Field(default=20, ge=1, le=100)
     llm_verifier_timeout_seconds: float = Field(default=120, gt=0, allow_inf_nan=False)
     # Tope de toda la redacción: intentos, esperas entre ellos y modelo de reserva.
@@ -103,7 +109,11 @@ class Settings(LLMSettings):
     llm_fallback_timeout_seconds: float = Field(default=30, gt=0, allow_inf_nan=False)
 
     @field_validator(
-        "llm_verifier_model", "llm_verifier_api_key", "llm_fallback_model", mode="before"
+        "llm_verifier_model",
+        "llm_verifier_api_key",
+        "llm_fallback_model",
+        "answer_doubt_model",
+        mode="before",
     )
     @classmethod
     def empty_verifier_model_is_none(cls, value: object) -> object:
@@ -121,6 +131,15 @@ class Settings(LLMSettings):
     def empty_weak_evidence_score_is_none(cls, value: object) -> object:
         """Una variable vacía desactiva el aviso."""
         return None if value == "" else value
+
+    @model_validator(mode="after")
+    def doubt_names_its_model(self) -> "Settings":
+        """Los listones de la revisión solo valen con el modelo que los dio."""
+        if self.answer_doubt_signal != "off" and self.answer_doubt_model is None:
+            raise ValueError(
+                "ANSWER_DOUBT_MODEL must name the model the doubt thresholds were measured with"
+            )
+        return self
 
     @model_validator(mode="after")
     def verifier_model_is_allowed(self) -> "Settings":

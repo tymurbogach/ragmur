@@ -3,6 +3,8 @@
 El mismo modelo que redacta lee otra vez la pregunta y los fragmentos y da la
 probabilidad de «NO». Los prompts y los umbrales salen de medir
 (`eval/results/f-2026-12-17/`): cambiar una palabra invalida esas medidas.
+Los listones son probabilidades de un modelo concreto: solo se aplican con el modelo de
+`ANSWER_DOUBT_MODEL` (DECISIONS §3.88).
 """
 
 from __future__ import annotations
@@ -84,6 +86,20 @@ def threshold_for(settings: Settings, question: str, chunks: Sequence[Chunk]) ->
     return None
 
 
+_SKIPPED: set[str | None] = set()
+
+
+def _skip_once(model: str | None, calibrated: str | None) -> None:
+    """Avisa una vez por modelo de que la revisión no corre con él."""
+    if model in _SKIPPED:
+        return
+    _SKIPPED.add(model)
+    logger.warning(
+        "answer check skipped: thresholds were measured with another model",
+        extra={"model": model, "calibrated_model": calibrated},
+    )
+
+
 async def is_doubtful(
     question: str,
     chunks: Sequence[Chunk],
@@ -98,6 +114,9 @@ async def is_doubtful(
     """
     signal = settings.answer_doubt_signal
     if signal == "off":
+        return None
+    if llm_settings.llm_model != settings.answer_doubt_model:
+        _skip_once(llm_settings.llm_model, settings.answer_doubt_model)
         return None
     threshold = threshold_for(settings, question, chunks)
     if threshold is None:

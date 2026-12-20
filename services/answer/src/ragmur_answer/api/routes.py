@@ -195,6 +195,7 @@ async def answer(
             max_context_chars=resources.settings.answer_context_chars,
             total_seconds=resources.settings.answer_generation_timeout_seconds,
             fallback_seconds=resources.settings.llm_fallback_timeout_seconds,
+            detect_refusals=resources.settings.answer_refusal_detector,
         )
     except LLMConfigError:
         return _error(503, "llm_not_configured", "No LLM model is configured")

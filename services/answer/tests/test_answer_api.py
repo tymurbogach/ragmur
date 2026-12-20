@@ -86,6 +86,18 @@ async def test_no_info_abstains_without_verification(
     assert core.bodies("/v1/verify") == []
 
 
+@pytest.mark.parametrize("detect", [True, False])
+async def test_a_verbal_refusal_abstains_only_with_the_detector(
+    detect: bool, client: AsyncClient, llm: FakeLLM, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app_settings = client._transport.app.state.resources.settings  # type: ignore[attr-defined]
+    monkeypatch.setattr(app_settings, "answer_refusal_detector", detect)
+    llm.text = "Los fragmentos no mencionan el plazo."
+    data = (await client.post("/v1/answer", json=BODY, headers=KEY)).json()
+    assert data["abstained"] is detect
+    assert (data["answer"] is None) is detect
+
+
 async def test_no_results_abstains_without_calling_llm(
     client: AsyncClient, core: FakeCore, llm: FakeLLM
 ) -> None:
