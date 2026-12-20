@@ -1,0 +1,540 @@
+{
+  "models": {
+    "qwen4b": {
+      "sets": {
+        "es:sel": {
+          "reading": {
+            "lost_citations": 0,
+            "gained_citations": 0,
+            "strict_old_new": [
+              563,
+              563
+            ],
+            "detector_on_correct_percent": 0.18,
+            "detector_abstentions": 8
+          },
+          "quality": {
+            "n": 1000,
+            "strict_percent": 56.3,
+            "lenient_percent": 59.8,
+            "refused_with_gold_percent": 10.16,
+            "p50_seconds": 0.56,
+            "p95_seconds": 1.33
+          }
+        },
+        "en:sel": {
+          "reading": {
+            "lost_citations": 0,
+            "gained_citations": 0,
+            "strict_old_new": [
+              725,
+              725
+            ],
+            "detector_on_correct_percent": 0.0,
+            "detector_abstentions": 1
+          },
+          "quality": {
+            "n": 1000,
+            "strict_percent": 72.5,
+            "lenient_percent": 74.2,
+            "refused_with_gold_percent": 5.31,
+            "p50_seconds": 0.51,
+            "p95_seconds": 1.16
+          }
+        },
+        "es:trap": {
+          "reading": {
+            "lost_citations": 0,
+            "gained_citations": 0,
+            "strict_old_new": [
+              425,
+              425
+            ],
+            "detector_on_correct_percent": 0.0,
+            "detector_abstentions": 6
+          },
+          "quality": {
+            "n": 575,
+            "strict_percent": 73.22,
+            "lenient_percent": 75.83,
+            "refused_with_gold_percent": 8.52,
+            "p50_seconds": 0.51,
+            "p95_seconds": 1.17
+          },
+          "warning_cut": {
+            "traps": 700,
+            "traps_unwarned_percent": 20.0,
+            "false_alarm_percent": 16.63
+          }
+        },
+        "en:trap": {
+          "reading": {
+            "lost_citations": 0,
+            "gained_citations": 0,
+            "strict_old_new": [
+              487,
+              487
+            ],
+            "detector_on_correct_percent": 0.21,
+            "detector_abstentions": 2
+          },
+          "quality": {
+            "n": 598,
+            "strict_percent": 80.43,
+            "lenient_percent": 81.94,
+            "refused_with_gold_percent": 4.68,
+            "p50_seconds": 0.49,
+            "p95_seconds": 1.08
+          },
+          "warning_cut": {
+            "traps": 692,
+            "traps_unwarned_percent": 9.25,
+            "false_alarm_percent": 38.12
+          },
+          "warning_doubt": {
+            "traps": 692,
+            "traps_unwarned_percent": 9.1,
+            "false_alarm_percent": 38.75
+          }
+        },
+        "en:nomiracl": {
+          "reading": {
+            "lost_citations": 0,
+            "gained_citations": 0,
+            "strict_old_new": [
+              0,
+              0
+            ],
+            "detector_on_correct_percent": null,
+            "detector_abstentions": 0
+          }
+        }
+      },
+      "threshold_en": 0.9319826094115953,
+      "contract": {
+        "answered": 4409,
+        "cited_percent": 99.12,
+        "wrong_language_percent": 0.25,
+        "leaks": 0,
+        "truncated": 4
+      },
+      "fit": true
+    },
+    "qwen9b": {
+      "sets": {
+        "es:sel": {
+          "reading": {
+            "lost_citations": 0,
+            "gained_citations": 0,
+            "strict_old_new": [
+              498,
+              498
+            ],
+            "detector_on_correct_percent": 0.0,
+            "detector_abstentions": 0
+          },
+          "quality": {
+            "n": 1000,
+            "strict_percent": 49.8,
+            "lenient_percent": 51.9,
+            "refused_with_gold_percent": 29.75,
+            "p50_seconds": 0.52,
+            "p95_seconds": 1.27
+          }
+        },
+        "en:sel": {
+          "reading": {
+            "lost_citations": 0,
+            "gained_citations": 0,
+            "strict_old_new": [
+              735,
+              735
+            ],
+            "detector_on_correct_percent": 0.0,
+            "detector_abstentions": 0
+          },
+          "quality": {
+            "n": 1000,
+            "strict_percent": 73.5,
+            "lenient_percent": 74.0,
+            "refused_with_gold_percent": 9.38,
+            "p50_seconds": 0.56,
+            "p95_seconds": 1.37
+          }
+        },
+        "es:trap": {
+          "reading": {
+            "lost_citations": 0,
+            "gained_citations": 0,
+            "strict_old_new": [
+              369,
+              369
+            ],
+            "detector_on_correct_percent": 0.0,
+            "detector_abstentions": 0
+          },
+          "quality": {
+            "n": 575,
+            "strict_percent": 64.0,
+            "lenient_percent": 65.91,
+            "refused_with_gold_percent": 26.96,
+            "p50_seconds": 0.57,
+            "p95_seconds": 1.19
+          },
+          "warning_cut": {
+            "traps": 700,
+            "traps_unwarned_percent": 10.14,
+            "false_alarm_percent": 11.14
+          }
+        },
+        "en:trap": {
+          "reading": {
+            "lost_citations": 0,
+            "gained_citations": 0,
+            "strict_old_new": [
+              482,
+              482
+            ],
+            "detector_on_correct_percent": 0.0,
+            "detector_abstentions": 0
+          },
+          "quality": {
+            "n": 598,
+            "strict_percent": 80.27,
+            "lenient_percent": 81.44,
+            "refused_with_gold_percent": 8.19,
+            "p50_seconds": 0.58,
+            "p95_seconds": 1.37
+          },
+          "warning_cut": {
+            "traps": 692,
+            "traps_unwarned_percent": 8.53,
+            "false_alarm_percent": 37.16
+          },
+          "warning_doubt": {
+            "traps": 692,
+            "traps_unwarned_percent": 8.09,
+            "false_alarm_percent": 38.0
+          }
+        },
+        "en:nomiracl": {
+          "reading": {
+            "lost_citations": 0,
+            "gained_citations": 0,
+            "strict_old_new": [
+              0,
+              0
+            ],
+            "detector_on_correct_percent": null,
+            "detector_abstentions": 0
+          }
+        }
+      },
+      "threshold_en": 0.9357997885597363,
+      "contract": {
+        "answered": 3602,
+        "cited_percent": 97.92,
+        "wrong_language_percent": 0.0,
+        "leaks": 0,
+        "truncated": 0
+      },
+      "fit": true
+    },
+    "e4b": {
+      "sets": {
+        "es:sel": {
+          "reading": {
+            "lost_citations": 0,
+            "gained_citations": 26,
+            "strict_old_new": [
+              576,
+              576
+            ],
+            "detector_on_correct_percent": 0.0,
+            "detector_abstentions": 0
+          },
+          "quality": {
+            "n": 1000,
+            "strict_percent": 57.6,
+            "lenient_percent": 61.1,
+            "refused_with_gold_percent": 11.85,
+            "p50_seconds": 0.27,
+            "p95_seconds": 0.57
+          }
+        },
+        "en:sel": {
+          "reading": {
+            "lost_citations": 0,
+            "gained_citations": 40,
+            "strict_old_new": [
+              706,
+              706
+            ],
+            "detector_on_correct_percent": 0.0,
+            "detector_abstentions": 1
+          },
+          "quality": {
+            "n": 1000,
+            "strict_percent": 70.6,
+            "lenient_percent": 73.1,
+            "refused_with_gold_percent": 4.29,
+            "p50_seconds": 0.26,
+            "p95_seconds": 0.47
+          }
+        },
+        "es:trap": {
+          "reading": {
+            "lost_citations": 0,
+            "gained_citations": 14,
+            "strict_old_new": [
+              414,
+              414
+            ],
+            "detector_on_correct_percent": 0.0,
+            "detector_abstentions": 1
+          },
+          "quality": {
+            "n": 575,
+            "strict_percent": 72.0,
+            "lenient_percent": 75.65,
+            "refused_with_gold_percent": 10.78,
+            "p50_seconds": 0.26,
+            "p95_seconds": 0.45
+          },
+          "warning_cut": {
+            "traps": 700,
+            "traps_unwarned_percent": 19.14,
+            "false_alarm_percent": 14.01
+          }
+        },
+        "en:trap": {
+          "reading": {
+            "lost_citations": 0,
+            "gained_citations": 38,
+            "strict_old_new": [
+              475,
+              475
+            ],
+            "detector_on_correct_percent": 0.0,
+            "detector_abstentions": 0
+          },
+          "quality": {
+            "n": 598,
+            "strict_percent": 79.43,
+            "lenient_percent": 82.11,
+            "refused_with_gold_percent": 4.18,
+            "p50_seconds": 0.26,
+            "p95_seconds": 0.45
+          },
+          "warning_cut": {
+            "traps": 692,
+            "traps_unwarned_percent": 9.54,
+            "false_alarm_percent": 37.97
+          },
+          "warning_doubt": {
+            "traps": 692,
+            "traps_unwarned_percent": 8.38,
+            "false_alarm_percent": 39.03
+          }
+        },
+        "en:nomiracl": {
+          "reading": {
+            "lost_citations": 0,
+            "gained_citations": 103,
+            "strict_old_new": [
+              0,
+              0
+            ],
+            "detector_on_correct_percent": null,
+            "detector_abstentions": 0
+          }
+        }
+      },
+      "threshold_en": 0.9933560518633267,
+      "contract": {
+        "answered": 4326,
+        "cited_percent": 99.21,
+        "wrong_language_percent": 2.87,
+        "leaks": 0,
+        "truncated": 0
+      },
+      "fit": true
+    },
+    "g12b": {
+      "sets": {
+        "es:sel": {
+          "reading": {
+            "lost_citations": 0,
+            "gained_citations": 7,
+            "strict_old_new": [
+              607,
+              607
+            ],
+            "detector_on_correct_percent": 0.0,
+            "detector_abstentions": 0
+          },
+          "quality": {
+            "n": 1000,
+            "strict_percent": 60.7,
+            "lenient_percent": 63.5,
+            "refused_with_gold_percent": 5.08,
+            "p50_seconds": 0.84,
+            "p95_seconds": 1.56
+          }
+        },
+        "en:sel": {
+          "reading": {
+            "lost_citations": 0,
+            "gained_citations": 7,
+            "strict_old_new": [
+              749,
+              749
+            ],
+            "detector_on_correct_percent": 0.0,
+            "detector_abstentions": 0
+          },
+          "quality": {
+            "n": 1000,
+            "strict_percent": 74.9,
+            "lenient_percent": 76.2,
+            "refused_with_gold_percent": 2.15,
+            "p50_seconds": 0.81,
+            "p95_seconds": 1.46
+          }
+        },
+        "es:trap": {
+          "reading": {
+            "lost_citations": 0,
+            "gained_citations": 4,
+            "strict_old_new": [
+              448,
+              448
+            ],
+            "detector_on_correct_percent": 0.0,
+            "detector_abstentions": 0
+          },
+          "quality": {
+            "n": 575,
+            "strict_percent": 77.04,
+            "lenient_percent": 80.35,
+            "refused_with_gold_percent": 4.7,
+            "p50_seconds": 0.82,
+            "p95_seconds": 1.37
+          },
+          "warning_cut": {
+            "traps": 700,
+            "traps_unwarned_percent": 21.57,
+            "false_alarm_percent": 17.38
+          }
+        },
+        "en:trap": {
+          "reading": {
+            "lost_citations": 0,
+            "gained_citations": 13,
+            "strict_old_new": [
+              513,
+              513
+            ],
+            "detector_on_correct_percent": 0.0,
+            "detector_abstentions": 0
+          },
+          "quality": {
+            "n": 598,
+            "strict_percent": 85.45,
+            "lenient_percent": 86.45,
+            "refused_with_gold_percent": 1.17,
+            "p50_seconds": 0.82,
+            "p95_seconds": 1.4
+          },
+          "warning_cut": {
+            "traps": 692,
+            "traps_unwarned_percent": 10.12,
+            "false_alarm_percent": 39.61
+          },
+          "warning_doubt": {
+            "traps": 692,
+            "traps_unwarned_percent": 9.39,
+            "false_alarm_percent": 41.18
+          }
+        },
+        "en:nomiracl": {
+          "reading": {
+            "lost_citations": 0,
+            "gained_citations": 44,
+            "strict_old_new": [
+              0,
+              0
+            ],
+            "detector_on_correct_percent": null,
+            "detector_abstentions": 0
+          }
+        }
+      },
+      "threshold_en": 0.9990591302986653,
+      "contract": {
+        "answered": 4837,
+        "cited_percent": 99.13,
+        "wrong_language_percent": 0.35,
+        "leaks": 0,
+        "truncated": 0
+      },
+      "fit": true
+    }
+  },
+  "versus_production": {
+    "qwen9b": {
+      "es:sel": {
+        "n": 1000,
+        "before_percent": 56.3,
+        "after_percent": 49.8,
+        "gained": 63,
+        "lost": 128,
+        "p": 2.9544105719194614e-06
+      },
+      "en:sel": {
+        "n": 1000,
+        "before_percent": 72.5,
+        "after_percent": 73.5,
+        "gained": 69,
+        "lost": 59,
+        "p": 0.4264394964440242
+      }
+    },
+    "e4b": {
+      "es:sel": {
+        "n": 1000,
+        "before_percent": 56.3,
+        "after_percent": 57.6,
+        "gained": 77,
+        "lost": 64,
+        "p": 0.31221293165699454
+      },
+      "en:sel": {
+        "n": 1000,
+        "before_percent": 72.5,
+        "after_percent": 70.6,
+        "gained": 63,
+        "lost": 82,
+        "p": 0.13468540318097644
+      }
+    },
+    "g12b": {
+      "es:sel": {
+        "n": 1000,
+        "before_percent": 56.3,
+        "after_percent": 60.7,
+        "gained": 109,
+        "lost": 65,
+        "p": 0.0010559135324063687
+      },
+      "en:sel": {
+        "n": 1000,
+        "before_percent": 72.5,
+        "after_percent": 74.9,
+        "gained": 78,
+        "lost": 54,
+        "p": 0.04488539312889564
+      }
+    }
+  }
+}

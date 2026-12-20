@@ -98,3 +98,49 @@ GPU de Skynet: unas 5 horas para B4 y 2 para B6. Antes de cada tanda se comprueb
 **Tamaños fijados por el programa** (`eval/phase1/panel.py`): `es:sel` 1.000, `en:sel` 1.000, `es:trap` 1.275, `en:trap` 1.287 y NoMIRACL-en `dev` 1.048. NoMIRACL-es queda fuera: la revisión en español está apagada (§3.82) y F04 ya mide el aviso. Límite de salida: el de producción, `LLM_MAX_TOKENS='1024'`. Una respuesta que lo agota cuenta como cortada en el contrato. Corrección del mismo día: las primeras tandas de `qwen3.5:4b` salieron con 512; toda respuesta que llegó a 512 se vuelve a generar con 1.024 (el resto no cambia, porque terminó antes).
 
 **Orden en Skynet:** `qwen3.5:4b`, `gemma4:e4b`, `qwen3.5:9b` y `gemma3:12b`. Con cada uno, `LLM_THINK=false` como en producción. Si un modelo rechaza ese ajuste, se anota como fallo de contrato y se repite sin enviarlo.
+
+## Resultado del panel (B4, 2026-12-20) y decisiones
+
+Cuatro modelos en la misma sesión, 5.610 casos cada uno, misma búsqueda y mismo prompt (`panel.json`).
+
+| Modelo | Acierto literal es / en (selección) | Se niega con el párrafo delante, es | Trampas sin aviso es / en | Con cita | Idioma equivocado | Listón inglés calibrado | Mediana |
+|---|---|---:|---|---:|---:|---:|---:|
+| `qwen3.5:4b` (producción) | 56,3 / 72,5 | 10,2 % | 20,0 / 9,1 % | 99,1 % | 0,25 % | 0,932 | 0,56 s |
+| `qwen3.5:9b` | 49,8 / 73,5 | 29,8 % | 10,1 / 8,1 % | 97,9 % | 0 % | 0,936 | 0,52 s |
+| `gemma4:e4b` | 57,6 / 70,6 | 11,9 % | 19,1 / 8,4 % | 99,2 % | 2,87 % | 0,993 | 0,27 s |
+| `gemma3:12b` | **60,7 / 74,9** | 5,1 % | 21,6 / 9,4 % | 99,1 % | 0,35 % | 0,999 | 0,84 s |
+
+Frente a producción, en las mismas 1.000 preguntas: `gemma3:12b` +4,4 en español (109 / 65, p = 0,001) y +2,4 en inglés (78 / 54, p = 0,045). `qwen3.5:9b` −6,5 en español (p < 0,001). `gemma4:e4b` sin diferencia clara.
+
+**Puertas de B2, todas pasan:**
+
+1. Citas: ninguna respuesta pierde citas. Los dos `gemma` escriben `[1, 2]`: con la lectura anterior perdían todas esas citas (de 4 a 103 respuestas por examen).
+2. Detector de negativas: salta en el 0,21 % o menos de las respuestas acertadas de cada modelo. **Se enciende.**
+3. Ningún arreglo de lectura cambia el acierto literal de ningún modelo.
+
+**Revisión atada al modelo:** los listones calibrados van de 0,932 a 0,999. Un listón no sirve para otro modelo, como se sospechaba. Con su listón, cada modelo añade de 0,6 a 1,6 puntos de falsa alarma (puerta: 3 como mucho). Baja las trampas sin aviso solo entre 0,2 y 1,2 puntos en este examen.
+
+**Contrato mínimo:** los cuatro son aptos. `gemma4:e4b` queda justo (97,1 % en el idioma de la pregunta).
+
+**Observado:** lo que más cambia entre modelos es cuánto se niegan con la respuesta delante (del 5 % al 30 % en español). La lectura y los avisos de Ragmur se comportan igual con los cuatro.
+
+## Siguiente plan, fijado antes de medir
+
+| Id | Tarea | Hecho cuando | GPU |
+|---|---|---|---|
+| B5 | Desplegar B2 con `ANSWER_DOUBT_MODEL='ollama_chat/qwen3.5:4b'` y `ANSWER_REFUSAL_DETECTOR='true'` | Etiqueta, copia de `.env.answer`, humo | 10 min |
+| B7 | Confirmar `gemma3:12b` como redactor de producción | Puertas de abajo, lectura única | ~2,5 h |
+| B6 | Ocho fragmentos con `qwen3.5:4b` y `gemma3:12b` | Puertas de cambio de tubería (arriba) | ~2 h |
+| B8 | Desplegar lo que pase, con su listón calibrado | Etiqueta, copia, humo y memoria de GPU | 10 min |
+
+**Puertas de B7** (cambiar de redactor es configuración; esto mide si conviene). Exámenes no usados para elegir este cambio: `reserve` español (853), las 1.500 finales inglesas y NoMIRACL `test` en los dos idiomas. Los dos modelos se generan en la misma sesión con 100 candidatos.
+
+1. Español: acierto literal +1,5 puntos o más, p < 0,05.
+2. Inglés: el acierto literal no baja (p < 0,05 en contra).
+3. Trampas sin aviso en NoMIRACL `test`: como mucho +2 puntos en cada idioma. En inglés, cada modelo con su listón calibrado.
+4. Mediana de redacción: como mucho +1,5 s.
+5. Memoria: con el despliegue entero y el 12b cargado, quedan 1,5 GB o más libres de los 16 GB, medido con `nvidia-smi` tras una petición.
+
+Si una falla, producción sigue con `qwen3.5:4b`. El 12b ocupa 8,2 GB frente a 3,3 GB: mientras Ragmur esté encendido deja menos memoria para jugar. Volver atrás es una línea de `.env.answer`.
+
+**Ocho fragmentos (B6):** con los dos modelos, selección (1.000 por idioma) y trampas por construcción. Si un fragmento no cabe en los 12.000 caracteres, se manda sin él, como hace producción.
