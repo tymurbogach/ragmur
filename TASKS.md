@@ -1334,11 +1334,11 @@ Plan en `eval/results/d-2026-12-20/plan.md`.
 
 | Id | Tarea | Puerta | Estado |
 |---|---|---|---|
-| D1 | Nota sin redactor: ajuste en MLQA, examen en NoMIRACL | Trampas avisadas +5, falsas alarmas +2 como mucho | Pending |
-| D2 | Releer los 4 redactores con el aviso nuevo | Ningún redactor peor; inglés con revisión no empeora | Pending |
-| D3 | Puerta 3 de B7 con el aviso nuevo | La de B7 | Pending |
-| D4 | Aviso nuevo en `answer` | Tests, `mypy`, humo | Pending |
-| D5 | Memoria y cambio de redactor, si D3 pasa | Puerta 5 de B7 | Pending |
+| D1 | Nota sin redactor: ajuste en MLQA, examen en NoMIRACL | Trampas avisadas +5, falsas alarmas +2 como mucho | Done: no pasa. A igual falsa alarma caza 10-13 puntos menos que el corte; con su listón, +7 a +15 de falsas alarmas |
+| D2 | Releer los 4 redactores con el aviso nuevo | Ningún redactor peor; inglés con revisión no empeora | Cancelled: D1 no pasa |
+| D3 | Puerta 3 de B7 con el aviso nuevo | La de B7 | Cancelled: D1 no pasa |
+| D4 | Aviso nuevo en `answer` | Tests, `mypy`, humo | Cancelled: D1 no pasa |
+| D5 | Memoria y cambio de redactor, si D3 pasa | Puerta 5 de B7 | Cancelled: D1 no pasa |
 | D6 | Proponer un modelo entrenado, si D1 falla | Decisión de Tymur | Pending |
 
 

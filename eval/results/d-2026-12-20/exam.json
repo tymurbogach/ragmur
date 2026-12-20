@@ -1,0 +1,116 @@
+{
+  "es:nomtest": {
+    "frozen": {
+      "traps_warned": {
+        "n": 311,
+        "before_percent": 54.0,
+        "after_percent": 58.8,
+        "gained": 29,
+        "lost": 14,
+        "p": 0.03153949735315109
+      },
+      "false_alarm": {
+        "n": 400,
+        "before_percent": 9.0,
+        "after_percent": 16.2,
+        "gained": 34,
+        "lost": 5,
+        "p": 2.4299079086631536e-06
+      }
+    },
+    "same_false_alarm": {
+      "traps_warned": {
+        "n": 311,
+        "before_percent": 54.0,
+        "after_percent": 43.4,
+        "gained": 8,
+        "lost": 41,
+        "p": 1.9646537765538596e-06
+      },
+      "false_alarm": {
+        "n": 400,
+        "before_percent": 9.0,
+        "after_percent": 9.0,
+        "gained": 11,
+        "lost": 11,
+        "p": 1.0
+      }
+    }
+  },
+  "en:nomtest": {
+    "frozen": {
+      "traps_warned": {
+        "n": 342,
+        "before_percent": 52.9,
+        "after_percent": 62.9,
+        "gained": 52,
+        "lost": 18,
+        "p": 5.849547318695842e-05
+      },
+      "false_alarm": {
+        "n": 400,
+        "before_percent": 9.2,
+        "after_percent": 23.2,
+        "gained": 60,
+        "lost": 4,
+        "p": 7.363044635805283e-14
+      }
+    },
+    "same_false_alarm": {
+      "traps_warned": {
+        "n": 342,
+        "before_percent": 52.9,
+        "after_percent": 41.5,
+        "gained": 6,
+        "lost": 45,
+        "p": 1.8323628836469652e-08
+      },
+      "false_alarm": {
+        "n": 400,
+        "before_percent": 9.2,
+        "after_percent": 9.2,
+        "gained": 11,
+        "lost": 11,
+        "p": 1.0
+      }
+    }
+  },
+  "en:nomiracl": {
+    "frozen": {
+      "traps_warned": {
+        "n": 270,
+        "before_percent": 54.8,
+        "after_percent": 65.9,
+        "gained": 42,
+        "lost": 12,
+        "p": 5.2094472007935266e-05
+      },
+      "false_alarm": {
+        "n": 778,
+        "before_percent": 10.2,
+        "after_percent": 24.9,
+        "gained": 122,
+        "lost": 7,
+        "p": 3.112832046645853e-28
+      }
+    },
+    "same_false_alarm": {
+      "traps_warned": {
+        "n": 270,
+        "before_percent": 54.8,
+        "after_percent": 41.9,
+        "gained": 9,
+        "lost": 44,
+        "p": 1.220851017613711e-06
+      },
+      "false_alarm": {
+        "n": 778,
+        "before_percent": 10.2,
+        "after_percent": 10.2,
+        "gained": 25,
+        "lost": 25,
+        "p": 1.0
+      }
+    }
+  }
+}

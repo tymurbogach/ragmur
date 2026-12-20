@@ -56,3 +56,19 @@ Se informa también la curva: trampas avisadas a la misma falsa alarma que el co
 2. En inglés, `qwen3.5:4b` con su revisión: «aviso nuevo + revisión» frente a «corte + revisión». Las trampas sin aviso no suben y las falsas alarmas suben 2 puntos como mucho.
 
 Si D1 y D2 pasan en un idioma, el aviso nuevo sustituye al corte en ese idioma (D4).
+
+## Resultado de D1 (2026-12-20): no pasa en ningún idioma
+
+`exam.json`, pesos en `model-{es,en}.json`. Ajuste en MLQA: 700 trampas y 1.402 buenas en español, 692 y 1.480 en inglés.
+
+| Examen | Listón congelado: trampas avisadas | Falsas alarmas | A igual falsa alarma: trampas avisadas |
+|---|---|---|---|
+| NoMIRACL-es `test` (311 / 400) | 54,0 a 58,8 (p = 0,03) | 9,0 a **16,2** | 54,0 a **43,4** (p < 0,001) |
+| NoMIRACL-en `test` (342 / 400) | 52,9 a 62,9 (p < 0,001) | 9,2 a **23,2** | 52,9 a **41,5** (p < 0,001) |
+| NoMIRACL-en `dev` (270 / 778) | 54,8 a 65,9 (p < 0,001) | 10,2 a **24,9** | 54,8 a **41,9** (p < 0,001) |
+
+Con el listón congelado caza más trampas, pero solo porque avisa mucho más: la puerta 2 falla por 7 a 15 puntos. A la misma falsa alarma, la combinación es **peor** que la mejor nota sola.
+
+**Por qué:** la regresión pesa casi solo las notas del reordenador; las palabras compartidas no aportan. Una nota media alta empuja hacia «trampa». En MLQA eso es cierto, porque las trampas se fabrican quitando el párrafo bueno y quedan varios fragmentos parecidos del mismo artículo. En NoMIRACL no pasa: el ajuste aprendió cómo se construyeron las trampas, no qué es una trampa. Es el mismo fallo de §3.75, ahora con cinco rasgos.
+
+**Decidido:** no se adopta. D2, D3, D4 y D5 no se hacen. Según el plan, no se prueban más rasgos de este tipo sobre estos datos.
