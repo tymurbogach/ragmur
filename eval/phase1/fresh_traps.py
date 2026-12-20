@@ -89,9 +89,16 @@ def build(
     return cases
 
 
-def prepare() -> int:
-    qrels = (MIRACL / "qrels" / "qrels.miracl-v1.0-es-train.tsv").read_text("utf-8").splitlines()
-    wanted = {line.split()[2] for line in qrels}
+def train_qrels() -> list[str]:
+    return (MIRACL / "qrels" / "qrels.miracl-v1.0-es-train.tsv").read_text("utf-8").splitlines()
+
+
+def train_topics() -> list[str]:
+    return (MIRACL / "topics" / "topics.miracl-v1.0-es-train.tsv").read_text("utf-8").splitlines()
+
+
+def passages(wanted: set[str]) -> dict[str, dict[str, str]]:
+    """Pasajes del corpus de MIRACL-es por ``docid``; falla si falta alguno."""
     corpus: dict[str, dict[str, str]] = {}
     for shard in sorted(CORPUS.glob("docs-*.jsonl.gz")):
         with gzip.open(shard, "rt", encoding="utf-8") as stream:
@@ -101,12 +108,20 @@ def prepare() -> int:
     missing = wanted - set(corpus)
     if missing:
         raise SystemExit(f"faltan {len(missing)} pasajes en el corpus")
-    # Las preguntas que también están en NoMIRACL-es no cuentan como nuevas.
-    blocked = {
+    return corpus
+
+
+def blocked_questions() -> set[str]:
+    """Las preguntas que también están en NoMIRACL-es no cuentan como nuevas."""
+    return {
         normal(case["question"]) for split in ("dev", "test") for case in final.cases(LANG, split)
     }
-    topics = (MIRACL / "topics" / "topics.miracl-v1.0-es-train.tsv").read_text("utf-8").splitlines()
-    cases = build(topics, qrels, corpus, blocked)
+
+
+def prepare() -> int:
+    qrels = train_qrels()
+    corpus = passages({line.split()[2] for line in qrels})
+    cases = build(train_topics(), qrels, corpus, blocked_questions())
     DATA.mkdir(parents=True, exist_ok=True)
     (DATA / "cases.json").write_text(json.dumps(cases, ensure_ascii=False), "utf-8")
     return len(cases)

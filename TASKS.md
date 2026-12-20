@@ -1354,5 +1354,18 @@ Plan en `eval/results/e-2026-12-20/plan.md`.
 | E4 | Ajustar en NoMIRACL-es `dev` y congelar | Commit antes de E5 | Done: `b6beb77` |
 | E5 | Leer el examen una vez | Curva +5 y listón congelado | Done: no pasa. A igual falsa alarma avisa 2,7 puntos menos (p = 0,01 en contra) |
 
+### Ciclo N: modelo propio que dice si un fragmento contesta
+
+Plan en `eval/results/n-2026-12-20/plan.md`. Aprobado por Tymur el 2026-12-20.
+
+| Id | Tarea | Puerta | Estado |
+|---|---|---|---|
+| N0 | Plan, reparto de MIRACL-es `train`, código y pruebas | Commit antes de entrenar | Done |
+| N1 | Entrenar, elegir época y puntuar en Skynet | Producción vuelve a arrancar | Pending |
+| N2 | Puerta de validación y listón congelado | +5 puntos en validación y en `dev`; commit antes de N3 | Pending |
+| N3 | Examen, lectura única | Las dos del ciclo E y MLQA sin daño | Pending |
+| N4 | Inglés con MIRACL-en `train` | Solo si N3 pasa | Pending |
+| N5 | Llevarlo a producción | Solo si N3 pasa; contrato, Z01, panel y B7 | Pending |
+
 
 Tareas de Tymur, sin bloquear: revisar 100 fallos a mano (corrector) y escribir preguntas sobre documentos propios.
