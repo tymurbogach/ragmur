@@ -40,6 +40,10 @@ MODELS: Final = {
 }
 PRODUCTION: Final = "qwen4b"
 SETS: Final = ("es:sel", "en:sel", "es:trap", "en:trap", "en:nomiracl")
+# B7: exámenes no usados para elegir el redactor (lectura única, plan del ciclo B).
+CONFIRM: Final = ("es:reserve", "en:final", "es:nomtest", "en:nomtest")
+TOP_K: Final = final.TOP_K
+NOMTEST_ANSWERABLE: Final = 400
 SEL_SIZE: Final = 1000
 CANDIDATES: Final = 100
 OUT: Final = final.DATA / "panel"
@@ -57,27 +61,59 @@ _LEAK: Final = re.compile(r"</?(?:think|thinking|reasoning)>", re.I)
 
 def split_set(value: str) -> tuple[str, str]:
     lang, _, which = value.partition(":")
-    if value not in SETS:
+    if value not in (*SETS, *CONFIRM):
         raise SystemExit(f"conjunto desconocido: {value}")
     return lang, which
 
 
-def answers_path(model: str, lang: str, which: str) -> Path:
-    return OUT / f"{model}.{lang}.{which}.answers.jsonl"
+def suffix(k: int) -> str:
+    return "" if k == TOP_K else f".k{k}"
 
 
-def doubt_path(model: str, lang: str, which: str) -> Path:
-    return OUT / f"{model}.{lang}.{which}.doubt.jsonl"
+def answers_path(model: str, lang: str, which: str, k: int = TOP_K) -> Path:
+    return OUT / f"{model}.{lang}.{which}{suffix(k)}.answers.jsonl"
 
 
-def cases(lang: str, which: str) -> list[dict[str, Any]]:
-    """Casos del examen, cada uno con sus fragmentos y su nota del reordenador."""
+def doubt_path(model: str, lang: str, which: str, k: int = TOP_K) -> Path:
+    return OUT / f"{model}.{lang}.{which}{suffix(k)}.doubt.jsonl"
+
+
+def cases(lang: str, which: str, k: int = TOP_K) -> list[dict[str, Any]]:
+    """Casos del examen, cada uno con sus ``k`` fragmentos y su nota del reordenador."""
     if which == "nomiracl":
         return [{**case, "golds": []} for case in final.cases(lang, "dev")]
-    found = writer_g.cases(lang, which, CANDIDATES)
+    if which == "nomtest":
+        # Todas las trampas y 400 contestables por huella: la puerta mira las trampas.
+        found = [{**case, "golds": []} for case in final.cases(lang, "test")]
+        traps = [case for case in found if case["kind"] == "trap"]
+        others = sorted(
+            (case for case in found if case["kind"] != "trap"),
+            key=lambda case: writer_g.order_key(case["id"]),
+        )
+        return traps + others[:NOMTEST_ANSWERABLE]
+    found = writer_g.cases(lang, which, CANDIDATES) if k == TOP_K else wider(lang, which, k)
     if which == "sel":
         found = sorted(found, key=lambda case: writer_g.order_key(case["id"]))[:SEL_SIZE]
     return found
+
+
+def wider(lang: str, which: str, k: int) -> list[dict[str, Any]]:
+    """Los mismos casos con ``k`` fragmentos, de la misma búsqueda (15 guardados)."""
+    from eval.phase1.fresh_es import select_chunks
+
+    questions = json.loads(writer_g.questions_path(lang, which).read_text("utf-8"))
+    hits = {
+        row["id"]: row["hits"]
+        for row in final.read_jsonl(writer_g.hits_path(lang, which, CANDIDATES))
+    }
+    out = []
+    for question in questions:
+        found = hits[question["id"]]
+        mlqa = which in writer_g.MLQA_SETS
+        chunks = found[:k] if mlqa else select_chunks(question, found, k)
+        if chunks:
+            out.append({"kind": "mlqa", **question, "chunks": chunks})
+    return out
 
 
 def settings_for(model: str, think: bool | None) -> Any:
@@ -92,15 +128,15 @@ def settings_for(model: str, think: bool | None) -> Any:
     )
 
 
-async def generate(model: str, lang: str, which: str, think: bool | None) -> None:
+async def generate(model: str, lang: str, which: str, think: bool | None, k: int = TOP_K) -> None:
     from ragmur_answer.client.core import Chunk
     from ragmur_answer.generation.generator import generate as write
 
     settings = settings_for(model, think)
-    target = answers_path(model, lang, which)
+    target = answers_path(model, lang, which, k)
     target.parent.mkdir(parents=True, exist_ok=True)
     done = {row["id"] for row in final.read_jsonl(target) if not cut_short(row)}
-    pending = [case for case in cases(lang, which) if case["id"] not in done]
+    pending = [case for case in cases(lang, which, k) if case["id"] not in done]
     logger.warning("%s %s %s: %d pendientes", model, lang, which, len(pending))
     with target.open("a", encoding="utf-8") as out:
         for number, case in enumerate(pending, start=1):
@@ -112,12 +148,13 @@ async def generate(model: str, lang: str, which: str, think: bool | None) -> Non
                 case["question"], chunks, settings=settings, max_context_chars=topk.CONTEXT_CHARS
             )
             seconds = time.perf_counter() - started
-            if len(result.used) != len(chunks):
+            # Con más fragmentos, producción manda los que caben en el tope de caracteres.
+            if k == TOP_K and len(result.used) != len(chunks):
                 raise SystemExit(f"solo cupieron {len(result.used)} de {len(chunks)} fragmentos")
             row = {
                 "id": case["id"],
                 "raw": result.completion.text,
-                "chunks": len(chunks),
+                "chunks": len(result.used),
                 "completion_tokens": result.completion.completion_tokens,
                 "max_tokens": settings.llm_max_tokens,
                 "seconds": round(seconds, 3),
@@ -185,15 +222,15 @@ def read_new(raw: str, limit: int, *, detect_refusals: bool) -> tuple[str | None
 
 
 def outcomes(
-    model: str, lang: str, which: str, *, reading: str = "new"
+    model: str, lang: str, which: str, *, reading: str = "new", k: int = TOP_K
 ) -> dict[str, dict[str, Any]]:
     """Nota por caso con la lectura ``old``, ``new`` o ``detector`` (nueva, con detector)."""
     from ragmur_answer.generation.generator import strip_citations
     from ragmur_answer.generation.language import detect_language
 
-    rows = {row["id"]: row for row in final.read_jsonl(answers_path(model, lang, which))}
+    rows = {row["id"]: row for row in final.read_jsonl(answers_path(model, lang, which, k))}
     out: dict[str, dict[str, Any]] = {}
-    for case in cases(lang, which):
+    for case in cases(lang, which, k):
         row = rows.get(case["id"])
         if row is None:
             continue
@@ -206,7 +243,7 @@ def outcomes(
         plain = "" if text is None else scoring.plain(text, lang)
         golds = [scoring.plain(gold, lang) for gold in case["golds"]]
         correct = any(topk.has_gold(plain, gold) for gold in golds)
-        texts = [chunk["text"] for chunk in case["chunks"]]
+        texts = [chunk["text"] for chunk in case["chunks"][:limit]]
         spoken = "other" if text is None else detect_language(strip_citations(text))
         out[case["id"]] = {
             "kind": case.get("kind", "mlqa"),
@@ -260,13 +297,8 @@ def quality(rows: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
     }
 
 
-def warning(
-    rows: Mapping[str, Mapping[str, Any]],
-    cut: float,
-    doubts: Mapping[str, float | None] | None = None,
-    threshold: float | None = None,
-) -> dict[str, Any]:
-    """Trampas contestadas sin aviso y falsas alarmas sobre aciertos con el párrafo delante."""
+def warner(cut: float, doubts: Mapping[str, float | None] | None, threshold: float | None) -> Any:
+    """Aviso de producción: nota del reordenador bajo el corte o revisión sobre su listón."""
 
     def warned(case_id: str, row: Mapping[str, Any]) -> bool:
         if row["max_score"] < cut:
@@ -276,11 +308,27 @@ def warning(
         score = doubts.get(case_id)
         return score is not None and score >= threshold
 
+    return warned
+
+
+def warning(
+    rows: Mapping[str, Mapping[str, Any]],
+    cut: float,
+    doubts: Mapping[str, float | None] | None = None,
+    threshold: float | None = None,
+) -> dict[str, Any]:
+    """Trampas contestadas sin aviso y falsas alarmas sobre aciertos con el párrafo delante."""
+    warned = warner(cut, doubts, threshold)
+
     traps = {i: row for i, row in rows.items() if row["kind"] == "trap"}
+    # Buena respuesta: acierto con el párrafo delante (MLQA) o cita de un pasaje relevante
+    # (NoMIRACL, que no trae respuesta escrita).
     good = {
         i: row
         for i, row in rows.items()
-        if row["kind"] != "trap" and row["answered"] and row["correct"] and row["gold_sent"]
+        if row["kind"] != "trap"
+        and row["answered"]
+        and ((row["correct"] and row["gold_sent"]) or row["cited_relevant"])
     }
     unwarned = sum(row["answered"] and not warned(i, row) for i, row in traps.items())
     return {
@@ -391,24 +439,112 @@ def report() -> dict[str, Any]:
     return out
 
 
+def flags(rows: Mapping[str, Mapping[str, Any]], warned: Any) -> dict[str, dict[str, bool]]:
+    return {
+        i: {"flag": row["answered"] and not warned(i, row)}
+        for i, row in rows.items()
+        if row["kind"] == "trap"
+    }
+
+
+def confirm_report(candidate: str = "g12b") -> dict[str, Any]:
+    """B7: el candidato frente a producción en exámenes no usados para elegirlo."""
+    out: dict[str, Any] = {"candidate": candidate, "production": PRODUCTION}
+    thresholds = {model: calibrate(model) for model in (PRODUCTION, candidate)}
+    out["threshold_en"] = thresholds
+    for value in ("es:reserve", "en:final"):
+        lang, which = split_set(value)
+        base = outcomes(PRODUCTION, lang, which, reading="detector")
+        other = outcomes(candidate, lang, which, reading="detector")
+        out[value] = {
+            "strict": writer_g.paired(base, other, "correct"),
+            "lenient": writer_g.paired(base, other, "lenient"),
+            "p50_seconds": [quality(base)["p50_seconds"], quality(other)["p50_seconds"]],
+        }
+    for value in ("es:nomtest", "en:nomtest"):
+        lang, which = split_set(value)
+        cut = writer_g.CUTS[lang]
+        entry: dict[str, Any] = {}
+        marks = {}
+        for model in (PRODUCTION, candidate):
+            rows = outcomes(model, lang, which, reading="detector")
+            doubts = doubts_of(model, lang, which) if lang == "en" else None
+            threshold = thresholds[model] if lang == "en" else None
+            entry[model] = warning(rows, cut, doubts, threshold)
+
+            marks[model] = flags(rows, warner(cut, doubts, threshold))
+        entry["traps_unwarned"] = writer_g.paired(marks[PRODUCTION], marks[candidate], "flag")
+        out[value] = entry
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    (RESULTS / "confirm-writer.json").write_text(json.dumps(out, indent=2) + "\n", "utf-8")
+    return out
+
+
+def wide_report(k: int = 8) -> dict[str, Any]:
+    """B6: ``k`` fragmentos frente a 5 con cada modelo medido, sobre los mismos casos."""
+    out: dict[str, Any] = {"k": k, "models": {}}
+    for model in MODELS:
+        if not answers_path(model, "es", "sel", k).is_file():
+            continue
+        entry: dict[str, Any] = {}
+        for value in ("es:sel", "en:sel", "es:trap", "en:trap"):
+            lang, which = split_set(value)
+            if not answers_path(model, lang, which, k).is_file():
+                continue
+            five = outcomes(model, lang, which, reading="detector")
+            more = outcomes(model, lang, which, reading="detector", k=k)
+            ids = set(five) & set(more)
+            five = {i: five[i] for i in ids}
+            more = {i: more[i] for i in ids}
+            if which == "sel":
+                entry[value] = {
+                    "strict": writer_g.paired(five, more, "correct"),
+                    "lenient": writer_g.paired(five, more, "lenient"),
+                    "gold_sent": [
+                        sum(r["gold_sent"] for r in five.values()),
+                        sum(r["gold_sent"] for r in more.values()),
+                    ],
+                    "p50_seconds": [quality(five)["p50_seconds"], quality(more)["p50_seconds"]],
+                }
+            else:
+                cut = writer_g.CUTS[lang]
+                entry[value] = {
+                    "cases": len(ids),
+                    "warning": [warning(five, cut), warning(more, cut)],
+                    "traps_unwarned": writer_g.paired(
+                        unwarned_flags(five, cut), unwarned_flags(more, cut), "flag"
+                    ),
+                }
+        out["models"][model] = entry
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    (RESULTS / f"wide-k{k}.json").write_text(json.dumps(out, indent=2) + "\n", "utf-8")
+    return out
+
+
+def unwarned_flags(rows: Mapping[str, Mapping[str, Any]], cut: float) -> dict[str, Any]:
+    return flags(rows, warner(cut, None, None))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="python -m eval.phase1.panel")
-    parser.add_argument("command", choices=["generate", "doubt", "report"])
+    parser.add_argument("command", choices=["generate", "doubt", "report", "confirm", "wide"])
     parser.add_argument("--model", choices=sorted(MODELS), default=PRODUCTION)
     parser.add_argument("--set", default="es:sel", dest="value")
     parser.add_argument(
         "--think", choices=["false", "unset"], default="false", help="como LLM_THINK"
     )
+    parser.add_argument("--k", type=int, default=TOP_K, help="fragmentos por pregunta")
     args = parser.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(message)s")
-    if args.command == "report":
-        sys.stdout.write(json.dumps(report(), indent=2) + "\n")
+    if args.command in ("report", "confirm", "wide"):
+        result = {"report": report, "confirm": confirm_report, "wide": wide_report}
+        sys.stdout.write(json.dumps(result[args.command](), indent=2) + "\n")
         return 0
     lang, which = split_set(args.value)
     final.wait_http(f"{topk.OLLAMA_URL}/api/tags", "Ollama")
     if args.command == "generate":
         think = False if args.think == "false" else None
-        asyncio.run(generate(args.model, lang, which, think))
+        asyncio.run(generate(args.model, lang, which, think, args.k))
     else:
         asyncio.run(check(args.model, lang, which))
     return 0

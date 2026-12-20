@@ -144,3 +144,5 @@ Frente a producción, en las mismas 1.000 preguntas: `gemma3:12b` +4,4 en españ
 Si una falla, producción sigue con `qwen3.5:4b`. El 12b ocupa 8,2 GB frente a 3,3 GB: mientras Ragmur esté encendido deja menos memoria para jugar. Volver atrás es una línea de `.env.answer`.
 
 **Ocho fragmentos (B6):** con los dos modelos, selección (1.000 por idioma) y trampas por construcción. Si un fragmento no cabe en los 12.000 caracteres, se manda sin él, como hace producción.
+
+**Tamaños de B7, fijados antes de medir:** NoMIRACL `test` con todas sus trampas (311 en español, 342 en inglés) y 400 contestables por huella SHA-256, para que la lectura quepa en unas 4 horas de GPU. Las dos lecturas usan la lectura de producción, ya con el detector de negativas.

@@ -53,18 +53,18 @@ def contains_gold(text: str, golds: Sequence[str]) -> bool:
 
 
 def select_chunks(
-    question: Mapping[str, Any], hits: Sequence[Mapping[str, Any]]
+    question: Mapping[str, Any], hits: Sequence[Mapping[str, Any]], size: int = final.TOP_K
 ) -> list[dict[str, Any]] | None:
-    """Los 5 fragmentos del caso, o ``None`` si la pregunta no sirve para su tipo."""
+    """Los ``size`` fragmentos del caso, o ``None`` si la pregunta no sirve para su tipo."""
     golds = question["golds"]
     if question["kind"] == "trap":
         left = [
             hit
             for hit in hits
             if hit["docid"] != question["docid"] and not contains_gold(str(hit["text"]), golds)
-        ][: final.TOP_K]
-        return [dict(hit) for hit in left] if len(left) == final.TOP_K else None
-    top = [dict(hit) for hit in hits[: final.TOP_K]]
+        ][:size]
+        return [dict(hit) for hit in left] if len(left) == size else None
+    top = [dict(hit) for hit in hits[:size]]
     return top if any(contains_gold(str(hit["text"]), golds) for hit in top) else None
 
 

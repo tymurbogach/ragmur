@@ -62,3 +62,17 @@ def test_only_answers_cut_below_the_production_limit_are_redone() -> None:
     assert cut_short({"max_tokens": 512, "completion_tokens": 512})
     assert not cut_short({"max_tokens": 512, "completion_tokens": 40})
     assert not cut_short({"max_tokens": MAX_TOKENS, "completion_tokens": MAX_TOKENS})
+
+
+def test_wider_cases_keep_the_same_selection_questions() -> None:
+    import pytest
+    from eval.phase1.panel import CANDIDATES, cases
+
+    from eval.phase1 import writer_g
+
+    if not writer_g.hits_path("es", "sel", CANDIDATES).is_file():
+        pytest.skip("datos locales de MLQA no descargados")
+
+    five = [case["id"] for case in cases("es", "sel")]
+    eight = [case["id"] for case in cases("es", "sel", 8)]
+    assert five == eight

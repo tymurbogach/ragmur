@@ -1323,7 +1323,7 @@ Plan, puertas y revisión del código: `eval/results/b-2026-12-20/plan.md`. Enca
 | B2 | `answer` independiente del modelo: citas agrupadas, variantes de `NO_INFO`, detector de negativas (apagado), bloques de razonamiento, revisión atada a su modelo | Tests, `ruff`, `mypy` | Done: 1.615 tests. Ojo al desplegar: `ANSWER_DOUBT_MODEL` es obligatorio con la revisión encendida; sin él `answer` no arranca |
 | B3 | Examen de homologación de redactores, con salida cruda | Tests | Done: `eval/phase1/panel.py` |
 | B4 | Panel en Skynet: `qwen3.5:4b`, `qwen3.5:9b`, `gemma4:e4b`, `gemma3:12b` | Los cuatro en la misma sesión | Done: puertas de B2 pasan; `gemma3:12b` escribe mejor (+4,4 es, +2,4 en); resultados en el plan |
-| B5 | Desplegar B2: revisión atada a `qwen3.5:4b` y detector de negativas encendido | Etiqueta, copia, humo | Pending |
+| B5 | Desplegar B2: revisión atada a `qwen3.5:4b` y detector de negativas encendido | Etiqueta, copia, humo | Done 2026-12-20: código de 9d7bffe; vuelta atrás con `ragmur_deploy-answer:pre-b5`, `.env.answer.pre-b5` y `ragmur-deploy-20261207-pre-b5.tar`; humo en verde |
 | B6 | Ocho fragmentos con `qwen3.5:4b` y `gemma3:12b` | Puertas de cambio de tubería | Pending |
 | B7 | Confirmar `gemma3:12b` como redactor | Puertas del plan, lectura única | Pending |
 | B8 | Desplegar lo que pase en B6 y B7 | Etiqueta, copia, humo, memoria de GPU | Pending |
