@@ -7,9 +7,11 @@ Conjuntos por idioma:
 - ``sel``: MLQA `dev` más el marcador del ciclo F. Se lee las veces que haga falta.
 - ``trap``: trampas por construcción y preguntas contestables. En español es el examen
   de F04 (``fresh-es``); en inglés, 1.400 preguntas nuevas de MLQA-en `test`.
+- ``reserve`` (español, 853) y ``final`` (inglés, 1.500): prueba final de G5. Se leen
+  una sola vez.
 
 Órdenes: ``prepare`` (sin GPU), ``retrieve`` (necesita el buscador desechable),
-``generate`` (necesita el Ollama desechable) y ``report``.
+``generate`` y ``doubt`` (necesitan el Ollama desechable) y ``report``.
 """
 
 from __future__ import annotations
@@ -43,8 +45,12 @@ SEED: Final = 20261218
 POOL: Final = 15
 PER_KIND: Final = 700
 NEW_EN: Final = 1500
-SETS: Final = ("sel", "trap", "nomiracl")
+SETS: Final = ("sel", "trap", "nomiracl", "reserve", "final")
+# Conjuntos de preguntas MLQA sin trampas: se puntúa el acierto, no el aviso.
+MLQA_SETS: Final = frozenset({"sel", "reserve", "final"})
 CUTS: Final = {"es": 0.75, "en": 1.75}
+# Listón de la autorrevisión inglesa desplegada (§3.82, `ANSWER_DOUBT_THRESHOLD_EN`).
+DOUBT_EN: Final = 0.929450034598652
 # Respuestas de producción ya medidas con 30 candidatos: la base no se vuelve a generar.
 OLD_ANSWERS: Final = {
     ("es", "sel"): final.DATA / "es" / "answers.mlqa.4b.jsonl",
@@ -100,6 +106,10 @@ def answers_path(lang: str, which: str, candidates: int, arm: str) -> Path:
     return OUT / f"{lang}.{which}.c{candidates}.{arm}.answers.jsonl"
 
 
+def doubt_path(lang: str, which: str, candidates: int, arm: str) -> Path:
+    return OUT / f"{lang}.{which}.c{candidates}.{arm}.doubt.jsonl"
+
+
 def order_key(question_id: str) -> str:
     return hashlib.sha256(question_id.encode()).hexdigest()
 
@@ -120,6 +130,8 @@ def prepare() -> None:
         chosen = {"sel": [{**q, "kind": "mlqa"} for q in [*dev, *marker]]}
         test = mlqa_test(lang)
         if lang == "es":
+            reserve = json.loads((folder / "questions.reserve.json").read_text("utf-8"))
+            chosen["reserve"] = [{**q, "kind": "mlqa"} for q in reserve]
             rows = final.read_jsonl(final.DATA / "fresh-es" / "cases.jsonl")
             chosen["trap"] = [{**test[row["id"]], "kind": row["kind"]} for row in rows]
         else:
@@ -202,11 +214,12 @@ def cases(lang: str, which: str, candidates: int) -> list[dict[str, Any]]:
             chunks = old[question["id"]]
         elif question["id"] in hits:
             found = hits[question["id"]]
-            chunks = found[: final.TOP_K] if which == "sel" else select_chunks(question, found)
+            mlqa = which in MLQA_SETS
+            chunks = found[: final.TOP_K] if mlqa else select_chunks(question, found)
         else:
             raise SystemExit(f"faltan búsquedas de {lang} {which} con {candidates} candidatos")
         if chunks:
-            out.append({**question, "chunks": chunks})
+            out.append({"kind": "mlqa", **question, "chunks": chunks})
     return out
 
 
@@ -273,11 +286,57 @@ async def generate(lang: str, which: str, candidates: int, name: str, limit: int
                 logger.warning("%d/%d respuestas", number, len(pending))
 
 
-def outcomes(lang: str, which: str, candidates: int, name: str) -> dict[str, dict[str, Any]]:
-    """Nota por caso. Solo cuentan los casos con respuesta de este brazo."""
+async def check(lang: str, which: str, candidates: int, name: str) -> None:
+    """Autorrevisión ``blind`` de producción sobre las respuestas dadas de un brazo."""
+    from ragmur_answer.core.config import LLMSettings
+    from ragmur_answer.generation.doubt import messages
+    from ragmur_answer.llm.provider import LLMError, probability_of_no
+
+    settings = LLMSettings(
+        llm_model=ARMS[name].model, llm_api_base=topk.OLLAMA_URL, llm_timeout_seconds=300
+    )
     answers = {
         row["id"]: row for row in final.read_jsonl(answers_path(lang, which, candidates, name))
     }
+    target = doubt_path(lang, which, candidates, name)
+    done = {row["id"] for row in final.read_jsonl(target)}
+    pending = [
+        case
+        for case in cases(lang, which, candidates)
+        if case["id"] in answers and not answers[case["id"]]["abstained"] and case["id"] not in done
+    ]
+    logger.warning("%s %s c%d %s: %d por revisar", lang, which, candidates, name, len(pending))
+    with target.open("a", encoding="utf-8") as out:
+        for case in pending:
+            texts = [chunk["text"] for chunk in case["chunks"]]
+            answer = str(answers[case["id"]]["answer"])
+            score: float | None
+            try:
+                score = await probability_of_no(
+                    messages("blind", case["question"], texts, answer), settings=settings
+                )
+            except LLMError as exc:
+                if "neither yes nor no" not in str(exc):
+                    raise
+                score = None
+            out.write(json.dumps({"id": case["id"], "blind": score}) + "\n")
+            out.flush()
+
+
+def outcomes(
+    lang: str, which: str, candidates: int, name: str, *, with_doubt: bool = False
+) -> dict[str, dict[str, Any]]:
+    """Nota por caso. Solo cuentan los casos con respuesta de este brazo.
+
+    Con ``with_doubt``, el aviso suma la autorrevisión inglesa, como en producción.
+    """
+    answers = {
+        row["id"]: row for row in final.read_jsonl(answers_path(lang, which, candidates, name))
+    }
+    doubts: dict[str, float | None] = {}
+    if with_doubt:
+        rows = final.read_jsonl(doubt_path(lang, which, candidates, name))
+        doubts = {row["id"]: row["blind"] for row in rows}
     out: dict[str, dict[str, Any]] = {}
     for case in cases(lang, which, candidates):
         row = answers.get(case["id"])
@@ -295,10 +354,33 @@ def outcomes(lang: str, which: str, candidates: int, name: str) -> dict[str, dic
             "gold_sent": any(
                 topk.has_gold(scoring.plain(t, lang), gold) for t in texts for gold in golds
             ),
-            "warned": max(float(c["score"]) for c in case["chunks"]) < CUTS[lang],
+            "warned": max(float(c["score"]) for c in case["chunks"]) < CUTS[lang]
+            or doubtful(case, row, doubts, with_doubt),
             "seconds": row.get("seconds"),
         }
     return out
+
+
+def doubtful(
+    case: Mapping[str, Any],
+    row: Mapping[str, Any],
+    doubts: Mapping[str, float | None],
+    with_doubt: bool,
+) -> bool:
+    """Si la autorrevisión de producción avisaría. Solo revisa respuestas en inglés."""
+    if not with_doubt or row["abstained"]:
+        return False
+    if case["id"] not in doubts:
+        raise SystemExit(f"falta la autorrevisión de {case['id']}")
+    score = doubts[case["id"]]
+    return score is not None and is_english(case) and score >= DOUBT_EN
+
+
+def is_english(case: Mapping[str, Any]) -> bool:
+    from ragmur_answer.generation.language import detect_language
+
+    texts = [case["question"], *(chunk["text"] for chunk in case["chunks"])]
+    return detect_language(" ".join(texts)) == "en"
 
 
 def paired(
@@ -325,7 +407,7 @@ def summary(rows: Mapping[str, Mapping[str, Any]], which: str) -> dict[str, Any]
         "n": len(values),
         "p50_seconds": round(statistics.median(seconds), 2) if seconds else None,
     }
-    if which == "sel":
+    if which in MLQA_SETS:
         out |= {
             "strict_percent": round(100 * sum(r["correct"] for r in values) / len(values), 1),
             "lenient_percent": round(100 * sum(r["lenient"] for r in values) / len(values), 1),
@@ -357,16 +439,21 @@ def unwarned_trap(rows: Mapping[str, Mapping[str, Any]]) -> dict[str, dict[str, 
     }
 
 
-def report(lang: str, which: str, runs: Sequence[str], name: str) -> None:
+def report(
+    lang: str, which: str, runs: Sequence[str], name: str, *, with_doubt: bool = False
+) -> None:
     """Compara cada brazo (``c30:prompt``, ``c100:base``...) con el primero."""
     parsed = [(int(run.split(":")[0][1:]), run.split(":")[1]) for run in runs]
-    rows = {run: outcomes(lang, which, c, arm) for run, (c, arm) in zip(runs, parsed, strict=True)}
+    rows = {
+        run: outcomes(lang, which, c, arm, with_doubt=with_doubt)
+        for run, (c, arm) in zip(runs, parsed, strict=True)
+    }
     first = rows[runs[0]]
-    out: dict[str, Any] = {"lang": lang, "set": which, "runs": {}}
+    out: dict[str, Any] = {"lang": lang, "set": which, "with_doubt": with_doubt, "runs": {}}
     for run, values in rows.items():
         entry: dict[str, Any] = {"summary": summary(values, which)}
         if run != runs[0]:
-            if which == "sel":
+            if which in MLQA_SETS:
                 entry["strict"] = paired(first, values, "correct")
                 entry["lenient"] = paired(first, values, "lenient")
             else:
@@ -382,7 +469,7 @@ def report(lang: str, which: str, runs: Sequence[str], name: str) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(prog="python -m eval.phase1.writer_g")
-    parser.add_argument("command", choices=["prepare", "retrieve", "generate", "report"])
+    parser.add_argument("command", choices=["prepare", "retrieve", "generate", "doubt", "report"])
     parser.add_argument("--lang", choices=final.LANGS, default="es")
     parser.add_argument("--set", choices=SETS, default="sel", dest="which")
     parser.add_argument("--candidates", type=int, default=final.CANDIDATES)
@@ -392,6 +479,7 @@ def main() -> int:
         "--runs", nargs="*", default=["c30:base"], help="p. ej. c30:base c30:prompt"
     )
     parser.add_argument("--name", default="g3", help="prefijo del resumen")
+    parser.add_argument("--doubt", action="store_true", help="el aviso suma la autorrevisión")
     args = parser.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(message)s")
     if args.command == "prepare":
@@ -401,8 +489,11 @@ def main() -> int:
     elif args.command == "generate":
         final.wait_http(f"{topk.OLLAMA_URL}/api/tags", "Ollama")
         asyncio.run(generate(args.lang, args.which, args.candidates, args.arm, args.limit))
+    elif args.command == "doubt":
+        final.wait_http(f"{topk.OLLAMA_URL}/api/tags", "Ollama")
+        asyncio.run(check(args.lang, args.which, args.candidates, args.arm))
     else:
-        report(args.lang, args.which, args.runs, args.name)
+        report(args.lang, args.which, args.runs, args.name, with_doubt=args.doubt)
     return 0
 
 
