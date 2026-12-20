@@ -1339,8 +1339,8 @@ Plan en `eval/results/d-2026-12-20/plan.md`.
 | D3 | Puerta 3 de B7 con el aviso nuevo | La de B7 | Cancelled: D1 no pasa |
 | D4 | Aviso nuevo en `answer` | Tests, `mypy`, humo | Cancelled: D1 no pasa |
 | D5 | Memoria y cambio de redactor, si D3 pasa | Puerta 5 de B7 | Cancelled: D1 no pasa |
-| D6a | Medir en `eval/` un lector entrenado con preguntas sin respuesta | Las de D1 | Pending |
-| D6b | Llevarlo a un servicio, si D6a pasa | Decisión de Tymur | Pending |
+| D6a | Medir en `eval/` un lector entrenado con preguntas sin respuesta | Las de D1 | Done: no pasa. A igual falsa alarma caza 6-12 puntos menos que el corte; con su listón, +14 a +31 de falsas alarmas |
+| D6b | Llevarlo a un servicio, si D6a pasa | Decisión de Tymur | Cancelled: D6a no pasa |
 
 
 Tareas de Tymur, sin bloquear: revisar 100 fallos a mano (corrector) y escribir preguntas sobre documentos propios.

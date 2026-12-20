@@ -1286,3 +1286,15 @@ En la selección el español no se movió; con `reserve` la ganancia real en esp
 **Para quien lo reabra:** no basta con cambiar los rasgos sobre estos mismos datos. Hace falta otra señal (siguiente: D6a, un lector entrenado con preguntas sin respuesta) o trampas de entrenamiento de otra forma. La herramienta de medida es `eval/phase1/answerability.py`, sin dependencias nuevas (`numpy` ya estaba).
 
 **Registro:** `eval/results/d-2026-12-20/{plan.md,exam.json,model-es.json,model-en.json}`.
+
+### 3.91 Ciclo D cerrado: ninguna señal sin redactor supera a la mejor nota del reordenador (2026-12-20)
+
+**Probado (D6a):** `deepset/xlm-roberta-large-squad2`, un lector entrenado con preguntas sin respuesta (SQuAD 2.0). Nota del caso: la del fragmento que más contesta (mejor respuesta menos «sin respuesta»). Sustituye al corte, listón congelado en MLQA, examen en NoMIRACL. Solo en `eval/`: no añade nada a ningún servicio.
+
+**Resultado:** a la misma falsa alarma caza 6 a 12 puntos menos trampas que la mejor nota del reordenador. Con el listón congelado, avisa en el 23 al 41 % de las respuestas buenas.
+
+**Lo que enseña el ciclo D:** (1) la mejor nota del reordenador sigue siendo el mejor aviso de trampas medido; (2) ningún listón se traslada de MLQA a NoMIRACL, porque el corte de hoy ya avisa allí en muchas más respuestas buenas; (3) el lector falla en trampas distintas que el reordenador.
+
+**Para quien lo reabra:** combinar lector y reordenador es la única pista viva. Necesita un examen de trampas que nadie haya leído: NoMIRACL `test` ya lo leyeron §3.76, §3.82, B7, D1 y D6a. La forma barata de conseguirlo son preguntas escritas a mano sobre documentos reales (tarea pendiente de Tymur). Medirla en un servicio pediría además acuerdo por las reglas 9 y 10.
+
+**Registro:** `eval/phase1/{reader.py,reader_model.py}`, `eval/results/d-2026-12-20/{reader-fit.json,reader-exam.json}`. Pesos del lector y vocabulario (`FacebookAI/xlm-roberta-large`, revisión `c23d21b0620b`, mismo fichero de vocabulario) en la caché de Hugging Face, fuera del repositorio.

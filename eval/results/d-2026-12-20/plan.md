@@ -93,3 +93,22 @@ Tras el fallo de D1 se parte D6 en dos: D6a mide en `eval/`, D6b espera a Tymur.
 **Orden:** (1) calcular y guardar las notas por fragmento en `eval/.datasets/final/answerability/`; (2) congelar el listón; (3) leer el examen una vez. No se prueba otro modelo sobre NoMIRACL `test`: ya lo han leído §3.76, §3.82, B7 y D1.
 
 **Al terminar, pase o no, se para.** Si pasa, Tymur decide cómo llevarlo a producción: un modelo dentro de `answer` (dependencia de ejecución nueva) o una nota nueva en `/v1/search` de `core` (cambio de contrato, repetir Z01). Si falla, el ciclo D se cierra.
+
+## Resultado de D6a (2026-12-20, lectura única): el lector no pasa
+
+`reader-exam.json`, listón congelado en `reader-fit.json` antes de leer el examen (commit `acab19a`). Notas calculadas en la RTX 5080 de Skynet en `float32` (224 s para 6.775 casos); un caso repetido en el portátil da las mismas cifras.
+
+| Examen | Listón congelado: trampas avisadas | Falsas alarmas | A igual falsa alarma: trampas avisadas |
+|---|---|---|---|
+| NoMIRACL-es `test` (311 / 400) | 54,0 a 64,6 (p = 0,001) | 9,0 a **22,8** | 54,0 a 47,9 (+40 / −59, p = 0,07) |
+| NoMIRACL-en `test` (342 / 400) | 52,9 a 79,2 (p < 0,001) | 9,2 a **35,8** | 52,9 a **40,9** (p < 0,001) |
+| NoMIRACL-en `dev` (270 / 778) | 54,8 a 79,3 (p < 0,001) | 10,2 a **41,4** | 54,8 a 48,9 (p = 0,08) |
+
+La puerta 2 falla por 14 a 31 puntos. A la misma falsa alarma, el lector caza menos trampas que la mejor nota del reordenador.
+
+**Dos lecturas:**
+
+1. El listón no viaja entre corpus con ninguna señal. En MLQA el corte de hoy ya avisa en el 22 % (es) y el 40 % (en) de las buenas; en NoMIRACL, en el 9 %. Igualar la falsa alarma en MLQA lleva a un listón demasiado alto en NoMIRACL. Le pasó a D1 y le pasa al lector.
+2. El lector y el reordenador fallan en trampas distintas (40 y 59 desacuerdos en español). Combinarlos podría sumar, pero no se puede elegir esa combinación mirando otra vez NoMIRACL `test`. Haría falta un examen nuevo.
+
+**Decidido:** no se adopta. D6b no se plantea. El ciclo D se cierra: la mejor nota del reordenador sigue siendo el aviso de trampas.
