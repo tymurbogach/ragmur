@@ -68,3 +68,4 @@ conversación en que salió.
 - Área bajo la curva ROC — Probabilidad de que un ejemplo positivo puntúe más que uno negativo, elegidos al azar; 0,5 es azar y 1 es perfecto — training/answerable_model.py
 - Ajuste fino puntual — Entrenar con un sí o no por cada par, para que una misma nota signifique lo mismo en cualquier pregunta y sirva para un corte fijo — training/answerable_model.py
 - Reparto con sal — Añadir un texto fijo antes de calcular la huella, para que un reparto nuevo no siga el mismo patrón que otro reparto por huella — eval/phase1/answerable.py
+- Puerta por familia de examen — Cada conjunto de otra forma necesita su regla de trampas y de falsas alarmas; si solo se miran las falsas alarmas, puede colarse que se avisen menos trampas — eval/phase1/answerable.py
