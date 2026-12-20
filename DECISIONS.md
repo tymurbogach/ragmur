@@ -1291,9 +1291,9 @@ En la selección el español no se movió; con `reserve` la ganancia real en esp
 
 **Probado (D6a):** `deepset/xlm-roberta-large-squad2`, un lector entrenado con preguntas sin respuesta (SQuAD 2.0). Nota del caso: la del fragmento que más contesta (mejor respuesta menos «sin respuesta»). Sustituye al corte, listón congelado en MLQA, examen en NoMIRACL. Solo en `eval/`: no añade nada a ningún servicio.
 
-**Resultado:** a la misma falsa alarma caza 6 a 12 puntos menos trampas que la mejor nota del reordenador. Con el listón congelado, avisa en el 23 al 41 % de las respuestas buenas.
+**Resultado:** a la misma falsa alarma no caza más trampas que la mejor nota del reordenador en ningún examen; en NoMIRACL-en `test` caza 12 puntos menos (p < 0,001). Con el listón congelado, avisa en el 23 al 41 % de las respuestas buenas.
 
-**Lo que enseña el ciclo D:** (1) la mejor nota del reordenador sigue siendo el mejor aviso de trampas medido; (2) ningún listón se traslada de MLQA a NoMIRACL, porque el corte de hoy ya avisa allí en muchas más respuestas buenas; (3) el lector falla en trampas distintas que el reordenador.
+**Lo que enseña el ciclo D:** (1) la mejor nota del reordenador sigue siendo el mejor aviso de trampas medido; (2) ningún listón se traslada de MLQA a NoMIRACL: el corte de hoy avisa en muchas más respuestas buenas en MLQA (22 % y 40 %) que en NoMIRACL (9 %), y el corte español se eligió en NoMIRACL (§3.75), así que la puerta 2 midió sobre todo ese traslado; (3) el lector falla en trampas distintas que el reordenador.
 
 **Para quien lo reabra:** combinar lector y reordenador es la única pista viva. Necesita un examen de trampas que nadie haya leído: NoMIRACL `test` ya lo leyeron §3.76, §3.82, B7, D1 y D6a. La forma barata de conseguirlo son preguntas escritas a mano sobre documentos reales (tarea pendiente de Tymur). Medirla en un servicio pediría además acuerdo por las reglas 9 y 10.
 

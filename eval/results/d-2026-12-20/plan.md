@@ -112,3 +112,5 @@ La puerta 2 falla por 14 a 31 puntos. A la misma falsa alarma, el lector caza me
 2. El lector y el reordenador fallan en trampas distintas (40 y 59 desacuerdos en español). Combinarlos podría sumar, pero no se puede elegir esa combinación mirando otra vez NoMIRACL `test`. Haría falta un examen nuevo.
 
 **Decidido:** no se adopta. D6b no se plantea. El ciclo D se cierra: la mejor nota del reordenador sigue siendo el aviso de trampas.
+
+**Búsqueda de otro examen de trampas (2026-12-20):** en los conjuntos descargados no hay ninguno con preguntas sin respuesta juzgadas por personas que nadie haya leído. `miracl_hardneg` es de la misma familia que NoMIRACL y `ir_relevance_annot` tiene 100 casos. No se abre un ciclo E.
