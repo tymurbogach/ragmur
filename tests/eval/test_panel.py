@@ -54,3 +54,11 @@ def test_warning_counts_cut_and_doubt_separately() -> None:
     with_doubt = warning(rows, 1.0, {"t2": 0.9, "g1": 0.2}, 0.8)
     assert with_doubt["traps_unwarned_percent"] == 0.0
     assert with_doubt["false_alarm_percent"] == 50.0
+
+
+def test_only_answers_cut_below_the_production_limit_are_redone() -> None:
+    from eval.phase1.panel import MAX_TOKENS, cut_short
+
+    assert cut_short({"max_tokens": 512, "completion_tokens": 512})
+    assert not cut_short({"max_tokens": 512, "completion_tokens": 40})
+    assert not cut_short({"max_tokens": MAX_TOKENS, "completion_tokens": MAX_TOKENS})

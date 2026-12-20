@@ -49,6 +49,8 @@ DOUBT_BUDGET: Final = doubt_eval.SELECT_MAX_FALSE_ALARMS
 MAX_REFUSAL_ON_CORRECT: Final = 0.5
 MIN_CITED: Final = 95.0
 MIN_LANGUAGE: Final = 97.0
+# Límite de salida de producción (`LLM_MAX_TOKENS='1024'` en `.env.answer`).
+MAX_TOKENS: Final = 1024
 _OLD_CITATION: Final = re.compile(r"\[(\d{1,3})\]")
 _LEAK: Final = re.compile(r"</?(?:think|thinking|reasoning)>", re.I)
 
@@ -81,10 +83,10 @@ def cases(lang: str, which: str) -> list[dict[str, Any]]:
 def settings_for(model: str, think: bool | None) -> Any:
     from ragmur_answer.core.config import LLMSettings
 
-    # Mismo límite de salida que producción (`LLM_MAX_TOKENS` sin fijar).
     return LLMSettings(
         llm_model=MODELS[model],
         llm_api_base=topk.OLLAMA_URL,
+        llm_max_tokens=MAX_TOKENS,
         llm_think=think,
         llm_timeout_seconds=300,
     )
@@ -97,7 +99,7 @@ async def generate(model: str, lang: str, which: str, think: bool | None) -> Non
     settings = settings_for(model, think)
     target = answers_path(model, lang, which)
     target.parent.mkdir(parents=True, exist_ok=True)
-    done = {row["id"] for row in final.read_jsonl(target)}
+    done = {row["id"] for row in final.read_jsonl(target) if not cut_short(row)}
     pending = [case for case in cases(lang, which) if case["id"] not in done]
     logger.warning("%s %s %s: %d pendientes", model, lang, which, len(pending))
     with target.open("a", encoding="utf-8") as out:
@@ -159,6 +161,12 @@ async def check(model: str, lang: str, which: str) -> None:
                 score = None
             out.write(json.dumps({"id": case["id"], "blind": score}) + "\n")
             out.flush()
+
+
+def cut_short(row: Mapping[str, Any]) -> bool:
+    """Respuesta cortada por un límite menor que el de producción: se vuelve a generar."""
+    limit = int(row["max_tokens"])
+    return limit < MAX_TOKENS and int(row["completion_tokens"]) >= limit
 
 
 def read_old(raw: str) -> tuple[str | None, list[int]]:
@@ -294,10 +302,11 @@ def calibrate(model: str) -> float | None:
     scores = doubts_of(model, "en", "nomiracl")
     if scores is None:
         return None
-    rows = final.read_jsonl(answers_path(model, "en", "nomiracl"))
+    # La última fila de cada caso manda: una regenerada sustituye a la cortada.
+    rows = {row["id"]: row for row in final.read_jsonl(answers_path(model, "en", "nomiracl"))}
     by_case = {case["id"]: case for case in cases("en", "nomiracl")}
     answers = []
-    for row in rows:
+    for row in rows.values():
         text, cited = read_new(row["raw"], int(row["chunks"]), detect_refusals=False)
         chunks = by_case[row["id"]]["chunks"]
         relevant = any(chunks[n - 1].get("label") for n in cited)
