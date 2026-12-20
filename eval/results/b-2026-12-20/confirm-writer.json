@@ -1,0 +1,92 @@
+{
+  "candidate": "g12b",
+  "production": "qwen4b",
+  "threshold_en": {
+    "qwen4b": 0.9319826094115953,
+    "g12b": 0.9990591302986653
+  },
+  "es:reserve": {
+    "strict": {
+      "n": 853,
+      "before_percent": 59.8,
+      "after_percent": 64.4,
+      "gained": 92,
+      "lost": 53,
+      "p": 0.0015119110192637676
+    },
+    "lenient": {
+      "n": 853,
+      "before_percent": 62.6,
+      "after_percent": 66.6,
+      "gained": 86,
+      "lost": 52,
+      "p": 0.004786266356000327
+    },
+    "p50_seconds": [
+      0.54,
+      0.82
+    ]
+  },
+  "en:final": {
+    "strict": {
+      "n": 1500,
+      "before_percent": 74.0,
+      "after_percent": 75.1,
+      "gained": 105,
+      "lost": 89,
+      "p": 0.2814765790638706
+    },
+    "lenient": {
+      "n": 1500,
+      "before_percent": 76.3,
+      "after_percent": 76.8,
+      "gained": 92,
+      "lost": 84,
+      "p": 0.5978724490556659
+    },
+    "p50_seconds": [
+      0.53,
+      0.81
+    ]
+  },
+  "es:nomtest": {
+    "qwen4b": {
+      "traps": 311,
+      "traps_unwarned_percent": 23.15,
+      "false_alarm_percent": 4.97
+    },
+    "g12b": {
+      "traps": 311,
+      "traps_unwarned_percent": 25.4,
+      "false_alarm_percent": 4.35
+    },
+    "traps_unwarned": {
+      "n": 311,
+      "before_percent": 23.2,
+      "after_percent": 25.4,
+      "gained": 19,
+      "lost": 12,
+      "p": 0.28104151505976915
+    }
+  },
+  "en:nomtest": {
+    "qwen4b": {
+      "traps": 342,
+      "traps_unwarned_percent": 29.82,
+      "false_alarm_percent": 6.81
+    },
+    "g12b": {
+      "traps": 342,
+      "traps_unwarned_percent": 34.5,
+      "false_alarm_percent": 8.04
+    },
+    "traps_unwarned": {
+      "n": 342,
+      "before_percent": 29.8,
+      "after_percent": 34.5,
+      "gained": 25,
+      "lost": 9,
+      "p": 0.00904118549078703
+    }
+  }
+}

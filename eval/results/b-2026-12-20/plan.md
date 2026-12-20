@@ -146,3 +146,19 @@ Si una falla, producción sigue con `qwen3.5:4b`. El 12b ocupa 8,2 GB frente a 3
 **Ocho fragmentos (B6):** con los dos modelos, selección (1.000 por idioma) y trampas por construcción. Si un fragmento no cabe en los 12.000 caracteres, se manda sin él, como hace producción.
 
 **Tamaños de B7, fijados antes de medir:** NoMIRACL `test` con todas sus trampas (311 en español, 342 en inglés) y 400 contestables por huella SHA-256, para que la lectura quepa en unas 4 horas de GPU. Las dos lecturas usan la lectura de producción, ya con el detector de negativas.
+
+## Resultado de B7 (2026-12-20, lectura única): `gemma3:12b` no pasa
+
+`confirm-writer.json`. Misma sesión, lectura de producción con el detector de negativas.
+
+| Puerta | Examen | `qwen3.5:4b` | `gemma3:12b` | A favor / en contra | p | ¿Pasa? |
+|---|---|---:|---:|---|---:|---|
+| 1. Español +1,5 | `reserve` (853), literal | 59,8 | 64,4 | 92 / 53 | 0,002 | Sí |
+| 2. Inglés no baja | 1.500 finales, literal | 74,0 | 75,1 | 105 / 89 | 0,28 | Sí |
+| 3. Trampas sin aviso +2 como mucho | NoMIRACL-es `test` (311) | 23,2 % | 25,4 % | 19 / 12 | 0,28 | **No** (+2,2) |
+| 3. Trampas sin aviso +2 como mucho | NoMIRACL-en `test` (342), con su listón | 29,8 % | 34,5 % | 25 / 9 | 0,009 | **No** (+4,7) |
+| 4. Mediana +1,5 s | | 0,54 s | 0,82 s | | | Sí |
+
+La puerta 5 (memoria) no se midió: el 12b ya no se despliega. **Producción sigue con `qwen3.5:4b`.**
+
+**Lectura:** es el mismo intercambio que el prompt G3a (§3.86). Un redactor que se niega menos acierta más y contesta también más trampas. Ni el corte del reordenador ni la revisión del propio modelo (listón 0,999) lo compensan. Para aprovechar un redactor mejor hace falta un aviso de trampas que no dependa del redactor.
