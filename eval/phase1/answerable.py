@@ -341,7 +341,10 @@ def confirm() -> dict[str, Any]:
     """
     fit = json.loads((RESULTS / "fit.json").read_text("utf-8"))
     scores = scored(DATA / "out" / "scores.jsonl")
-    out = verdict(rows("nomtest", scores), mlqa_rows(scores), float(fit["threshold"]))
+    mlqa = mlqa_rows(scores)
+    out = verdict(rows("nomtest", scores), mlqa, float(fit["threshold"]))
+    # Sin puerta, añadido tras la primera lectura: trampas de MLQA a igual falsa alarma.
+    out["mlqa_same_false_alarm"] = same_alarm(mlqa)
     (RESULTS / "confirm.json").write_text(json.dumps(out, indent=2) + "\n", "utf-8")
     return out
 

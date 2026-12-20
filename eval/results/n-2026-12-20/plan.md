@@ -143,3 +143,29 @@ La puerta de validación falló, y el plan decía parar. Tymur decidió mirar la
 - **Si falla:** la línea del modelo propio se cierra y se propone borrar el modelo de Skynet. Se puede reproducir: la semilla y la receta están fijadas.
 
 Comando: `python -m eval.phase1.answerable confirm`, que escribe `confirm.json`.
+
+### Resultado de la confirmación (2026-12-21, lectura única): pasa las tres puertas, pero en MLQA avisa peor
+
+`confirm.json`. 311 trampas y 1.490 buenas.
+
+| Puerta | Corte de hoy | Modelo nuevo | A favor / en contra | p | Pasa |
+|---|---:|---:|---|---:|---|
+| Misma falsa alarma (6,9 %): trampas avisadas | 54,0 % | 62,7 % | 50 / 23 | 0,002 | Sí |
+| Listón congelado: trampas avisadas | 54,0 % | 59,8 % | 44 / 26 | 0,04 | Sí |
+| Listón congelado: falsas alarmas | 6,9 % | 6,1 % | | | Sí |
+| MLQA-es, listón congelado: falsas alarmas | 21,9 % | 15,7 % | | | Sí |
+
+**Sin puerta, calculado después de leer:**
+
+| MLQA-es | Corte de hoy | Modelo nuevo | A favor / en contra | p |
+|---|---:|---:|---|---:|
+| Listón congelado: trampas avisadas | 74,6 % | 59,7 % | 18 / 122 | < 0,001 en contra |
+| Misma falsa alarma (21,9 %): trampas avisadas | 74,6 % | 69,6 % | 38 / 73 | 0,001 en contra |
+
+**Lectura:**
+
+1. Se confirma la pista: en trampas como las de NoMIRACL, el modelo avisa de 9 puntos más con la misma falsa alarma.
+2. La puerta de MLQA solo miraba las falsas alarmas. Debía mirar también las trampas, y ese hueco es un fallo del plan. En MLQA, el modelo avisa de menos trampas incluso con la misma falsa alarma.
+3. El modelo se ha especializado en las trampas de la familia con la que se entrenó (MIRACL). En MLQA, artículos largos troceados, avisa peor. En la validación del ciclo E no gana.
+
+**Decidido:** no se lleva a producción. El principio de §3.88 pide no empeorar en ninguna población, y aquí empeora en MLQA (−5 puntos, p = 0,001). MLQA se parece más a los documentos de un usuario que NoMIRACL: son documentos largos cortados en trozos. El corte de 0,75 sigue siendo el aviso.

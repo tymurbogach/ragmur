@@ -1331,3 +1331,17 @@ En la selección el español no se movió; con `reserve` la ganancia real en esp
 Llevarlo a un servicio pediría además el cambio de contrato, Z01, el panel y la puerta de B7. El modelo está en Skynet (`ragmur-n\out\epoch1`, SHA-256 `f1abfcf0…`), fuera de Git.
 
 **Registro:** `eval/phase1/answerable.py`, `training/answerable_model.py`, `eval/results/n-2026-12-20/{plan.md,split.json,fit.json}`.
+
+### 3.94 El modelo propio avisa mejor en NoMIRACL y peor en MLQA: no se despliega (2026-12-21)
+
+**Decisión de Tymur:** mirar la pista de §3.93 en NoMIRACL-es `test`. Las tres puertas del examen previsto se fijaron en el commit `8fa00da` antes de leer.
+
+**Resultado:** pasa las tres. Con la misma falsa alarma (6,9 %), avisa del 62,7 % de las trampas y el corte, del 54,0 % (p = 0,002). Con el listón congelado, avisa del 59,8 % con menos falsas alarmas (6,1 %). En MLQA-es las falsas alarmas bajan de 21,9 % a 15,7 %.
+
+**Pero:** la puerta de MLQA solo miraba las falsas alarmas, no las trampas. Ese hueco fue un error del plan. Con la misma falsa alarma, en MLQA-es avisa del 69,6 % de las trampas y el corte, del 74,6 % (38 a favor, 73 en contra, p = 0,001). En la validación del ciclo E tampoco gana (§3.93).
+
+**Decidido:** no se despliega. §3.88 pide no empeorar ninguna población. MLQA, artículos largos cortados en trozos, se parece más a los documentos de un usuario que los pasajes sueltos de NoMIRACL. El modelo aprendió las trampas de su familia de entrenamiento, MIRACL, y no las de otras formas. El corte de 0,75 sigue siendo el aviso.
+
+**Para quien lo reabra:** el siguiente intento necesitaría pasajes negativos de documentos largos y de otra familia en el entrenamiento, y una puerta de trampas en cada familia, no solo de falsas alarmas.
+
+**Registro:** `eval/results/n-2026-12-20/{plan.md,confirm.json}`.
