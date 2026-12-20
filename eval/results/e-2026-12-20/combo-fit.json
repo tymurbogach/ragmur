@@ -1,0 +1,30 @@
+{
+  "features": [
+    "best",
+    "reader"
+  ],
+  "mean": [
+    3.599583117681138,
+    4.208499320163244
+  ],
+  "scale": [
+    3.2675886939063687,
+    7.997462438640584
+  ],
+  "weights": [
+    -1.4089371238913164,
+    -1.3955116306931803,
+    -0.4606154182824018
+  ],
+  "fit": "NoMIRACL-es dev",
+  "fit_cases": {
+    "traps": 245,
+    "good": 639
+  },
+  "reader": [
+    "deepset/xlm-roberta-large-squad2",
+    "dafe59921a75cdffc06ed3ad6e45c581b22b85cc"
+  ],
+  "threshold": 0.5364880927429561,
+  "matched_false_alarm_percent": 7.67
+}
