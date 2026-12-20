@@ -41,3 +41,28 @@ Se informa aparte, sin puerta: el lector solo, y cuánto avisa el corte de hoy e
 | E5 | Leer el examen una vez | Portátil |
 
 **Al terminar, pase o no, se para.** Si pasa, llevar el lector a un servicio lo decide Tymur (reglas 9 y 10). Si falla, se anota y la pista queda cerrada.
+
+## Resultado (2026-12-20, lectura única): la combinación no pasa
+
+`combo-exam.json`. El listón se congeló en `combo-fit.json` (commit `b6beb77`) antes de abrir el examen.
+
+**Examen:** 1.718 preguntas construidas, 1.706 utilizables (847 trampas y 859 contestables con un fragmento relevante entre los 5). Las trampas llevan 6,4 pasajes de media y las contestables 10,0, porque a las trampas se les quitan los relevantes. Afecta igual a las dos señales, que miran la mejor nota de 5 fragmentos.
+
+**Ajuste:** en NoMIRACL-es `dev` (245 trampas, 639 buenas) el peso del reordenador es −1,40 y el del lector −0,46: la combinación se apoya sobre todo en el reordenador.
+
+| Brazo | Trampas avisadas | Falsas alarmas | A favor / en contra | p |
+|---|---:|---:|---|---:|
+| Corte de hoy (0,75) | 30,3 % | 6,9 % | | |
+| Combinación, listón congelado | 29,5 % | 7,7 % | 34 / 41 | 0,49 |
+| Combinación, misma falsa alarma | 27,6 % | 6,9 % | 26 / 49 | 0,01 en contra |
+| Lector solo, misma falsa alarma (sin puerta) | 19,1 % | 6,9 % | 68 / 163 | < 0,001 en contra |
+
+Las dos puertas fallan. Con la misma falsa alarma, la combinación avisa **menos** que el corte.
+
+**Lo que sí enseña:**
+
+1. El corte de hoy se traslada bien: avisa en el 7,7 % de las buenas en `dev` y en el 6,9 % aquí.
+2. Con pasajes que una persona juzgó no relevantes, el corte solo avisa del 30 % de las trampas (en NoMIRACL `test`, del 54 %). Son trampas difíciles: los pasajes parecen contestar.
+3. El lector entrenado con SQuAD 2.0 no distingue esas trampas mejor que el reordenador.
+
+**Decidido:** no se adopta. La pista del lector queda cerrada. La mejor nota del reordenador sigue siendo el aviso.

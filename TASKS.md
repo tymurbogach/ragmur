@@ -1348,11 +1348,11 @@ Plan en `eval/results/e-2026-12-20/plan.md`.
 
 | Id | Tarea | Puerta | Estado |
 |---|---|---|---|
-| E1 | Casos de MIRACL-es `train` | Construcción fijada en el plan | Pending |
-| E2 | Trocear y reordenar en Skynet | Producción vuelve a arrancar | Pending |
-| E3 | Notas del lector | Mismas notas que en D6a para un caso repetido | Pending |
-| E4 | Ajustar en NoMIRACL-es `dev` y congelar | Commit antes de E5 | Pending |
-| E5 | Leer el examen una vez | Curva +5 y listón congelado | Pending |
+| E1 | Casos de MIRACL-es `train` | Construcción fijada en el plan | Done: 1.718 casos (847 trampas) |
+| E2 | Trocear y reordenar en Skynet | Producción vuelve a arrancar | Done: 1.706 utilizables; producción arrancó sana |
+| E3 | Notas del lector | Mismas notas en GPU y portátil para un caso repetido | Done |
+| E4 | Ajustar en NoMIRACL-es `dev` y congelar | Commit antes de E5 | Done: `b6beb77` |
+| E5 | Leer el examen una vez | Curva +5 y listón congelado | Done: no pasa. A igual falsa alarma avisa 2,7 puntos menos (p = 0,01 en contra) |
 
 
 Tareas de Tymur, sin bloquear: revisar 100 fallos a mano (corrector) y escribir preguntas sobre documentos propios.

@@ -1,0 +1,61 @@
+{
+  "cases": {
+    "traps": 847,
+    "good": 859
+  },
+  "cut_false_alarm_percent": 6.87,
+  "frozen": {
+    "traps_warned": {
+      "n": 847,
+      "before_percent": 30.3,
+      "after_percent": 29.5,
+      "gained": 34,
+      "lost": 41,
+      "p": 0.48868297090314333
+    },
+    "false_alarm": {
+      "n": 859,
+      "before_percent": 6.9,
+      "after_percent": 7.7,
+      "gained": 15,
+      "lost": 8,
+      "p": 0.21003961563110352
+    }
+  },
+  "same_false_alarm": {
+    "traps_warned": {
+      "n": 847,
+      "before_percent": 30.3,
+      "after_percent": 27.6,
+      "gained": 26,
+      "lost": 49,
+      "p": 0.010582117051705276
+    },
+    "false_alarm": {
+      "n": 859,
+      "before_percent": 6.9,
+      "after_percent": 6.9,
+      "gained": 11,
+      "lost": 11,
+      "p": 1.0
+    }
+  },
+  "reader_alone_same_false_alarm": {
+    "traps_warned": {
+      "n": 847,
+      "before_percent": 30.3,
+      "after_percent": 19.1,
+      "gained": 68,
+      "lost": 163,
+      "p": 3.5349070508406463e-10
+    },
+    "false_alarm": {
+      "n": 859,
+      "before_percent": 6.9,
+      "after_percent": 6.9,
+      "gained": 42,
+      "lost": 42,
+      "p": 1.0
+    }
+  }
+}

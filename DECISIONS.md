@@ -1298,3 +1298,17 @@ En la selección el español no se movió; con `reserve` la ganancia real en esp
 **Para quien lo reabra:** combinar lector y reordenador es la única pista viva. Necesita un examen de trampas que nadie haya leído: NoMIRACL `test` ya lo leyeron §3.76, §3.82, B7, D1 y D6a. La forma barata de conseguirlo son preguntas escritas a mano sobre documentos reales (tarea pendiente de Tymur). Medirla en un servicio pediría además acuerdo por las reglas 9 y 10.
 
 **Registro:** `eval/phase1/{reader.py,reader_model.py}`, `eval/results/d-2026-12-20/{reader-fit.json,reader-exam.json}`. Pesos del lector y vocabulario (`FacebookAI/xlm-roberta-large`, revisión `c23d21b0620b`, mismo fichero de vocabulario) en la caché de Hugging Face, fuera del repositorio.
+
+### 3.92 Lector y reordenador juntos no avisan mejor que el reordenador solo (2026-12-20)
+
+**Examen nuevo:** MIRACL-es `train`, que nadie había leído como examen de trampas. Son 847 trampas hechas con pasajes que personas juzgaron no relevantes y 859 preguntas contestables. Plan en `eval/results/e-2026-12-20/plan.md`.
+
+**Probado:** una regresión logística sobre la mejor nota del reordenador y la nota del lector de §3.91. Se ajustó en NoMIRACL-es `dev` y el listón se congeló antes del examen.
+
+**Resultado:** a la misma falsa alarma (6,9 %), la combinación avisa del 27,6 % de las trampas y el corte de hoy, del 30,3 % (p = 0,01 en contra). Con su listón congelado tampoco gana: 29,5 % frente a 30,3 %.
+
+**Lo que queda:** el corte de 0,75 se traslada bien entre corpus en español, con un 7,7 % de falsas alarmas en `dev` y un 6,9 % aquí. Con trampas difíciles solo avisa de 3 de cada 10. Ni la forma de las notas (§3.90), ni el lector (§3.91), ni su combinación lo mejoran.
+
+**Para quien lo reabra:** el siguiente paso ya no es una señal barata. Sería entrenar un modelo propio para decir si un fragmento contesta, con datos como MIRACL `train`, que ahora ya está leído. Eso es trabajo de fase 1 con una dependencia nueva y pide acuerdo previo.
+
+**Registro:** `eval/phase1/fresh_traps.py`, `eval/results/e-2026-12-20/{combo-fit.json,combo-exam.json}`.
