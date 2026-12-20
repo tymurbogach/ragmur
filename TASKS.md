@@ -1366,7 +1366,7 @@ Plan en `eval/results/n-2026-12-20/plan.md`. Aprobado por Tymur el 2026-12-20.
 | N3 | Examen, lectura única | Las dos del ciclo E y MLQA sin daño | Cancelled: N2 no pasa; el examen sigue sin leer |
 | N4 | Inglés con MIRACL-en `train` | Solo si N3 pasa | Cancelled: N2 no pasa |
 | N5 | Llevarlo a producción | Solo si N3 pasa; contrato, Z01, panel y B7 | Cancelled: N2 no pasa |
-| N6 | Confirmar la pista de `dev` en NoMIRACL-es `test` (decisión de Tymur, 2026-12-21) | Las tres del examen, escritas antes de leer | Done: pasa (+8,7 a igual falsa alarma, p = 0,002). Pero en MLQA avisa 5 puntos menos (p = 0,001); no se despliega (§3.94) |
+| N6 | Confirmar la pista de `dev` en NoMIRACL-es `test` (decisión de Tymur, 2026-12-21) | Las tres del examen, escritas antes de leer | Done: pasa (+8,7 a igual falsa alarma, p = 0,002). Pero en MLQA avisa 5 puntos menos (p = 0,001). Recomendación: no desplegar; decide Tymur (§3.94) |
 
 
 Tareas de Tymur, sin bloquear: revisar 100 fallos a mano (corrector) y escribir preguntas sobre documentos propios.
