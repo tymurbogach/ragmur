@@ -1308,6 +1308,6 @@ Punto de partida, medido sin GPU sobre datos de los ciclos F y P: con el párraf
 | G2 | 100 candidatos de extremo a extremo | Puertas de la adenda del 2026-12-18 (trampas por construcción); el acierto no baja | Done: inglés +2,1 (p = 0,0002); español sin cambio (p = 0,76); trampas y falsas alarmas sin empeorar (`gx-*.json`). Pasa a G5 |
 | G3 | El redactor en español deja de negarse (prompt, razonamiento, `gemma4:e4b`) | Puertas de selección del plan; una lectura de `confirm` para el mejor | Cerrada sin ganador: el prompt sube el acierto pero deja más trampas sin aviso; el razonamiento es lento; `gemma4:e4b` no sube el acierto. `confirm` sin leer |
 | G4 | Revisor `gemma4:e4b` para las trampas en español (opcional) | Solo si cabe en la GPU; puertas de F04 | Pending: primero, comprobar la memoria de la GPU |
-| G5 | Combinación final, informe y despliegue | Puertas de la tercera adenda del plan; despliegue solo con el visto bueno de Tymur | Pending: 100 candidatos frente a 30 en `reserve` y en las 1.500 finales inglesas |
+| G5 | Combinación final, informe y despliegue | Puertas de la tercera adenda del plan; despliegue solo con el visto bueno de Tymur | Medida: pasan las tres puertas (inglés 71,9 a 74,0, p = 0,006; español 58,1 a 60,4, p = 0,03; trampas inglesas sin aviso +0,3). Falta el visto bueno para desplegar |
 
 Orden: G1 primero, porque todas las puertas usan su corrector. G2 y G3 pueden compartir las sesiones de GPU. P4, P5 y P6 quedan aparcadas con su condición escrita en el plan.

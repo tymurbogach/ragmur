@@ -1227,3 +1227,19 @@ La puerta (al menos +0,7 y p < 0,05) no se cumple. **No se activa.** El código 
 **Siguiente:** G5 lee una vez `reserve` (español) y 1.500 preguntas inglesas nuevas con las puertas fijadas en la tercera adenda. Ningún despliegue cambia con esta entrada.
 
 **Registro:** resúmenes en `eval/results/g-2026-12-18/gx-{es,en}-*.json` (base del mismo día). Los `g3a-*` y `g3c-*` comparan con la base del ciclo F y quedan como histórico. Código en `eval/phase1/writer_g.py`.
+
+### 3.87 Los 100 candidatos pasan la prueba final de punta a punta (2026-12-20)
+
+**Lectura única** con las puertas fijadas antes (tercera adenda de `eval/results/g-2026-12-18/plan.md`). Redactor de producción, base y candidato generados en la misma sesión de GPU (RTX 5080 de Skynet).
+
+| Examen | 30 candidatos | 100 candidatos | p |
+|---|---:|---:|---:|
+| Inglés, 1.500 preguntas nuevas, acierto literal | 71,9 | 74,0 | 0,006 |
+| Español, `reserve` (853), acierto literal | 58,1 | 60,4 | 0,03 |
+| Trampas inglesas sin aviso, con la autorrevisión de producción | 9,1 % | 9,4 % | 0,73 |
+
+En la selección el español no se movió; con `reserve` la ganancia real en español parece de alrededor de 1 punto. El inglés sube en las dos lecturas.
+
+**Propuesto, sin desplegar:** `ANSWER_SEARCH_CANDIDATES=100` en `.env.answer`. Cuesta unos 270 ms por búsqueda (§3.85). El despliegue espera el visto bueno de Tymur, con etiqueta de vuelta atrás y copia de `.env.answer`.
+
+**Registro:** `eval/results/g-2026-12-18/g5-{es-reserve,en-final}.json` y `g5-doubt-en-trap.json`.

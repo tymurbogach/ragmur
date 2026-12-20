@@ -1,0 +1,41 @@
+{
+  "lang": "en",
+  "set": "final",
+  "with_doubt": false,
+  "runs": {
+    "c30:base": {
+      "summary": {
+        "n": 1500,
+        "p50_seconds": 0.53,
+        "strict_percent": 71.9,
+        "lenient_percent": 73.9,
+        "answered_percent": 94.2
+      }
+    },
+    "c100:base": {
+      "summary": {
+        "n": 1500,
+        "p50_seconds": 0.53,
+        "strict_percent": 74.0,
+        "lenient_percent": 76.2,
+        "answered_percent": 95.0
+      },
+      "strict": {
+        "n": 1500,
+        "before_percent": 71.9,
+        "after_percent": 74.0,
+        "gained": 81,
+        "lost": 49,
+        "p": 0.006328684510754269
+      },
+      "lenient": {
+        "n": 1500,
+        "before_percent": 73.9,
+        "after_percent": 76.2,
+        "gained": 79,
+        "lost": 45,
+        "p": 0.002888242668470822
+      }
+    }
+  }
+}

@@ -177,3 +177,19 @@ Lecturas:
 3. Antes de desplegar, el aviso inglés completo (corte más autorrevisión) se mide en las trampas inglesas con 30 y con 100 candidatos: como mucho +2 puntos de trampas sin aviso.
 
 Si 1 o 2 fallan, los 100 candidatos no se despliegan y el ciclo se cierra con el informe. G4 se puede hacer antes o después: primero se comprueba que el 4b y el e4b caben juntos con `core` en 16 GB.
+
+## Resultado de G5 (2026-12-20), lectura única
+
+Redactor de producción, 30 frente a 100 candidatos, respuestas generadas en la misma sesión (`g5-*.json`):
+
+| Puerta | Examen | 30 candidatos | 100 candidatos | A favor / en contra | p | ¿Pasa? |
+|---|---|---:|---:|---|---:|---|
+| 1. Inglés sube | 1.500 finales, acierto literal | 71,9 | 74,0 | 81 / 49 | 0,006 | Sí |
+| 2. Español no baja | `reserve` (853), acierto literal | 58,1 | 60,4 | 44 / 25 | 0,03 | Sí (sube) |
+| 3. Aviso inglés completo | 695 trampas inglesas, sin aviso | 9,1 % | 9,4 % | 5 / 3 | 0,73 | Sí (+0,3) |
+
+Falsas alarmas del aviso inglés completo, sobre los mismos 467 casos: 37,0 % y 37,4 %. El acierto tolerante sube igual: español 61,3 a 63,1, inglés 73,9 a 76,2.
+
+En selección el español no se movió (57,5 a 57,2); en `reserve` sube 2,3. Las dos lecturas juntas apuntan a una ganancia real pequeña en español, del orden de 1 punto. El inglés sube en las dos.
+
+**Decisión pendiente de Tymur:** desplegar `ANSWER_SEARCH_CANDIDATES=100`. Coste: unos 270 ms más por búsqueda (§3.85).
