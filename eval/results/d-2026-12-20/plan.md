@@ -1,0 +1,58 @@
+# Ciclo D: aviso de trampas que no dependa del redactor (2026-12-20)
+
+## Por qué
+
+El ciclo B (§3.89) dejó claro que el techo está en el aviso de trampas, no en el redactor. `gemma3:12b` acierta más, pero contesta más trampas, y el corte del reordenador no las caza. Un aviso que se calcule antes de redactar sirve igual para cualquier modelo (§3.88).
+
+## Qué se mide
+
+Una nota de «esto no tiene respuesta» hecha solo con lo que `answer` ya recibe de `/v1/search`: las notas del reordenador de los 5 fragmentos y sus textos. No usa ningún LLM, no añade dependencias (regla 9) y no cambia el contrato de `core` (regla 10).
+
+**Rasgos, fijados antes de medir** (no se añaden ni se quitan después):
+
+1. Mejor nota del reordenador.
+2. Distancia entre la primera y la segunda nota.
+3. Nota media de los fragmentos.
+4. Parte de las palabras de la pregunta que aparecen en el primer fragmento.
+5. Lo mismo en el fragmento que más palabras comparta.
+
+Palabra de la pregunta: en minúsculas y sin tildes, de 4 letras o más, o un número. Los rasgos se combinan con una regresión logística (una suma con pesos que da una probabilidad), una por idioma, escrita con `numpy`.
+
+**Prohibido como rasgo:** la etiqueta humana de NoMIRACL (`label`) y la respuesta escrita. Solo definen quién es trampa y quién es buena respuesta.
+
+## Ajuste y examen, separados por familia de datos
+
+- **Ajuste:** MLQA (trampas por construcción y preguntas con el párrafo bueno delante): `es:trap`, `es:sel`, `en:trap`, `en:sel`.
+- **Listón:** en la familia de ajuste, el que da la misma falsa alarma que el corte de hoy (0,75 en español, 1,75 en inglés). Se congela antes de abrir el examen.
+- **Examen:** NoMIRACL, otro corpus con trampas juzgadas por personas. `test` en los dos idiomas (ya mirado en §3.76, §3.82 y B7: es una lectura repetida) y `dev` en inglés.
+
+Así se mide lo que falló en §3.75: si un listón pasa de un corpus a otro.
+
+## Tareas
+
+| Id | Tarea | Puerta | Dónde |
+|---|---|---|---|
+| D1 | Nota sin redactor: ajustar en MLQA, examinar en NoMIRACL | Abajo | Portátil, minutos |
+| D2 | Releer las respuestas guardadas de los 4 redactores con el aviso nuevo | Abajo | Portátil |
+| D3 | Repetir la puerta 3 de B7 (`gemma3:12b` frente a `qwen3.5:4b`) con el aviso nuevo | La de B7 | Portátil |
+| D4 | Llevar el aviso a `answer`, con pesos en configuración atados a la revisión del reordenador | Tests, `mypy`, humo en Skynet | Skynet |
+| D5 | Si D3 pasa: medir la memoria (puerta 5 de B7) y cambiar de redactor | Puerta 5 de B7 | Skynet |
+| D6 | Si D1 falla: proponer un modelo entrenado para decir si un fragmento contesta | Lo decide Tymur | No se empieza |
+
+D6 añadiría un modelo nuevo a un servicio. Eso pide acuerdo previo (reglas 9 y 10): se propone, no se construye.
+
+## Puertas
+
+**D1, por idioma, en NoMIRACL `test` y con el listón congelado:**
+
+1. Trampas avisadas: +5 puntos o más sobre el corte de hoy, McNemar p < 0,05.
+2. Falsas alarmas (buenas respuestas avisadas): como mucho +2 puntos.
+
+Se informa también la curva: trampas avisadas a la misma falsa alarma que el corte, en el propio examen. Un idioma puede pasar solo. Si ninguno pasa, se anota y se para: no se prueban más rasgos sobre estos datos.
+
+**D2, con las respuestas ya guardadas:**
+
+1. Ningún redactor tiene más trampas sin aviso (p < 0,05 en contra).
+2. En inglés, `qwen3.5:4b` con su revisión: «aviso nuevo + revisión» frente a «corte + revisión». Las trampas sin aviso no suben y las falsas alarmas suben 2 puntos como mucho.
+
+Si D1 y D2 pasan en un idioma, el aviso nuevo sustituye al corte en ese idioma (D4).

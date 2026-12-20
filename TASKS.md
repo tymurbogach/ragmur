@@ -1328,4 +1328,18 @@ Plan, puertas y revisión del código: `eval/results/b-2026-12-20/plan.md`. Enca
 | B7 | Confirmar `gemma3:12b` como redactor | Puertas del plan, lectura única | Done: no pasa. Español +4,6 (p = 0,002) e inglés sin bajar, pero trampas sin aviso +2,2 (es) y +4,7 (en, p = 0,009). Producción sigue con `qwen3.5:4b` |
 | B8 | Desplegar lo que pase en B6 y B7 | Etiqueta, copia, humo, memoria de GPU | Done: nada que desplegar; producción queda como en B5 |
 
+### Ciclo D: aviso de trampas sin redactor
+
+Plan en `eval/results/d-2026-12-20/plan.md`.
+
+| Id | Tarea | Puerta | Estado |
+|---|---|---|---|
+| D1 | Nota sin redactor: ajuste en MLQA, examen en NoMIRACL | Trampas avisadas +5, falsas alarmas +2 como mucho | Pending |
+| D2 | Releer los 4 redactores con el aviso nuevo | Ningún redactor peor; inglés con revisión no empeora | Pending |
+| D3 | Puerta 3 de B7 con el aviso nuevo | La de B7 | Pending |
+| D4 | Aviso nuevo en `answer` | Tests, `mypy`, humo | Pending |
+| D5 | Memoria y cambio de redactor, si D3 pasa | Puerta 5 de B7 | Pending |
+| D6 | Proponer un modelo entrenado, si D1 falla | Decisión de Tymur | Pending |
+
+
 Tareas de Tymur, sin bloquear: revisar 100 fallos a mano (corrector) y escribir preguntas sobre documentos propios.
