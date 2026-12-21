@@ -56,10 +56,12 @@ UI_HEADERS: Final[dict[str, str]] = {"X-Ragmur-UI": "1"}
 PER_DOCUMENT: Final[int] = 4
 MAX_CHARS: Final[int] = 12_000
 MAX_ANSWER_CHARS: Final[int] = 80
-NETWORK_DETAIL: Final[re.Pattern[str]] = re.compile(
-    r"\b(?:\d{1,3}\.){3}\d{1,3}\b|\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\b|\.ts\.net\b",
-    re.IGNORECASE,
+IPV4: Final[re.Pattern[str]] = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+NETWORK_NAME: Final[re.Pattern[str]] = re.compile(
+    r"\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\b|\.ts\.net\b", re.IGNORECASE
 )
+# Direcciones que no dicen nada de tu red: la propia máquina y «todas las interfaces».
+HARMLESS_IPV4: Final[tuple[str, ...]] = ("127.", "0.0.0.0")
 CONTACT_DETAIL: Final[re.Pattern[str]] = re.compile(r"@|\+?\d[\d ]{7,}\d")
 JSON_ARRAY: Final[re.Pattern[str]] = re.compile(r"\[.*\]", re.DOTALL)
 
@@ -80,8 +82,13 @@ Reply with one JSON array and nothing else:
 
 
 def has_network_details(text: str) -> bool:
-    """Si el texto trae direcciones IP, MAC o nombres de Tailscale (decisión D2)."""
-    return NETWORK_DETAIL.search(text) is not None
+    """Si el texto trae direcciones IP, MAC o nombres de Tailscale (decisión D2).
+
+    `127.x` y `0.0.0.0` no cuentan: salen en cualquier README y no revelan la red.
+    """
+    if NETWORK_NAME.search(text):
+        return True
+    return any(not address.startswith(HARMLESS_IPV4) for address in IPV4.findall(text))
 
 
 def half_of(filename: str) -> Half:

@@ -45,6 +45,8 @@ def test_keep_pair(question: str, answer: str, kept: bool) -> None:
         ("MAC aa:bb:cc:dd:ee:ff del Pi.", True),
         ("Entra por nas.tail1234.ts.net.", True),
         ("Python 3.12 y Docker 27.1.", False),
+        ("Abre http://127.0.0.1:8200 o escucha en 0.0.0.0:8000.", False),
+        ("Local en 127.0.0.1, el NAS en 100.64.0.5.", True),
         (DOCUMENT, False),
     ],
 )
