@@ -16,20 +16,27 @@ TITLES = [f"Artículo {number}" for number in range(12)]
 DEV_SIZE = 8
 
 
-def squad() -> dict[str, Any]:
-    """Doce artículos con dos párrafos y dos preguntas por párrafo."""
+def squad(shared: bool = False) -> dict[str, Any]:
+    """Doce artículos con dos párrafos y dos preguntas por párrafo.
+
+    Cada párrafo tiene su propia cifra. Con `shared`, todos repiten las mismas (40 y 41).
+    """
+
+    def value(number: int, index: int) -> str:
+        return str(index + 40) if shared else f"{number}{index}7"
+
     return {
         "data": [
             {
                 "title": title,
                 "paragraphs": [
                     {
-                        "context": f"Texto {title} {index}. La cifra es {index + 40}.",
+                        "context": f"Texto {title} {index}. La cifra es {value(number, index)}.",
                         "qas": [
                             {
                                 "id": f"{title}-{index}-{q}",
                                 "question": f"¿Pregunta {q} de {title} {index}?",
-                                "answers": [{"text": f"{index + 40}", "answer_start": 0}],
+                                "answers": [{"text": value(number, index), "answer_start": 0}],
                             }
                             for q in range(2)
                         ],
@@ -37,7 +44,7 @@ def squad() -> dict[str, Any]:
                     for index in range(2)
                 ],
             }
-            for title in TITLES
+            for number, title in enumerate(TITLES)
         ]
     }
 
@@ -217,3 +224,27 @@ def test_read_key_refuses_missing_or_odd_files(tmp_path: Any) -> None:
     good = tmp_path / "good.key"
     good.write_text("rgm_abc\n", encoding="utf-8")
     assert live_exam.read_key(good) == "rgm_abc"
+
+
+def test_plan_drops_absent_cases_whose_answer_was_uploaded() -> None:
+    # Todos los artículos repiten las cifras 40 y 41: ninguna pregunta ausente queda.
+    shared = plan_exam(squad(shared=True), absent_articles=2, dev_size=DEV_SIZE)
+    assert [case for case in shared.cases if case.kind == "absent"] == []
+    unique = plan_exam(squad(), absent_articles=2, dev_size=DEV_SIZE)
+    assert len([case for case in unique.cases if case.kind == "absent"]) == 8
+
+
+def test_settings_round_trip_marks_missing_values_as_default() -> None:
+    settings = {"answer": ("LLM_MODEL", "ANSWER_TOP_K"), "api": ("CHUNK_SIZE",)}
+    command = live_exam.settings_command(settings)
+    assert "printenv LLM_MODEL" in command
+    assert "env " not in command.replace("printenv ", "")
+    output = (
+        f"{live_exam.MARK}answer LLM_MODEL\r\nollama_chat/qwen3.5:4b\r\n"
+        f"{live_exam.MARK}answer ANSWER_TOP_K\r\n"
+        f"{live_exam.MARK}api CHUNK_SIZE\r\n800\r\n"
+    )
+    assert live_exam.parse_settings(output) == {
+        "answer": {"LLM_MODEL": "ollama_chat/qwen3.5:4b", "ANSWER_TOP_K": "(default)"},
+        "api": {"CHUNK_SIZE": "800"},
+    }

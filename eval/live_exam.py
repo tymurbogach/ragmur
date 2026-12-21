@@ -15,7 +15,9 @@ Reglas (AGENTS.md regla 2, DECISIONS.md §3.41 y §3.97):
   respuesta (texto normalizado, con límites de palabra). Una respuesta correcta dicha con
   otras palabras cuenta como fallo: el error es el mismo en todas las ejecuciones.
 - Las preguntas de los artículos que no se suben no tienen respuesta en el tenant: lo
-  correcto es abstenerse. Una respuesta ahí es una respuesta sin base.
+  correcto es abstenerse. Se descartan las que tienen su respuesta humana escrita en
+  algún párrafo subido (otro artículo puede tratar el mismo tema). Aun así, una
+  respuesta ahí no prueba un invento: puede salir de un párrafo parecido.
 - Los artículos se reparten en dos mitades. `tune` sirve para decidir un cambio; `check`
   confirma que el cambio no se ajustó solo a `tune`. Se publican por separado.
 - Las cifras de búsqueda (fase 1) y de respuesta (fase 2, con LLM) se dan por separado.
@@ -63,6 +65,38 @@ ANSWER_PORT: Final[int] = 8100
 INDEX_WAIT_SECONDS: Final[float] = 1800.0
 REQUEST_TIMEOUT_SECONDS: Final[float] = 300.0
 KEY_FILE: Final[Path] = Path.home() / ".config" / "ragmur" / "test.key"
+# Ajustes del despliegue que se apuntan en cada resumen. Solo nombres sin secretos:
+# nunca se lee el entorno entero (tiene la contraseña de la base de datos).
+DEPLOY_SETTINGS: Final[dict[str, tuple[str, ...]]] = {
+    "ragmur_deploy-answer-1": (
+        "LLM_MODEL",
+        "LLM_THINK",
+        "LLM_VERIFIER_MODEL",
+        "LLM_FALLBACK_MODEL",
+        "ANSWER_TOP_K",
+        "ANSWER_SEARCH_CANDIDATES",
+        "ANSWER_CONTEXT_CHARS",
+        "ANSWER_VERIFIER",
+        "ANSWER_UNSUPPORTED_POLICY",
+        "ANSWER_WEAK_EVIDENCE_SCORE",
+        "ANSWER_DOUBT_MODEL",
+        "ANSWER_DOUBT_SIGNAL",
+        "ANSWER_REFUSAL_DETECTOR",
+    ),
+    "ragmur_deploy-api-1": (
+        "EMBEDDING_MODEL",
+        "RERANKER_MODEL",
+        "CHUNK_SIZE",
+        "CHUNK_OVERLAP",
+        "NLI_MODEL",
+        "NLI_DTYPE",
+        "NLI_EN_MODEL",
+        "VERIFY_SUPPORTED_THRESHOLD",
+        "VERIFY_WEAK_THRESHOLD",
+        "VERIFY_CONTRADICTION_THRESHOLD",
+    ),
+}
+MARK: Final[str] = "@@setting "
 RESULTS_DIR: Final[Path] = Path("eval/results/live")
 CITATION_MARK: Final[re.Pattern[str]] = re.compile(r"\[\d+\]")
 
@@ -121,6 +155,12 @@ def plan_exam(
             continue
         for index, paragraph in enumerate(article["paragraphs"]):
             documents[doc_filename(article["title"], index)] = paragraph["context"]
+    uploaded = [normalize_es(text) for text in documents.values()]
+
+    def answered_somewhere(answers: tuple[str, ...]) -> bool:
+        golds = [normalize_es(answer) for answer in answers]
+        return any(contains_span(text, gold) for text in uploaded for gold in golds)
+
     cases = [
         ExamCase(
             case_id=case.case_id,
@@ -131,6 +171,7 @@ def plan_exam(
             half=half[case.article],
         )
         for case in dev_cases
+        if case.article in present_set or not answered_somewhere(case.answers)
     ]
     return ExamPlan(documents=documents, cases=cases)
 
@@ -282,6 +323,48 @@ def read_key(path: Path) -> str:
     return key
 
 
+def settings_command(settings: dict[str, tuple[str, ...]]) -> str:
+    """Una orden de `cmd` (Skynet es Windows) que imprime cada ajuste tras su marca."""
+    parts = []
+    for container, names in settings.items():
+        for name in names:
+            parts.append(f"echo {MARK}{container} {name}")
+            parts.append(f"docker exec {container} printenv {name}")
+    return " & ".join(parts)
+
+
+def parse_settings(output: str) -> dict[str, dict[str, str]]:
+    """Lee la salida de `settings_command`. Un ajuste sin valor queda como `(default)`."""
+    found: dict[str, dict[str, str]] = {}
+    current: tuple[str, str] | None = None
+    for raw in output.splitlines():
+        line = raw.strip()
+        if line.startswith(MARK):
+            container, name = line[len(MARK) :].split(" ", 1)
+            found.setdefault(container, {})[name] = "(default)"
+            current = (container, name)
+        elif line and current is not None:
+            found[current[0]][current[1]] = line
+            current = None
+    return found
+
+
+def deployment_settings(host: str) -> dict[str, dict[str, str]]:
+    """Lo que estaba desplegado al examinar. Si SSH falla, el examen sigue sin ello."""
+    try:
+        done = subprocess.run(
+            ["ssh", "-o", "BatchMode=yes", host, settings_command(DEPLOY_SETTINGS)],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=120,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        logger.warning("could not read the deployment settings: %s", exc)
+        return {}
+    return parse_settings(done.stdout)
+
+
 def git_commit() -> str:
     done = subprocess.run(
         ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=False
@@ -365,6 +448,7 @@ async def main_async(args: argparse.Namespace) -> int:
         "seed": SEED,
         "cases": dict(Counter(f"{case.half}/{case.kind}" for case in cases)),
         "search": {"top_k": TOP_K, "candidates": CANDIDATES, "rerank": True},
+        "deployment": deployment_settings(args.host),
         "halves": summarize(rows),
         "note": "Search is phase 1 (no LLM). Answer figures include the LLM of the deployment.",
     }
