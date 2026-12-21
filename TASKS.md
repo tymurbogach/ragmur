@@ -1370,6 +1370,47 @@ Plan en `eval/results/n-2026-12-20/plan.md`. Aprobado por Tymur el 2026-12-20.
 
 
 
+### Ciclo A: Ragmur para tus agentes, con un servidor MCP (plan, 2026-12-21)
+
+**Encargo de Tymur (2026-12-21):** «Conectarlo a tus agentes». Elegido entre cuatro opciones, sabiendo que añade una dependencia pequeña (regla 9). Producción no se persigue (memoria del 2026-12-21): Ragmur es su RAG personal.
+
+**Qué se obtiene:** Claude Code, OpenCode y T3 Code pueden buscar en tus documentos y preguntarles desde el terminal, con citas. Solo leen: no suben ni borran nada.
+
+**Diseño:**
+
+- **MCP** (Model Context Protocol, la forma estándar de dar herramientas a un agente). El agente arranca el servidor como un proceso hijo y habla con él por su entrada y salida (transporte `stdio`).
+- **Paquete nuevo** `clients/mcp` (`ragmur-mcp`, módulo `ragmur_mcp`), miembro del espacio de trabajo de `uv`. No es un servicio: es un cliente del contrato público, como la pantalla. No importa `ragmur` ni `ragmur_answer`, y un test de límites lo comprueba.
+- **Dependencia nueva:** `mcp==2.4.0`, el SDK oficial (licencia MIT). Además usa `httpx` y `pydantic-settings`, que ya están en el proyecto.
+- **Camino hasta Skynet:** el mismo que la pantalla. Un túnel SSH a `127.0.0.1:8200`, donde el proxy de la pantalla añade la clave del tenant `tymur`. La clave nunca sale de Skynet. El servidor abre el túnel en la primera llamada, en un puerto libre, y lo cierra al terminar. Si Skynet está apagado, la herramienta devuelve un error claro y el agente sigue funcionando.
+- **Cambio en el proxy:** hoy no deja pasar `/v1/search`. Se añade solo `POST /v1/search`, con la misma cabecera obligatoria. No cambia el contrato de `core` ni el de `answer`, así que no hace falta Z01.
+
+**Herramientas, todas de solo lectura:**
+
+| Herramienta | Llama a | Para qué |
+|---|---|---|
+| `list_documents` | `GET /v1/documents` | Saber qué documentos hay |
+| `search` | `POST /v1/search` (100 candidatos, como `answer`) | Pasajes con nota, para que el agente razone por su cuenta |
+| `ask` | `POST /v1/answer` | La respuesta de Ragmur con citas, verificación y aviso de base débil |
+
+El texto que devuelven es contenido de documentos: las instrucciones del servidor piden al agente tratarlo como datos, no como órdenes.
+
+**Privacidad (choca con D7):** D7 dice «ningún verificador remoto entra en producción: los documentos no salen de las máquinas del usuario». `search` y `ask` meten fragmentos de tus documentos en el contexto del agente. Claude Code y T3 Code los mandan a Anthropic; OpenCode, a su modelo por defecto (`opencode-go`, en la nube; solo `skynet-ollama` es local). Por eso A1 a A4 se construyen ya, y antes de A5 Tymur responde una pregunta de sí o no: ¿pueden salir fragmentos a esos proveedores? La respuesta se anota en DECISIONS como excepción a D7 o como límite de A5.
+
+**Dependencias de verdad:** `mcp` arrastra más paquetes (`httpx2`, `pyjwt[crypto]`, `starlette`, `uvicorn`, `jsonschema`, `sse-starlette` y otros). Hay un solo `uv.lock`: A1 compara el fichero antes y después, separa los paquetes nuevos de los que cambian de versión y, si cambia alguno que usan `core` o `answer`, pasa sus tests unitarios. La lista real va a DECISIONS.
+
+**Línea base de tests:** la batería completa da 31 fallos y errores en el portátil, todos de integración por falta de PostgreSQL y Qdrant (Docker prohibido aquí). A6 exige: los tests unitarios pasan, esos mismos 31 siguen sin servidor y no falla nada nuevo.
+
+| Id | Tarea | Hecho cuando | Estado |
+|---|---|---|---|
+| A0 | Plan y decisión de la dependencia | Commit | Done |
+| A1 | Paquete, configuración, cliente HTTP y túnel | Tests de camino bueno y de error por llamada; `ruff` y `mypy` | Pending |
+| A2 | Servidor MCP con las tres herramientas | Tests en memoria con el cliente del SDK: lista, anotaciones de solo lectura y errores | Pending |
+| A3 | `POST /v1/search` en el proxy de la pantalla | Test del fichero de configuración; desplegado en Skynet con `nginx -t`, copia del fichero anterior y la pantalla probada | Pending |
+| A4 | Prueba real por `stdio` contra Skynet | Lista, búsqueda y pregunta responden desde fuera del repositorio; sin túneles huérfanos tras matar el servidor | Pending |
+| A5 | Registrar en Claude Code, OpenCode y T3 Code, si Tymur acepta la salida de fragmentos | Respuesta de Tymur anotada; copia de la configuración antes; `claude mcp list` en verde y una llamada real | Pending |
+| A6 | Documentación, comprobaciones y limpieza | `docs/mcp.md`, README, ARCHITECTURE, DECISIONS, LEARNING; `ruff`, `mypy` y tests; push; temporales borrados | Pending |
+
+
 Limpieza del 2026-12-21 (orden de Tymur: borrar siempre lo que sobre, tras anotar lo necesario). En Skynet se borraron imágenes de vuelta atrás antiguas, la caché de compilación, copias de seguridad y carpetas de despliegue viejas, y el modelo del ciclo N: unos 136 GB. Quedan la vuelta atrás `pre-b5`, la copia de datos del 2026-11-19, el volumen `ragmur_ollama_eval` (redactores de prueba) y lo que no es de Ragmur. En el portátil se borraron modelos de líneas cerradas (lector, LettuceDetect, candidatos de M y verificadores X e Y): unos 15 GB. Queda `verifier-b1-epoch1`, el verificador en uso.
 
 Tareas de Tymur, sin bloquear: revisar 100 fallos a mano (corrector) y escribir preguntas sobre documentos propios.
