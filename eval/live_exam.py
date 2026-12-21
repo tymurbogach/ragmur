@@ -376,10 +376,14 @@ async def upload_corpus(documents: dict[str, str], core: Endpoint, key: str) -> 
         return await run(Path(folder), core, INDEX_WAIT_SECONDS, headers={"X-API-Key": key})
 
 
-async def examine(cases: list[ExamCase], core: str, answer: str, key: str) -> list[dict[str, Any]]:
-    """Pregunta los casos uno a uno: el límite es por minuto y la GPU es una."""
+async def examine(
+    cases: list[ExamCase], core: str, answer: str, headers: dict[str, str]
+) -> list[dict[str, Any]]:
+    """Pregunta los casos uno a uno: el límite es por minuto y la GPU es una.
+
+    `headers` lleva la clave del tenant, o la cabecera del proxy de la pantalla.
+    """
     rows: list[dict[str, Any]] = []
-    headers = {"X-API-Key": key}
     async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT_SECONDS, headers=headers) as http:
         for number, case in enumerate(cases, 1):
             rows.append(await ask_case(http, core, answer, case))
@@ -481,8 +485,13 @@ def previous_summary(results: Path, current: Path) -> dict[str, Any] | None:
     return data
 
 
-def report_lines(summary: dict[str, Any], before: dict[str, Any] | None) -> list[str]:
-    """Tabla corta para la terminal, con la diferencia frente a la ejecución anterior."""
+def report_lines(
+    summary: dict[str, Any], before: dict[str, Any] | None, absent: bool = True
+) -> list[str]:
+    """Tabla corta para la terminal, con la diferencia frente a la ejecución anterior.
+
+    Sin `absent`, se omite la fila de preguntas sin respuesta (el examen no las tiene).
+    """
 
     def cell(half: str, path: tuple[str, ...]) -> str:
         node: Any = summary["halves"][half]
@@ -505,6 +514,8 @@ def report_lines(summary: dict[str, Any], before: dict[str, Any] | None) -> list
         ("Avisa de duda cuando acierta", ("warned_when_right",)),
         ("Avisa de duda cuando falla", ("warned_when_wrong",)),
     ]
+    if not absent:
+        rows = [row for row in rows if row[1] != ("abstained_when_absent",)]
     if "judge" in summary["halves"]["tune"]:
         rows += [
             ("Juez: respuesta correcta", ("judge", "correct")),
@@ -547,7 +558,7 @@ async def main_async(args: argparse.Namespace) -> int:
         if report.rejected or report.failed:
             logger.warning("rejected %s, failed %s", report.rejected, report.failed)
         started = datetime.now(UTC)
-        rows = await examine(cases, core, await answer_tunnel.url(), key)
+        rows = await examine(cases, core, await answer_tunnel.url(), {"X-API-Key": key})
     finally:
         await core_tunnel.close()
         await answer_tunnel.close()

@@ -118,3 +118,36 @@ def test_judge_settings_read_the_key_without_showing_it(
 def test_no_judge_is_a_local_model() -> None:
     assert all(not item.model.startswith("ollama") for item in judge.JUDGES.values())
     assert len({item.family for item in judge.JUDGES.values()}) >= 2
+
+
+def test_grade_waits_and_retries_after_rate_limits(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = {"count": 0}
+    waits: list[float] = []
+
+    async def fake(*_: object, **__: object) -> provider.Completion:
+        calls["count"] += 1
+        if calls["count"] < 3:
+            raise provider.LLMRateLimited("quota", retry_after=None)
+        return completion('{"verdict": "correct", "reason": ""}')
+
+    async def no_sleep(seconds: float) -> None:
+        waits.append(seconds)
+
+    monkeypatch.setattr("ragmur_answer.llm.provider.complete", fake)
+    monkeypatch.setattr("eval.judge.asyncio.sleep", no_sleep)
+    grade = asyncio.run(judge.grade("q", ("a",), "a", settings=SETTINGS))
+    assert grade.verdict == "correct"
+    assert waits == list(judge.RATE_LIMIT_WAITS[:2])
+
+
+def test_grade_gives_up_after_the_last_wait(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def fake(*_: object, **__: object) -> provider.Completion:
+        raise provider.LLMRateLimited("quota", retry_after=None)
+
+    async def no_sleep(_seconds: float) -> None:
+        return None
+
+    monkeypatch.setattr("ragmur_answer.llm.provider.complete", fake)
+    monkeypatch.setattr("eval.judge.asyncio.sleep", no_sleep)
+    grade = asyncio.run(judge.grade("q", ("a",), "a", settings=SETTINGS))
+    assert grade == judge.Grade("error", "LLMRateLimited", grade.seconds)

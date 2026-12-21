@@ -42,7 +42,10 @@ OPENCODE_DB: Final[Path] = Path.home() / ".local/share/opencode/opencode.db"
 REPO_ENV: Final[Path] = Path(__file__).resolve().parent.parent / ".env"
 MAX_TOKENS: Final[int] = 4096
 TIMEOUT_SECONDS: Final[float] = 180.0
-CONCURRENCY: Final[int] = 4
+CONCURRENCY: Final[int] = 2
+# `provider` espera como mucho 10 s ante un 429. Los proveedores gratuitos cortan por
+# minuto, así que el juez vuelve a intentarlo tras esperas más largas.
+RATE_LIMIT_WAITS: Final[tuple[float, ...]] = (15.0, 30.0, 60.0)
 JSON_OBJECT: Final[re.Pattern[str]] = re.compile(r"\{.*\}", re.DOTALL)
 
 SYSTEM_PROMPT: Final[str] = """\
@@ -162,16 +165,25 @@ def parse_verdict(text: str) -> tuple[Verdict, str]:
 async def grade(
     question: str, references: Sequence[str], answer: str, *, settings: LLMSettings
 ) -> Grade:
-    """Pide la nota al juez. Un error del LLM da `error`, no para el examen."""
+    """Pide la nota al juez. Un error del LLM da `error`, no para el examen.
+
+    Ante un 429 repetido espera `RATE_LIMIT_WAITS` antes de rendirse.
+    """
     messages = [
         provider.ChatMessage("system", SYSTEM_PROMPT),
         provider.ChatMessage("user", judge_message(question, references, answer)),
     ]
     started = time.perf_counter()
-    try:
-        completion = await provider.complete(messages, settings=settings, temperature=0.0)
-    except provider.LLMError as exc:
-        return Grade("error", type(exc).__name__, round(time.perf_counter() - started, 2))
+    for wait in (*RATE_LIMIT_WAITS, None):
+        try:
+            completion = await provider.complete(messages, settings=settings, temperature=0.0)
+            break
+        except provider.LLMRateLimited as exc:
+            if wait is None:
+                return Grade("error", type(exc).__name__, round(time.perf_counter() - started, 2))
+            await asyncio.sleep(wait)
+        except provider.LLMError as exc:
+            return Grade("error", type(exc).__name__, round(time.perf_counter() - started, 2))
     verdict, reason = parse_verdict(completion.text)
     return Grade(verdict, reason, round(time.perf_counter() - started, 2))
 

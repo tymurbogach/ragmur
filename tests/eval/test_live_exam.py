@@ -204,7 +204,8 @@ async def test_examine_asks_search_then_answer_with_the_key(
     monkeypatch.setattr("eval.live_exam.httpx.AsyncClient", client)
     monkeypatch.setattr("deploy.upload_folder.asyncio.sleep", no_sleep)
     broken = ExamCase("c2", "rota", ("42",), "xquad-es__A__00.txt", "answerable", "check")
-    rows = await live_exam.examine([case(), broken], "http://core", "http://answer", "rgm_test")
+    headers = {"X-API-Key": "rgm_test"}
+    rows = await live_exam.examine([case(), broken], "http://core", "http://answer", headers)
     assert [row["outcome"] for row in rows] == ["right", "error"]
     assert rows[1]["error"] == "answer 502"
     assert all(key == "rgm_test" for _, key, _ in seen)

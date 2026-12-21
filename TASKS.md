@@ -1468,7 +1468,7 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 |---|---|---|---|---|
 | I00 | Regla 2 cambiada y este plan | — | `AGENTS.md`, §3.98 y documentos que la repetían, en un commit `docs:`; plan aprobado por Tymur | Done: regla en `87105c0`, plan aprobado |
 | I01 | Juez LLM en `eval/` | I00, D1 | Ver I.5 | Done: `eval/judge.py`, `--judge` en el examen; 34 tests del examen y del juez; puerta en verde |
-| I03 | Examen vivo más grande y con distractores | I00 | Ver I.5 | Pending |
+| I03 | Examen vivo más grande y con distractores | I00 | Ver I.5 | Done: `2026-12-21T1845Z` en `fae1d2a`; búsqueda sigue al 100 % (ver I.9) |
 | I02 | Calibrar el juez con XQuAD | I01, I03 | Ver I.5 | Pending |
 | I04 | Examen con tus documentos | I02, D2 | Ver I.5 | Pending |
 | I05 | Aviso de duda | I02, I03, I04 | Ver I.5 | Pending |
@@ -1550,3 +1550,24 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
   - El panel de redactores exige redesplegar `answer`, con vuelta atrás.
 - Sin desacuerdos abiertos.
 - Respuesta de Tymur (2026-12-21): «dale». Aprueba el plan, D1 (juez en la nube) y D2 (tus documentos a la nube, sin los del homelab con direcciones de red), y el push.
+
+### I.9 Registro de ejecución
+
+**I01 (`6f568e3`).** Humo con 4 casos inventados: `gpt-oss` 4/4 y `gemini-flash` 4/4. `gemini-3.8-flash` agotaba el tiempo, así que el juez de Google usa `gemini-2.5-flash`. Los dos de OpenCode Go (`deepseek-flash`, `glm-flash`) devolvieron 429 en todas las llamadas: quedan disponibles pero sin probar.
+
+**I03 (`fae1d2a`, ejecución `2026-12-21T1845Z`, `qwen3.5:4b`, B1, RTX 5080).** 300 casos y 5.000 pasajes de relleno de MIRACL-es en 100 ficheros. El examen tardó unos 17 minutos.
+
+| Medida | `tune` | `check` |
+|---|---|---|
+| Búsqueda: párrafo correcto en el top 5 | 100/100 | 99/100 |
+| Respuesta correcta y bien citada | 85/100 | 81/100 |
+| Respuesta incorrecta | 13 | 16 |
+| Se abstiene teniendo la respuesta | 2 | 3 |
+| Se abstiene cuando no hay respuesta | 45/50 | 42/50 |
+| Avisa de duda cuando acierta | 10/85 | 24/81 |
+| Avisa de duda cuando falla | 6/13 | 5/16 |
+
+- La búsqueda sigue al 100 % con relleno. Este examen no mide cambios de búsqueda: esos siguen en las pruebas de fase 1.
+- Con más casos, el acierto baja de 28/30 y 26/30 a 85/100 y 81/100: la línea base anterior tenía mucho ruido.
+- Con relleno, contesta más preguntas sin respuesta: 13 de 100. El relleno trae temas parecidos.
+- El juez de esta ejecución chocó con el límite de Groq: 76 y 85 respuestas sin nota. Arreglo: el juez espera 15, 30 y 60 s antes de rendirse, y lanza 2 llamadas a la vez en vez de 4. I02 vuelve a juzgar las respuestas guardadas.
