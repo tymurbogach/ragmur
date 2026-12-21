@@ -5,7 +5,7 @@ El examen vivo mide el Ragmur que está funcionando en Skynet. Usa preguntas cuy
 ## Qué hace
 
 1. Sube al tenant `test` 140 párrafos de Wikipedia en español, de XQuAD-es `dev`, un `.txt` por párrafo. Los que ya están no se repiten.
-2. Deja fuera 8 artículos a propósito. Sus preguntas no tienen respuesta en el tenant: lo correcto es abstenerse.
+2. Deja fuera 8 artículos a propósito. Sus preguntas no tienen respuesta en el tenant: lo correcto es abstenerse. Se quitan las preguntas cuya respuesta aparece en algún párrafo subido, porque otro artículo puede tratar el mismo tema.
 3. Hace 80 preguntas, una a una. Cada una pasa por `POST /v1/search` de `core` y por `POST /v1/answer` de `answer`.
 4. Puntúa cada caso y guarda un resumen en `eval/results/live/<fecha>/summary.json`.
 
@@ -40,7 +40,7 @@ uv run python -m eval.live_exam --plan                      # qué se subiría y
 uv run python -m eval.live_exam --label "qué he cambiado"   # examen completo
 ```
 
-Al terminar, la terminal muestra una tabla con cada medida por mitad y la diferencia frente a la ejecución anterior.
+Al terminar, la terminal muestra una tabla con cada medida por mitad y la diferencia frente a la ejecución anterior. El resumen también apunta los ajustes de Skynet que había en ese momento: modelo, candidatos y verificador. Nunca lee las contraseñas.
 
 - El examen se niega a correr con cambios sin commit en `src` o `eval`. Así cada resumen apunta a un commit. `--allow-dirty` lo salta.
 - `--answerable` y `--absent` cambian el número de casos por mitad (por defecto 30 y 10).
