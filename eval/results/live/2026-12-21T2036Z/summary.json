@@ -1,0 +1,216 @@
+{
+  "run": "2026-12-21T2036Z",
+  "commit": "4aa0067",
+  "dirty": false,
+  "label": "I05: señales de duda por separado, sin juez",
+  "dataset": {
+    "name": "XQuAD-es dev",
+    "license": "CC BY-SA 4.0"
+  },
+  "distractors": {
+    "name": "MIRACL-es corpus",
+    "passages": 5000,
+    "files": 100
+  },
+  "seed": 20261221,
+  "cases": {
+    "tune/answerable": 100,
+    "tune/absent": 50,
+    "check/answerable": 100,
+    "check/absent": 50
+  },
+  "search": {
+    "top_k": 5,
+    "candidates": 100,
+    "rerank": true
+  },
+  "deployment": {
+    "ragmur_deploy-answer-1": {
+      "LLM_MODEL": "ollama_chat/qwen3.5:4b",
+      "LLM_THINK": "false",
+      "LLM_VERIFIER_MODEL": "(default)",
+      "LLM_FALLBACK_MODEL": "(default)",
+      "ANSWER_TOP_K": "(default)",
+      "ANSWER_SEARCH_CANDIDATES": "100",
+      "ANSWER_CONTEXT_CHARS": "(default)",
+      "ANSWER_VERIFIER": "(default)",
+      "ANSWER_UNSUPPORTED_POLICY": "(default)",
+      "ANSWER_WEAK_EVIDENCE_SCORE": "(default)",
+      "ANSWER_DOUBT_MODEL": "ollama_chat/qwen3.5:4b",
+      "ANSWER_DOUBT_SIGNAL": "blind",
+      "ANSWER_REFUSAL_DETECTOR": "true"
+    },
+    "ragmur_deploy-api-1": {
+      "EMBEDDING_MODEL": "(default)",
+      "RERANKER_MODEL": "(default)",
+      "CHUNK_SIZE": "(default)",
+      "CHUNK_OVERLAP": "(default)",
+      "NLI_MODEL": "/app/models/verifiers/es-b1-epoch1",
+      "NLI_DTYPE": "float16",
+      "NLI_EN_MODEL": "(default)",
+      "VERIFY_SUPPORTED_THRESHOLD": "(default)",
+      "VERIFY_WEAK_THRESHOLD": "(default)",
+      "VERIFY_CONTRADICTION_THRESHOLD": "(default)"
+    }
+  },
+  "judge": null,
+  "halves": {
+    "tune": {
+      "search_hit_at_5": {
+        "successes": 100,
+        "total": 100,
+        "rate": 1.0,
+        "wilson_95": [
+          0.9630065017930143,
+          1.0
+        ]
+      },
+      "answer": {
+        "right": {
+          "successes": 85,
+          "total": 100,
+          "rate": 0.85,
+          "wilson_95": [
+            0.7671644040916763,
+            0.9069401471634337
+          ]
+        },
+        "right_uncited": {
+          "successes": 0,
+          "total": 100,
+          "rate": 0.0,
+          "wilson_95": [
+            3.469446951953614e-18,
+            0.03699349820698568
+          ]
+        },
+        "wrong": {
+          "successes": 13,
+          "total": 100,
+          "rate": 0.13,
+          "wilson_95": [
+            0.07757167427240512,
+            0.20980351440076428
+          ]
+        },
+        "abstained": {
+          "successes": 2,
+          "total": 100,
+          "rate": 0.02,
+          "wilson_95": [
+            0.00550196755016235,
+            0.07001179072854388
+          ]
+        }
+      },
+      "abstained_when_absent": {
+        "successes": 45,
+        "total": 50,
+        "rate": 0.9,
+        "wilson_95": [
+          0.7863976856252035,
+          0.9565242350681096
+        ]
+      },
+      "warned_when_right": {
+        "successes": 10,
+        "total": 85,
+        "rate": 0.11764705882352941,
+        "wilson_95": [
+          0.06517357574553165,
+          0.2031860295240371
+        ]
+      },
+      "warned_when_wrong": {
+        "successes": 5,
+        "total": 13,
+        "rate": 0.38461538461538464,
+        "wilson_95": [
+          0.17709707797762575,
+          0.6447710848733431
+        ]
+      },
+      "seconds_p50": 0.95,
+      "errors": 0
+    },
+    "check": {
+      "search_hit_at_5": {
+        "successes": 99,
+        "total": 100,
+        "rate": 0.99,
+        "wilson_95": [
+          0.9455138038212946,
+          0.9982325679358593
+        ]
+      },
+      "answer": {
+        "right": {
+          "successes": 81,
+          "total": 100,
+          "rate": 0.81,
+          "wilson_95": [
+            0.7222115462093562,
+            0.8748524849023126
+          ]
+        },
+        "right_uncited": {
+          "successes": 0,
+          "total": 100,
+          "rate": 0.0,
+          "wilson_95": [
+            3.469446951953614e-18,
+            0.03699349820698568
+          ]
+        },
+        "wrong": {
+          "successes": 16,
+          "total": 100,
+          "rate": 0.16,
+          "wilson_95": [
+            0.10095288488804782,
+            0.24420269389270244
+          ]
+        },
+        "abstained": {
+          "successes": 3,
+          "total": 100,
+          "rate": 0.03,
+          "wilson_95": [
+            0.010254524024038925,
+            0.0845193642905276
+          ]
+        }
+      },
+      "abstained_when_absent": {
+        "successes": 42,
+        "total": 50,
+        "rate": 0.84,
+        "wilson_95": [
+          0.7148578393696501,
+          0.916625793219666
+        ]
+      },
+      "warned_when_right": {
+        "successes": 25,
+        "total": 81,
+        "rate": 0.30864197530864196,
+        "wilson_95": [
+          0.21863206977106828,
+          0.41598053082652264
+        ]
+      },
+      "warned_when_wrong": {
+        "successes": 5,
+        "total": 16,
+        "rate": 0.3125,
+        "wilson_95": [
+          0.14164643854782039,
+          0.5559564416525933
+        ]
+      },
+      "seconds_p50": 1.01,
+      "errors": 0
+    }
+  },
+  "note": "Search is phase 1 (no LLM). Answer figures include the LLM of the deployment."
+}

@@ -1470,9 +1470,9 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 | I01 | Juez LLM en `eval/` | I00, D1 | Ver I.5 | Done: `eval/judge.py`, `--judge` en el examen; 34 tests del examen y del juez; puerta en verde |
 | I03 | Examen vivo más grande y con distractores | I00 | Ver I.5 | Done: `2026-12-21T1845Z` en `fae1d2a`; búsqueda sigue al 100 % (ver I.9) |
 | I02 | Calibrar el juez con XQuAD | I01, I03 | Ver I.5 | Done: `gemini-flash` pasa las dos puertas en las dos mitades; segundo juez pendiente de cupo (ver I.9) |
-| I04 | Examen con tus documentos | I02, D2 | Ver I.5 | Pending |
-| I05 | Aviso de duda | I02, I03, I04 | Ver I.5 | Pending |
-| I06 | Redactor que ignora la evidencia | I04 | Ver I.5 | Pending |
+| I04 | Examen con tus documentos | I02, D2 | Ver I.5 | Línea base hecha (`2026-12-21T2058Z`); falta la nota del juez, sin cupo hasta el 2026-12-22 |
+| I05 | Aviso de duda | I02, I03, I04 | Ver I.5 | Done: ninguna señal pasa la confirmación; no cambia nada (ver I.9) |
+| I06 | Redactor que ignora la evidencia | I04 | Ver I.5 | En curso: primera lectura de fallos hecha; espera la nota del juez |
 | I07 | Cierre: documentación y limpieza | todas | Ver I.5 | Pending |
 
 ### I.5 Detalle de cada fase
@@ -1591,3 +1591,33 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 **Cupos agotados el mismo día.** Gemini agotó su cupo diario en mitad de una segunda ejecución de I05. El examen juzgaba antes de guardar, así que se perdieron 300 respuestas (unos 20 minutos de GPU). Arreglo: el examen guarda primero sus filas y su resumen, y juzga después (`--regrade`). Tras tres cuotas agotadas seguidas, el juez deja el resto sin nota.
 
 **I04, escritor.** `gpt-oss-20b` agotaba sus 1.024 tokens razonando y no escribía el JSON: ahora tiene 3.072. En 20 documentos escribió etiquetas en vez de preguntas («Herramienta de cifrado de secretos»). El prompt pide ahora preguntas con «¿» y «?», y `--missing` escribe solo para los documentos sin preguntas.
+
+**I05 (`4aa0067`, ejecución `2026-12-21T2036Z`, sin juez).** Mismas respuestas que en I03: con `qwen3.5:4b` y semilla fija, el examen se repite igual. `eval/doubt_signals.py` compara reglas de aviso con la puerta fijada antes de medir. Fallos: respuestas mal según el programa más preguntas sin respuesta contestadas.
+
+| Regla de aviso | `tune`: avisa al acertar | `tune`: avisa al fallar | `check`: avisa al acertar | `check`: avisa al fallar |
+|---|---|---|---|---|
+| Pantalla de hoy (`weak_evidence` o `doubtful`) | 4/85 | 7/18 | 10/81 | 11/24 |
+| Además, cualquier frase no apoyada | 10/85 | 10/18 | 25/81 | 13/24 |
+
+- La segunda regla gana en `tune` y falla en `check`: avisa en el 31 % de los aciertos (puerta: 15 %). No se adopta nada.
+- Mover el corte de `weak_evidence` entre 0,5 y 0,95 no cambia casi nada: avisa en los mismos 7 fallos.
+- `doubtful` vale `null` en las 208 respuestas: la revisión solo corre en inglés (§3.82). En español no aporta nada.
+- Esta conclusión no depende del juez: lo que falla es el lado de los aciertos, que puntúa el programa.
+
+**I04 (`4aa0067`, ejecución `2026-12-21T2058Z`, sin juez).** 81 preguntas sobre 24 documentos: 80 de `gpt-oss-20b` y la de las prácticas, añadida a mano (§3.98). 12 documentos se saltaron por direcciones de red y 8 se quedaron sin preguntas válidas.
+
+| Medida (nota del programa) | `tune` | `check` |
+|---|---|---|
+| Búsqueda: documento correcto en el top 5 | 37/43 | 31/38 |
+| Respuesta correcta y bien citada | 22/43 | 15/38 |
+| Correcta, cita de otro documento | 5/43 | 5/38 |
+| Respuesta incorrecta | 12/43 | 17/38 |
+| Se abstiene teniendo la respuesta | 4/43 | 1/38 |
+
+- Con tus documentos Ragmur va mucho peor que con XQuAD: la búsqueda falla en 1 de cada 6 preguntas, y en XQuAD casi nunca.
+- **Primera lectura de los 34 fallos y abstenciones (I06):**
+  - Unos 17 son aciertos dichos con otras palabras o en otro idioma: la respuesta de referencia está en inglés y Ragmur contesta en español («immediate» frente a «inmediata»). El juez los separará.
+  - 9 tienen el documento fuera del top 5: son fallos de búsqueda, no del redactor. Entre ellos, la pregunta de las prácticas: el texto dice «Experiencia Profesional» y no «prácticas».
+  - Unos 6 son lecturas equivocadas con el documento bien encontrado (una cifra o un perfil de calidad equivocados).
+  - Dos documentos se contradicen: 50 frente a 52 contenedores.
+- Para mañana: `uv run python -m eval.own_exam regrade 2026-12-21T2058Z --judge gemini-flash` cuando vuelva el cupo de Gemini.

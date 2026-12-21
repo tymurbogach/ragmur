@@ -17,8 +17,9 @@ Reglas (regla 2 y DECISIONS.md §3.98):
   son más fáciles que las tuyas de verdad.
 
 Uso:
-    uv run python -m eval.own_exam generate --writer gemini-flash
-    uv run python -m eval.own_exam run --judge gpt-oss --label "qué he cambiado"
+    uv run python -m eval.own_exam generate --writer gpt-oss-20b
+    uv run python -m eval.own_exam run --judge gemini-flash --label "qué he cambiado"
+    uv run python -m eval.own_exam regrade 2026-12-21T2058Z --judge gemini-flash
 """
 
 from __future__ import annotations
@@ -290,6 +291,21 @@ async def run_exam(args: argparse.Namespace) -> int:
     return 0
 
 
+async def run_regrade(args: argparse.Namespace) -> int:
+    """Juzga después una ejecución guardada, por ejemplo cuando vuelve el cupo del juez."""
+    chosen = judges.JUDGES[args.judge]
+    records_path = PRIVATE_DIR / "runs" / args.run / "cases.jsonl"
+    writer = json.loads(QUESTIONS_FILE.read_text(encoding="utf-8").splitlines()[0])["writer"]
+    if chosen.model == writer:
+        raise SystemExit("the judge must not be the model that wrote the questions")
+    summary_path = RESULTS_DIR / args.run / "summary.json"
+    summary = await live_exam.regrade(records_path, summary_path, chosen)
+    records_path.chmod(0o600)
+    for line in live_exam.report_lines(summary, None, absent=False):
+        logger.info("%s", line)
+    return 0
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
@@ -304,10 +320,14 @@ def main() -> None:
     ask.add_argument("--host", default="skynet")
     ask.add_argument("--label", default="")
     ask.add_argument("--allow-dirty", action="store_true")
+    later = commands.add_parser("regrade", help="judge a saved run")
+    later.add_argument("run", help="run stamp, e.g. 2026-12-21T2058Z")
+    later.add_argument("--judge", choices=sorted(judges.JUDGES), required=True)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
-    handler = run_generate if args.command == "generate" else run_exam
+    handlers = {"generate": run_generate, "run": run_exam, "regrade": run_regrade}
+    handler = handlers[args.command]
     raise SystemExit(asyncio.run(handler(args)))
 
 

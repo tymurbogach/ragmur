@@ -64,8 +64,9 @@ Al terminar, la terminal muestra una tabla con cada medida por mitad y la difere
 `eval/own_exam.py` pregunta sobre los documentos de tu cuenta `tymur`. No sube ni borra nada: pasa por el proxy de la pantalla, en solo lectura.
 
 ```bash
-uv run python -m eval.own_exam generate --writer gemini-flash   # una IA escribe las preguntas
-uv run python -m eval.own_exam run --judge gpt-oss              # Ragmur contesta y se puntúa
+uv run python -m eval.own_exam generate --writer gpt-oss-20b    # una IA escribe las preguntas
+uv run python -m eval.own_exam run --judge gemini-flash         # Ragmur contesta y se puntúa
+uv run python -m eval.own_exam regrade FECHA --judge gemini-flash  # juzga después una ejecución guardada
 ```
 
 - La IA que escribe las preguntas, el juez y el modelo que redacta en Ragmur son tres modelos distintos.

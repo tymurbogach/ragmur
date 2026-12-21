@@ -1,0 +1,201 @@
+{
+  "run": "2026-12-21T2058Z",
+  "commit": "4aa0067",
+  "dirty": false,
+  "label": "I04: línea base, 80 preguntas de gpt-oss-20b y una manual",
+  "questions": {
+    "writer": "groq/openai/gpt-oss-20b",
+    "cases": {
+      "tune": 43,
+      "check": 38
+    }
+  },
+  "search": {
+    "top_k": 5,
+    "candidates": 100,
+    "rerank": true
+  },
+  "deployment": {
+    "ragmur_deploy-answer-1": {
+      "LLM_MODEL": "ollama_chat/qwen3.5:4b",
+      "LLM_THINK": "false",
+      "LLM_VERIFIER_MODEL": "(default)",
+      "LLM_FALLBACK_MODEL": "(default)",
+      "ANSWER_TOP_K": "(default)",
+      "ANSWER_SEARCH_CANDIDATES": "100",
+      "ANSWER_CONTEXT_CHARS": "(default)",
+      "ANSWER_VERIFIER": "(default)",
+      "ANSWER_UNSUPPORTED_POLICY": "(default)",
+      "ANSWER_WEAK_EVIDENCE_SCORE": "(default)",
+      "ANSWER_DOUBT_MODEL": "ollama_chat/qwen3.5:4b",
+      "ANSWER_DOUBT_SIGNAL": "blind",
+      "ANSWER_REFUSAL_DETECTOR": "true"
+    },
+    "ragmur_deploy-api-1": {
+      "EMBEDDING_MODEL": "(default)",
+      "RERANKER_MODEL": "(default)",
+      "CHUNK_SIZE": "(default)",
+      "CHUNK_OVERLAP": "(default)",
+      "NLI_MODEL": "/app/models/verifiers/es-b1-epoch1",
+      "NLI_DTYPE": "float16",
+      "NLI_EN_MODEL": "(default)",
+      "VERIFY_SUPPORTED_THRESHOLD": "(default)",
+      "VERIFY_WEAK_THRESHOLD": "(default)",
+      "VERIFY_CONTRADICTION_THRESHOLD": "(default)"
+    }
+  },
+  "judge": null,
+  "halves": {
+    "tune": {
+      "search_hit_at_5": {
+        "successes": 37,
+        "total": 43,
+        "rate": 0.8604651162790697,
+        "wilson_95": [
+          0.7273641203261714,
+          0.9344427657203511
+        ]
+      },
+      "answer": {
+        "right": {
+          "successes": 22,
+          "total": 43,
+          "rate": 0.5116279069767442,
+          "wilson_95": [
+            0.3675230846944931,
+            0.6538255245328142
+          ]
+        },
+        "right_uncited": {
+          "successes": 5,
+          "total": 43,
+          "rate": 0.11627906976744186,
+          "wilson_95": [
+            0.05070427739804166,
+            0.24479161810082128
+          ]
+        },
+        "wrong": {
+          "successes": 12,
+          "total": 43,
+          "rate": 0.27906976744186046,
+          "wilson_95": [
+            0.16746613786237488,
+            0.42691028681878873
+          ]
+        },
+        "abstained": {
+          "successes": 4,
+          "total": 43,
+          "rate": 0.09302325581395349,
+          "wilson_95": [
+            0.03677164063171276,
+            0.21602703641253587
+          ]
+        }
+      },
+      "abstained_when_absent": {
+        "successes": 0,
+        "total": 0,
+        "rate": 0.0,
+        "wilson_95": null
+      },
+      "warned_when_right": {
+        "successes": 12,
+        "total": 27,
+        "rate": 0.4444444444444444,
+        "wilson_95": [
+          0.27585858177023004,
+          0.6268697548677552
+        ]
+      },
+      "warned_when_wrong": {
+        "successes": 4,
+        "total": 12,
+        "rate": 0.3333333333333333,
+        "wilson_95": [
+          0.13812009109121315,
+          0.6093779111272004
+        ]
+      },
+      "seconds_p50": 1.2,
+      "errors": 0
+    },
+    "check": {
+      "search_hit_at_5": {
+        "successes": 31,
+        "total": 38,
+        "rate": 0.8157894736842105,
+        "wilson_95": [
+          0.665811419288686,
+          0.9077823481477872
+        ]
+      },
+      "answer": {
+        "right": {
+          "successes": 15,
+          "total": 38,
+          "rate": 0.39473684210526316,
+          "wilson_95": [
+            0.25598075748160104,
+            0.5528213200395746
+          ]
+        },
+        "right_uncited": {
+          "successes": 5,
+          "total": 38,
+          "rate": 0.13157894736842105,
+          "wilson_95": [
+            0.05753867690120133,
+            0.2732685944229131
+          ]
+        },
+        "wrong": {
+          "successes": 17,
+          "total": 38,
+          "rate": 0.4473684210526316,
+          "wilson_95": [
+            0.3014640099805125,
+            0.6029370287800753
+          ]
+        },
+        "abstained": {
+          "successes": 1,
+          "total": 38,
+          "rate": 0.02631578947368421,
+          "wilson_95": [
+            0.004660587685768783,
+            0.1349487611595213
+          ]
+        }
+      },
+      "abstained_when_absent": {
+        "successes": 0,
+        "total": 0,
+        "rate": 0.0,
+        "wilson_95": null
+      },
+      "warned_when_right": {
+        "successes": 6,
+        "total": 20,
+        "rate": 0.3,
+        "wilson_95": [
+          0.1454772448676043,
+          0.5189728183535235
+        ]
+      },
+      "warned_when_wrong": {
+        "successes": 7,
+        "total": 17,
+        "rate": 0.4117647058823529,
+        "wilson_95": [
+          0.2161105679021481,
+          0.6399455735700021
+        ]
+      },
+      "seconds_p50": 1.185,
+      "errors": 0
+    }
+  },
+  "note": "Tenant tymur through the UI proxy. Text stays in ~/.local/share/ragmur/own-exam."
+}
