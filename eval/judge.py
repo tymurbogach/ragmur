@@ -48,6 +48,7 @@ CONCURRENCY: Final[int] = 2
 # `provider` espera como mucho 10 s ante un 429. Los proveedores gratuitos cortan por
 # minuto, así que el juez vuelve a intentarlo tras esperas más largas.
 RATE_LIMIT_WAITS: Final[tuple[float, ...]] = (15.0, 30.0, 60.0)
+QUOTA_STRIKES: Final[int] = 3
 JSON_OBJECT: Final[re.Pattern[str]] = re.compile(r"\{.*\}", re.DOTALL)
 
 SYSTEM_PROMPT: Final[str] = """\
@@ -208,11 +209,21 @@ async def grade_many(
     settings: LLMSettings,
     concurrency: int = CONCURRENCY,
 ) -> list[Grade]:
-    """Nota de cada `(pregunta, referencias, respuesta)`, en el mismo orden."""
+    """Nota de cada `(pregunta, referencias, respuesta)`, en el mismo orden.
+
+    Tras `QUOTA_STRIKES` cuotas agotadas seguidas, el resto queda sin nota: un cupo
+    diario no vuelve en minutos y esperar solo alargaría la ejecución.
+    """
     gate = asyncio.Semaphore(concurrency)
+    strikes = 0
 
     async def one(item: tuple[str, Sequence[str], str]) -> Grade:
+        nonlocal strikes
         async with gate:
-            return await grade(*item, settings=settings)
+            if strikes >= QUOTA_STRIKES:
+                return Grade("error", "skipped: quota", 0.0)
+            result = await grade(*item, settings=settings)
+            strikes = strikes + 1 if result.reason == "LLMRateLimited" else 0
+            return result
 
     return list(await asyncio.gather(*(one(item) for item in items)))

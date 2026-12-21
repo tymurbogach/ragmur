@@ -1585,3 +1585,9 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 - Leídos los 14 cambios de nota: 13 son aciertos dichos con otras palabras («más de 18 años», «Mahatma Gandhi», «costa africana»). Uno es un error del juez: «Charles Richard» por «Charles Porter».
 - De los 4 negativos de `tune` que no da por malos, uno está mal construido: «notación binaria» frente a «binario» es la misma respuesta.
 - **Segundo juez sin medir.** El plan pedía dos familias. Groq da 100 peticiones al día por modelo y `gpt-oss` las gastó en I03. OpenCode Go llegó a su tope mensual (se reinicia hacia el 2026-12-24). Activar su saldo de pago necesita el permiso de Tymur. Por eso I05 e I06 exigen además que la nota del programa no empeore.
+
+**Cambio de plan (2026-12-21, tras I02).** El juez solo lee las respuestas que el programa da por malas. En I02 dio por buenas todas las que el programa daba por buenas (85/85 y 81/81), así que juzgarlas no añade nada. Así cada examen pide unas 30 notas y no 200, y cabe en los cupos gratuitos.
+
+**Cupos agotados el mismo día.** Gemini agotó su cupo diario en mitad de una segunda ejecución de I05. El examen juzgaba antes de guardar, así que se perdieron 300 respuestas (unos 20 minutos de GPU). Arreglo: el examen guarda primero sus filas y su resumen, y juzga después (`--regrade`). Tras tres cuotas agotadas seguidas, el juez deja el resto sin nota.
+
+**I04, escritor.** `gpt-oss-20b` agotaba sus 1.024 tokens razonando y no escribía el JSON: ahora tiene 3.072. En 20 documentos escribió etiquetas en vez de preguntas («Herramienta de cifrado de secretos»). El prompt pide ahora preguntas con «¿» y «?», y `--missing` escribe solo para los documentos sin preguntas.

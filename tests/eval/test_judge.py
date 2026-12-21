@@ -151,3 +151,18 @@ def test_grade_gives_up_after_the_last_wait(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setattr("eval.judge.asyncio.sleep", no_sleep)
     grade = asyncio.run(judge.grade("q", ("a",), "a", settings=SETTINGS))
     assert grade == judge.Grade("error", "LLMRateLimited", grade.seconds)
+
+
+def test_grade_many_stops_after_repeated_quota_errors(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = {"count": 0}
+
+    async def fake_grade(*_: object, **__: object) -> judge.Grade:
+        calls["count"] += 1
+        return judge.Grade("error", "LLMRateLimited", 1.0)
+
+    monkeypatch.setattr(judge, "grade", fake_grade)
+    grades = asyncio.run(
+        judge.grade_many([("q", ("a",), "a")] * 10, settings=SETTINGS, concurrency=1)
+    )
+    assert calls["count"] == judge.QUOTA_STRIKES
+    assert [grade.reason for grade in grades].count("skipped: quota") == 10 - judge.QUOTA_STRIKES

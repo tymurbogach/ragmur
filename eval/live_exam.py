@@ -297,12 +297,18 @@ def _outcome_is(wanted: str) -> Callable[[dict[str, Any]], bool]:
 def judge_summary(answerable: list[dict[str, Any]]) -> dict[str, Any]:
     """Notas del juez sobre los casos con respuesta, y dónde no coincide con el programa.
 
-    Una abstención cuenta como `incorrect` para el juez: no da la información.
+    El juez solo lee las respuestas que el programa da por malas: en I02 dio por buenas
+    todas las que el programa daba por buenas (85/85 y 81/81). Una de esas cuenta como
+    `correct` si no se juzgó, y una abstención como `incorrect`.
     """
     program_right = ("right", "right_uncited")
 
     def verdict(row: dict[str, Any]) -> str:
-        return "incorrect" if row["outcome"] == "abstained" else str(row.get("judge"))
+        if row["outcome"] == "abstained":
+            return "incorrect"
+        if "judge" in row:
+            return str(row["judge"])
+        return "correct" if row["outcome"] in program_right else "error"
 
     return {
         "correct": _rate(answerable, lambda row: verdict(row) == "correct"),
@@ -405,29 +411,64 @@ async def examine(
     return rows
 
 
-async def judge_rows(
-    cases: list[ExamCase], rows: list[dict[str, Any]], settings: LLMSettings
+async def judge_records(
+    records: list[dict[str, Any]], settings: LLMSettings
 ) -> list[dict[str, Any]]:
-    """Añade la nota del juez a cada respuesta dada a una pregunta con respuesta."""
+    """Añade la nota del juez a cada respuesta que el programa da por mala.
+
+    Cada registro lleva el caso y su fila, como `per_query/cases.jsonl`.
+    """
     picked = [
         index
-        for index, (case, row) in enumerate(zip(cases, rows, strict=True))
-        if case.kind == "answerable" and "answer" in row
+        for index, record in enumerate(records)
+        if record["kind"] == "answerable" and record["outcome"] == "wrong" and "answer" in record
     ]
     items = [
         (
-            cases[index].question,
-            cases[index].answers,
-            CITATION_MARK.sub("", rows[index]["answer"]).strip(),
+            records[index]["question"],
+            tuple(records[index]["answers"]),
+            CITATION_MARK.sub("", records[index]["answer"]).strip(),
         )
         for index in picked
     ]
     grades = await judges.grade_many(items, settings=settings)
-    judged = [dict(row) for row in rows]
+    judged = [dict(record) for record in records]
     for index, grade in zip(picked, grades, strict=True):
         judged[index] |= {"judge": grade.verdict, "judge_reason": grade.reason}
     logger.info("judged %d answers", len(grades))
     return judged
+
+
+def write_records(path: Path, records: list[dict[str, Any]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as out:
+        for record in records:
+            out.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
+async def regrade(records_path: Path, summary_path: Path, judge: judges.Judge) -> dict[str, Any]:
+    """Juzga una ejecución ya guardada y reescribe sus filas y su resumen.
+
+    Va aparte del examen: si el juez se queda sin cupo, las respuestas ya están a salvo.
+    """
+    records = await judge_records(read_records(records_path), judges.judge_settings(judge))
+    write_records(records_path, records)
+    return update_summary(summary_path, judge, records)
+
+
+def read_records(path: Path) -> list[dict[str, Any]]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
+def update_summary(
+    path: Path, judge: judges.Judge, records: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """Pone en el resumen el juez y las cifras recalculadas con sus notas."""
+    summary: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    summary["judge"] = asdict(judge)
+    summary["halves"] = summarize(records)
+    path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return summary
 
 
 def read_key(path: Path) -> str:
@@ -541,6 +582,17 @@ def report_lines(
 
 
 async def main_async(args: argparse.Namespace) -> int:
+    chosen = judges.JUDGES[args.judge] if args.judge else None
+    if args.regrade is not None:
+        if chosen is None:
+            raise SystemExit("--regrade needs --judge")
+        folder = args.regrade
+        summary = await regrade(
+            folder / "per_query" / "cases.jsonl", folder / "summary.json", chosen
+        )
+        for line in report_lines(summary, None):
+            logger.info("%s", line)
+        return 0
     data = xquad.load_dataset(xquad.default_dataset_path())
     distractors = (
         distractor_documents(
@@ -556,9 +608,9 @@ async def main_async(args: argparse.Namespace) -> int:
         logger.info("%d documents to keep in the test tenant", len(plan.documents))
         logger.info("cases: %s", dict(sorted(kinds.items())))
         return 0
-    chosen = judges.JUDGES[args.judge] if args.judge else None
-    # La clave se comprueba antes de examinar: sin ella, el juez fallaría al final.
-    judge_settings = judges.judge_settings(chosen) if chosen else None
+    if chosen is not None:
+        # La clave se comprueba antes de examinar: sin ella, el juez fallaría al final.
+        judges.judge_settings(chosen)
     if is_dirty_tree() and not args.allow_dirty:
         raise SystemExit("Uncommitted changes in src or eval: commit them or pass --allow-dirty")
     key = read_key(args.key_file)
@@ -575,8 +627,6 @@ async def main_async(args: argparse.Namespace) -> int:
     finally:
         await core_tunnel.close()
         await answer_tunnel.close()
-    if judge_settings is not None:
-        rows = await judge_rows(cases, rows, judge_settings)
     stamp = started.strftime("%Y-%m-%dT%H%MZ")
     folder = RESULTS_DIR / stamp
     (folder / "per_query").mkdir(parents=True, exist_ok=True)
@@ -595,16 +645,19 @@ async def main_async(args: argparse.Namespace) -> int:
         "cases": dict(Counter(f"{case.half}/{case.kind}" for case in cases)),
         "search": {"top_k": TOP_K, "candidates": CANDIDATES, "rerank": True},
         "deployment": deployment_settings(args.host),
-        "judge": asdict(chosen) if chosen else None,
+        "judge": None,
         "halves": summarize(rows),
         "note": "Search is phase 1 (no LLM). Answer figures include the LLM of the deployment.",
     }
     (folder / "summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    with (folder / "per_query" / "cases.jsonl").open("w", encoding="utf-8") as out:
-        for case, row in zip(cases, rows, strict=True):
-            out.write(json.dumps({**asdict(case), **row}, ensure_ascii=False) + "\n")
+    records_path = folder / "per_query" / "cases.jsonl"
+    write_records(
+        records_path, [{**asdict(case), **row} for case, row in zip(cases, rows, strict=True)]
+    )
+    if chosen is not None:
+        summary = await regrade(records_path, folder / "summary.json", chosen)
     for line in report_lines(summary, previous_summary(RESULTS_DIR, folder)):
         logger.info("%s", line)
     logger.info("Summary: %s", folder / "summary.json")
@@ -629,6 +682,9 @@ def main() -> None:
     parser.add_argument("--allow-dirty", action="store_true")
     parser.add_argument(
         "--judge", choices=sorted(judges.JUDGES), help="also grade answers with this LLM judge"
+    )
+    parser.add_argument(
+        "--regrade", type=Path, help="only judge the saved run in this folder (needs --judge)"
     )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")

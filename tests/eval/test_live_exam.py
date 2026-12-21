@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+from dataclasses import asdict
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -256,9 +258,7 @@ def test_settings_round_trip_marks_missing_values_as_default() -> None:
     }
 
 
-async def test_judge_rows_grades_only_answers_to_answerable_cases(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def fake_judge(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, tuple[str, ...], str]]:
     seen: list[tuple[str, tuple[str, ...], str]] = []
 
     async def fake_grade_many(
@@ -268,18 +268,50 @@ async def test_judge_rows_grades_only_answers_to_answerable_cases(
         return [judge.Grade("correct", "ok", 0.1) for _ in items]
 
     monkeypatch.setattr(judge, "grade_many", fake_grade_many)
-    cases = [case(), case(), case("absent")]
-    rows = [
-        score_case(cases[0], [], body("Son cuarenta y dos [1]."), 1),
-        score_case(cases[1], [], body(None), 1),
-        score_case(cases[2], [], body("Inventado."), 1),
+    monkeypatch.setattr(
+        judge, "judge_settings", lambda _: LLMSettings(_env_file=None, llm_model="groq/test")
+    )
+    return seen
+
+
+def records() -> list[dict[str, Any]]:
+    cases = [case(), case(), case(), case("absent")]
+    bodies = [body("Son cuarenta y dos [1]."), body("Es 42."), body(None), body("Inventado.")]
+    return [
+        {**asdict(item), **score_case(item, [], reply, 1), "half": "tune"}
+        for item, reply in zip(cases, bodies, strict=True)
     ]
+
+
+async def test_judge_records_grades_only_answers_the_program_marks_wrong(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen = fake_judge(monkeypatch)
+    original = records()
     settings = LLMSettings(_env_file=None, llm_model="groq/test")
-    judged = await live_exam.judge_rows(cases, rows, settings)
+    judged = await live_exam.judge_records(original, settings)
     assert seen == [("¿Cuál es la cifra?", ("42",), "Son cuarenta y dos .")]
     assert judged[0]["judge"] == "correct"
-    assert "judge" not in judged[1] and "judge" not in judged[2]
-    assert "judge" not in rows[0]
+    assert all("judge" not in row for row in judged[1:])
+    assert "judge" not in original[0]
+
+
+async def test_regrade_rewrites_saved_rows_and_summary(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    fake_judge(monkeypatch)
+    rows_path = tmp_path / "per_query" / "cases.jsonl"
+    live_exam.write_records(rows_path, records())
+    summary_path = tmp_path / "summary.json"
+    summary_path.write_text(json.dumps({"run": "x", "judge": None}), encoding="utf-8")
+    summary = await live_exam.regrade(rows_path, summary_path, judge.JUDGES["gemini-flash"])
+    assert summary["judge"]["id"] == "gemini-flash"
+    tune = summary["halves"]["tune"]["judge"]
+    # Uno bien para el programa, uno cambiado por el juez y una abstención.
+    assert tune["correct"]["successes"] == 2
+    assert tune["program_wrong_judge_correct"] == 1
+    assert json.loads(summary_path.read_text(encoding="utf-8")) == summary
+    assert live_exam.read_records(rows_path)[0]["judge"] == "correct"
 
 
 def test_summarize_reports_judge_and_where_it_disagrees_with_the_program() -> None:

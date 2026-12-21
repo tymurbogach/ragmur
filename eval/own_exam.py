@@ -73,6 +73,8 @@ You write exam questions about one personal document, to test a question-answeri
 system that has this document among many others.
 
 Write up to {count} questions in Spanish. Rules:
+- Each question is a full question that starts with "¿" and ends with "?". A label or \
+a title is not a question.
 - Each question must be answerable from this document alone.
 - Each question names its subject, so that it makes sense without the document. Never \
 write "en este documento" or "el autor".
@@ -208,10 +210,17 @@ def private_write(path: Path, lines: Sequence[str]) -> None:
 
 
 async def run_generate(args: argparse.Namespace) -> int:
-    if QUESTIONS_FILE.exists() and not args.force:
-        raise SystemExit(f"{QUESTIONS_FILE} exists: pass --force to write it again")
+    if QUESTIONS_FILE.exists() and not (args.force or args.missing):
+        raise SystemExit(f"{QUESTIONS_FILE} exists: pass --force or --missing")
     raw = json.loads(SOURCES_FILE.read_text(encoding="utf-8"))
     sources = {name: Path(path) for name, path in raw.items()}
+    kept: list[dict[str, Any]] = []
+    if args.missing and QUESTIONS_FILE.exists():
+        # Solo los documentos que aún no tienen preguntas; las que hay se conservan.
+        lines = QUESTIONS_FILE.read_text(encoding="utf-8").splitlines()
+        kept = [json.loads(line) for line in lines]
+        done = {record["filename"] for record in kept}
+        sources = {name: path for name, path in sources.items() if name not in done}
     writer = judges.JUDGES[args.writer]
     settings = judges.judge_settings(writer).model_copy(
         update={"llm_max_tokens": WRITER_MAX_TOKENS}
@@ -219,6 +228,7 @@ async def run_generate(args: argparse.Namespace) -> int:
     records, skipped = await generate(sources, settings=settings)
     for record in records:
         record["writer"] = writer.model
+    records = kept + records
     private_write(QUESTIONS_FILE, [json.dumps(r, ensure_ascii=False) for r in records])
     halves = Counter(record["half"] for record in records)
     logger.info("%d questions from %d documents: %s", len(records), len(sources), dict(halves))
@@ -232,7 +242,8 @@ async def run_exam(args: argparse.Namespace) -> int:
     chosen = judges.JUDGES[args.judge] if args.judge else None
     if chosen is not None and chosen.model == writer:
         raise SystemExit("the judge must not be the model that wrote the questions")
-    judge_settings = judges.judge_settings(chosen) if chosen else None
+    if chosen is not None:
+        judges.judge_settings(chosen)  # falla pronto si falta la clave
     if is_dirty_tree() and not args.allow_dirty:
         raise SystemExit("Uncommitted changes in src or eval: commit them or pass --allow-dirty")
     tunnel = SshTunnel(args.host, UI_PORT, 15.0)
@@ -242,11 +253,10 @@ async def run_exam(args: argparse.Namespace) -> int:
         rows = await live_exam.examine(cases, base, base, UI_HEADERS)
     finally:
         await tunnel.close()
-    if judge_settings is not None:
-        rows = await live_exam.judge_rows(cases, rows, judge_settings)
     stamp = started.strftime("%Y-%m-%dT%H%MZ")
+    records_path = PRIVATE_DIR / "runs" / stamp / "cases.jsonl"
     private_write(
-        PRIVATE_DIR / "runs" / stamp / "cases.jsonl",
+        records_path,
         [
             json.dumps({**asdict(case), **row}, ensure_ascii=False)
             for case, row in zip(cases, rows, strict=True)
@@ -260,7 +270,7 @@ async def run_exam(args: argparse.Namespace) -> int:
         "questions": {"writer": writer, "cases": dict(Counter(case.half for case in cases))},
         "search": {"top_k": live_exam.TOP_K, "candidates": live_exam.CANDIDATES, "rerank": True},
         "deployment": live_exam.deployment_settings(args.host),
-        "judge": asdict(chosen) if chosen else None,
+        "judge": None,
         "halves": live_exam.summarize(rows),
         "note": "Tenant tymur through the UI proxy. Text stays in ~/.local/share/ragmur/own-exam.",
     }
@@ -269,6 +279,10 @@ async def run_exam(args: argparse.Namespace) -> int:
     (folder / "summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
+    if chosen is not None:
+        # Las filas ya están guardadas: si el juez se queda sin cupo, no se pierde nada.
+        summary = await live_exam.regrade(records_path, folder / "summary.json", chosen)
+        records_path.chmod(0o600)
     before = live_exam.previous_summary(RESULTS_DIR, folder)
     for line in live_exam.report_lines(summary, before, absent=False):
         logger.info("%s", line)
@@ -282,6 +296,9 @@ def main() -> None:
     write = commands.add_parser("generate", help="write the questions with an LLM")
     write.add_argument("--writer", choices=sorted(judges.JUDGES), required=True)
     write.add_argument("--force", action="store_true", help="replace the existing questions")
+    write.add_argument(
+        "--missing", action="store_true", help="only write for documents without questions"
+    )
     ask = commands.add_parser("run", help="ask Ragmur and grade the answers")
     ask.add_argument("--judge", choices=sorted(judges.JUDGES))
     ask.add_argument("--host", default="skynet")
