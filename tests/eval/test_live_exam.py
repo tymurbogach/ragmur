@@ -187,7 +187,7 @@ async def test_examine_asks_search_then_answer_with_the_key(
         payload = json.loads(request.content)
         seen.append((request.url.path, request.headers.get("X-API-Key"), payload))
         if request.url.path == "/v1/search":
-            hit = {"filename": "xquad-es__A__00.txt", "score": 0.91}
+            hit = {"filename": "xquad-es__A__00.txt", "score": 0.91, "text": "La cifra es 42."}
             return httpx.Response(200, json={"results": [hit]})
         calls["answer"] += 1
         if calls["answer"] == 1:
@@ -212,6 +212,8 @@ async def test_examine_asks_search_then_answer_with_the_key(
     rows = await live_exam.examine([case(), broken], "http://core", "http://answer", headers)
     assert [row["outcome"] for row in rows] == ["right", "error"]
     assert rows[0]["top_score"] == 0.91
+    assert rows[0]["gold_in_hits"] is True
+    assert rows[0]["hits"] == ["xquad-es__A__00.txt"]
     assert rows[1]["error"] == "answer 502"
     assert all(key == "rgm_test" for _, key, _ in seen)
     assert seen[0][2] == {

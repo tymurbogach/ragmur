@@ -29,7 +29,7 @@ def test_split_counts_judged_wrong_answers_and_invented_answers_as_failures() ->
 
 
 def test_signals_read_flags_claims_and_scores() -> None:
-    found = doubt_signals.signals()
+    found = doubt_signals.signals([0.5, 0.6, 0.95])
     weak: dict[str, Any] = {"weak_evidence": True, "doubtful": None, "top_score": 0.9}
     claim = {"weak_evidence": False, "verdicts": {"supported": 1, "unsupported": 1}}
     low = {"top_score": 0.55, "doubtful": False}
@@ -43,7 +43,7 @@ def test_signals_read_flags_claims_and_scores() -> None:
 def test_choose_needs_more_warned_failures_and_few_warned_successes() -> None:
     def case(half: str, right: bool, score: float, page: bool) -> dict[str, Any]:
         outcome = "right" if right else "wrong"
-        return row(half, "answerable", outcome, top_score=score, weak_evidence=page)
+        return row(half, "answerable", outcome, answered=True, top_score=score, weak_evidence=page)
 
     rows = []
     for half in ("tune", "check"):
@@ -56,8 +56,20 @@ def test_choose_needs_more_warned_failures_and_few_warned_successes() -> None:
     assert report["confirmed"] is True
 
 
+def test_cuts_come_from_tune_scores_only() -> None:
+    rows = [
+        row("tune", "answerable", "right", answered=True, top_score=float(score))
+        for score in range(-5, 5)
+    ]
+    rows.append(row("check", "answerable", "right", answered=True, top_score=99.0))
+    rows.append(row("tune", "answerable", "abstained", answered=False, top_score=50.0))
+    cuts = doubt_signals.cuts_from(rows)
+    assert cuts == [float(score) for score in range(-4, 5)]
+    assert doubt_signals.cuts_from([]) == []
+
+
 def test_choose_rejects_signals_that_warn_on_too_many_successes() -> None:
-    rows = [row("tune", "answerable", "right", top_score=0.4) for _ in range(10)]
-    rows += [row("tune", "answerable", "wrong", top_score=0.4) for _ in range(2)]
+    rows = [row("tune", "answerable", "right", answered=True, top_score=0.4) for _ in range(10)]
+    rows += [row("tune", "answerable", "wrong", answered=True, top_score=0.4) for _ in range(2)]
     report = doubt_signals.choose(rows)
     assert all(not name.startswith("score<") for name in report["passing_in_tune"])

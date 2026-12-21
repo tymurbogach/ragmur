@@ -243,6 +243,7 @@ def score_case(
     body: dict[str, Any],
     seconds: float,
     top_score: float | None = None,
+    gold_in_hits: bool | None = None,
 ) -> dict[str, Any]:
     """Puntúa un caso con lo que devolvieron `/v1/search` y `/v1/answer`.
 
@@ -264,6 +265,8 @@ def score_case(
         "kind": case.kind,
         "half": case.half,
         "search_hit": case.filename in hit_filenames,
+        "gold_in_hits": gold_in_hits,
+        "hits": hit_filenames,
         "answered": answered,
         "warned": warned,
         "weak_evidence": body.get("weak_evidence"),
@@ -338,6 +341,7 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
         seconds = [row["seconds"] for row in mine]
         summary[half] = {
             "search_hit_at_5": _rate(answerable, lambda row: row["search_hit"]),
+            "gold_in_top_5": _rate(answerable, lambda row: row.get("gold_in_hits") is True),
             "answer": {
                 outcome: _rate(answerable, _outcome_is(outcome))
                 for outcome in ("right", "right_uncited", "wrong", "abstained")
@@ -368,12 +372,16 @@ async def ask_case(
     results = search.json()["results"]
     hits = [str(hit["filename"]) for hit in results]
     top_score = float(results[0]["score"]) if results else None
+    # La respuesta puede estar en otro documento que diga lo mismo: se mira el texto.
+    texts = [normalize_es(str(hit.get("text", ""))) for hit in results]
+    golds = [normalize_es(gold) for gold in case.answers]
+    gold_in_hits = any(contains_span(text, gold) for text in texts for gold in golds)
     started = time.perf_counter()
     reply = await send(http, "POST", f"{answer}/v1/answer", json={"query": case.question})
     seconds = time.perf_counter() - started
     if reply.status_code != 200:
         return _error(case, "answer", reply.status_code)
-    return score_case(case, hits, reply.json(), seconds, top_score)
+    return score_case(case, hits, reply.json(), seconds, top_score, gold_in_hits)
 
 
 def _error(case: ExamCase, stage: str, status: int) -> dict[str, Any]:
@@ -560,6 +568,7 @@ def report_lines(
 
     rows = [
         ("Búsqueda: párrafo correcto en el top 5", ("search_hit_at_5",)),
+        ("Búsqueda: respuesta en algún fragmento del top 5", ("gold_in_top_5",)),
         ("Respuesta correcta y bien citada", ("answer", "right")),
         ("Respuesta correcta, cita de otro párrafo", ("answer", "right_uncited")),
         ("Respuesta incorrecta", ("answer", "wrong")),
