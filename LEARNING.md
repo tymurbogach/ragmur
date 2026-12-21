@@ -80,3 +80,6 @@ conversación en que salió.
 - Fuga entre casos — Una pregunta que debería quedar sin respuesta la tiene escrita en otro documento subido; el examen la quita comprobándolo con un programa — eval/live_exam.py
 - Juez LLM — Una IA en la nube pone una segunda nota junto a la del programa; nunca es el modelo que redacta, para que no se corrija a sí mismo — eval/judge.py
 - `asyncio.Semaphore` — Deja pasar solo N tareas a la vez; con `gather` lanza muchas llamadas sin pasar del límite de peticiones del proveedor — eval/judge.py
+- Guardar antes de juzgar — El examen escribe sus filas en disco y después llama al juez; si la cuota del juez se acaba, se repite solo el juicio (`regrade`) y no las respuestas — eval/live_exam.py
+- Cortes por deciles — Los umbrales a probar salen de los valores reales de la mitad `tune`, no de una escala inventada; así ningún corte cae fuera de los datos — eval/doubt_signals.py
+- Respuesta en algún fragmento — Mide si la respuesta correcta aparece en cualquiera de los 5 fragmentos encontrados, aunque venga de otro documento; separa un fallo de búsqueda de un fallo de redacción — eval/live_exam.py
