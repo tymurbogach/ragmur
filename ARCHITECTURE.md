@@ -2,7 +2,7 @@
 
 Qué se construye y con qué contratos. El porqué de cada decisión está en [`DECISIONS.md`](DECISIONS.md); el orden en [`ROADMAP.md`](ROADMAP.md).
 
-Este documento describe el objetivo, no solo las funciones disponibles. Despliegue privado verificado en Skynet el 2026-11-19; demo pública descartada (ver `DECISIONS.md` 3.33).
+Este documento describe el objetivo, no solo las funciones disponibles. Despliegue privado en Skynet, de uso personal (2026-12-21): `core`, `answer`, la pantalla local y el servidor MCP para agentes. La demo pública está descartada (ver `DECISIONS.md` 3.33).
 La [revisión previa](REVIEW.md) registra las comprobaciones y los puntos pendientes antes de continuar.
 
 ## Estructura del repositorio

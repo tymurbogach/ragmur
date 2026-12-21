@@ -2,7 +2,7 @@
 
 ## Contexto
 
-Ragmur es un servicio RAG expuesto como API HTTP: ingiere documentos, los indexa y responde consultas citando la fuente. Multi-tenant. Son dos servicios en un solo repositorio (decisión del usuario del 2026-12-07, `DECISIONS.md` §3.50): `services/core` (fase 1, sin LLM: ingesta, búsqueda, verificación) y `services/answer` (fase 2, con LLM). `answer` solo habla con `core` por HTTP.
+Ragmur es un servicio RAG expuesto como API HTTP: ingiere documentos, los indexa y responde consultas citando la fuente. Multi-tenant. Son dos servicios en un solo repositorio (decisión del usuario del 2026-12-07, `DECISIONS.md` §3.50): `services/core` (fase 1, sin LLM: ingesta, búsqueda, verificación) y `services/answer` (fase 2, con LLM). `answer` solo habla con `core` por HTTP. Un tercer paquete, `clients/mcp` (`ragmur_mcp`), da Ragmur a los agentes por MCP: es un cliente, no un servicio; no importa `ragmur` ni `ragmur_answer` y solo usa el proxy de la pantalla (`DECISIONS.md` §3.95). Uso actual: RAG personal de Tymur, sin producción (2026-12-21).
 
 Antes de escribir código: leer `ARCHITECTURE.md` (contratos y modelo de datos) y `ROADMAP.md` (tarea actual). `DECISIONS.md` guarda el porqué de cada decisión y las alternativas ya descartadas: consultarlo antes de proponer un cambio de diseño, para no reabrir discusiones cerradas.
 
@@ -56,6 +56,8 @@ uv run pytest
 uv run ruff check --fix . && uv run ruff format .
 uv run mypy
 uv run python -m eval.run
+.venv/bin/ragmur-mcp                             # servidor MCP; lo arranca el agente (docs/mcp.md)
+uv run python -m deploy.upload_folder CARPETA    # sube documentos por el proxy de la pantalla
 uv run alembic upgrade head
 ```
 

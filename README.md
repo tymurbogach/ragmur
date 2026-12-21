@@ -7,9 +7,14 @@ y `services/answer` (fase 2: redacta respuestas con citas con un LLM y las verif
 
 ## Estado actual
 
-La fase 1 deja el código listo con evaluación reproducible. Despliegue privado verificado en Skynet el 2026-11-19; demo pública descartada (ver `DECISIONS.md` 3.33).
-El proyecto incluye FastAPI, servicios Docker, migraciones, `/health` y `/ready`,
-linting, tipos y CI. Las cifras de recuperación están medidas con `eval/` sobre 35 documentos y 27 consultas.
+Actualizado el 2026-12-21. Ragmur es el RAG personal de Tymur: sin despliegue público (`DECISIONS.md` 3.33) y sin planes de producción.
+
+- `core` y `answer` funcionan en Skynet (RTX 5080). `answer` redacta con `qwen3.5:4b` en Ollama, verifica cada frase con el verificador NLI reentrenado en español (B1) y avisa cuando la base es débil (`DECISIONS.md` §3.89).
+- Se usa desde la pantalla local (`deploy/ui/open.sh`) o desde Claude Code, OpenCode y T3 Code con el servidor MCP (`docs/mcp.md`).
+- El tenant de Tymur guarda un corpus público de 368 documentos: leyes de trabajo del BOE y documentación técnica (`docs/corpus.md`).
+- Las cifras de recuperación de la fase 1 están medidas con `eval/` sobre 35 documentos y 27 consultas; las de punta a punta, en `eval/results/` y en `DECISIONS.md`.
+
+El proyecto incluye FastAPI, servicios Docker, migraciones, `/health` y `/ready`, linting, tipos y CI.
 
 La fuente de verdad del trabajo entregado es el [roadmap](ROADMAP.md). La
 [arquitectura](ARCHITECTURE.md) y las [decisiones](DECISIONS.md) describen el

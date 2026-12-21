@@ -1,7 +1,7 @@
 [project]
 name = "ragmur-workspace"
 version = "0.0.0"
-description = "Espacio de trabajo de desarrollo: servicios, eval y tests"
+description = "Espacio de trabajo de desarrollo: servicios, cliente MCP, eval y tests"
 requires-python = ">=3.12,<3.13"
 dependencies = ["ragmur", "ragmur-answer", "ragmur-mcp"]
 

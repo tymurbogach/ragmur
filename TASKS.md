@@ -5,7 +5,7 @@
 ## 1. Objective
 
 - Project purpose: servicio RAG multi-tenant que ingiere documentos, los indexa y responde con citas. Fase 1: buscador y verificador, sin LLM en el servicio.
-- Current cycle (W, 2026-12-07): dos servicios (`core` y `answer`), plan del reentrenamiento y fase 2 hasta donde se pueda. Antes: ciclo R («refuerzo»): dejar la fase 1 lo más sólida posible con pruebas automáticas públicas con respuesta conocida, antes de repetir la comprobación completa (Z01) y abrir los sellados (U03). Petición del usuario del 2026-12-03.
+- Current cycle: ninguno abierto. Último cerrado: ciclo A (2026-12-21), Ragmur para agentes con MCP y un corpus público. Historia anterior: ciclo W (2026-12-07): dos servicios (`core` y `answer`), plan del reentrenamiento y fase 2 hasta donde se pueda. Antes: ciclo R («refuerzo»): dejar la fase 1 lo más sólida posible con pruebas automáticas públicas con respuesta conocida, antes de repetir la comprobación completa (Z01) y abrir los sellados (U03). Petición del usuario del 2026-12-03.
 - Qué pide el usuario: nada manual. No escribe preguntas ni lee PDF. Quiere pruebas largas, automáticas y con respuesta conocida, y usar la IA como ayudante donde haga falta.
 - Papel de la IA en este ciclo:
   - Los trabajadores de OpenCode escriben el código de las pruebas y explican los resultados.
@@ -16,6 +16,7 @@
 
 ## 2. Current state
 
+- 2026-12-21, estado vigente: Ragmur es el RAG personal de Tymur, sin producción. En Skynet, `core` y `answer` (redactor `qwen3.5:4b`, verificador B1, 100 candidatos, aviso de base débil), la pantalla local y el proxy con `POST /v1/search`. Claude Code, OpenCode y T3 Code tienen el servidor MCP `ragmur-mcp`. El tenant `tymur` guarda 368 documentos públicos (`docs/corpus.md`). La CI de GitHub falló del 2026-12-18 al 2026-12-21 por dos dobles de test sin `embed_query`; arreglado el 2026-12-21. Las líneas siguientes son históricas.
 - 2026-12-07, ciclo W cerrado: dos servicios (`core` y `answer`) desplegados en Skynet (`C:\Users\Timur\ragmur-deploy-20261207`); `answer` sin LLM configurado. Z01 de 16 etapas en verde sobre `d24dd7a`. Reentrenamiento probado y descartado (§3.52). Commits locales sin push. Resumen en `eval/results/ciclo-w-2026-12-07-resumen.md`. Las líneas siguientes describen el estado al planificar el ciclo R.
 - Verificador de la fase 1: NLI `MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7` @ `b5113eb`, umbral de respaldo 0,90. Práctica InferES: FS 0,0472, recall 0,5048 (global). Confirmación: 0,0460/0,4972. N04 cerrada sin adoptar (`DECISIONS.md` §3.41 y §3.42).
 - Buscador de la fase 1 (`full` del 2026-11-26, `eval/results/phase1-2026-11-26-full.md`): 15.944 casos, 0 fugas, doc@5 tras reranker 91,0 %, p50 232 ms (RTX 5080, sin HTTP). Solo se midió sobre noticias (XQuAD-es y SQAC) y un corpus inventado.
