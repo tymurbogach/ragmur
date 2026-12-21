@@ -1363,3 +1363,11 @@ Llevarlo a un servicio pediría además el cambio de contrato, Z01, el panel y l
 - Escribir MCP a mano: el protocolo cambia y el SDK oficial lo sigue.
 
 **Túnel:** se abre en la primera llamada, en un puerto libre, y se reabre si muere. En Linux, `ssh` muere con el servidor aunque el agente lo mate de golpe (`PR_SET_PDEATHSIG`; un test lo comprueba).
+
+### 3.96 Excepción a D7: los agentes en la nube pueden leer los fragmentos (2026-12-21)
+
+**Contexto:** D7 dice que los documentos no salen de las máquinas de Tymur. Con el servidor MCP, `search` y `ask` llevan fragmentos al contexto del agente, y Claude Code, T3 Code y OpenCode usan modelos en la nube.
+
+**Decisión de Tymur:** conectar los tres. No subirá documentos propios: Ragmur se llena con documentos públicos de internet. Le da igual que esos proveedores los vean, y también lo que él subiera, porque ya lo comparte en portales de empleo.
+
+**Alcance:** la excepción cubre el uso por agentes. D7 sigue igual para el verificador remoto dentro de `answer`, que es otra decisión.
