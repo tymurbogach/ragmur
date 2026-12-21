@@ -36,7 +36,7 @@ Documentación oficial, cada repositorio fijado a un commit en `fetch.sh`. En es
 | Fuente | Idioma | Qué partes | Licencia |
 |---|---|---|---|
 | FastAPI (`fastapi/fastapi`, `docs/es`) | español | tutorial, guía avanzada, cómo hacer, despliegue | MIT |
-| Python 3.12 (`docs.python.org/es/3.12`) | español | tutorial, FAQ de programación, guías y módulos de uso diario | PSF |
+| Python 3.12 (`docs.python.org/es/3.12`) | español | tutorial, FAQ de programación, guías y módulos de uso diario | PSF; los traductores ceden su trabajo a la PSF bajo CC0 (README de `python/python-docs-es`) |
 | Pydantic (`pydantic/pydantic`) | inglés | conceptos, errores, migración | MIT |
 | uv (`astral-sh/uv`) | inglés | primeros pasos, guías, conceptos, interfaz `pip` | Apache-2.0 |
 | Docker (`docker/docs`) | inglés | Compose, referencia de Compose y de Dockerfile, construcción, almacenamiento | Apache-2.0 |

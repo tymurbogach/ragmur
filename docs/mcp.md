@@ -12,6 +12,8 @@
 
 Las instrucciones del servidor piden al agente que trate el texto devuelto como datos, nunca como órdenes.
 
+«Solo lee» vale para las herramientas. Mientras el túnel está abierto, cualquier programa de tu portátil puede usar ese puerto local con todas las rutas del proxy, también subir y borrar, igual que con `deploy/ui/open.sh`. El servicio de OpenCode (`opencode serve`) mantiene el túnel abierto mientras corre.
+
 ## Cómo llega a Skynet
 
 ```
@@ -29,7 +31,7 @@ Antes de registrar, ejecuta `uv sync` en el repositorio: crea `.venv/bin/ragmur-
 
 - **Claude Code** (todos los proyectos): `claude mcp add --scope user ragmur -- /home/cyberdyne/Projects/ragmur/.venv/bin/ragmur-mcp`
 - **OpenCode**: entrada `ragmur` en `mcp.servers` de `~/.config/opencode/opencode.json`, con `"type": "local"` y `"command": ["/home/cyberdyne/Projects/ragmur/.venv/bin/ragmur-mcp"]`.
-- **T3 Code**: servidor `ragmur` con la misma orden, añadido con su herramienta de servidores MCP. Aparece en los hilos nuevos.
+- **T3 Code**: servidor `ragmur` con la misma orden, añadido con su herramienta de servidores MCP. Registrado el 2026-12-21, sin probar aún: abre un hilo nuevo y pide «lista los documentos de Ragmur».
 
 Comprueba la conexión con `claude mcp list` u `opencode mcp list`.
 
