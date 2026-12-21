@@ -5,11 +5,11 @@
 ## 1. Objective
 
 - Project purpose: servicio RAG multi-tenant que ingiere documentos, los indexa y responde con citas. Fase 1: buscador y verificador, sin LLM en el servicio.
-- Current cycle: ninguno abierto. Último cerrado: ciclo A (2026-12-21), Ragmur para agentes con MCP y un corpus público. Historia anterior: ciclo W (2026-12-07): dos servicios (`core` y `answer`), plan del reentrenamiento y fase 2 hasta donde se pueda. Antes: ciclo R («refuerzo»): dejar la fase 1 lo más sólida posible con pruebas automáticas públicas con respuesta conocida, antes de repetir la comprobación completa (Z01) y abrir los sellados (U03). Petición del usuario del 2026-12-03.
+- Current cycle: ciclo I (plan, 2026-12-21): una IA como juez y un examen con tus documentos. Último cerrado: ciclo A (2026-12-21), Ragmur para agentes con MCP y un corpus público. Historia anterior: ciclo W (2026-12-07): dos servicios (`core` y `answer`), plan del reentrenamiento y fase 2 hasta donde se pueda. Antes: ciclo R («refuerzo»): dejar la fase 1 lo más sólida posible con pruebas automáticas públicas con respuesta conocida, antes de repetir la comprobación completa (Z01) y abrir los sellados (U03). Petición del usuario del 2026-12-03.
 - Qué pide el usuario: nada manual. No escribe preguntas ni lee PDF. Quiere pruebas largas, automáticas y con respuesta conocida, y usar la IA como ayudante donde haga falta.
 - Papel de la IA en este ciclo:
   - Los trabajadores de OpenCode escriben el código de las pruebas y explican los resultados.
-  - Ninguna prueba necesita un LLM como juez: la respuesta correcta sale del conjunto de datos y la nota la calcula un programa (regla 2 de `AGENTS.md`).
+  - Ninguna prueba necesita un LLM como juez: la respuesta correcta sale del conjunto de datos y la nota la calcula un programa (regla 2 de entonces; desde §3.98 un LLM también puede juzgar).
   - Un LLM solo aparecería como sistema bajo prueba, y este ciclo no lo requiere.
 - Outcome: cada conjunto externo medido con la misma disciplina (selección, confirmación) y publicado aparte; una lista de fallos encontrados y arreglados; un Z01 en verde con las etapas nuevas; U03 preparado.
 - Audience: el usuario (junior). Informes en español sencillo, pocas cifras y cada término explicado.
@@ -1426,3 +1426,127 @@ El texto que devuelven es contenido de documentos: las instrucciones del servido
 Limpieza del 2026-12-21 (orden de Tymur: borrar siempre lo que sobre, tras anotar lo necesario). En Skynet se borraron imágenes de vuelta atrás antiguas, la caché de compilación, copias de seguridad y carpetas de despliegue viejas, y el modelo del ciclo N: unos 136 GB. Quedan la vuelta atrás `pre-b5`, la copia de datos del 2026-11-19, el volumen `ragmur_ollama_eval` (redactores de prueba) y lo que no es de Ragmur. En el portátil se borraron modelos de líneas cerradas (lector, LettuceDetect, candidatos de M y verificadores X e Y): unos 15 GB. Queda `verifier-b1-epoch1`, el verificador en uso.
 
 Tareas de Tymur, sin bloquear: revisar 100 fallos a mano (corrector) y escribir preguntas sobre documentos propios.
+
+## Ciclo I: una IA como juez y un examen con tus documentos (plan, 2026-12-21)
+
+**Encargo de Tymur (2026-12-21):** «Borra la regla 2 donde dice que un agente de IA no puede decidir si es correcta o no la respuesta, luego crea plan para mejorar». La regla ya está cambiada (§3.98).
+
+### I.1 Punto de partida
+
+Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`, B1, RTX 5080):
+
+- Búsqueda: 30/30 en las dos mitades. Con 140 párrafos cortos no puede medir cambios.
+- Respuesta correcta y bien citada: 28/30 (`tune`) y 26/30 (`check`). Con 30 casos el margen es de unos ±15 puntos.
+- Abstención sin respuesta: 10/10 y 10/10.
+- Aviso de duda: 8 de 54 aciertos y 0 de 5 fallos. Es la peor debilidad medida.
+- Parte de los fallos son de la regla de puntuación: respuestas humanas largas que no aparecen palabra por palabra.
+- Con tus documentos: la pregunta de las prácticas falla aunque el fragmento citado dice «GesinFlot by TDI». Ningún examen mide hoy tus documentos.
+
+### I.2 Objetivo
+
+1. Un juez LLM en el que se pueda confiar, comprobado antes de usarlo.
+2. Un examen con más casos y con búsqueda medible.
+3. Un examen con tus 57 documentos.
+4. Mejorar el aviso de duda y la lectura de la evidencia, solo con cambios que pasen esos exámenes.
+
+### I.3 Reglas del ciclo
+
+- Regla 2 nueva (§3.98): un LLM puede escribir preguntas con su respuesta y juzgar. `/search` y `/verify` siguen sin LLM. Las cifras con LLM van aparte.
+- **El juez no es el sistema bajo prueba.** `qwen3.5:4b` redacta, así que no juzga. §3.72 muestra que los LLM locales pequeños juzgan mal.
+- **Juez en la nube por defecto.** Un segundo modelo local no cabe en la GPU de 16 GB junto a `core` y al 4b (§3.78). Toda llamada pasa por `llm/provider.py` (regla 7).
+- **Dos notas lado a lado.** `summary.json` guarda la nota del programa, la del juez y el nombre del modelo juez. La del programa no se borra.
+- **Mitades.** Se decide con `tune` y se confirma una vez con `check`. La reserva sellada de XQuAD no se abre.
+- **Cualquier redactor (§3.88).** Un cambio de la tubería no puede empeorar a ningún redactor de un panel de al menos dos familias: `qwen3.5:4b` y `gemma4:e4b`, medidos en la misma sesión. No se ajusta el prompt a un solo modelo.
+- **Decisiones cerradas que no se reabren:** redactor 9b (§3.78), `answer_top_k` 5 (§3.74), no entrenar el reordenador (§3.77), el verificador LLM no sustituye a B1 (§3.72), modelo propio del ciclo N (§3.93 y §3.94).
+- **Datos personales fuera de Git.** Las preguntas sobre tus documentos y sus respuestas van a `~/.local/share/ragmur/own-exam/`. A Git solo van resúmenes sin texto de tus documentos.
+- Skynet: comprobar con `nvidia-smi` que no hay un juego antes de usar la GPU. Sin Docker en el portátil.
+- El examen vivo exige un árbol de Git limpio: cada medida lleva su commit.
+
+### I.4 Fases
+
+| Id | Tarea | Depende de | Hecho cuando | Estado |
+|---|---|---|---|---|
+| I00 | Regla 2 cambiada y este plan | — | `AGENTS.md`, §3.98 y documentos que la repetían, en un commit `docs:`; plan aprobado por Tymur | Done: regla en `87105c0`, plan aprobado |
+| I01 | Juez LLM en `eval/` | I00, D1 | Ver I.5 | Pending |
+| I03 | Examen vivo más grande y con distractores | I00 | Ver I.5 | Pending |
+| I02 | Calibrar el juez con XQuAD | I01, I03 | Ver I.5 | Pending |
+| I04 | Examen con tus documentos | I02, D2 | Ver I.5 | Pending |
+| I05 | Aviso de duda | I02, I03, I04 | Ver I.5 | Pending |
+| I06 | Redactor que ignora la evidencia | I04 | Ver I.5 | Pending |
+| I07 | Cierre: documentación y limpieza | todas | Ver I.5 | Pending |
+
+### I.5 Detalle de cada fase
+
+**I01. Juez LLM.**
+- Módulo `eval/judge.py`. Recibe pregunta, respuestas correctas y respuesta de Ragmur. Devuelve `correct`, `partial` o `incorrect` y una razón corta.
+- Llama al LLM por `ragmur_answer.llm.provider`. El modelo sale de la configuración, nunca del código.
+- `live_exam.py` gana `--judge MODELO`. Sin la opción, todo sigue como hoy.
+- Una etiqueta no válida cuenta como `invalid` y se informa aparte. Un error del LLM no para el examen: la fila queda sin nota del juez.
+- Hecho cuando: tests con un LLM simulado, de camino bueno y de error (etiqueta no válida, cuota, tiempo agotado); `ruff`, `mypy` y la batería de `tests/eval` en verde.
+
+**I02. Calibrar el juez.** Va después de I03, para tener unos 100 casos por mitad. Las puertas se escriben en un commit antes de medir.
+- Casos positivos: respuestas de Ragmur que el programa da por correctas. El juez debe decir `correct` en al menos el 95 %.
+- Casos negativos construidos: cada pregunta con la respuesta correcta de otra pregunta del mismo artículo. El juez debe decir `incorrect` en al menos el 95 %. La respuesta correcta sale de la construcción del caso.
+- Estas dos puertas solo prueban casos fáciles. Lo que importa son los **cambios de nota**: casos que el programa da por mal y el juez por bien. Se cuentan aparte y se publica cada uno con su texto público, para leerlos.
+- Al menos dos jueces de familias distintas. Gana el que pasa las dos puertas con menos coste y tiempo.
+- Hecho cuando: un juez pasa las dos puertas en `tune` y las confirma en `check`. Si ninguno pasa, el ciclo sigue solo con la nota del programa y lo anota.
+
+**I03. Examen más grande y con distractores.**
+- Subir el número de casos: 100 contestables y todos los no contestables disponibles por mitad, unos 380 en total.
+- El tiempo lo marca el límite de 60 peticiones por minuto por clave, no la latencia. Cada caso hace dos peticiones, así que una pasada tarda al menos 13 minutos. Puede tardar más, porque `answer` también llama a `core` con la misma clave.
+- Añadir unos 5.000 párrafos distractores de MIRACL-es (Wikipedia en español, CC BY-SA, ya en el disco) al tenant `test`. Van juntos en unos 100 ficheros de 50 párrafos: 5.000 ficheros sueltos tardarían más de una hora por el mismo límite. La búsqueda se puntúa por el nombre del fichero de XQuAD, así que juntarlos no cambia la nota.
+- El filtro de fugas también mira los distractores: una pregunta sin respuesta no vale si su respuesta aparece en un distractor.
+- Nueva línea base, con la nota del juez si I02 pasó.
+- Hecho cuando: tests del plan con distractores y del filtro de fugas; búsqueda por debajo de 30/30 o, si sigue al 100 %, anotado que el examen no mide búsqueda.
+
+**I04. Examen con tus documentos.**
+- Un LLM lee cada documento de `tymur` y escribe preguntas con su respuesta. Objetivo: 150 preguntas.
+- Un programa solo guarda una pregunta si su respuesta aparece en el documento de origen.
+- Ragmur contesta por el proxy de la pantalla, en solo lectura. No sube ni borra nada en `tymur`.
+- El juez de I02 pone la nota. El LLM que escribe y el juez son modelos distintos, y ninguno es el redactor.
+- Mitades `tune` y `check` por documento, no por pregunta.
+- Límite que se anota: las preguntas escritas por un LLM copian las palabras del documento. Salen más fáciles que tus preguntas reales.
+- Hecho cuando: el fichero de preguntas está fuera de Git; hay una línea base por mitad; la pregunta de las prácticas está entre los casos.
+
+**I05. Aviso de duda.**
+- Medir `warned_when_right` y `warned_when_wrong` en los exámenes de I03 e I04.
+- Candidatos, solo con ajustes que ya existen: el corte de `weak_evidence`, `ANSWER_DOUBT_SIGNAL` y avisar cuando alguna frase no sale `supported`.
+- Puerta: avisar en más fallos sin pasar de un 15 % de aciertos avisados, en `tune`; confirmar en `check` y con el panel de dos redactores.
+- Un fallo cuenta si lo dicen el juez y el programa. Un cambio se adopta solo si mejora con la nota del juez y no empeora con la del programa: así un juez blando no deja pasar un cambio.
+- **Panel:** el examen vivo mide lo que está desplegado. Para medir `gemma4:e4b` hay que desplegar `answer` con otro `LLM_MODEL`, guardar la vuelta atrás y volver a `qwen3.5:4b` al terminar.
+- Las calibraciones atadas a `qwen3.5:4b` se apagan con otro redactor (§3.88, punto 3). Si pasa con la revisión de dudas, «no empeora a `gemma4:e4b`» se mide con esa señal apagada, y se anota.
+- Hecho cuando: un candidato pasa y se despliega con su vuelta atrás, o el ciclo anota que ninguno pasa.
+
+**I06. Redactor que ignora la evidencia.**
+- Clasificar los fallos de I04 en los que el fragmento correcto estaba entre los citados.
+- Proponer arreglos que no dependan del modelo, por ejemplo cómo se presenta el fragmento al redactor.
+- Puerta: mejora la media en `tune` sin empeorar a ningún redactor del panel; confirmar en `check`. Igual que en I05: mejora con la nota del juez y no empeora con la del programa. El panel se mide igual que en I05.
+- Hecho cuando: un arreglo pasa y se despliega con vuelta atrás, o se anota por qué ninguno pasa.
+
+**I07. Cierre.**
+- `docs/examen-vivo.md`, DECISIONS, LEARNING y README al día.
+- Borrar los recursos temporales en Skynet y en el portátil.
+- Push solo con el visto bueno de Tymur.
+
+### I.6 Verificación
+
+- Puerta de cada fase: `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest tests/eval`.
+- Puerta final: la batería completa. Los 31 fallos de integración de `core` sin PostgreSQL ni Qdrant (sin Docker en el portátil) siguen igual y no falla nada nuevo.
+- I02 a I06 necesitan Skynet encendido. I01, I02, I04 e I06 necesitan además la clave del juez en la nube.
+
+### I.7 Decisiones para Tymur
+
+- **D1. Juez en la nube.** Recomendado: sí. Un juez local cabe mal en la GPU y los pequeños juzgan mal (§3.72). Para el examen de XQuAD no sale nada privado.
+- **D2. Tus documentos al LLM de la nube en I04.** Las preguntas y el juez leen tu CV y tu homelab. En A5 dijiste que te daba igual que la nube viera tus datos. Recomendado: sí, excepto los documentos del homelab con nombres de red o direcciones, que se quedan fuera del examen.
+
+### I.8 Debate del plan
+
+- Una sola ronda, por el proceso corto que pidió Tymur. Revisor: un modelo más fuerte que ve toda la sesión.
+- Ronda 1, cambios aceptados:
+  - La memoria de los agentes aún decía la regla vieja: corregida.
+  - I03 se dimensiona por el límite de peticiones, y los distractores van en unos 100 ficheros.
+  - I02 va después de I03 para tener más casos, y cuenta aparte los cambios de nota.
+  - I05 e I06 adoptan un cambio solo si el juez mejora y el programa no empeora.
+  - El panel de redactores exige redesplegar `answer`, con vuelta atrás.
+- Sin desacuerdos abiertos.
+- Respuesta de Tymur (2026-12-21): «dale». Aprueba el plan, D1 (juez en la nube) y D2 (tus documentos a la nube, sin los del homelab con direcciones de red), y el push.
