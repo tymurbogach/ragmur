@@ -121,7 +121,7 @@ La puerta pedía los dos. No pasa, y el ciclo se para como decía el plan. El li
 4. Los pasajes comunes no explican la ganancia en `dev`. Sin los 48 casos que llevan alguno, sigue en +7,7 puntos (53,6 % a 61,3 %, p = 0,02).
 5. La ganancia en `dev` es una pista, no un resultado.
 
-**Guardado fuera de Git:** el modelo elegido está en Skynet, en `C:\Users\Timur\ragmur-n\out\epoch1`. La huella SHA-256 de `model.safetensors` es `f1abfcf03b659db9203a36ada6707623f416d3c9fe638b6d1be1666f8cc97c1d`. La época 2 y la copia del modelo base se borraron.
+**Guardado fuera de Git:** el modelo elegido (SHA-256 de `model.safetensors`: `f1abfcf03b659db9203a36ada6707623f416d3c9fe638b6d1be1666f8cc97c1d`) se borró el 2026-12-21. Se reproduce con `training/answerable_model.py`, la receta y la semilla. Quedan sus notas por caso en `eval/.datasets/answerable/out/`.
 
 ## Confirmación en NoMIRACL-es `test` (decidida por Tymur el 2026-12-21, escrita antes de leer)
 
@@ -169,3 +169,5 @@ Comando: `python -m eval.phase1.answerable confirm`, que escribe `confirm.json`.
 3. Patrón observado, por cómo se construye cada trampa. Gana donde la trampa no tiene ningún pasaje relevante entre los juzgados (NoMIRACL `dev` y `test`). No gana, o pierde, donde la trampa se hizo quitando el pasaje que contesta (validación del ciclo E y MLQA). No es la familia de datos: la validación del ciclo E sale de MIRACL-es `train`, como el entrenamiento, y allí tampoco gana. La causa es una hipótesis sin probar.
 
 **Recomendación, no decisión:** no llevarlo a producción. Con la misma falsa alarma avisa de 5 puntos menos de trampas en MLQA-es (38 a favor, 73 en contra, p = 0,001); esa cifra se calculó después de leer. Argumento, no medida: MLQA, artículos largos cortados en trozos, puede parecerse más a los documentos de un usuario que los pasajes sueltos de NoMIRACL. Según la regla de `8fa00da`, decide Tymur; además, un modelo nuevo en un servicio pide su acuerdo (reglas 9 y 10). El modelo se queda en Skynet hasta que conteste. El corte de 0,75 sigue siendo el aviso.
+
+**Decisión de Tymur (2026-12-21):** no va a producción; Ragmur es un RAG para él y aún no sabe para qué lo usará. El modelo se borró.

@@ -1366,7 +1366,10 @@ Plan en `eval/results/n-2026-12-20/plan.md`. Aprobado por Tymur el 2026-12-20.
 | N3 | Examen, lectura única | Las dos del ciclo E y MLQA sin daño | Cancelled: N2 no pasa; el examen sigue sin leer |
 | N4 | Inglés con MIRACL-en `train` | Solo si N3 pasa | Cancelled: N2 no pasa |
 | N5 | Llevarlo a producción | Solo si N3 pasa; contrato, Z01, panel y B7 | Cancelled: N2 no pasa |
-| N6 | Confirmar la pista de `dev` en NoMIRACL-es `test` (decisión de Tymur, 2026-12-21) | Las tres del examen, escritas antes de leer | Done: pasa (+8,7 a igual falsa alarma, p = 0,002). Pero en MLQA avisa 5 puntos menos (p = 0,001). Recomendación: no desplegar; decide Tymur (§3.94) |
+| N6 | Confirmar la pista de `dev` en NoMIRACL-es `test` (decisión de Tymur, 2026-12-21) | Las tres del examen, escritas antes de leer | Done: pasa (+8,7 a igual falsa alarma, p = 0,002). Pero en MLQA avisa 5 puntos menos (p = 0,001). Tymur decide no desplegar; modelo borrado (§3.94) |
 
+
+
+Limpieza del 2026-12-21 (orden de Tymur: borrar siempre lo que sobre, tras anotar lo necesario). En Skynet se borraron imágenes de vuelta atrás antiguas, la caché de compilación, copias de seguridad y carpetas de despliegue viejas, y el modelo del ciclo N: unos 136 GB. Quedan la vuelta atrás `pre-b5`, la copia de datos del 2026-11-19, el volumen `ragmur_ollama_eval` (redactores de prueba) y lo que no es de Ragmur. En el portátil se borraron modelos de líneas cerradas (lector, LettuceDetect, candidatos de M y verificadores X e Y): unos 15 GB. Queda `verifier-b1-epoch1`, el verificador en uso.
 
 Tareas de Tymur, sin bloquear: revisar 100 fallos a mano (corrector) y escribir preguntas sobre documentos propios.

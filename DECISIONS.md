@@ -1328,7 +1328,7 @@ En la selección el español no se movió; con `reserve` la ganancia real en esp
 3. Usarlo pide un plan nuevo con su puerta escrita antes y la decisión de Tymur.
 4. Aunque pase, las trampas del tipo del ciclo E seguirían avisadas en un 30 %.
 
-Llevarlo a un servicio pediría además el cambio de contrato, Z01, el panel y la puerta de B7. El modelo está en Skynet (`ragmur-n\out\epoch1`, SHA-256 `f1abfcf0…`), fuera de Git.
+Llevarlo a un servicio pediría además el cambio de contrato, Z01, el panel y la puerta de B7. El modelo (SHA-256 `f1abfcf0…`) se borró el 2026-12-21; se reproduce con la receta y la semilla fijadas.
 
 **Registro:** `eval/phase1/answerable.py`, `training/answerable_model.py`, `eval/results/n-2026-12-20/{plan.md,split.json,fit.json}`.
 
@@ -1342,7 +1342,7 @@ Llevarlo a un servicio pediría además el cambio de contrato, Z01, el panel y l
 
 **Patrón observado:** gana donde la trampa no tiene ningún pasaje relevante entre los juzgados (NoMIRACL). No gana, o pierde, donde la trampa se hizo quitando el pasaje que contesta (validación del ciclo E y MLQA). No es la familia de datos: la validación del ciclo E sale de MIRACL-es `train`, como el entrenamiento. La causa es una hipótesis.
 
-**Recomendación (decide Tymur):** no desplegarlo, por la pérdida en MLQA-es con la misma falsa alarma, una cifra calculada después de leer. La regla de `8fa00da` y las reglas 9 y 10 dejan la decisión a Tymur. Mientras tanto el modelo sigue en Skynet y el corte de 0,75 sigue siendo el aviso.
+**Decisión de Tymur (2026-12-21):** no va a producción. Ragmur es un RAG para él y aún no sabe para qué lo usará. El modelo se borró; se reproduce con la receta y la semilla fijadas. El corte de 0,75 sigue siendo el aviso.
 
 **Para quien lo reabra:** cada familia de examen necesita una puerta de trampas, no solo de falsas alarmas.
 
