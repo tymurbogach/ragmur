@@ -1467,7 +1467,7 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 | Id | Tarea | Depende de | Hecho cuando | Estado |
 |---|---|---|---|---|
 | I00 | Regla 2 cambiada y este plan | — | `AGENTS.md`, §3.98 y documentos que la repetían, en un commit `docs:`; plan aprobado por Tymur | Done: regla en `87105c0`, plan aprobado |
-| I01 | Juez LLM en `eval/` | I00, D1 | Ver I.5 | Pending |
+| I01 | Juez LLM en `eval/` | I00, D1 | Ver I.5 | Done: `eval/judge.py`, `--judge` en el examen; 34 tests del examen y del juez; puerta en verde |
 | I03 | Examen vivo más grande y con distractores | I00 | Ver I.5 | Pending |
 | I02 | Calibrar el juez con XQuAD | I01, I03 | Ver I.5 | Pending |
 | I04 | Examen con tus documentos | I02, D2 | Ver I.5 | Pending |

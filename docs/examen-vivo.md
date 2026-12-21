@@ -23,6 +23,16 @@ El examen vivo mide el Ragmur que está funcionando en Skynet. Usa preguntas cuy
 
 Una respuesta correcta con otras palabras cuenta como fallo. El error es igual en todas las ejecuciones, así que la comparación entre ejecuciones sigue valiendo.
 
+## El juez (opcional)
+
+Con `--judge`, una IA en la nube pone una segunda nota a cada respuesta dada a una pregunta con respuesta: `correct`, `partial` o `incorrect`. La nota del programa no cambia: las dos salen lado a lado.
+
+- El juez nunca es el modelo que redacta en Ragmur. Jueces disponibles: `gemini-flash`, `gpt-oss`, `deepseek-flash` y `glm-flash` (`eval/judge.py`).
+- El resumen cuenta aparte dónde no coinciden: el programa dice fallo y el juez acierto, o al revés.
+- Una etiqueta que el juez no devuelve bien cuenta como `invalid`. Un error del proveedor cuenta como `error`. Los dos salen como «sin nota».
+- La clave del juez se lee de tu entorno, de OpenCode o del `.env` del repositorio, y nunca se muestra.
+- Antes de afinar nada con el juez, hay que comprobarlo contra la nota del programa (ciclo I, fase I02).
+
 ## Las dos mitades
 
 Los artículos se reparten en `tune` y `check`.
@@ -38,6 +48,7 @@ Requisitos: Skynet encendido, Ragmur en marcha y nadie jugando (el examen usa la
 ```bash
 uv run python -m eval.live_exam --plan                      # qué se subiría y preguntaría
 uv run python -m eval.live_exam --label "qué he cambiado"   # examen completo
+uv run python -m eval.live_exam --judge gpt-oss             # y además nota del juez
 ```
 
 Al terminar, la terminal muestra una tabla con cada medida por mitad y la diferencia frente a la ejecución anterior. El resumen también apunta los ajustes de Skynet que había en ese momento: modelo, candidatos y verificador. Nunca lee las contraseñas.

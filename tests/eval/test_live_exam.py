@@ -9,8 +9,9 @@ import httpx
 import pytest
 from eval.live_exam import ExamCase, doc_filename, pick_cases, plan_exam, score_case, summarize
 
-from eval import live_exam
+from eval import judge, live_exam
 from eval.reader import xquad
+from ragmur_answer.core.config import LLMSettings
 
 TITLES = [f"Artículo {number}" for number in range(12)]
 DEV_SIZE = 8
@@ -248,3 +249,52 @@ def test_settings_round_trip_marks_missing_values_as_default() -> None:
         "answer": {"LLM_MODEL": "ollama_chat/qwen3.5:4b", "ANSWER_TOP_K": "(default)"},
         "api": {"CHUNK_SIZE": "800"},
     }
+
+
+async def test_judge_rows_grades_only_answers_to_answerable_cases(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen: list[tuple[str, tuple[str, ...], str]] = []
+
+    async def fake_grade_many(
+        items: list[tuple[str, tuple[str, ...], str]], **_: Any
+    ) -> list[judge.Grade]:
+        seen.extend(items)
+        return [judge.Grade("correct", "ok", 0.1) for _ in items]
+
+    monkeypatch.setattr(judge, "grade_many", fake_grade_many)
+    cases = [case(), case(), case("absent")]
+    rows = [
+        score_case(cases[0], [], body("Son cuarenta y dos [1]."), 1),
+        score_case(cases[1], [], body(None), 1),
+        score_case(cases[2], [], body("Inventado."), 1),
+    ]
+    settings = LLMSettings(_env_file=None, llm_model="groq/test")
+    judged = await live_exam.judge_rows(cases, rows, settings)
+    assert seen == [("¿Cuál es la cifra?", ("42",), "Son cuarenta y dos .")]
+    assert judged[0]["judge"] == "correct"
+    assert "judge" not in judged[1] and "judge" not in judged[2]
+    assert "judge" not in rows[0]
+
+
+def test_summarize_reports_judge_and_where_it_disagrees_with_the_program() -> None:
+    def judged(answer: str | None, verdict: str | None) -> dict[str, Any]:
+        row = {**score_case(case(), [], body(answer), 1), "half": "tune"}
+        if verdict is not None:
+            row["judge"] = verdict
+        return row
+
+    rows = [
+        judged("Es 42.", "correct"),
+        judged("Es 42.", "incorrect"),
+        judged("Cuarenta y dos.", "correct"),
+        judged("Es 7.", "error"),
+        judged(None, None),
+    ]
+    tune = summarize(rows)["tune"]["judge"]
+    assert tune["correct"]["successes"] == 2
+    assert tune["incorrect"]["successes"] == 2
+    assert tune["unscored"]["successes"] == 1
+    assert tune["program_wrong_judge_correct"] == 1
+    assert tune["program_right_judge_incorrect"] == 1
+    assert "judge" not in summarize([judged("Es 42.", None)])["tune"]

@@ -8,12 +8,14 @@ Qué hace, desde el portátil y contra Skynet:
    los 5 primeros?) y a `POST /v1/answer` de `answer` (¿la respuesta es correcta?).
 3. Puntúa con un programa y guarda un resumen por ejecución.
 
-Reglas (AGENTS.md regla 2, DECISIONS.md §3.41 y §3.97):
+Reglas (AGENTS.md regla 2, DECISIONS.md §3.41, §3.97 y §3.98):
 
-- La respuesta correcta sale del dataset: respuestas humanas de XQuAD-es. Ningún LLM
-  escribe etiquetas ni juzga. `correct` exige que una respuesta humana aparezca en la
-  respuesta (texto normalizado, con límites de palabra). Una respuesta correcta dicha con
-  otras palabras cuenta como fallo: el error es el mismo en todas las ejecuciones.
+- La respuesta correcta sale del dataset: respuestas humanas de XQuAD-es. La nota del
+  programa exige que una respuesta humana aparezca en la respuesta (texto normalizado,
+  con límites de palabra). Una respuesta correcta dicha con otras palabras cuenta como
+  fallo: el error es el mismo en todas las ejecuciones.
+- Con `--judge`, un LLM en la nube (`eval/judge.py`) también pone nota a cada respuesta
+  dada a una pregunta con respuesta. Las dos notas se guardan lado a lado.
 - Las preguntas de los artículos que no se suben no tienen respuesta en el tenant: lo
   correcto es abstenerse. Se descartan las que tienen su respuesta humana escrita en
   algún párrafo subido (otro artículo puede tratar el mismo tema). Aun así, una
@@ -25,6 +27,7 @@ Reglas (AGENTS.md regla 2, DECISIONS.md §3.41 y §3.97):
 Uso:
     uv run python -m eval.live_exam --plan            # qué se subiría y preguntaría
     uv run python -m eval.live_exam                   # sube lo que falte y examina
+    uv run python -m eval.live_exam --judge gpt-oss   # y además pone nota un juez LLM
 """
 
 from __future__ import annotations
@@ -49,9 +52,11 @@ from typing import Any, Final, Literal
 import httpx
 from deploy.upload_folder import Report, run, send
 
+from eval import judge as judges
 from eval.reader import xquad
 from eval.reader.gitstate import is_dirty_tree
 from eval.reader.scoring import contains_span, normalize_es, proportion
+from ragmur_answer.core.config import LLMSettings
 from ragmur_mcp.tunnel import Endpoint, FixedEndpoint, SshTunnel
 
 logger = logging.getLogger(__name__)
@@ -221,6 +226,7 @@ def score_case(
     if not answered:
         row["outcome"] = "abstained"
         return row
+    row["answer"] = str(answer)
     text = normalize_es(CITATION_MARK.sub(" ", str(answer)))
     correct = any(contains_span(text, normalize_es(gold)) for gold in case.answers)
     cited_right = case.filename in cited
@@ -234,6 +240,32 @@ def _rate(rows: list[dict[str, Any]], test: Callable[[dict[str, Any]], bool]) ->
 
 def _outcome_is(wanted: str) -> Callable[[dict[str, Any]], bool]:
     return lambda row: row["outcome"] == wanted
+
+
+def judge_summary(answerable: list[dict[str, Any]]) -> dict[str, Any]:
+    """Notas del juez sobre los casos con respuesta, y dónde no coincide con el programa.
+
+    Una abstención cuenta como `incorrect` para el juez: no da la información.
+    """
+    program_right = ("right", "right_uncited")
+
+    def verdict(row: dict[str, Any]) -> str:
+        return "incorrect" if row["outcome"] == "abstained" else str(row.get("judge"))
+
+    return {
+        "correct": _rate(answerable, lambda row: verdict(row) == "correct"),
+        "partial": _rate(answerable, lambda row: verdict(row) == "partial"),
+        "incorrect": _rate(answerable, lambda row: verdict(row) == "incorrect"),
+        "unscored": _rate(answerable, lambda row: verdict(row) in ("invalid", "error")),
+        "program_wrong_judge_correct": sum(
+            1 for row in answerable if row["outcome"] == "wrong" and verdict(row) == "correct"
+        ),
+        "program_right_judge_incorrect": sum(
+            1
+            for row in answerable
+            if row["outcome"] in program_right and verdict(row) == "incorrect"
+        ),
+    }
 
 
 def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
@@ -258,6 +290,8 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "seconds_p50": statistics.median(seconds) if seconds else None,
             "errors": sum(1 for row in rows if row["half"] == half and row["outcome"] == "error"),
         }
+        if any("judge" in row for row in answerable):
+            summary[half]["judge"] = judge_summary(answerable)
     return summary
 
 
@@ -311,6 +345,31 @@ async def examine(cases: list[ExamCase], core: str, answer: str, key: str) -> li
             if number % 10 == 0 or number == len(cases):
                 logger.info("asked %d of %d", number, len(cases))
     return rows
+
+
+async def judge_rows(
+    cases: list[ExamCase], rows: list[dict[str, Any]], settings: LLMSettings
+) -> list[dict[str, Any]]:
+    """Añade la nota del juez a cada respuesta dada a una pregunta con respuesta."""
+    picked = [
+        index
+        for index, (case, row) in enumerate(zip(cases, rows, strict=True))
+        if case.kind == "answerable" and "answer" in row
+    ]
+    items = [
+        (
+            cases[index].question,
+            cases[index].answers,
+            CITATION_MARK.sub("", rows[index]["answer"]).strip(),
+        )
+        for index in picked
+    ]
+    grades = await judges.grade_many(items, settings=settings)
+    judged = [dict(row) for row in rows]
+    for index, grade in zip(picked, grades, strict=True):
+        judged[index] |= {"judge": grade.verdict, "judge_reason": grade.reason}
+    logger.info("judged %d answers", len(grades))
+    return judged
 
 
 def read_key(path: Path) -> str:
@@ -405,6 +464,11 @@ def report_lines(summary: dict[str, Any], before: dict[str, Any] | None) -> list
         ("Avisa de duda cuando acierta", ("warned_when_right",)),
         ("Avisa de duda cuando falla", ("warned_when_wrong",)),
     ]
+    if "judge" in summary["halves"]["tune"]:
+        rows += [
+            ("Juez: respuesta correcta", ("judge", "correct")),
+            ("Juez: respuesta a medias", ("judge", "partial")),
+        ]
     lines = [f"{'':42} {'tune':>22} {'check':>22}"]
     for label, path in rows:
         lines.append(f"{label:42} {cell('tune', path):>22} {cell('check', path):>22}")
@@ -420,6 +484,9 @@ async def main_async(args: argparse.Namespace) -> int:
         logger.info("%d documents to keep in the test tenant", len(plan.documents))
         logger.info("cases: %s", dict(sorted(kinds.items())))
         return 0
+    chosen = judges.JUDGES[args.judge] if args.judge else None
+    # La clave se comprueba antes de examinar: sin ella, el juez fallaría al final.
+    judge_settings = judges.judge_settings(chosen) if chosen else None
     if is_dirty_tree() and not args.allow_dirty:
         raise SystemExit("Uncommitted changes in src or eval: commit them or pass --allow-dirty")
     key = read_key(args.key_file)
@@ -436,6 +503,8 @@ async def main_async(args: argparse.Namespace) -> int:
     finally:
         await core_tunnel.close()
         await answer_tunnel.close()
+    if judge_settings is not None:
+        rows = await judge_rows(cases, rows, judge_settings)
     stamp = started.strftime("%Y-%m-%dT%H%MZ")
     folder = RESULTS_DIR / stamp
     (folder / "per_query").mkdir(parents=True, exist_ok=True)
@@ -449,6 +518,7 @@ async def main_async(args: argparse.Namespace) -> int:
         "cases": dict(Counter(f"{case.half}/{case.kind}" for case in cases)),
         "search": {"top_k": TOP_K, "candidates": CANDIDATES, "rerank": True},
         "deployment": deployment_settings(args.host),
+        "judge": asdict(chosen) if chosen else None,
         "halves": summarize(rows),
         "note": "Search is phase 1 (no LLM). Answer figures include the LLM of the deployment.",
     }
@@ -473,6 +543,9 @@ def main() -> None:
     parser.add_argument("--key-file", type=Path, default=KEY_FILE)
     parser.add_argument("--label", default="", help="free note, e.g. what changed")
     parser.add_argument("--allow-dirty", action="store_true")
+    parser.add_argument(
+        "--judge", choices=sorted(judges.JUDGES), help="also grade answers with this LLM judge"
+    )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)

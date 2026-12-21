@@ -78,3 +78,5 @@ conversación en que salió.
 - Mitades `tune` y `check` — Se decide un cambio con una mitad de las preguntas y se confirma con la otra; si solo mejora la primera, el cambio se ajustó a esas preguntas y no es una mejora real — eval/live_exam.py
 - Intervalo de Wilson — Margen alrededor de un porcentaje calculado con pocos casos: con 30 preguntas, un 87 % puede ser en realidad un 70 % o un 95 %, así que una diferencia pequeña entre dos ejecuciones puede ser ruido — eval/reader/scoring.py
 - Fuga entre casos — Una pregunta que debería quedar sin respuesta la tiene escrita en otro documento subido; el examen la quita comprobándolo con un programa — eval/live_exam.py
+- Juez LLM — Una IA en la nube pone una segunda nota junto a la del programa; nunca es el modelo que redacta, para que no se corrija a sí mismo — eval/judge.py
+- `asyncio.Semaphore` — Deja pasar solo N tareas a la vez; con `gather` lanza muchas llamadas sin pasar del límite de peticiones del proveedor — eval/judge.py
