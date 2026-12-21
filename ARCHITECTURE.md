@@ -565,7 +565,7 @@ Cabecera `X-API-Key` del cliente: `answer` la reenvía a `core` y no la valida. 
 
 ### Pantalla local — `docker-compose.ui.yml` (opcional)
 
-Una página estática (`deploy/ui/site/`, sin framework ni paso de compilación) para subir documentos y preguntar. Un nginx la sirve en `127.0.0.1:8200` e inyecta la clave de un tenant desde un fichero fuera de Git. No añade lógica: deja pasar `/v1/documents` y `POST /v1/search` de `core` y `/v1/answer` de `answer`, y responde 404 a cualquier otra ruta. La página no usa `/v1/search`: esa ruta es para el servidor MCP.
+Una página estática (`deploy/ui/site/`, sin framework ni paso de compilación) para subir documentos y preguntar. Un nginx la sirve en `127.0.0.1:8200` e inyecta la clave de un tenant desde un fichero fuera de Git. No añade lógica: deja pasar `/v1/documents` y `POST /v1/search` de `core` y `/v1/answer` de `answer`, y responde 404 a cualquier otra ruta. La página no usa `/v1/search`: esa ruta es para el servidor MCP. La página sube archivos sueltos o carpetas enteras (solo los formatos admitidos). Ante un 429, o un 503 con `Retry-After`, espera lo que pide el servidor y repite.
 
 Quien llega al puerto actúa como ese tenant. Por eso solo se publica en el bucle local, comprueba `Host` y exige la cabecera `X-Ragmur-UI`. Desde otra máquina se entra por túnel SSH (`deploy/ui/open.sh`).
 

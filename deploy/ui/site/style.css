@@ -23,14 +23,20 @@ body {
   color: var(--ink);
   font: 16px/1.5 var(--sans);
 }
-aside { background: var(--side); padding: 1.5rem 1.25rem; border-right: 1px solid var(--line); }
+aside {
+  background: var(--side); padding: 1.5rem 1.25rem; border-right: 1px solid var(--line);
+  display: flex; flex-direction: column;
+  position: sticky; top: 0; height: 100vh; align-self: start;
+}
 .brand { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 2rem; }
 h1 { font: 600 2rem/1 var(--serif); margin: 0; }
 #language {
   border: 0; background: none; padding: 0; cursor: pointer;
   color: var(--pine); font: inherit; font-size: .85rem; text-decoration: underline;
 }
-h2 { font-size: .95rem; margin: 0 0 .75rem; }
+.docs-head { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 .75rem; }
+h2 { font-size: .95rem; margin: 0; }
+.count { font-size: .78rem; color: var(--muted); }
 .drop {
   display: flex; flex-direction: column; gap: .3rem;
   padding: 1rem; border: 1.5px dashed var(--pine); border-radius: 10px;
@@ -40,10 +46,24 @@ h2 { font-size: .95rem; margin: 0 0 .75rem; }
 .drop span { font-size: .8rem; color: var(--muted); }
 .drop.over { background: var(--marker); }
 .drop:focus-within { outline: 2px solid var(--pine); outline-offset: 2px; }
-.drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.drop input, .folder input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.folder {
+  align-self: flex-start; margin-top: .5rem; cursor: pointer;
+  color: var(--pine); font-size: .82rem; text-decoration: underline;
+}
+.folder:focus-within { outline: 2px solid var(--pine); outline-offset: 2px; }
 .message { font-size: .85rem; margin: .75rem 0 0; white-space: pre-line; }
 .message:empty { display: none; }
-#docs { list-style: none; margin: 1rem 0 0; padding: 0; }
+.message.quiet { color: var(--muted); }
+#filter {
+  margin-top: 1rem; width: 100%; padding: .45rem .65rem;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--paper);
+  color: inherit; font: .88rem var(--sans);
+}
+#docs {
+  list-style: none; margin: 1rem -.5rem 0 0; padding: 0 .5rem 0 0;
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+}
 #docs li {
   display: grid; grid-template-columns: 1fr auto; gap: 0 .5rem; align-items: baseline;
   padding: .6rem 0; border-top: 1px solid var(--line);
@@ -90,9 +110,16 @@ article h3 { font: 600 1.05rem/1.35 var(--sans); margin: 0 0 .75rem; color: var(
 }
 .warning strong { display: block; }
 .claims { margin: .4rem 0 0; padding-left: 1.2rem; color: var(--ink); }
+.cite {
+  border: 0; padding: 0 .05em; margin: 0; background: none; cursor: pointer;
+  color: var(--pine); font: inherit; font-size: .8em; vertical-align: .15em;
+  text-decoration: underline dotted; text-underline-offset: .15em;
+}
+.cite:hover { text-decoration-style: solid; }
 .sources { margin-top: 1.25rem; display: grid; gap: .5rem; max-width: 46rem; }
 details { border: 1px solid var(--line); border-radius: 8px; background: #fff; }
 summary { padding: .55rem .8rem; cursor: pointer; font-size: .88rem; overflow-wrap: anywhere; }
+details.picked { border-color: var(--pine); box-shadow: 0 0 0 1px var(--pine); }
 details p {
   margin: 0; padding: 0 .8rem .8rem; font: 1rem/1.7 var(--serif);
   white-space: pre-wrap; overflow-wrap: anywhere;
@@ -103,7 +130,9 @@ mark {
 }
 @media (max-width: 46rem) {
   body { grid-template-columns: 1fr; }
-  aside { border-right: 0; border-bottom: 1px solid var(--line); }
+  aside { border-right: 0; border-bottom: 1px solid var(--line); position: static; height: auto; }
+  #docs { max-height: 45vh; }
+  main { order: -1; padding-bottom: 1.5rem; }
   .brand { margin-bottom: 1.25rem; }
   #ask { flex-direction: column; }
   #ask button { padding: .75rem; }

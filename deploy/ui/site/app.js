@@ -7,12 +7,22 @@ const HEADERS = { "X-Ragmur-UI": "1" };
 const EXTENSIONS = [".pdf", ".docx", ".txt", ".md"];
 const MAX_BYTES = 20 * 1024 * 1024;
 const POLL_MS = 4000;
+const PAGE_SIZE = 100;
+const MAX_TRIES = 5;
+const MAX_WAIT_S = 60;
+const REFRESH_EVERY = 10;
+const SHOW_FILTER_FROM = 7;
 const BUSY = new Set(["pending", "processing", "extracted", "deleting"]);
 const TEXT = {
   es: {
     documents: "Tus documentos",
     add: "Añadir documentos",
-    addHint: "Arrástralos aquí o haz clic. PDF, Word, TXT o Markdown, hasta 20 MB.",
+    addHint: "Arrastra aquí archivos o carpetas, o haz clic. PDF, Word, TXT o Markdown, hasta 20 MB.",
+    pickFolder: "o elige una carpeta entera",
+    filter: "Buscar por nombre",
+    noMatch: "Ningún documento se llama así.",
+    count: (n) => (n === 1 ? "1 documento" : `${n} documentos`),
+    countFiltered: (shown, n) => `${shown} de ${n}`,
     placeholder: "Pregúntale algo a tus documentos",
     questionLabel: "Tu pregunta",
     ask: "Preguntar",
@@ -36,8 +46,11 @@ const TEXT = {
     remove: "Borrar",
     removeLabel: (name) => `Borrar ${name}`,
     confirmRemove: (name) => `¿Borrar «${name}»? No se puede deshacer.`,
-    uploading: (name) => `Subiendo ${name}…`,
-    duplicate: "ya lo tenías subido.",
+    uploading: (done, total, name) => `Subiendo ${done} de ${total}: ${name}…`,
+    uploaded: (n) => (n === 1 ? "1 documento subido. Ragmur lo está leyendo." : `${n} documentos subidos. Ragmur los está leyendo.`),
+    duplicates: (n) => (n === 1 ? "1 ya lo tenías subido." : `${n} ya los tenías subidos.`),
+    skipped: (n) => (n === 1 ? "1 archivo no es PDF, Word, TXT ni Markdown: lo he saltado." : `${n} archivos no son PDF, Word, TXT ni Markdown: los he saltado.`),
+    citeLabel: (n) => `Ver la fuente ${n}`,
     page: (start, end) => (start === end ? `, página ${start}` : `, páginas ${start} a ${end}`),
     unchecked: "Esta respuesta no la he podido comprobar.",
     contradicted: "Esto contradice lo que pone en tus documentos:",
@@ -55,7 +68,12 @@ const TEXT = {
   en: {
     documents: "Your documents",
     add: "Add documents",
-    addHint: "Drop them here or click. PDF, Word, TXT or Markdown, up to 20 MB.",
+    addHint: "Drop files or folders here, or click. PDF, Word, TXT or Markdown, up to 20 MB.",
+    pickFolder: "or pick a whole folder",
+    filter: "Search by name",
+    noMatch: "No document has that name.",
+    count: (n) => (n === 1 ? "1 document" : `${n} documents`),
+    countFiltered: (shown, n) => `${shown} of ${n}`,
     placeholder: "Ask your documents something",
     questionLabel: "Your question",
     ask: "Ask",
@@ -79,8 +97,11 @@ const TEXT = {
     remove: "Delete",
     removeLabel: (name) => `Delete ${name}`,
     confirmRemove: (name) => `Delete “${name}”? This cannot be undone.`,
-    uploading: (name) => `Uploading ${name}…`,
-    duplicate: "you had already uploaded it.",
+    uploading: (done, total, name) => `Uploading ${done} of ${total}: ${name}…`,
+    uploaded: (n) => (n === 1 ? "1 document uploaded. Ragmur is reading it." : `${n} documents uploaded. Ragmur is reading them.`),
+    duplicates: (n) => (n === 1 ? "You had already uploaded 1 of them." : `You had already uploaded ${n} of them.`),
+    skipped: (n) => (n === 1 ? "1 file is not PDF, Word, TXT or Markdown: I skipped it." : `${n} files are not PDF, Word, TXT or Markdown: I skipped them.`),
+    citeLabel: (n) => `Show source ${n}`,
     page: (start, end) => (start === end ? `, page ${start}` : `, pages ${start} to ${end}`),
     unchecked: "I could not check this answer.",
     contradicted: "This contradicts what your documents say:",
@@ -118,6 +139,9 @@ function applyLanguage() {
   const question = $("question");
   question.placeholder = t.placeholder;
   question.setAttribute("aria-label", t.questionLabel);
+  const filter = $("filter");
+  filter.placeholder = t.filter;
+  filter.setAttribute("aria-label", t.filter);
   renderDocuments(documents);
 }
 
@@ -140,37 +164,79 @@ function el(tag, className, text) {
   return node;
 }
 
+const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+// Segundos que pide esperar el servidor antes de repetir, o null si no se repite.
+// Un 429 (demasiadas peticiones) se repite siempre; un 503 solo si trae Retry-After.
+function retryAfter(response) {
+  const header = response.headers.get("Retry-After");
+  if (response.status !== 429 && !(response.status === 503 && header)) return null;
+  const seconds = Number(header);
+  return Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds, MAX_WAIT_S) : 5;
+}
+
 async function api(path, options = {}) {
-  let response;
-  try {
-    response = await fetch(path, { ...options, headers: { ...HEADERS, ...options.headers } });
-  } catch {
-    throw new Error(t.errors[502]);
+  for (let attempt = 1; ; attempt += 1) {
+    let response;
+    try {
+      response = await fetch(path, { ...options, headers: { ...HEADERS, ...options.headers } });
+    } catch {
+      throw new Error(t.errors[502]);
+    }
+    const wait = retryAfter(response);
+    if (wait !== null && attempt < MAX_TRIES) {
+      await sleep(wait * 1000);
+      continue;
+    }
+    if (!response.ok) {
+      throw new Error(t.errors[response.status] || t.otherError(response.status));
+    }
+    return response.status === 204 ? null : response.json();
   }
-  if (!response.ok) {
-    throw new Error(t.errors[response.status] || t.otherError(response.status));
-  }
-  return response.status === 204 ? null : response.json();
 }
 
 let pollTimer;
+let listPages = 1;
 
 async function listDocuments() {
   const items = [];
   let cursor = null;
+  listPages = 0;
   do {
-    const query = new URLSearchParams({ limit: "100" });
+    const query = new URLSearchParams({ limit: String(PAGE_SIZE) });
     if (cursor) query.set("cursor", cursor);
     const page = await api(`/v1/documents?${query}`);
+    listPages += 1;
     items.push(...page.items);
     cursor = page.next_cursor;
   } while (cursor);
   return items;
 }
 
+// Lo que aún se lee va arriba, luego lo que falló y al final lo listo.
+// Dentro de cada grupo, lo más nuevo primero: lo que acabas de subir se ve sin buscarlo.
+function rank(doc) {
+  if (BUSY.has(doc.status)) return 0;
+  return doc.status === "indexed" ? 2 : 1;
+}
+
+function byRankThenNewest(a, b) {
+  return rank(a) - rank(b) || String(b.created_at).localeCompare(String(a.created_at));
+}
+
+// Sin mayúsculas ni tildes: «nomina» encuentra «Nómina».
+const fold = (text) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+
 function renderDocuments(items) {
-  documents = items;
-  $("docs").replaceChildren(...items.map((doc) => {
+  documents = [...items].sort(byRankThenNewest);
+  const filter = $("filter");
+  filter.hidden = documents.length < SHOW_FILTER_FROM;
+  const wanted = filter.hidden ? "" : fold(filter.value.trim());
+  const shown = wanted ? documents.filter((doc) => fold(doc.filename).includes(wanted)) : documents;
+  $("docs-count").textContent = !documents.length ? ""
+    : wanted ? t.countFiltered(shown.length, documents.length) : t.count(documents.length);
+  $("docs-none").hidden = !wanted || shown.length > 0;
+  $("docs").replaceChildren(...shown.map((doc) => {
     const row = el("li");
     row.append(el("span", "name", doc.filename));
     row.append(el("span", `state ${doc.status}`, t.states[doc.status] || doc.status));
@@ -190,7 +256,9 @@ async function refresh() {
   try {
     const items = await listDocuments();
     renderDocuments(items);
-    if (items.some((doc) => BUSY.has(doc.status))) pollTimer = setTimeout(refresh, POLL_MS);
+    // Cada vuelta gasta una petición por cada 100 documentos, y el límite es por minuto:
+    // con muchos documentos se pregunta más despacio.
+    if (items.some((doc) => BUSY.has(doc.status))) pollTimer = setTimeout(refresh, POLL_MS * listPages);
   } catch (error) {
     $("docs-message").textContent = error.message;
     pollTimer = setTimeout(refresh, POLL_MS * 3);
@@ -208,30 +276,63 @@ async function deleteDocument(doc) {
   refresh();
 }
 
+const readable = (file) => EXTENSIONS.some((ext) => file.name.toLowerCase().endsWith(ext));
+
+// `files` viene de un clic, de arrastrar o de una carpeta. En una carpeta es normal que
+// haya fotos u otros archivos: se cuentan juntos en vez de listarlos uno a uno.
 async function upload(files) {
+  const hidden = (file) => file.name.startsWith(".");
+  const wanted = files.filter((file) => !hidden(file));
+  const accepted = wanted.filter(readable);
   const problems = [];
-  for (const file of files) {
-    const name = file.name.toLowerCase();
-    if (!EXTENSIONS.some((ext) => name.endsWith(ext))) {
-      problems.push(`${file.name}: ${t.errors[415]}`);
-      continue;
-    }
-    if (file.size > MAX_BYTES) {
-      problems.push(`${file.name}: ${t.errors[413]}`);
-      continue;
-    }
-    $("docs-message").textContent = t.uploading(file.name);
+  const skipped = wanted.length - accepted.length;
+  let uploaded = 0;
+  let duplicates = 0;
+  const sendable = accepted.filter((file) => {
+    if (file.size <= MAX_BYTES) return true;
+    problems.push(`${file.name}: ${t.errors[413]}`);
+    return false;
+  });
+  for (const [index, file] of sendable.entries()) {
+    $("docs-message").textContent = t.uploading(index + 1, sendable.length, file.name);
     const form = new FormData();
     form.append("file", file);
     try {
       const result = await api("/v1/documents", { method: "POST", body: form });
-      if (result.duplicate) problems.push(`${file.name}: ${t.duplicate}`);
+      if (result.duplicate) duplicates += 1;
+      else uploaded += 1;
     } catch (error) {
       problems.push(`${file.name}: ${error.message}`);
     }
+    if ((index + 1) % REFRESH_EVERY === 0) refresh();
   }
-  $("docs-message").textContent = problems.join("\n");
+  const summary = [];
+  if (uploaded) summary.push(t.uploaded(uploaded));
+  if (duplicates) summary.push(t.duplicates(duplicates));
+  if (skipped) summary.push(t.skipped(skipped));
+  $("docs-message").textContent = [...summary, ...problems].join("\n");
   refresh();
+}
+
+// Una carpeta arrastrada llega como «entrada»: se recorre entera, subcarpetas incluidas.
+function entryFiles(entry) {
+  if (entry.isFile) return new Promise((resolve, reject) => { entry.file((file) => resolve([file]), reject); });
+  if (!entry.isDirectory) return Promise.resolve([]);
+  const reader = entry.createReader();
+  const readBatch = () => new Promise((resolve, reject) => { reader.readEntries(resolve, reject); });
+  return (async () => {
+    const children = [];
+    for (let batch = await readBatch(); batch.length; batch = await readBatch()) children.push(...batch);
+    return (await Promise.all(children.map(entryFiles))).flat();
+  })();
+}
+
+async function droppedFiles(transfer) {
+  // Las entradas se piden antes de esperar nada: después el navegador las vacía.
+  const entries = [...transfer.items]
+    .map((item) => (item.webkitGetAsEntry ? item.webkitGetAsEntry() : null));
+  if (entries.some((entry) => entry === null)) return [...transfer.files];
+  return (await Promise.all(entries.map(entryFiles))).flat();
 }
 
 function place(citation) {
@@ -279,22 +380,58 @@ function renderAnswer(article, data) {
     warning.append(el("span", "", data.weak_evidence === true ? t.warningWeak : t.warningDoubt));
     article.append(warning);
   }
-  article.append(el("p", "answer", data.answer));
+  const sources = sourceList(data.citations);
+  article.append(answerText(data.answer, sources));
   article.append(...verdictNotes(data));
   const total = data.timings_ms && data.timings_ms.total;
   if (typeof total === "number") article.append(el("p", "took", t.took((total / 1000).toFixed(1))));
-  if (!data.citations.length) return;
-  const sources = el("div", "sources");
-  for (const citation of data.citations) {
+  if (!sources.size) return;
+  const box = el("div", "sources");
+  box.append(...sources.values());
+  article.append(box);
+}
+
+// Una caja plegable por fuente, ordenadas por su número.
+function sourceList(citations) {
+  const sorted = [...citations].sort((a, b) => a.number - b.number);
+  return new Map(sorted.map((citation) => {
     const details = el("details");
-    details.open = data.citations.length === 1;
+    details.open = sorted.length === 1;
     details.append(el("summary", "", `[${citation.number}] ${citation.filename}${place(citation)}`));
     const passage = el("p");
     passage.append(el("mark", "", citation.text));
     details.append(passage);
-    sources.append(details);
+    return [citation.number, details];
+  }));
+}
+
+// Cada [n] de la respuesta es un botón que abre su fuente. El texto se mete con
+// `textContent`, nunca como HTML.
+function answerText(text, sources) {
+  const paragraph = el("p", "answer");
+  let last = 0;
+  for (const match of text.matchAll(/\[(\d+)\]/g)) {
+    const details = sources.get(Number(match[1]));
+    if (!details) continue;
+    paragraph.append(text.slice(last, match.index));
+    const cite = el("button", "cite", match[0]);
+    cite.type = "button";
+    cite.setAttribute("aria-label", t.citeLabel(match[1]));
+    cite.addEventListener("click", () => showSource(details));
+    paragraph.append(cite);
+    last = match.index + match[0].length;
   }
-  article.append(sources);
+  paragraph.append(text.slice(last));
+  return paragraph;
+}
+
+function showSource(details) {
+  for (const other of document.querySelectorAll("details.picked")) other.classList.remove("picked");
+  details.open = true;
+  details.classList.add("picked");
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  details.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+  details.querySelector("summary").focus({ preventScroll: true });
 }
 
 async function ask(event) {
@@ -334,16 +471,19 @@ $("question").addEventListener("keydown", (event) => {
     $("ask").requestSubmit();
   }
 });
-$("files").addEventListener("change", (event) => {
-  upload([...event.target.files]).then(() => { event.target.value = ""; });
-});
+for (const id of ["files", "folder"]) {
+  $(id).addEventListener("change", (event) => {
+    upload([...event.target.files]).then(() => { event.target.value = ""; });
+  });
+}
+$("filter").addEventListener("input", () => renderDocuments(documents));
 const drop = $("drop");
 drop.addEventListener("dragover", (event) => { event.preventDefault(); drop.classList.add("over"); });
 drop.addEventListener("dragleave", () => drop.classList.remove("over"));
 drop.addEventListener("drop", (event) => {
   event.preventDefault();
   drop.classList.remove("over");
-  upload([...event.dataTransfer.files]);
+  droppedFiles(event.dataTransfer).then(upload);
 });
 applyLanguage();
 refresh();

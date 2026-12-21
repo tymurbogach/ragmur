@@ -13,14 +13,24 @@
       <h1>Ragmur</h1>
       <button id="language" type="button" data-text="otherLanguage">English</button>
     </div>
-    <h2 data-text="documents">Tus documentos</h2>
+    <div class="docs-head">
+      <h2 data-text="documents">Tus documentos</h2>
+      <span id="docs-count" class="count"></span>
+    </div>
     <label id="drop" class="drop">
       <input id="files" type="file" multiple accept=".pdf,.docx,.txt,.md">
       <strong data-text="add">Añadir documentos</strong>
-      <span data-text="addHint">Arrástralos aquí o haz clic. PDF, Word, TXT o Markdown, hasta 20 MB.</span>
+      <span data-text="addHint">Arrastra aquí archivos o carpetas, o haz clic. PDF, Word, TXT o Markdown, hasta 20 MB.</span>
+    </label>
+    <label class="folder">
+      <input id="folder" type="file" webkitdirectory multiple>
+      <span data-text="pickFolder">o elige una carpeta entera</span>
     </label>
     <p id="docs-message" class="message" role="status"></p>
+    <input id="filter" type="search" hidden autocomplete="off"
+      placeholder="Buscar por nombre" aria-label="Buscar por nombre">
     <ul id="docs"></ul>
+    <p id="docs-none" class="message quiet" hidden data-text="noMatch">Ningún documento se llama así.</p>
   </aside>
   <main>
     <form id="ask">
