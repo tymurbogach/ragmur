@@ -83,11 +83,14 @@ class Judge:
     family: str
 
 
+# Modelos en la nube que sirven de juez o de escritor de preguntas. Cupos medidos el
+# 2026-12-21: Groq da 100 peticiones al día por modelo y OpenCode Go tiene un tope mensual.
 JUDGES: Final[dict[str, Judge]] = {
     judge.id: judge
     for judge in (
         Judge("gemini-flash", "gemini/gemini-2.5-flash", "gemini", "Google Gemini"),
         Judge("gpt-oss", "groq/openai/gpt-oss-120b", "groq", "OpenAI gpt-oss"),
+        Judge("gpt-oss-20b", "groq/openai/gpt-oss-20b", "groq", "OpenAI gpt-oss"),
         Judge("deepseek-flash", "openai/deepseek-v4.1-flash", "opencode-go", "DeepSeek"),
         Judge("glm-flash", "openai/glm-5.3-flash", "opencode-go", "Zhipu GLM"),
     )

@@ -28,7 +28,7 @@ Una respuesta correcta con otras palabras cuenta como fallo. El error es igual e
 
 Con `--judge`, una IA en la nube pone una segunda nota a cada respuesta dada a una pregunta con respuesta: `correct`, `partial` o `incorrect`. La nota del programa no cambia: las dos salen lado a lado.
 
-- El juez nunca es el modelo que redacta en Ragmur. Jueces disponibles: `gemini-flash`, `gpt-oss`, `deepseek-flash` y `glm-flash` (`eval/judge.py`).
+- El juez nunca es el modelo que redacta en Ragmur. Jueces disponibles: `gemini-flash`, `gpt-oss`, `gpt-oss-20b`, `deepseek-flash` y `glm-flash` (`eval/judge.py`).
 - El resumen cuenta aparte dónde no coinciden: el programa dice fallo y el juez acierto, o al revés.
 - Una etiqueta que el juez no devuelve bien cuenta como `invalid`. Un error del proveedor cuenta como `error`. Los dos salen como «sin nota».
 - La clave del juez se lee de tu entorno, de OpenCode o del `.env` del repositorio, y nunca se muestra.
