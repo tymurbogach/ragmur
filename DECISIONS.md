@@ -1371,3 +1371,24 @@ Llevarlo a un servicio pediría además el cambio de contrato, Z01, el panel y l
 **Decisión de Tymur:** conectar los tres. No subirá documentos propios: Ragmur se llena con documentos públicos de internet. Le da igual que esos proveedores los vean, y también lo que él subiera, porque ya lo comparte en portales de empleo.
 
 **Alcance:** la excepción cubre el uso por agentes. D7 sigue igual para el verificador remoto dentro de `answer`, que es otra decisión.
+
+### 3.97 Datos propios en `tymur` y un tenant `test` permanente para el examen vivo (2026-12-21)
+
+**Decisión de Tymur:** `tymur` guarda solo sus datos: CV, notas de búsqueda de empleo, perfil, documentación del homelab y README de sus proyectos. Se borraron los 368 documentos públicos (se pueden rehacer con `deploy/corpus/fetch.sh`). Esto cambia lo dicho en §3.96: ahora sí sube documentos propios. La excepción a D7 para los agentes sigue igual.
+
+**Qué no se subió:** el submódulo `secrets/` del homelab, los volcados de `arr-config` (pueden traer claves de indexadores), los teléfonos y correos de sus referencias (datos de terceros) y artículos de otros autores. Un token de un enlace se quitó antes de subir.
+
+**Tenant `test`:** Tymur pidió un perfil para afinar Ragmur con preguntas de respuesta conocida. Es permanente, aunque la norma es usar tenants desechables en experimentos: lo pidió él y solo contiene datos públicos.
+
+**Método (regla 2):** Tymur propuso que la IA preguntara y comprobara. No se hace así: ningún LLM escribe la respuesta correcta ni juzga. El examen vivo (`eval/live_exam.py`, `docs/examen-vivo.md`) usa XQuAD-es `dev` con respuestas humanas y lo puntúa un programa. Los artículos que no se suben dan preguntas sin respuesta. Las mitades `tune` y `check` separan decidir de confirmar. La reserva sellada no se abre.
+
+**Descartado:**
+- Preguntas y respuestas escritas por una IA: rompen la regla 2.
+- Usar el proxy de la pantalla: solo lleva la clave de `tymur`.
+- Pasar las preguntas por el MCP: mezclaría el examen con tus documentos.
+
+**Primera ejecución (`eval/results/live/2026-12-21T0606Z`, commit `0cb02c0`, `qwen3.5:4b`, RTX 5080):**
+- Búsqueda (fase 1): párrafo correcto en el top 5 en 30/30 (`tune`) y 30/30 (`check`). Con 140 párrafos el corpus es pequeño y fácil.
+- Respuesta (fase 2): correcta y bien citada 28/30 y 25/30. Se abstiene cuando no hay respuesta 10/10 y 8/10, y avisó de duda en las 2 que respondió.
+- Parte de los fallos son de la regla de puntuación: respuestas humanas largas, como una frase entera, que no se repiten palabra por palabra.
+- Es la línea base. Ningún ajuste se decide con ella sola.

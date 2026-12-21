@@ -74,3 +74,5 @@ conversación en que salió.
 - PR_SET_PDEATHSIG — Pide al núcleo de Linux que mate a un proceso hijo cuando muere su padre; evita túneles SSH huérfanos si el agente mata el servidor de golpe — clients/mcp/src/ragmur_mcp/tunnel.py
 - Retry-After — Cabecera con la que el servidor dice cuántos segundos esperar antes de repetir; el cliente espera y reintenta en vez de fallar — deploy/upload_folder.py
 - Doble de prueba (`Mock`) — Objeto falso que sustituye a un modelo en un test; si el código pasa a llamar a otro método, hay que preparar ese método en el doble, o el test falla (o pasa) por un motivo equivocado — services/core/tests/retrieval/test_search_api.py
+- Examen con respuesta conocida — Preguntas cuya respuesta correcta sale de un dataset hecho por personas; un programa compara y así la nota no depende de la opinión de una IA — eval/live_exam.py
+- Mitades `tune` y `check` — Se decide un cambio con una mitad de las preguntas y se confirma con la otra; si solo mejora la primera, el cambio se ajustó a esas preguntas y no es una mejora real — eval/live_exam.py

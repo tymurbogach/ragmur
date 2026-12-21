@@ -61,4 +61,4 @@ El agente recibe un mensaje que dice qué pasó. Los más comunes:
 
 ## Llenar Ragmur
 
-Ragmur lleva un corpus público: trabajo en España y documentación técnica. Fuentes, licencias y cómo recargarlo en [`corpus.md`](corpus.md).
+Sube documentos desde la página web o con `uv run python -m deploy.upload_folder CARPETA`. Desde el 2026-12-21, `tymur` guarda los datos de Tymur. El corpus público de antes se recarga con [`corpus.md`](corpus.md).

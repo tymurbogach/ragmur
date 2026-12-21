@@ -1,0 +1,181 @@
+{
+  "run": "2026-12-21T0606Z",
+  "commit": "0cb02c0",
+  "dirty": false,
+  "label": "first run, deploy as of 2026-12-21",
+  "dataset": {
+    "name": "XQuAD-es dev",
+    "license": "CC BY-SA 4.0"
+  },
+  "seed": 20261221,
+  "cases": {
+    "tune/answerable": 30,
+    "tune/absent": 10,
+    "check/answerable": 30,
+    "check/absent": 10
+  },
+  "search": {
+    "top_k": 5,
+    "candidates": 100,
+    "rerank": true
+  },
+  "halves": {
+    "tune": {
+      "search_hit_at_5": {
+        "successes": 30,
+        "total": 30,
+        "rate": 1.0,
+        "wilson_95": [
+          0.8864866068260312,
+          0.9999999999999999
+        ]
+      },
+      "answer": {
+        "right": {
+          "successes": 28,
+          "total": 30,
+          "rate": 0.9333333333333333,
+          "wilson_95": [
+            0.7867654163738308,
+            0.9815229762087295
+          ]
+        },
+        "right_uncited": {
+          "successes": 0,
+          "total": 30,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.11351339317396876
+          ]
+        },
+        "wrong": {
+          "successes": 2,
+          "total": 30,
+          "rate": 0.06666666666666667,
+          "wilson_95": [
+            0.018477023791270378,
+            0.2132345836261692
+          ]
+        },
+        "abstained": {
+          "successes": 0,
+          "total": 30,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.11351339317396876
+          ]
+        }
+      },
+      "abstained_when_absent": {
+        "successes": 10,
+        "total": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "warned_when_right": {
+        "successes": 2,
+        "total": 28,
+        "rate": 0.07142857142857142,
+        "wilson_95": [
+          0.019812064115305755,
+          0.22645362568399052
+        ]
+      },
+      "warned_when_wrong": {
+        "successes": 0,
+        "total": 2,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.6576197724933469
+        ]
+      },
+      "seconds_p50": 0.96,
+      "errors": 0
+    },
+    "check": {
+      "search_hit_at_5": {
+        "successes": 30,
+        "total": 30,
+        "rate": 1.0,
+        "wilson_95": [
+          0.8864866068260312,
+          0.9999999999999999
+        ]
+      },
+      "answer": {
+        "right": {
+          "successes": 25,
+          "total": 30,
+          "rate": 0.8333333333333334,
+          "wilson_95": [
+            0.6643564949358398,
+            0.9266345762815145
+          ]
+        },
+        "right_uncited": {
+          "successes": 0,
+          "total": 30,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.11351339317396876
+          ]
+        },
+        "wrong": {
+          "successes": 4,
+          "total": 30,
+          "rate": 0.13333333333333333,
+          "wilson_95": [
+            0.053096554840547455,
+            0.296813266820363
+          ]
+        },
+        "abstained": {
+          "successes": 1,
+          "total": 30,
+          "rate": 0.03333333333333333,
+          "wilson_95": [
+            0.005908590381612455,
+            0.16670390991409173
+          ]
+        }
+      },
+      "abstained_when_absent": {
+        "successes": 8,
+        "total": 10,
+        "rate": 0.8,
+        "wilson_95": [
+          0.49016247153664183,
+          0.9433178485456247
+        ]
+      },
+      "warned_when_right": {
+        "successes": 6,
+        "total": 25,
+        "rate": 0.24,
+        "wilson_95": [
+          0.11496313693401444,
+          0.4342968335542908
+        ]
+      },
+      "warned_when_wrong": {
+        "successes": 1,
+        "total": 4,
+        "rate": 0.25,
+        "wilson_95": [
+          0.04558726080970055,
+          0.6993581574175981
+        ]
+      },
+      "seconds_p50": 0.97,
+      "errors": 0
+    }
+  },
+  "note": "Search is phase 1 (no LLM). Answer figures include the LLM of the deployment."
+}

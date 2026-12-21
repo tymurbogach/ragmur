@@ -1,6 +1,6 @@
 # Corpus público de Ragmur
 
-Tymur no sube documentos propios (`DECISIONS.md` §3.96). Ragmur se llena con documentos públicos de dos temas: trabajo en España y el stack técnico del proyecto. Los textos no van a Git: se descargan con un script.
+Desde el 2026-12-21, `tymur` guarda solo los datos de Tymur y este corpus ya no está cargado (`DECISIONS.md` §3.97). Este documento queda para recargarlo en un tenant, si hace falta. Son documentos públicos de dos temas: trabajo en España y el stack técnico del proyecto. Los textos no van a Git: se descargan con un script.
 
 ## Cargarlo
 

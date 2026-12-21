@@ -11,7 +11,7 @@ Actualizado el 2026-12-21. Ragmur es el RAG personal de Tymur: sin despliegue p�
 
 - `core` y `answer` funcionan en Skynet (RTX 5080). `answer` redacta con `qwen3.5:4b` en Ollama, verifica cada frase con el verificador NLI reentrenado en español (B1) y avisa cuando la base es débil (`DECISIONS.md` §3.89).
 - Se usa desde la pantalla local (`deploy/ui/open.sh`) o desde Claude Code, OpenCode y T3 Code con el servidor MCP (`docs/mcp.md`).
-- El tenant de Tymur guarda un corpus público de 368 documentos: leyes de trabajo del BOE y documentación técnica (`docs/corpus.md`).
+- El tenant de Tymur guarda sus propios datos: CV, perfil, homelab y proyectos. El tenant `test` sirve al examen vivo, que mide Ragmur con preguntas de respuesta conocida (`docs/examen-vivo.md`).
 - Las cifras de recuperación de la fase 1 están medidas con `eval/` sobre 35 documentos y 27 consultas; las de punta a punta, en `eval/results/` y en `DECISIONS.md`.
 
 El proyecto incluye FastAPI, servicios Docker, migraciones, `/health` y `/ready`, linting, tipos y CI.
@@ -277,7 +277,7 @@ Se admite `langchain-text-splitters` como utilidad aislada; las dependencias pen
 
 Claude Code, OpenCode y T3 Code pueden buscar en Ragmur y preguntarle con el servidor MCP `ragmur-mcp` (`clients/mcp`). Solo lee. Llega a Skynet por un túnel SSH y la clave no sale de allí. Registro, opciones y fallos en [`docs/mcp.md`](docs/mcp.md).
 
-Ragmur lleva un corpus público: leyes de trabajo de España (BOE) y documentación de Python, FastAPI, Pydantic, uv y Docker. Fuentes, licencias y carga en [`docs/corpus.md`](docs/corpus.md).
+El tenant `tymur` guarda los datos de Tymur. El corpus público de antes (BOE y documentación técnica) se puede volver a cargar con [`docs/corpus.md`](docs/corpus.md).
 
 ## Documentación
 

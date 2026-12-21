@@ -1,0 +1,67 @@
+# Examen vivo
+
+El examen vivo mide el Ragmur que está funcionando en Skynet. Usa preguntas cuya respuesta ya se sabe y lo puntúa un programa, no una IA. Sirve para comprobar si un cambio mejora o empeora Ragmur.
+
+## Qué hace
+
+1. Sube al tenant `test` 140 párrafos de Wikipedia en español, de XQuAD-es `dev`, un `.txt` por párrafo. Los que ya están no se repiten.
+2. Deja fuera 8 artículos a propósito. Sus preguntas no tienen respuesta en el tenant: lo correcto es abstenerse.
+3. Hace 80 preguntas, una a una. Cada una pasa por `POST /v1/search` de `core` y por `POST /v1/answer` de `answer`.
+4. Puntúa cada caso y guarda un resumen en `eval/results/live/<fecha>/summary.json`.
+
+## Cómo se puntúa
+
+| Medida | Qué mira | Fase |
+|---|---|---|
+| Búsqueda en el top 5 | El párrafo correcto sale entre los 5 primeros de `/v1/search`. | 1, sin LLM |
+| Correcta y bien citada | Una respuesta humana aparece en la respuesta, y la cita apunta al párrafo correcto. | 2, con LLM |
+| Correcta, cita de otro párrafo | La respuesta acierta, pero cita otro documento. | 2 |
+| Incorrecta | Responde, pero sin la respuesta humana. | 2 |
+| Se abstiene teniendo la respuesta | Dice que no lo encuentra, aunque el párrafo está subido. | 2 |
+| Se abstiene cuando no hay respuesta | En las preguntas de artículos no subidos, no inventa. | 2 |
+| Avisa de duda | Marca `weak_evidence`, `doubtful` o alguna frase no apoyada. Se cuenta cuando acierta y cuando falla. | 2 |
+
+Una respuesta correcta con otras palabras cuenta como fallo. El error es igual en todas las ejecuciones, así que la comparación entre ejecuciones sigue valiendo.
+
+## Las dos mitades
+
+Los artículos se reparten en `tune` y `check`.
+
+- Decide un cambio mirando solo `tune`.
+- Confirma con `check` que el cambio también mejora allí. Si solo mejora `tune`, el cambio se ajustó a esas preguntas.
+- La reserva sellada de XQuAD-es nunca se abre.
+
+## Cómo se usa
+
+Requisitos: Skynet encendido, Ragmur en marcha y nadie jugando (el examen usa la GPU unos 10 minutos).
+
+```bash
+uv run python -m eval.live_exam --plan                      # qué se subiría y preguntaría
+uv run python -m eval.live_exam --label "qué he cambiado"   # examen completo
+```
+
+Al terminar, la terminal muestra una tabla con cada medida por mitad y la diferencia frente a la ejecución anterior.
+
+- El examen se niega a correr con cambios sin commit en `src` o `eval`. Así cada resumen apunta a un commit. `--allow-dirty` lo salta.
+- `--answerable` y `--absent` cambian el número de casos por mitad (por defecto 30 y 10).
+- Las cifras tienen intervalos de Wilson al 95 %. Con 30 casos por mitad, una diferencia menor de unos 15 puntos puede ser ruido.
+
+## La cuenta `test`
+
+- Es un tenant permanente de Skynet, separado de `tymur`. Nada de lo que hace el examen toca tus documentos.
+- Su clave está en `~/.config/ragmur/test.key` (permisos 600, fuera de Git). El examen la lee y nunca la muestra.
+- La página web y el servidor MCP no la usan: el examen llama directamente a `core` (puerto 8000) y a `answer` (puerto 8100) por su propio túnel SSH.
+
+Para crear la clave otra vez, por ejemplo tras reinstalar el portátil:
+
+```bash
+C='docker exec ragmur_deploy-api-1 /app/.venv/bin/python -m ragmur.cli'
+umask 077
+ssh skynet "$C issue-key $(cat ~/.config/ragmur/test.tenant)" | grep -oE 'rgm_[A-Za-z0-9_-]+' > ~/.config/ragmur/test.key
+```
+
+## Límites
+
+- Mide preguntas de Wikipedia, no tus documentos. Un CV o un inventario del homelab pueden comportarse de otra forma.
+- Las cifras de respuesta dependen del LLM desplegado. Apunta en `--label` qué modelo y qué cambio pruebas.
+- Para medir con tus propios documentos, hace falta escribir tú las preguntas y sus respuestas. Una IA no las escribe (regla 2).
