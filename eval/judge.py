@@ -167,6 +167,21 @@ def parse_verdict(text: str) -> tuple[Verdict, str]:
     return LABELS.get(text.strip().strip(".").lower(), "invalid"), ""
 
 
+async def complete_patiently(
+    messages: Sequence[provider.ChatMessage], *, settings: LLMSettings
+) -> provider.Completion:
+    """`provider.complete` que, ante un 429 repetido, espera `RATE_LIMIT_WAITS` y repite.
+
+    Tras la última espera deja salir el `LLMRateLimited`. Los demás errores salen ya.
+    """
+    for wait in RATE_LIMIT_WAITS:
+        try:
+            return await provider.complete(messages, settings=settings, temperature=0.0)
+        except provider.LLMRateLimited:
+            await asyncio.sleep(wait)
+    return await provider.complete(messages, settings=settings, temperature=0.0)
+
+
 async def grade(
     question: str, references: Sequence[str], answer: str, *, settings: LLMSettings
 ) -> Grade:
@@ -179,16 +194,10 @@ async def grade(
         provider.ChatMessage("user", judge_message(question, references, answer)),
     ]
     started = time.perf_counter()
-    for wait in (*RATE_LIMIT_WAITS, None):
-        try:
-            completion = await provider.complete(messages, settings=settings, temperature=0.0)
-            break
-        except provider.LLMRateLimited as exc:
-            if wait is None:
-                return Grade("error", type(exc).__name__, round(time.perf_counter() - started, 2))
-            await asyncio.sleep(wait)
-        except provider.LLMError as exc:
-            return Grade("error", type(exc).__name__, round(time.perf_counter() - started, 2))
+    try:
+        completion = await complete_patiently(messages, settings=settings)
+    except provider.LLMError as exc:
+        return Grade("error", type(exc).__name__, round(time.perf_counter() - started, 2))
     verdict, reason = parse_verdict(completion.text)
     return Grade(verdict, reason, round(time.perf_counter() - started, 2))
 

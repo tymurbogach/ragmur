@@ -54,7 +54,8 @@ RESULTS_DIR: Final[Path] = Path("eval/results/own")
 UI_PORT: Final[int] = 8200
 UI_HEADERS: Final[dict[str, str]] = {"X-Ragmur-UI": "1"}
 PER_DOCUMENT: Final[int] = 4
-MAX_CHARS: Final[int] = 12_000
+# Groq da 8.000 tokens por minuto: con 6.000 caracteres caben unas tres llamadas.
+MAX_CHARS: Final[int] = 6_000
 MAX_ANSWER_CHARS: Final[int] = 80
 IPV4: Final[re.Pattern[str]] = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 NETWORK_NAME: Final[re.Pattern[str]] = re.compile(
@@ -137,7 +138,7 @@ async def write_for_document(
         provider.ChatMessage("user", f"Document name: {filename}\n\n{text[:MAX_CHARS]}"),
     ]
     try:
-        completion = await provider.complete(messages, settings=settings, temperature=0.0)
+        completion = await judges.complete_patiently(messages, settings=settings)
     except provider.LLMError as exc:
         logger.warning("writer failed on %s: %s", filename, type(exc).__name__)
         return []
@@ -156,7 +157,7 @@ async def write_for_document(
 
 
 async def generate(
-    sources: dict[str, Path], *, settings: LLMSettings, concurrency: int = 3
+    sources: dict[str, Path], *, settings: LLMSettings, concurrency: int = 1
 ) -> tuple[list[dict[str, Any]], dict[str, str]]:
     """Preguntas de todos los documentos y el motivo de cada documento saltado."""
     skipped: dict[str, str] = {}
