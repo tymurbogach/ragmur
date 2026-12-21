@@ -1,0 +1,69 @@
+{
+  "run": "2026-12-21T1845Z",
+  "gates": {
+    "positive_correct": 0.95,
+    "negative_incorrect": 0.95
+  },
+  "items": {
+    "positive": 166,
+    "negative": 200,
+    "flip_candidate": 29
+  },
+  "judges": {
+    "gemini-flash": {
+      "model": "gemini/gemini-2.5-flash",
+      "tune": {
+        "positive_correct": {
+          "successes": 85,
+          "total": 85,
+          "rate": 1.0,
+          "wilson_95": [
+            0.9567605161859486,
+            1.0
+          ]
+        },
+        "negative_incorrect": {
+          "successes": 96,
+          "total": 100,
+          "rate": 0.96,
+          "wilson_95": [
+            0.9016292856411208,
+            0.9843366960084523
+          ]
+        },
+        "program_wrong": 13,
+        "program_wrong_judge_correct": 4,
+        "program_wrong_judge_partial": 0,
+        "unscored": 3,
+        "passed": true
+      },
+      "check": {
+        "positive_correct": {
+          "successes": 81,
+          "total": 81,
+          "rate": 1.0,
+          "wilson_95": [
+            0.9547219145675847,
+            1.0
+          ]
+        },
+        "negative_incorrect": {
+          "successes": 100,
+          "total": 100,
+          "rate": 1.0,
+          "wilson_95": [
+            0.9630065017930143,
+            1.0
+          ]
+        },
+        "program_wrong": 16,
+        "program_wrong_judge_correct": 10,
+        "program_wrong_judge_partial": 0,
+        "unscored": 0,
+        "passed": true
+      },
+      "passed": true,
+      "seconds_p50": 1.8
+    }
+  }
+}

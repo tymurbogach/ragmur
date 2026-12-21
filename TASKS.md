@@ -1469,7 +1469,7 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 | I00 | Regla 2 cambiada y este plan | — | `AGENTS.md`, §3.98 y documentos que la repetían, en un commit `docs:`; plan aprobado por Tymur | Done: regla en `87105c0`, plan aprobado |
 | I01 | Juez LLM en `eval/` | I00, D1 | Ver I.5 | Done: `eval/judge.py`, `--judge` en el examen; 34 tests del examen y del juez; puerta en verde |
 | I03 | Examen vivo más grande y con distractores | I00 | Ver I.5 | Done: `2026-12-21T1845Z` en `fae1d2a`; búsqueda sigue al 100 % (ver I.9) |
-| I02 | Calibrar el juez con XQuAD | I01, I03 | Ver I.5 | Pending |
+| I02 | Calibrar el juez con XQuAD | I01, I03 | Ver I.5 | Done: `gemini-flash` pasa las dos puertas en las dos mitades; segundo juez pendiente de cupo (ver I.9) |
 | I04 | Examen con tus documentos | I02, D2 | Ver I.5 | Pending |
 | I05 | Aviso de duda | I02, I03, I04 | Ver I.5 | Pending |
 | I06 | Redactor que ignora la evidencia | I04 | Ver I.5 | Pending |
@@ -1571,3 +1571,17 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 - Con más casos, el acierto baja de 28/30 y 26/30 a 85/100 y 81/100: la línea base anterior tenía mucho ruido.
 - Con relleno, contesta más preguntas sin respuesta: 13 de 100. El relleno trae temas parecidos.
 - El juez de esta ejecución chocó con el límite de Groq: 76 y 85 respuestas sin nota. Arreglo: el juez espera 15, 30 y 60 s antes de rendirse, y lanza 2 llamadas a la vez en vez de 4. I02 vuelve a juzgar las respuestas guardadas.
+
+**I02 (`28c72c0`, respuestas de `2026-12-21T1845Z`).** Puertas fijadas en `eval/judge_calibration.py` antes de medir. Resultado en `eval/results/live/2026-12-21T1845Z/judge-calibration.json`.
+
+| `gemini-flash` (`gemini-2.5-flash`) | `tune` | `check` |
+|---|---|---|
+| Positivos que el juez da por buenos (puerta 95 %) | 85/85 | 81/81 |
+| Negativos construidos que da por malos (puerta 95 %) | 96/100 | 100/100 |
+| Fallos del programa que el juez da por buenos | 4 de 13 | 10 de 16 |
+| Sin nota | 3 | 0 |
+
+- Pasa las dos puertas en las dos mitades: es el juez del ciclo.
+- Leídos los 14 cambios de nota: 13 son aciertos dichos con otras palabras («más de 18 años», «Mahatma Gandhi», «costa africana»). Uno es un error del juez: «Charles Richard» por «Charles Porter».
+- De los 4 negativos de `tune` que no da por malos, uno está mal construido: «notación binaria» frente a «binario» es la misma respuesta.
+- **Segundo juez sin medir.** El plan pedía dos familias. Groq da 100 peticiones al día por modelo y `gpt-oss` las gastó en I03. OpenCode Go llegó a su tope mensual (se reinicia hacia el 2026-12-24). Activar su saldo de pago necesita el permiso de Tymur. Por eso I05 e I06 exigen además que la nota del programa no empeore.

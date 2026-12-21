@@ -57,6 +57,8 @@ PER_DOCUMENT: Final[int] = 4
 # Groq da 8.000 tokens por minuto: con 6.000 caracteres caben unas tres llamadas.
 MAX_CHARS: Final[int] = 6_000
 MAX_ANSWER_CHARS: Final[int] = 80
+# `gpt-oss` razona antes de contestar: con 1.024 tokens se quedaba sin sitio para el JSON.
+WRITER_MAX_TOKENS: Final[int] = 3072
 IPV4: Final[re.Pattern[str]] = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 NETWORK_NAME: Final[re.Pattern[str]] = re.compile(
     r"\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\b|\.ts\.net\b", re.IGNORECASE
@@ -142,7 +144,9 @@ async def write_for_document(
     except provider.LLMError as exc:
         logger.warning("writer failed on %s: %s", filename, type(exc).__name__)
         return []
-    kept = [pair for pair in parse_pairs(completion.text) if keep_pair(text, *pair)]
+    pairs = parse_pairs(completion.text)
+    kept = [pair for pair in pairs if keep_pair(text, *pair)]
+    logger.info("%s: %d questions written, %d kept", filename, len(pairs), len(kept))
     return [
         {
             "case_id": f"{filename}#{index}",
@@ -209,7 +213,10 @@ async def run_generate(args: argparse.Namespace) -> int:
     raw = json.loads(SOURCES_FILE.read_text(encoding="utf-8"))
     sources = {name: Path(path) for name, path in raw.items()}
     writer = judges.JUDGES[args.writer]
-    records, skipped = await generate(sources, settings=judges.judge_settings(writer))
+    settings = judges.judge_settings(writer).model_copy(
+        update={"llm_max_tokens": WRITER_MAX_TOKENS}
+    )
+    records, skipped = await generate(sources, settings=settings)
     for record in records:
         record["writer"] = writer.model
     private_write(QUESTIONS_FILE, [json.dumps(r, ensure_ascii=False) for r in records])
