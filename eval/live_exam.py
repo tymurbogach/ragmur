@@ -1,0 +1,399 @@
+"""Examen vivo: mide el Ragmur desplegado con preguntas de respuesta conocida.
+
+Qué hace, desde el portátil y contra Skynet:
+
+1. Sube al tenant `test` los párrafos de XQuAD-es `dev` (un `.txt` por párrafo), salvo
+   los de unos artículos que se dejan fuera a propósito. La reserva sellada no se abre.
+2. Para cada caso llama a `POST /v1/search` de `core` (¿el párrafo correcto sale entre
+   los 5 primeros?) y a `POST /v1/answer` de `answer` (¿la respuesta es correcta?).
+3. Puntúa con un programa y guarda un resumen por ejecución.
+
+Reglas (AGENTS.md regla 2, DECISIONS.md §3.41 y §3.97):
+
+- La respuesta correcta sale del dataset: respuestas humanas de XQuAD-es. Ningún LLM
+  escribe etiquetas ni juzga. `correct` exige que una respuesta humana aparezca en la
+  respuesta (texto normalizado, con límites de palabra). Una respuesta correcta dicha con
+  otras palabras cuenta como fallo: el error es el mismo en todas las ejecuciones.
+- Las preguntas de los artículos que no se suben no tienen respuesta en el tenant: lo
+  correcto es abstenerse. Una respuesta ahí es una respuesta sin base.
+- Los artículos se reparten en dos mitades. `tune` sirve para decidir un cambio; `check`
+  confirma que el cambio no se ajustó solo a `tune`. Se publican por separado.
+- Las cifras de búsqueda (fase 1) y de respuesta (fase 2, con LLM) se dan por separado.
+
+Uso:
+    uv run python -m eval.live_exam --plan            # qué se subiría y preguntaría
+    uv run python -m eval.live_exam                   # sube lo que falte y examina
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import logging
+import random
+import re
+import statistics
+import subprocess
+import tempfile
+import time
+from collections import Counter
+from collections.abc import Callable, Iterable
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any, Final, Literal
+
+import httpx
+from deploy.upload_folder import Report, run, send
+
+from eval.reader import xquad
+from eval.reader.gitstate import is_dirty_tree
+from eval.reader.scoring import contains_span, normalize_es, proportion
+from ragmur_mcp.tunnel import Endpoint, FixedEndpoint, SshTunnel
+
+logger = logging.getLogger(__name__)
+
+SEED: Final[int] = 20261221
+ABSENT_ARTICLES: Final[int] = 8
+TOP_K: Final[int] = 5
+CANDIDATES: Final[int] = 100
+CORE_PORT: Final[int] = 8000
+ANSWER_PORT: Final[int] = 8100
+INDEX_WAIT_SECONDS: Final[float] = 1800.0
+REQUEST_TIMEOUT_SECONDS: Final[float] = 300.0
+KEY_FILE: Final[Path] = Path.home() / ".config" / "ragmur" / "test.key"
+RESULTS_DIR: Final[Path] = Path("eval/results/live")
+CITATION_MARK: Final[re.Pattern[str]] = re.compile(r"\[\d+\]")
+
+Kind = Literal["answerable", "absent"]
+Half = Literal["tune", "check"]
+
+
+@dataclass(frozen=True)
+class ExamCase:
+    """Una pregunta del examen y lo que se espera de ella."""
+
+    case_id: str
+    question: str
+    answers: tuple[str, ...]
+    filename: str
+    kind: Kind
+    half: Half
+
+
+@dataclass(frozen=True)
+class ExamPlan:
+    """Lo que se sube al tenant y las preguntas posibles."""
+
+    documents: dict[str, str]
+    cases: list[ExamCase]
+
+
+def doc_filename(article: str, paragraph_index: int) -> str:
+    """Nombre del `.txt` de un párrafo: legible, único y sin caracteres raros."""
+    slug = re.sub(r"[^A-Za-z0-9]+", "-", article).strip("-")
+    return f"xquad-es__{slug}__{paragraph_index:02d}.txt"
+
+
+def plan_exam(
+    data: dict[str, Any],
+    seed: int = SEED,
+    absent_articles: int = ABSENT_ARTICLES,
+    dev_size: int = xquad.DEV_ARTICLES,
+) -> ExamPlan:
+    """Reparte los artículos `dev` en subidos y ausentes, y cada grupo en `tune` y `check`."""
+    dev_cases = xquad.list_cases(data, "dev", dev_size=dev_size)
+    titles = sorted({case.article for case in dev_cases})
+    if absent_articles < 2 or absent_articles > len(titles) - 2:
+        raise ValueError("absent_articles must leave at least two articles on each side")
+    random.Random(seed).shuffle(titles)
+    absent = titles[:absent_articles]
+    present = titles[absent_articles:]
+    half: dict[str, Half] = {}
+    for group in (absent, present):
+        for position, title in enumerate(group):
+            half[title] = "tune" if position % 2 == 0 else "check"
+    present_set = set(present)
+    documents: dict[str, str] = {}
+    for article in data.get("data", []):
+        if article["title"] not in present_set:
+            continue
+        for index, paragraph in enumerate(article["paragraphs"]):
+            documents[doc_filename(article["title"], index)] = paragraph["context"]
+    cases = [
+        ExamCase(
+            case_id=case.case_id,
+            question=case.question,
+            answers=case.answers,
+            filename=doc_filename(case.article, case.paragraph_index),
+            kind="answerable" if case.article in present_set else "absent",
+            half=half[case.article],
+        )
+        for case in dev_cases
+    ]
+    return ExamPlan(documents=documents, cases=cases)
+
+
+def pick_cases(
+    cases: Iterable[ExamCase], answerable: int, absent: int, seed: int = SEED
+) -> list[ExamCase]:
+    """Elige, en cada mitad, `answerable` preguntas con respuesta y `absent` sin ella."""
+    chosen: list[ExamCase] = []
+    ordered = sorted(cases, key=lambda case: case.case_id)
+    for half in ("tune", "check"):
+        for kind, size in (("answerable", answerable), ("absent", absent)):
+            pool = [case for case in ordered if case.half == half and case.kind == kind]
+            if size > len(pool):
+                raise ValueError(f"only {len(pool)} {kind} cases in {half}, asked for {size}")
+            chosen.extend(random.Random(f"{seed}:{half}:{kind}").sample(pool, size))
+    return chosen
+
+
+def score_case(
+    case: ExamCase, hit_filenames: list[str], body: dict[str, Any], seconds: float
+) -> dict[str, Any]:
+    """Puntúa un caso con lo que devolvieron `/v1/search` y `/v1/answer`."""
+    answer = body.get("answer")
+    answered = isinstance(answer, str) and bool(answer.strip())
+    cited = [str(item.get("filename")) for item in body.get("citations") or []]
+    claims = (body.get("verification") or {}).get("claims") or []
+    verdicts = Counter(str(claim.get("verdict")) for claim in claims)
+    warned = (
+        body.get("weak_evidence") is True
+        or body.get("doubtful") is True
+        or any(verdict != "supported" for verdict in verdicts)
+    )
+    row: dict[str, Any] = {
+        "case_id": case.case_id,
+        "kind": case.kind,
+        "half": case.half,
+        "search_hit": case.filename in hit_filenames,
+        "answered": answered,
+        "warned": warned,
+        "verdicts": dict(verdicts),
+        "seconds": round(seconds, 2),
+    }
+    if case.kind == "absent":
+        row["outcome"] = "answered" if answered else "abstained"
+        return row
+    if not answered:
+        row["outcome"] = "abstained"
+        return row
+    text = normalize_es(CITATION_MARK.sub(" ", str(answer)))
+    correct = any(contains_span(text, normalize_es(gold)) for gold in case.answers)
+    cited_right = case.filename in cited
+    row["outcome"] = ("right" if cited_right else "right_uncited") if correct else "wrong"
+    return row
+
+
+def _rate(rows: list[dict[str, Any]], test: Callable[[dict[str, Any]], bool]) -> dict[str, Any]:
+    return proportion(sum(1 for row in rows if test(row)), len(rows))
+
+
+def _outcome_is(wanted: str) -> Callable[[dict[str, Any]], bool]:
+    return lambda row: row["outcome"] == wanted
+
+
+def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Resumen por mitad: búsqueda (fase 1) y respuesta (fase 2) por separado."""
+    summary: dict[str, Any] = {}
+    for half in ("tune", "check"):
+        mine = [row for row in rows if row["half"] == half and row["outcome"] != "error"]
+        answerable = [row for row in mine if row["kind"] == "answerable"]
+        absent = [row for row in mine if row["kind"] == "absent"]
+        right = [row for row in answerable if row["outcome"] in ("right", "right_uncited")]
+        wrong = [row for row in answerable if row["outcome"] == "wrong"]
+        seconds = [row["seconds"] for row in mine]
+        summary[half] = {
+            "search_hit_at_5": _rate(answerable, lambda row: row["search_hit"]),
+            "answer": {
+                outcome: _rate(answerable, _outcome_is(outcome))
+                for outcome in ("right", "right_uncited", "wrong", "abstained")
+            },
+            "abstained_when_absent": _rate(absent, lambda row: row["outcome"] == "abstained"),
+            "warned_when_right": _rate(right, lambda row: row["warned"]),
+            "warned_when_wrong": _rate(wrong, lambda row: row["warned"]),
+            "seconds_p50": statistics.median(seconds) if seconds else None,
+            "errors": sum(1 for row in rows if row["half"] == half and row["outcome"] == "error"),
+        }
+    return summary
+
+
+async def ask_case(
+    http: httpx.AsyncClient, core: str, answer: str, case: ExamCase
+) -> dict[str, Any]:
+    """Pregunta un caso a la búsqueda y a la respuesta, y lo puntúa."""
+    search = await send(
+        http,
+        "POST",
+        f"{core}/v1/search",
+        json={"query": case.question, "top_k": TOP_K, "candidates": CANDIDATES, "rerank": True},
+    )
+    if search.status_code != 200:
+        return _error(case, "search", search.status_code)
+    hits = [str(hit["filename"]) for hit in search.json()["results"]]
+    started = time.perf_counter()
+    reply = await send(http, "POST", f"{answer}/v1/answer", json={"query": case.question})
+    seconds = time.perf_counter() - started
+    if reply.status_code != 200:
+        return _error(case, "answer", reply.status_code)
+    return score_case(case, hits, reply.json(), seconds)
+
+
+def _error(case: ExamCase, stage: str, status: int) -> dict[str, Any]:
+    logger.warning("%s failed for %s: HTTP %d", stage, case.case_id, status)
+    return {
+        "case_id": case.case_id,
+        "kind": case.kind,
+        "half": case.half,
+        "outcome": "error",
+        "error": f"{stage} {status}",
+    }
+
+
+async def upload_corpus(documents: dict[str, str], core: Endpoint, key: str) -> Report:
+    """Sube los párrafos que falten en el tenant; los que ya están no se repiten."""
+    with tempfile.TemporaryDirectory(prefix="ragmur-live-") as folder:
+        for name, text in documents.items():
+            (Path(folder) / name).write_text(text, encoding="utf-8")
+        return await run(Path(folder), core, INDEX_WAIT_SECONDS, headers={"X-API-Key": key})
+
+
+async def examine(cases: list[ExamCase], core: str, answer: str, key: str) -> list[dict[str, Any]]:
+    """Pregunta los casos uno a uno: el límite es por minuto y la GPU es una."""
+    rows: list[dict[str, Any]] = []
+    headers = {"X-API-Key": key}
+    async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT_SECONDS, headers=headers) as http:
+        for number, case in enumerate(cases, 1):
+            rows.append(await ask_case(http, core, answer, case))
+            if number % 10 == 0 or number == len(cases):
+                logger.info("asked %d of %d", number, len(cases))
+    return rows
+
+
+def read_key(path: Path) -> str:
+    """Lee la clave del tenant `test` sin mostrarla nunca."""
+    if not path.is_file():
+        raise SystemExit(f"Missing key file {path}: see docs/examen-vivo.md")
+    key = path.read_text(encoding="utf-8").strip()
+    if not key.startswith("rgm_"):
+        raise SystemExit(f"{path} does not hold a Ragmur key")
+    return key
+
+
+def git_commit() -> str:
+    done = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=False
+    )
+    return done.stdout.strip() or "unknown"
+
+
+def previous_summary(results: Path, current: Path) -> dict[str, Any] | None:
+    """El resumen de la ejecución anterior, para ver si algo cambió."""
+    runs = sorted(path for path in results.glob("*/summary.json") if path.parent != current)
+    if not runs:
+        return None
+    data: dict[str, Any] = json.loads(runs[-1].read_text(encoding="utf-8"))
+    return data
+
+
+def report_lines(summary: dict[str, Any], before: dict[str, Any] | None) -> list[str]:
+    """Tabla corta para la terminal, con la diferencia frente a la ejecución anterior."""
+
+    def cell(half: str, path: tuple[str, ...]) -> str:
+        node: Any = summary["halves"][half]
+        old: Any = before["halves"][half] if before else None
+        for key in path:
+            node = node[key]
+            old = old.get(key) if isinstance(old, dict) else None
+        text = f"{node['rate']:.0%} ({node['successes']}/{node['total']})"
+        if isinstance(old, dict) and "rate" in old:
+            text += f" {node['rate'] - old['rate']:+.0%}"
+        return text
+
+    rows = [
+        ("Búsqueda: párrafo correcto en el top 5", ("search_hit_at_5",)),
+        ("Respuesta correcta y bien citada", ("answer", "right")),
+        ("Respuesta correcta, cita de otro párrafo", ("answer", "right_uncited")),
+        ("Respuesta incorrecta", ("answer", "wrong")),
+        ("Se abstiene teniendo la respuesta", ("answer", "abstained")),
+        ("Se abstiene cuando no hay respuesta", ("abstained_when_absent",)),
+        ("Avisa de duda cuando acierta", ("warned_when_right",)),
+        ("Avisa de duda cuando falla", ("warned_when_wrong",)),
+    ]
+    lines = [f"{'':42} {'tune':>22} {'check':>22}"]
+    for label, path in rows:
+        lines.append(f"{label:42} {cell('tune', path):>22} {cell('check', path):>22}")
+    return lines
+
+
+async def main_async(args: argparse.Namespace) -> int:
+    data = xquad.load_dataset(xquad.default_dataset_path())
+    plan = plan_exam(data)
+    cases = pick_cases(plan.cases, args.answerable, args.absent)
+    if args.plan:
+        kinds = Counter((case.half, case.kind) for case in cases)
+        logger.info("%d documents to keep in the test tenant", len(plan.documents))
+        logger.info("cases: %s", dict(sorted(kinds.items())))
+        return 0
+    if is_dirty_tree() and not args.allow_dirty:
+        raise SystemExit("Uncommitted changes in src or eval: commit them or pass --allow-dirty")
+    key = read_key(args.key_file)
+    core_tunnel = SshTunnel(args.host, CORE_PORT, 15.0)
+    answer_tunnel = SshTunnel(args.host, ANSWER_PORT, 15.0)
+    try:
+        core = await core_tunnel.url()
+        # `run` cierra el endpoint que recibe: se le da uno fijo para que el túnel siga.
+        report = await upload_corpus(plan.documents, FixedEndpoint(core), key)
+        if report.rejected or report.failed:
+            logger.warning("rejected %s, failed %s", report.rejected, report.failed)
+        started = datetime.now(UTC)
+        rows = await examine(cases, core, await answer_tunnel.url(), key)
+    finally:
+        await core_tunnel.close()
+        await answer_tunnel.close()
+    stamp = started.strftime("%Y-%m-%dT%H%MZ")
+    folder = RESULTS_DIR / stamp
+    (folder / "per_query").mkdir(parents=True, exist_ok=True)
+    summary = {
+        "run": stamp,
+        "commit": git_commit(),
+        "dirty": is_dirty_tree(),
+        "label": args.label,
+        "dataset": {"name": "XQuAD-es dev", "license": xquad.DATASET_LICENSE},
+        "seed": SEED,
+        "cases": dict(Counter(f"{case.half}/{case.kind}" for case in cases)),
+        "search": {"top_k": TOP_K, "candidates": CANDIDATES, "rerank": True},
+        "halves": summarize(rows),
+        "note": "Search is phase 1 (no LLM). Answer figures include the LLM of the deployment.",
+    }
+    (folder / "summary.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    with (folder / "per_query" / "cases.jsonl").open("w", encoding="utf-8") as out:
+        for case, row in zip(cases, rows, strict=True):
+            out.write(json.dumps({**asdict(case), **row}, ensure_ascii=False) + "\n")
+    for line in report_lines(summary, previous_summary(RESULTS_DIR, folder)):
+        logger.info("%s", line)
+    logger.info("Summary: %s", folder / "summary.json")
+    return 0
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--plan", action="store_true", help="show the plan and stop")
+    parser.add_argument("--answerable", type=int, default=30, help="answerable cases per half")
+    parser.add_argument("--absent", type=int, default=10, help="unanswerable cases per half")
+    parser.add_argument("--host", default="skynet", help="SSH host of the deployment")
+    parser.add_argument("--key-file", type=Path, default=KEY_FILE)
+    parser.add_argument("--label", default="", help="free note, e.g. what changed")
+    parser.add_argument("--allow-dirty", action="store_true")
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    raise SystemExit(asyncio.run(main_async(args)))
+
+
+if __name__ == "__main__":
+    main()

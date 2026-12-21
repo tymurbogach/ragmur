@@ -141,10 +141,15 @@ async def run(
     index_wait: float,
     transport: httpx.AsyncBaseTransport | None = None,
     sleep: float = 1.0,
+    headers: dict[str, str] | None = None,
 ) -> Report:
-    """Sube lo que falta de la carpeta y espera al indexado."""
+    """Sube lo que falta de la carpeta y espera al indexado.
+
+    `headers` va en cada petición: con `X-API-Key` se habla con `core` directamente,
+    sin el proxy de la pantalla (lo usa el examen vivo con el tenant `test`).
+    """
     report = Report()
-    async with httpx.AsyncClient(timeout=180.0, transport=transport) as http:
+    async with httpx.AsyncClient(timeout=180.0, transport=transport, headers=headers) as http:
         try:
             base = await endpoint.url()
             existing = [item["filename"] for item in await list_documents(http, base, sleep)]
