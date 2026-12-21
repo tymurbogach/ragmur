@@ -448,7 +448,7 @@ Medido el 2026-12-16 y no construido: reescribir la consulta gana +1,3 puntos co
 
 ### 2.4 Métricas complementarias
 
-- [ ] Integración de RAGAS. No prevista: usa un LLM como juez, y la regla 2 reserva la nota a un programa
+- [ ] Integración de RAGAS. No prevista: la regla 2 ya admite un LLM como juez (§3.98), pero RAGAS depende de LangChain (reglas 6 y 9)
 
 **Nota.** RAGAS va aquí y no en la fase 1 porque sus métricas principales (`faithfulness`, `answer_relevancy`, `context_precision`, `context_recall`) usan un LLM como juez, lo que chocaba con la regla de fase 1 sin LLM. Con la fase 1 cerrada (decisión del usuario del 2026-11-21), esa regla ya no lo bloquea; pero RAGAS sigue exigiendo justificación por la regla 6 y la regla 9 por su dependencia de LangChain antes de incorporarse. Si en algún momento interesa adelantarlas, solo son admisibles las variantes no-LLM (`NonLLMContextRecall`, `NonLLMContextPrecisionWithReference`).
 

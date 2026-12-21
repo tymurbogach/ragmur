@@ -1,6 +1,6 @@
 # Examen vivo
 
-El examen vivo mide el Ragmur que está funcionando en Skynet. Usa preguntas cuya respuesta ya se sabe y lo puntúa un programa, no una IA. Sirve para comprobar si un cambio mejora o empeora Ragmur.
+El examen vivo mide el Ragmur que está funcionando en Skynet. Usa preguntas cuya respuesta ya se sabe y lo puntúa un programa. Sirve para comprobar si un cambio mejora o empeora Ragmur.
 
 ## Qué hace
 
@@ -64,4 +64,4 @@ ssh skynet "$C issue-key $(cat ~/.config/ragmur/test.tenant)" | grep -oE 'rgm_[A
 
 - Mide preguntas de Wikipedia, no tus documentos. Un CV o un inventario del homelab pueden comportarse de otra forma.
 - Las cifras de respuesta dependen del LLM desplegado. Apunta en `--label` qué modelo y qué cambio pruebas.
-- Para medir con tus propios documentos, hace falta escribir tú las preguntas y sus respuestas. Una IA no las escribe (regla 2).
+- No mide tus propios documentos. Desde §3.98 una IA puede escribir esas preguntas y juzgar las respuestas: es el plan del ciclo I en `TASKS.md`.

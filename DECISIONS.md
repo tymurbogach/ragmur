@@ -542,7 +542,7 @@ Los 125 falsos apoyos de práctica son errores seguros del modelo (respaldo alto
 
 **Corrección del usuario (2026-12-03):** el 2026-11-25 esta entrada decía que el LLM podía ser el verificador de la fase 1 «si ganaba». Esa no era la intención. El usuario quería usar la IA como ayudante en pruebas largas con respuesta conocida, para afinar el margen del NLI o elegir el mejor NLI. La fase 1 sigue siendo cómputo sin LLM. La regla 2 de `AGENTS.md` vuelve a prohibir el LLM en `/verify` durante la fase 1.
 
-**Qué se conserva:** el experimento. En `eval/`, un LLM puede actuar como candidato a verificador, como sistema bajo prueba. Ningún LLM crea etiquetas de referencia ni decide una aceptación: la nota la calcula un programa. Las cifras con LLM se publican aparte de las cifras de fase 1. Toda llamada a un LLM pasa por `llm/provider.py` (regla 7).
+**Qué se conserva:** el experimento. En `eval/`, un LLM puede actuar como candidato a verificador, como sistema bajo prueba. Ningún LLM crea etiquetas de referencia ni decide una aceptación: la nota la calcula un programa. Las cifras con LLM se publican aparte de las cifras de fase 1. Toda llamada a un LLM pasa por `llm/provider.py` (regla 7). La prohibición de etiquetas y notas puestas por un LLM queda sustituida por §3.98.
 
 **Motivo original de la medición:** el NLI queda en respaldo falso 0,0472 con recall de apoyo 0,5048 y sin margen de umbral (§3.35). En el examen ciego de 150 pares del prototipo del 2026-11-22, dos LLM acertaron más que el NLI (73,3 % y 77,3 % frente a 56,0 %).
 
@@ -1380,10 +1380,10 @@ Llevarlo a un servicio pediría además el cambio de contrato, Z01, el panel y l
 
 **Tenant `test`:** Tymur pidió un perfil para afinar Ragmur con preguntas de respuesta conocida. Es permanente, aunque la norma es usar tenants desechables en experimentos: lo pidió él y solo contiene datos públicos.
 
-**Método (regla 2):** Tymur propuso que la IA preguntara y comprobara. No se hace así: ningún LLM escribe la respuesta correcta ni juzga. El examen vivo (`eval/live_exam.py`, `docs/examen-vivo.md`) usa XQuAD-es `dev` con respuestas humanas y lo puntúa un programa. Los artículos que no se suben dan preguntas sin respuesta. Las mitades `tune` y `check` separan decidir de confirmar. La reserva sellada no se abre.
+**Método (regla 2):** Tymur propuso que la IA preguntara y comprobara. No se hace así: ningún LLM escribe la respuesta correcta ni juzga. El examen vivo (`eval/live_exam.py`, `docs/examen-vivo.md`) usa XQuAD-es `dev` con respuestas humanas y lo puntúa un programa. Los artículos que no se suben dan preguntas sin respuesta. Las mitades `tune` y `check` separan decidir de confirmar. La reserva sellada no se abre. Sustituido en parte por §3.98: la IA ya puede escribir preguntas y juzgar.
 
 **Descartado:**
-- Preguntas y respuestas escritas por una IA: rompen la regla 2.
+- Preguntas y respuestas escritas por una IA: rompían la regla 2 de entonces (ver §3.98).
 - Usar el proxy de la pantalla: solo lleva la clave de `tymur`.
 - Pasar las preguntas por el MCP: mezclaría el examen con tus documentos.
 
@@ -1393,3 +1393,11 @@ Llevarlo a un servicio pediría además el cambio de contrato, Z01, el panel y l
 - Avisa de duda en 1/28 y 7/26 aciertos, y en ninguno de los 5 fallos: hoy el aviso no separa aciertos de fallos.
 - Parte de los fallos son de la regla de puntuación: respuestas humanas largas, como una frase entera, que no se repiten palabra por palabra.
 - Una primera ejecución (`0606Z`) se descartó. 43 de las 222 preguntas «sin respuesta» tenían su respuesta en un párrafo subido de otro artículo. El examen ahora las quita.
+
+### 3.98 Un LLM puede escribir preguntas con su respuesta y juzgar respuestas en `eval/` (decisión del usuario, 2026-12-21)
+
+**Decisión de Tymur:** se borra de la regla 2 la parte que prohibía a una IA escribir la respuesta correcta o decidir si una respuesta es correcta. Sustituye esa parte de §3.41 y el método de §3.97.
+
+**Lo que sigue igual:** `/search` y `/verify` no usan ningún LLM. Las cifras con LLM se publican aparte de las de fase 1. Toda llamada a un LLM pasa por `llm/provider.py` (regla 7).
+
+**Riesgo conocido:** un juez LLM se equivoca. Los LLM locales pequeños dieron 44 % a 57 % de falso apoyo como verificadores (§3.72). Un juez nuevo se compara antes con la nota del programa en un examen con respuesta humana. El plan está en el ciclo I de `TASKS.md`.
