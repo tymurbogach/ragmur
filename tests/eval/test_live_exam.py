@@ -154,6 +154,7 @@ def test_score_marks_warnings() -> None:
     )
     assert (quiet["warned"], weak["warned"], doubted["warned"]) == (False, True, True)
     assert doubted["verdicts"] == {"weak": 1}
+    assert (weak["weak_evidence"], weak["doubtful"], quiet["top_score"]) == (True, None, None)
 
 
 def test_summarize_separates_halves_and_skips_errors() -> None:
@@ -184,7 +185,8 @@ async def test_examine_asks_search_then_answer_with_the_key(
         payload = json.loads(request.content)
         seen.append((request.url.path, request.headers.get("X-API-Key"), payload))
         if request.url.path == "/v1/search":
-            return httpx.Response(200, json={"results": [{"filename": "xquad-es__A__00.txt"}]})
+            hit = {"filename": "xquad-es__A__00.txt", "score": 0.91}
+            return httpx.Response(200, json={"results": [hit]})
         calls["answer"] += 1
         if calls["answer"] == 1:
             return httpx.Response(429, headers={"Retry-After": "1"})
@@ -207,6 +209,7 @@ async def test_examine_asks_search_then_answer_with_the_key(
     headers = {"X-API-Key": "rgm_test"}
     rows = await live_exam.examine([case(), broken], "http://core", "http://answer", headers)
     assert [row["outcome"] for row in rows] == ["right", "error"]
+    assert rows[0]["top_score"] == 0.91
     assert rows[1]["error"] == "answer 502"
     assert all(key == "rgm_test" for _, key, _ in seen)
     assert seen[0][2] == {

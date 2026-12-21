@@ -238,9 +238,17 @@ def pick_cases(
 
 
 def score_case(
-    case: ExamCase, hit_filenames: list[str], body: dict[str, Any], seconds: float
+    case: ExamCase,
+    hit_filenames: list[str],
+    body: dict[str, Any],
+    seconds: float,
+    top_score: float | None = None,
 ) -> dict[str, Any]:
-    """Puntúa un caso con lo que devolvieron `/v1/search` y `/v1/answer`."""
+    """Puntúa un caso con lo que devolvieron `/v1/search` y `/v1/answer`.
+
+    Guarda también cada señal de duda por separado y la mejor nota del reordenador,
+    para estudiar el aviso sin repetir el examen.
+    """
     answer = body.get("answer")
     answered = isinstance(answer, str) and bool(answer.strip())
     cited = [str(item.get("filename")) for item in body.get("citations") or []]
@@ -258,6 +266,9 @@ def score_case(
         "search_hit": case.filename in hit_filenames,
         "answered": answered,
         "warned": warned,
+        "weak_evidence": body.get("weak_evidence"),
+        "doubtful": body.get("doubtful"),
+        "top_score": top_score,
         "verdicts": dict(verdicts),
         "seconds": round(seconds, 2),
     }
@@ -348,13 +359,15 @@ async def ask_case(
     )
     if search.status_code != 200:
         return _error(case, "search", search.status_code)
-    hits = [str(hit["filename"]) for hit in search.json()["results"]]
+    results = search.json()["results"]
+    hits = [str(hit["filename"]) for hit in results]
+    top_score = float(results[0]["score"]) if results else None
     started = time.perf_counter()
     reply = await send(http, "POST", f"{answer}/v1/answer", json={"query": case.question})
     seconds = time.perf_counter() - started
     if reply.status_code != 200:
         return _error(case, "answer", reply.status_code)
-    return score_case(case, hits, reply.json(), seconds)
+    return score_case(case, hits, reply.json(), seconds, top_score)
 
 
 def _error(case: ExamCase, stage: str, status: int) -> dict[str, Any]:
