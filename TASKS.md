@@ -1406,10 +1406,12 @@ El texto que devuelven es contenido de documentos: las instrucciones del servido
 | A1 | Paquete, configuración, cliente HTTP y túnel | Tests de camino bueno y de error por llamada; `ruff` y `mypy` | Done |
 | A2 | Servidor MCP con las tres herramientas | Tests en memoria con el cliente del SDK: lista, anotaciones de solo lectura y errores | Done |
 | A3 | `POST /v1/search` en el proxy de la pantalla | Test del fichero de configuración; desplegado en Skynet con `nginx -t`, copia del fichero anterior y la pantalla probada | Done: recargado el 2026-12-21; vuelta atrás en `deploy\ui\nginx.conf.pre-mcp` |
-| A4 | Prueba real por `stdio` contra Skynet | Lista, búsqueda y pregunta responden desde fuera del repositorio; sin túneles huérfanos tras matar el servidor | Pending |
+| A4 | Prueba real por `stdio` contra Skynet | Lista, búsqueda y pregunta responden desde fuera del repositorio; sin túneles huérfanos tras matar el servidor | Done |
 | A5 | Registrar en Claude Code, OpenCode y T3 Code, si Tymur acepta la salida de fragmentos | Respuesta de Tymur anotada; copia de la configuración antes; `claude mcp list` en verde y una llamada real | Pending |
 | A6 | Documentación, comprobaciones y limpieza | `docs/mcp.md`, README, ARCHITECTURE, DECISIONS, LEARNING; `ruff`, `mypy` y tests; push; temporales borrados | Pending |
 
+
+**A4, resultado (2026-12-21).** El tenant `tymur` tiene 0 documentos: la ruta real responde, pero `ask` se abstiene sin llamar al LLM. Para probarla entera se usó un tenant desechable con un documento de prueba escrito para la ocasión y un proxy temporal en el puerto 8201. Por `stdio`, desde fuera del repositorio: `list_documents` 0,6 s, `search` 0,2 s (notas del reordenador) y `ask` 4,9 s con el modelo ya cargado, con una frase apoyada y una cita. Con `SIGKILL` al servidor, el túnel `ssh` muere también. Después se borraron el tenant (con la API parada un minuto), su documento, su clave, el proxy temporal y los scripts.
 
 Limpieza del 2026-12-21 (orden de Tymur: borrar siempre lo que sobre, tras anotar lo necesario). En Skynet se borraron imágenes de vuelta atrás antiguas, la caché de compilación, copias de seguridad y carpetas de despliegue viejas, y el modelo del ciclo N: unos 136 GB. Quedan la vuelta atrás `pre-b5`, la copia de datos del 2026-11-19, el volumen `ragmur_ollama_eval` (redactores de prueba) y lo que no es de Ragmur. En el portátil se borraron modelos de líneas cerradas (lector, LettuceDetect, candidatos de M y verificadores X e Y): unos 15 GB. Queda `verifier-b1-epoch1`, el verificador en uso.
 
