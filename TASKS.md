@@ -1470,9 +1470,9 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 | I01 | Juez LLM en `eval/` | I00, D1 | Ver I.5 | Done: `eval/judge.py`, `--judge` en el examen; 34 tests del examen y del juez; puerta en verde |
 | I03 | Examen vivo más grande y con distractores | I00 | Ver I.5 | Done: `2026-12-21T1845Z` en `fae1d2a`; búsqueda sigue al 100 % (ver I.9) |
 | I02 | Calibrar el juez con XQuAD | I01, I03 | Ver I.5 | Done: `gemini-flash` pasa las dos puertas en las dos mitades; segundo juez pendiente de cupo (ver I.9) |
-| I04 | Examen con tus documentos | I02, D2 | Ver I.5 | Línea base hecha (`2026-12-21T2058Z`); falta la nota del juez, sin cupo hasta el 2026-12-22 |
-| I05 | Aviso de duda | I02, I03, I04 | Ver I.5 | Done: ninguna señal pasa la confirmación; no cambia nada (ver I.9) |
-| I06 | Redactor que ignora la evidencia | I04 | Ver I.5 | En curso: primera lectura de fallos hecha; espera la nota del juez |
+| I04 | Examen con tus documentos | I02, D2 | Ver I.5 | Línea base hecha (`2026-12-21T2106Z`); falta la nota del juez, sin cupo hasta el 2026-12-22 |
+| I05 | Aviso de duda | I02, I03, I04 | Ver I.5 | Done: ninguna regla pasa en los dos exámenes; la pantalla no cambia (ver I.9) |
+| I06 | Redactor que ignora la evidencia | I04 | Ver I.5 | En curso: primera lectura hecha; propuesta de tope por documento (ver I.9) |
 | I07 | Cierre: documentación y limpieza | todas | Ver I.5 | Pending |
 
 ### I.5 Detalle de cada fase
@@ -1592,32 +1592,39 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 
 **I04, escritor.** `gpt-oss-20b` agotaba sus 1.024 tokens razonando y no escribía el JSON: ahora tiene 3.072. En 20 documentos escribió etiquetas en vez de preguntas («Herramienta de cifrado de secretos»). El prompt pide ahora preguntas con «¿» y «?», y `--missing` escribe solo para los documentos sin preguntas.
 
-**I05 (`4aa0067`, ejecución `2026-12-21T2036Z`, sin juez).** Mismas respuestas que en I03: con `qwen3.5:4b` y semilla fija, el examen se repite igual. `eval/doubt_signals.py` compara reglas de aviso con la puerta fijada antes de medir. Fallos: respuestas mal según el programa más preguntas sin respuesta contestadas.
+**I05 (`3bb4a92`, ejecuciones `2026-12-21T2036Z` y `2026-12-21T2106Z`).** `eval/doubt_signals.py` compara reglas de aviso con la puerta fijada antes de medir. Fallo: respuesta mal según el programa y no buena según el juez, o pregunta sin respuesta contestada. Los cortes de nota son los deciles de `tune`: la nota del reordenador es cruda (de -5 a 8), y una primera rejilla entre 0,5 y 0,95 solo miraba una franja estrecha.
 
-| Regla de aviso | `tune`: avisa al acertar | `tune`: avisa al fallar | `check`: avisa al acertar | `check`: avisa al fallar |
+`2036Z` repite las 300 respuestas de `1845Z` palabra por palabra (`qwen3.5:4b` con semilla fija). Por eso sus 29 respuestas mal según el programa llevan el veredicto de Gemini de I02: no se gastó cupo. Con juez, la respuesta es correcta en 89/100 (`tune`) y 91/100 (`check`).
+
+| XQuAD (`2036Z`) | `tune`: avisa al acertar | `tune`: avisa al fallar | `check`: avisa al acertar | `check`: avisa al fallar |
 |---|---|---|---|---|
-| Pantalla de hoy (`weak_evidence` o `doubtful`) | 4/85 | 7/18 | 10/81 | 11/24 |
-| Además, cualquier frase no apoyada | 10/85 | 10/18 | 25/81 | 13/24 |
+| Pantalla de hoy (`weak_evidence` o `doubtful`) | 4/85 | 7/14 | 10/81 | 9/14 |
+| Además, cualquier frase no apoyada (ganadora en `tune`) | 10/85 | 10/14 | 25/81 | 11/14 |
+| Nota del reordenador < 2,888 | 12/85 | 9/14 | sin medir | sin medir |
 
-- La segunda regla gana en `tune` y falla en `check`: avisa en el 31 % de los aciertos (puerta: 15 %). No se adopta nada.
-- Mover el corte de `weak_evidence` entre 0,5 y 0,95 no cambia casi nada: avisa en los mismos 7 fallos.
-- `doubtful` vale `null` en las 208 respuestas: la revisión solo corre en inglés (§3.82). En español no aporta nada.
-- Esta conclusión no depende del juez: lo que falla es el lado de los aciertos, que puntúa el programa.
+- La ganadora de `tune` falla en `check`: avisa en el 31 % de los aciertos (puerta: 15 %). No se adopta nada.
+- El corte 2,888 también pasaba en `tune`, pero no era la ganadora y la regla solo confirma una. Queda como hipótesis para datos nuevos: `check` ya se ha visto.
+- Con tus documentos (`2106Z`, sin juez todavía) ninguna regla pasa en `tune`. La pantalla avisa en 4 de 27 aciertos y en 4 de 12 fallos.
+- `doubtful` vale `null` en todas las respuestas: la revisión solo corre en inglés (§3.82).
+- **Conclusión:** el aviso de la pantalla se queda como está.
 
-**I04 (`4aa0067`, ejecución `2026-12-21T2058Z`, sin juez).** 81 preguntas sobre 24 documentos: 80 de `gpt-oss-20b` y la de las prácticas, añadida a mano (§3.98). 12 documentos se saltaron por direcciones de red y 8 se quedaron sin preguntas válidas.
+**I04 (`3bb4a92`, ejecución `2026-12-21T2106Z`, sin juez).** 81 preguntas sobre 24 documentos: 80 escritas por `gpt-oss-20b` y la de las prácticas, añadida a mano (§3.98). 12 documentos se saltaron por direcciones de red y 8 se quedaron sin preguntas válidas.
 
 | Medida (nota del programa) | `tune` | `check` |
 |---|---|---|
-| Búsqueda: documento correcto en el top 5 | 37/43 | 31/38 |
+| Búsqueda: documento de origen en el top 5 | 37/43 | 31/38 |
+| Búsqueda: respuesta en algún fragmento del top 5 | 38/43 | 33/38 |
 | Respuesta correcta y bien citada | 22/43 | 15/38 |
 | Correcta, cita de otro documento | 5/43 | 5/38 |
 | Respuesta incorrecta | 12/43 | 17/38 |
 | Se abstiene teniendo la respuesta | 4/43 | 1/38 |
 
-- Con tus documentos Ragmur va mucho peor que con XQuAD: la búsqueda falla en 1 de cada 6 preguntas, y en XQuAD casi nunca.
-- **Primera lectura de los 34 fallos y abstenciones (I06):**
-  - Unos 17 son aciertos dichos con otras palabras o en otro idioma: la respuesta de referencia está en inglés y Ragmur contesta en español («immediate» frente a «inmediata»). El juez los separará.
-  - 9 tienen el documento fuera del top 5: son fallos de búsqueda, no del redactor. Entre ellos, la pregunta de las prácticas: el texto dice «Experiencia Profesional» y no «prácticas».
-  - Unos 6 son lecturas equivocadas con el documento bien encontrado (una cifra o un perfil de calidad equivocados).
-  - Dos documentos se contradicen: 50 frente a 52 contenedores.
-- Para mañana: `uv run python -m eval.own_exam regrade 2026-12-21T2058Z --judge gemini-flash` cuando vuelva el cupo de Gemini.
+- Muchos datos tuyos están en varios documentos. Por eso la búsqueda se mide también por el texto: en 10 de 81 preguntas la respuesta no está en ningún fragmento del top 5.
+- **Primera lectura de los fallos (I06), sin juez:**
+  - Muchos «fallos» son aciertos dichos con otras palabras o en otro idioma: la respuesta de referencia sale de un documento en inglés y Ragmur contesta en español. El juez los separará.
+  - En 10 preguntas la respuesta no llega al top 5. En la de las prácticas, los 5 fragmentos son del mismo documento largo de preguntas para portales de empleo. Hipótesis: los documentos con muchos fragmentos parecidos llenan el top 5 y dejan fuera al resto.
+  - Unos 6 son lecturas equivocadas con el fragmento bueno delante (una cifra o un ajuste equivocados).
+  - Dos documentos tuyos dan cifras distintas para el mismo dato: no es un fallo de Ragmur.
+- Para mañana: `uv run python -m eval.own_exam regrade 2026-12-21T2106Z --judge gemini-flash` cuando vuelva el cupo de Gemini.
+
+**I06, siguiente paso propuesto.** Medir un tope de fragmentos por documento al elegir los 5 de los 100 candidatos en `answer` (por ejemplo, 2). Es independiente del redactor (§3.88). Puerta: mejora en tus documentos con la nota del juez y no empeora XQuAD (`2036Z`). Es un cambio de `answer` y su despliegue lleva vuelta atrás.

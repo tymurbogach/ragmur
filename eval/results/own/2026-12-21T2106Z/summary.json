@@ -1,8 +1,8 @@
 {
-  "run": "2026-12-21T2058Z",
-  "commit": "4aa0067",
+  "run": "2026-12-21T2106Z",
+  "commit": "2686ee0",
   "dirty": false,
-  "label": "I04: línea base, 80 preguntas de gpt-oss-20b y una manual",
+  "label": "I04: con respuesta en algún fragmento del top 5",
   "questions": {
     "writer": "groq/openai/gpt-oss-20b",
     "cases": {
@@ -54,6 +54,15 @@
         "wilson_95": [
           0.7273641203261714,
           0.9344427657203511
+        ]
+      },
+      "gold_in_top_5": {
+        "successes": 38,
+        "total": 43,
+        "rate": 0.8837209302325582,
+        "wilson_95": [
+          0.7552083818991787,
+          0.9492957226019584
         ]
       },
       "answer": {
@@ -131,6 +140,15 @@
           0.9077823481477872
         ]
       },
+      "gold_in_top_5": {
+        "successes": 33,
+        "total": 38,
+        "rate": 0.868421052631579,
+        "wilson_95": [
+          0.7267314055770869,
+          0.9424613230987987
+        ]
+      },
       "answer": {
         "right": {
           "successes": 15,
@@ -193,7 +211,7 @@
           0.6399455735700021
         ]
       },
-      "seconds_p50": 1.185,
+      "seconds_p50": 1.16,
       "errors": 0
     }
   },
