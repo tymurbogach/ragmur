@@ -73,3 +73,4 @@ conversación en que salió.
 - Transporte stdio — El agente arranca el servidor como proceso hijo y le habla por su entrada y salida estándar; por eso el servidor nunca escribe en la salida estándar, solo registra en el error estándar — clients/mcp/src/ragmur_mcp/server.py
 - PR_SET_PDEATHSIG — Pide al núcleo de Linux que mate a un proceso hijo cuando muere su padre; evita túneles SSH huérfanos si el agente mata el servidor de golpe — clients/mcp/src/ragmur_mcp/tunnel.py
 - Retry-After — Cabecera con la que el servidor dice cuántos segundos esperar antes de repetir; el cliente espera y reintenta en vez de fallar — deploy/upload_folder.py
+- Doble de prueba (`Mock`) — Objeto falso que sustituye a un modelo en un test; si el código pasa a llamar a otro método, hay que preparar ese método en el doble, o el test falla (o pasa) por un motivo equivocado — services/core/tests/retrieval/test_search_api.py
