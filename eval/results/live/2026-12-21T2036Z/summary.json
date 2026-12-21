@@ -53,7 +53,12 @@
       "VERIFY_CONTRADICTION_THRESHOLD": "(default)"
     }
   },
-  "judge": null,
+  "judge": {
+    "id": "gemini-flash",
+    "model": "gemini/gemini-2.5-flash",
+    "route": "gemini",
+    "family": "Google Gemini"
+  },
   "halves": {
     "tune": {
       "search_hit_at_5": {
@@ -63,6 +68,15 @@
         "wilson_95": [
           0.9630065017930143,
           1.0
+        ]
+      },
+      "gold_in_top_5": {
+        "successes": 0,
+        "total": 100,
+        "rate": 0.0,
+        "wilson_95": [
+          3.469446951953614e-18,
+          0.03699349820698568
         ]
       },
       "answer": {
@@ -131,7 +145,47 @@
         ]
       },
       "seconds_p50": 0.95,
-      "errors": 0
+      "errors": 0,
+      "judge": {
+        "correct": {
+          "successes": 89,
+          "total": 100,
+          "rate": 0.89,
+          "wilson_95": [
+            0.8136870349691969,
+            0.9374580364293543
+          ]
+        },
+        "partial": {
+          "successes": 0,
+          "total": 100,
+          "rate": 0.0,
+          "wilson_95": [
+            3.469446951953614e-18,
+            0.03699349820698568
+          ]
+        },
+        "incorrect": {
+          "successes": 10,
+          "total": 100,
+          "rate": 0.1,
+          "wilson_95": [
+            0.0552291370606751,
+            0.17436566150491345
+          ]
+        },
+        "unscored": {
+          "successes": 1,
+          "total": 100,
+          "rate": 0.01,
+          "wilson_95": [
+            0.0017674320641406505,
+            0.054486196178705315
+          ]
+        },
+        "program_wrong_judge_correct": 4,
+        "program_right_judge_incorrect": 0
+      }
     },
     "check": {
       "search_hit_at_5": {
@@ -141,6 +195,15 @@
         "wilson_95": [
           0.9455138038212946,
           0.9982325679358593
+        ]
+      },
+      "gold_in_top_5": {
+        "successes": 0,
+        "total": 100,
+        "rate": 0.0,
+        "wilson_95": [
+          3.469446951953614e-18,
+          0.03699349820698568
         ]
       },
       "answer": {
@@ -209,7 +272,47 @@
         ]
       },
       "seconds_p50": 1.01,
-      "errors": 0
+      "errors": 0,
+      "judge": {
+        "correct": {
+          "successes": 91,
+          "total": 100,
+          "rate": 0.91,
+          "wilson_95": [
+            0.837737871472837,
+            0.9519274599974348
+          ]
+        },
+        "partial": {
+          "successes": 0,
+          "total": 100,
+          "rate": 0.0,
+          "wilson_95": [
+            3.469446951953614e-18,
+            0.03699349820698568
+          ]
+        },
+        "incorrect": {
+          "successes": 9,
+          "total": 100,
+          "rate": 0.09,
+          "wilson_95": [
+            0.04807254000256516,
+            0.1622621285271631
+          ]
+        },
+        "unscored": {
+          "successes": 0,
+          "total": 100,
+          "rate": 0.0,
+          "wilson_95": [
+            3.469446951953614e-18,
+            0.03699349820698568
+          ]
+        },
+        "program_wrong_judge_correct": 10,
+        "program_right_judge_incorrect": 0
+      }
     }
   },
   "note": "Search is phase 1 (no LLM). Answer figures include the LLM of the deployment."
