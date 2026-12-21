@@ -81,7 +81,7 @@ class Judge:
 JUDGES: Final[dict[str, Judge]] = {
     judge.id: judge
     for judge in (
-        Judge("gemini-flash", "gemini/gemini-3.8-flash", "gemini", "Google Gemini"),
+        Judge("gemini-flash", "gemini/gemini-2.5-flash", "gemini", "Google Gemini"),
         Judge("gpt-oss", "groq/openai/gpt-oss-120b", "groq", "OpenAI gpt-oss"),
         Judge("deepseek-flash", "openai/deepseek-v4.1-flash", "opencode-go", "DeepSeek"),
         Judge("glm-flash", "openai/glm-5.3-flash", "opencode-go", "Zhipu GLM"),

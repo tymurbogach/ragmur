@@ -7,6 +7,7 @@ from typing import Any
 
 import httpx
 import pytest
+from eval.external.loaders import Passage
 from eval.live_exam import ExamCase, doc_filename, pick_cases, plan_exam, score_case, summarize
 
 from eval import judge, live_exam
@@ -298,3 +299,31 @@ def test_summarize_reports_judge_and_where_it_disagrees_with_the_program() -> No
     assert tune["program_wrong_judge_correct"] == 1
     assert tune["program_right_judge_incorrect"] == 1
     assert "judge" not in summarize([judged("Es 42.", None)])["tune"]
+
+
+def passages(count: int) -> list[Passage]:
+    filler = "relleno " * 40
+    return [Passage(f"m{index}", f"Título {index}", f"{filler}{index}.") for index in range(count)]
+
+
+def test_distractors_are_bundled_deterministically_and_skip_odd_lengths() -> None:
+    pool = [*passages(30), Passage("short", "Corto", "poco"), Passage("long", "L", "x" * 2000)]
+    first = live_exam.distractor_documents(pool, count=12, files=4, seed=1)
+    assert first == live_exam.distractor_documents(pool, count=12, files=4, seed=1)
+    assert sorted(first) == [f"miracl-es__relleno__{index:03d}.txt" for index in range(4)]
+    texts = "\n\n".join(first.values())
+    assert texts.count("Título ") == 12
+    assert "Corto" not in texts and "x" * 2000 not in texts
+    with pytest.raises(ValueError, match="only 30"):
+        live_exam.distractor_documents(pool, count=31, files=4)
+
+
+def test_plan_uploads_distractors_and_drops_absent_cases_they_answer() -> None:
+    clean = plan()
+    absent = next(case for case in clean.cases if case.kind == "absent")
+    filler = {"miracl-es__relleno__000.txt": f"Otro tema. La cifra es {absent.answers[0]}."}
+    mixed = plan_exam(squad(), absent_articles=2, dev_size=DEV_SIZE, distractors=filler)
+    assert mixed.documents == clean.documents | filler
+    leaked = {case.case_id for case in clean.cases} - {case.case_id for case in mixed.cases}
+    assert absent.case_id in leaked
+    assert all(case.kind == "absent" for case in clean.cases if case.case_id in leaked)

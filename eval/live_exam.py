@@ -4,6 +4,8 @@ Qué hace, desde el portátil y contra Skynet:
 
 1. Sube al tenant `test` los párrafos de XQuAD-es `dev` (un `.txt` por párrafo), salvo
    los de unos artículos que se dejan fuera a propósito. La reserva sellada no se abre.
+   Añade párrafos de relleno de MIRACL-es (Wikipedia en español) agrupados en unos pocos
+   ficheros, para que encontrar el párrafo correcto no sea trivial.
 2. Para cada caso llama a `POST /v1/search` de `core` (¿el párrafo correcto sale entre
    los 5 primeros?) y a `POST /v1/answer` de `answer` (¿la respuesta es correcta?).
 3. Puntúa con un programa y guarda un resumen por ejecución.
@@ -34,6 +36,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import itertools
 import json
 import logging
 import random
@@ -53,6 +56,7 @@ import httpx
 from deploy.upload_folder import Report, run, send
 
 from eval import judge as judges
+from eval.external.loaders import Passage, iter_miracl_corpus
 from eval.reader import xquad
 from eval.reader.gitstate import is_dirty_tree
 from eval.reader.scoring import contains_span, normalize_es, proportion
@@ -63,6 +67,14 @@ logger = logging.getLogger(__name__)
 
 SEED: Final[int] = 20261221
 ABSENT_ARTICLES: Final[int] = 8
+ANSWERABLE_PER_HALF: Final[int] = 100
+ABSENT_PER_HALF: Final[int] = 50
+DISTRACTORS: Final[int] = 5000
+DISTRACTOR_FILES: Final[int] = 100
+# Se leen los primeros pasajes del corpus y se elige al azar entre ellos: leer los 21
+# ficheros tardaría minutos y no cambia lo que se mide.
+DISTRACTOR_POOL: Final[int] = 200_000
+DISTRACTOR_CHARS: Final[tuple[int, int]] = (200, 1500)
 TOP_K: Final[int] = 5
 CANDIDATES: Final[int] = 100
 CORE_PORT: Final[int] = 8000
@@ -135,13 +147,41 @@ def doc_filename(article: str, paragraph_index: int) -> str:
     return f"xquad-es__{slug}__{paragraph_index:02d}.txt"
 
 
+def distractor_documents(
+    passages: Iterable[Passage],
+    count: int = DISTRACTORS,
+    files: int = DISTRACTOR_FILES,
+    seed: int = SEED,
+) -> dict[str, str]:
+    """Párrafos de relleno agrupados en `files` ficheros.
+
+    Juntos, se suben en unas pocas peticiones: el límite es de 60 por minuto y clave.
+    """
+    shortest, longest = DISTRACTOR_CHARS
+    pool = [passage for passage in passages if shortest <= len(passage.text) <= longest]
+    if count > len(pool):
+        raise ValueError(f"only {len(pool)} distractor passages, asked for {count}")
+    chosen = random.Random(f"{seed}:distractors").sample(pool, count)
+    return {
+        f"miracl-es__relleno__{index:03d}.txt": "\n\n".join(
+            f"{passage.title}. {passage.text}" for passage in chosen[index::files]
+        )
+        for index in range(min(files, count))
+    }
+
+
 def plan_exam(
     data: dict[str, Any],
     seed: int = SEED,
     absent_articles: int = ABSENT_ARTICLES,
     dev_size: int = xquad.DEV_ARTICLES,
+    distractors: dict[str, str] | None = None,
 ) -> ExamPlan:
-    """Reparte los artículos `dev` en subidos y ausentes, y cada grupo en `tune` y `check`."""
+    """Reparte los artículos `dev` en subidos y ausentes, y cada grupo en `tune` y `check`.
+
+    Una pregunta de un artículo ausente se descarta si su respuesta aparece en cualquier
+    fichero subido, también en los de relleno.
+    """
     dev_cases = xquad.list_cases(data, "dev", dev_size=dev_size)
     titles = sorted({case.article for case in dev_cases})
     if absent_articles < 2 or absent_articles > len(titles) - 2:
@@ -160,11 +200,12 @@ def plan_exam(
             continue
         for index, paragraph in enumerate(article["paragraphs"]):
             documents[doc_filename(article["title"], index)] = paragraph["context"]
-    uploaded = [normalize_es(text) for text in documents.values()]
+    documents |= distractors or {}
+    # Un solo texto con separadores: buscar en él da lo mismo que en cada fichero.
+    uploaded = " | ".join(normalize_es(text) for text in documents.values())
 
     def answered_somewhere(answers: tuple[str, ...]) -> bool:
-        golds = [normalize_es(answer) for answer in answers]
-        return any(contains_span(text, gold) for text in uploaded for gold in golds)
+        return any(contains_span(uploaded, normalize_es(answer)) for answer in answers)
 
     cases = [
         ExamCase(
@@ -477,7 +518,14 @@ def report_lines(summary: dict[str, Any], before: dict[str, Any] | None) -> list
 
 async def main_async(args: argparse.Namespace) -> int:
     data = xquad.load_dataset(xquad.default_dataset_path())
-    plan = plan_exam(data)
+    distractors = (
+        distractor_documents(
+            itertools.islice(iter_miracl_corpus(), DISTRACTOR_POOL), args.distractors
+        )
+        if args.distractors
+        else None
+    )
+    plan = plan_exam(data, distractors=distractors)
     cases = pick_cases(plan.cases, args.answerable, args.absent)
     if args.plan:
         kinds = Counter((case.half, case.kind) for case in cases)
@@ -514,6 +562,11 @@ async def main_async(args: argparse.Namespace) -> int:
         "dirty": is_dirty_tree(),
         "label": args.label,
         "dataset": {"name": "XQuAD-es dev", "license": xquad.DATASET_LICENSE},
+        "distractors": {
+            "name": "MIRACL-es corpus",
+            "passages": args.distractors,
+            "files": len(distractors or {}),
+        },
         "seed": SEED,
         "cases": dict(Counter(f"{case.half}/{case.kind}" for case in cases)),
         "search": {"top_k": TOP_K, "candidates": CANDIDATES, "rerank": True},
@@ -537,8 +590,15 @@ async def main_async(args: argparse.Namespace) -> int:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--plan", action="store_true", help="show the plan and stop")
-    parser.add_argument("--answerable", type=int, default=30, help="answerable cases per half")
-    parser.add_argument("--absent", type=int, default=10, help="unanswerable cases per half")
+    parser.add_argument(
+        "--answerable", type=int, default=ANSWERABLE_PER_HALF, help="answerable cases per half"
+    )
+    parser.add_argument(
+        "--absent", type=int, default=ABSENT_PER_HALF, help="unanswerable cases per half"
+    )
+    parser.add_argument(
+        "--distractors", type=int, default=DISTRACTORS, help="MIRACL-es filler passages; 0 = none"
+    )
     parser.add_argument("--host", default="skynet", help="SSH host of the deployment")
     parser.add_argument("--key-file", type=Path, default=KEY_FILE)
     parser.add_argument("--label", default="", help="free note, e.g. what changed")

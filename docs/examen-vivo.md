@@ -5,9 +5,10 @@ El examen vivo mide el Ragmur que está funcionando en Skynet. Usa preguntas cuy
 ## Qué hace
 
 1. Sube al tenant `test` 140 párrafos de Wikipedia en español, de XQuAD-es `dev`, un `.txt` por párrafo. Los que ya están no se repiten.
-2. Deja fuera 8 artículos a propósito. Sus preguntas no tienen respuesta en el tenant: lo correcto es abstenerse. Se quitan las preguntas cuya respuesta aparece en algún párrafo subido, porque otro artículo puede tratar el mismo tema.
-3. Hace 80 preguntas, una a una. Cada una pasa por `POST /v1/search` de `core` y por `POST /v1/answer` de `answer`.
-4. Puntúa cada caso y guarda un resumen en `eval/results/live/<fecha>/summary.json`.
+2. Sube también 5.000 párrafos de relleno de MIRACL-es (otra parte de Wikipedia en español), juntos en 100 ficheros. Sin relleno, encontrar el párrafo correcto entre 140 era demasiado fácil.
+3. Deja fuera 8 artículos a propósito. Sus preguntas no tienen respuesta en el tenant: lo correcto es abstenerse. Se quitan las preguntas cuya respuesta aparece en algún fichero subido, también en el relleno.
+4. Hace 300 preguntas, una a una: 100 con respuesta y 50 sin ella en cada mitad. Cada una pasa por `POST /v1/search` de `core` y por `POST /v1/answer` de `answer`.
+5. Puntúa cada caso y guarda un resumen en `eval/results/live/<fecha>/summary.json`.
 
 ## Cómo se puntúa
 
@@ -43,7 +44,7 @@ Los artículos se reparten en `tune` y `check`.
 
 ## Cómo se usa
 
-Requisitos: Skynet encendido, Ragmur en marcha y nadie jugando (el examen usa la GPU unos 10 minutos).
+Requisitos: Skynet encendido, Ragmur en marcha y nadie jugando. El examen usa la GPU unos 20 minutos: el límite de 60 peticiones por minuto marca el tiempo, y cada pregunta hace tres.
 
 ```bash
 uv run python -m eval.live_exam --plan                      # qué se subiría y preguntaría
@@ -54,8 +55,9 @@ uv run python -m eval.live_exam --judge gpt-oss             # y además nota del
 Al terminar, la terminal muestra una tabla con cada medida por mitad y la diferencia frente a la ejecución anterior. El resumen también apunta los ajustes de Skynet que había en ese momento: modelo, candidatos y verificador. Nunca lee las contraseñas.
 
 - El examen se niega a correr con cambios sin commit en `src` o `eval`. Así cada resumen apunta a un commit. `--allow-dirty` lo salta.
-- `--answerable` y `--absent` cambian el número de casos por mitad (por defecto 30 y 10).
-- Las cifras tienen intervalos de Wilson al 95 %. Con 30 casos por mitad, una diferencia menor de unos 15 puntos puede ser ruido.
+- `--answerable` y `--absent` cambian el número de casos por mitad (por defecto 100 y 50). `--distractors 0` quita el relleno.
+- Las cifras tienen intervalos de Wilson al 95 %. Con 100 casos por mitad, una diferencia menor de unos 8 a 10 puntos puede ser ruido.
+- El relleno se lee del disco del portátil (`~/.local/share/ragmur/external-benchmarks`). Licencia CC BY-SA, fuera de Git.
 
 ## La cuenta `test`
 
