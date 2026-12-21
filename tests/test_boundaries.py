@@ -2,6 +2,7 @@
 
 - `answer` no importa nada del paquete `ragmur` (`core`).
 - `core` no importa `ragmur_answer` ni ningún SDK de LLM.
+- El cliente MCP (`clients/mcp`) no importa ninguno de los dos servicios.
 - La instalación bloqueada de `answer` no trae torch ni librerías de GPU.
 """
 
@@ -12,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CORE_SRC = ROOT / "services" / "core" / "src"
 ANSWER_SRC = ROOT / "services" / "answer" / "src"
+MCP_SRC = ROOT / "clients" / "mcp" / "src"
 LLM_SDKS = {"litellm", "openai", "anthropic", "ragmur_answer"}
 
 
@@ -39,6 +41,11 @@ def test_answer_does_not_import_core() -> None:
 
 def test_core_does_not_import_answer_or_llm_sdks() -> None:
     offenders = [p for p, roots in _scan(CORE_SRC).items() if roots & LLM_SDKS]
+    assert offenders == []
+
+
+def test_mcp_client_imports_neither_service() -> None:
+    offenders = [p for p, roots in _scan(MCP_SRC).items() if roots & {"ragmur", "ragmur_answer"}]
     assert offenders == []
 
 
@@ -78,3 +85,12 @@ def test_core_lock_has_no_llm_sdk() -> None:
     packages = {pkg["name"]: pkg for pkg in lock["package"]}
     closure = _closure(packages, "ragmur")
     assert not closure & {"litellm", "openai", "anthropic"}
+
+
+def test_mcp_lock_has_no_torch_or_llm_sdk() -> None:
+    lock = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))
+    packages = {pkg["name"]: pkg for pkg in lock["package"]}
+    closure = _closure(packages, "ragmur-mcp")
+    assert "mcp" in closure
+    assert not closure & {"torch", "litellm", "openai", "anthropic", "ragmur", "ragmur-answer"}
+    assert not {name for name in closure if name.startswith("nvidia-")}

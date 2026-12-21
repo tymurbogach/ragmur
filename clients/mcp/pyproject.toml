@@ -1,0 +1,22 @@
+[project]
+name = "ragmur-mcp"
+version = "0.1.0"
+description = "Ragmur para agentes: servidor MCP de solo lectura sobre la pantalla local"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # SDK oficial de MCP. Versión fijada: DECISIONS.md 3.95.
+    "mcp==2.4.0",
+    "httpx>=0.28",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+]
+
+[project.scripts]
+ragmur-mcp = "ragmur_mcp.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ragmur_mcp"]

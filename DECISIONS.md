@@ -1347,3 +1347,19 @@ Llevarlo a un servicio pediría además el cambio de contrato, Z01, el panel y l
 **Para quien lo reabra:** cada familia de examen necesita una puerta de trampas, no solo de falsas alarmas.
 
 **Registro:** `eval/results/n-2026-12-20/{plan.md,confirm.json}`.
+
+### 3.95 Ragmur para agentes: un servidor MCP de solo lectura (2026-12-21)
+
+**Decisión de Tymur:** conectar Ragmur a sus agentes (Claude Code, OpenCode y T3 Code). Plan en `TASKS.md`, ciclo A.
+
+**Diseño:** un cliente nuevo, `clients/mcp` (`ragmur-mcp`), miembro del espacio de trabajo. Habla MCP por `stdio` y llama al proxy de la pantalla en Skynet por un túnel SSH propio. La clave del tenant sigue en Skynet. Tres herramientas de solo lectura: `list_documents`, `search` y `ask`. No importa ningún servicio (test de límites).
+
+**Dependencia nueva (regla 9):** `mcp==2.4.0`, el SDK oficial, licencia MIT. El `uv.lock` gana 9 paquetes: `mcp`, `mcp-types`, `pyjwt`, `cryptography`, `cffi`, `pycparser`, `opentelemetry-api`, `sse-starlette` y el propio `ragmur-mcp`. Ningún paquete que ya usaban `core` o `answer` cambia de versión. Un test comprueba que `ragmur-mcp` no arrastra torch ni SDK de LLM.
+
+**Descartado:**
+- Llamar a `core` y `answer` con la clave del tenant en el portátil: la clave saldría de Skynet.
+- Abrir el proxy a la red de casa: hoy solo escucha en el bucle local, y así se queda.
+- Herramientas de subida o borrado: el agente no necesita escribir, y un error borraría documentos.
+- Escribir MCP a mano: el protocolo cambia y el SDK oficial lo sigue.
+
+**Túnel:** se abre en la primera llamada, en un puerto libre, y se reabre si muere. En Linux, `ssh` muere con el servidor aunque el agente lo mate de golpe (`PR_SET_PDEATHSIG`; un test lo comprueba).
