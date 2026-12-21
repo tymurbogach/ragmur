@@ -268,6 +268,12 @@ Los volúmenes conservan los datos, originales y modelos entre reinicios.
 El pipeline previsto usa componentes explícitos, sin frameworks RAG de alto nivel.
 Se admite `langchain-text-splitters` como utilidad aislada; las dependencias pendientes se aprueban al abrir su tarea.
 
+## Ragmur desde tus agentes
+
+Claude Code, OpenCode y T3 Code pueden buscar en Ragmur y preguntarle con el servidor MCP `ragmur-mcp` (`clients/mcp`). Solo lee. Llega a Skynet por un túnel SSH y la clave no sale de allí. Registro, opciones y fallos en [`docs/mcp.md`](docs/mcp.md).
+
+Ragmur lleva un corpus público: leyes de trabajo de España (BOE) y documentación de Python, FastAPI, Pydantic, uv y Docker. Fuentes, licencias y carga en [`docs/corpus.md`](docs/corpus.md).
+
 ## Documentación
 
 - [`ROADMAP.md`](ROADMAP.md) — fases, tareas y criterios de cierre

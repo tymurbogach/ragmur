@@ -16,6 +16,8 @@ ragmur/
 │   │   ├── src/ragmur/  ·  tests/  ·  Dockerfile  ·  pyproject.toml  ·  alembic.ini
 │   └── answer/          # FASE 2: LLM, reformulación, /v1/answer. Importación `ragmur_answer`
 │       ├── src/ragmur_answer/{llm,client,generation,api}  ·  tests/  ·  Dockerfile  ·  pyproject.toml
+├── clients/
+│   └── mcp/             # Servidor MCP de solo lectura para agentes. Importación `ragmur_mcp`. No es un servicio
 ├── eval/                # exámenes y medidas de las dos fases
 ├── training/            # reentrenamiento del verificador (solo produce un modelo)
 ├── deploy/              # compose y recetas de despliegue
@@ -563,9 +565,13 @@ Cabecera `X-API-Key` del cliente: `answer` la reenvía a `core` y no la valida. 
 
 ### Pantalla local — `docker-compose.ui.yml` (opcional)
 
-Una página estática (`deploy/ui/site/`, sin framework ni paso de compilación) para subir documentos y preguntar. Un nginx la sirve en `127.0.0.1:8200` e inyecta la clave de un tenant desde un fichero fuera de Git. No añade lógica: llama a `/v1/documents` de `core` y a `/v1/answer` de `answer`, y responde 404 a cualquier otra ruta.
+Una página estática (`deploy/ui/site/`, sin framework ni paso de compilación) para subir documentos y preguntar. Un nginx la sirve en `127.0.0.1:8200` e inyecta la clave de un tenant desde un fichero fuera de Git. No añade lógica: deja pasar `/v1/documents` y `POST /v1/search` de `core` y `/v1/answer` de `answer`, y responde 404 a cualquier otra ruta. La página no usa `/v1/search`: esa ruta es para el servidor MCP.
 
 Quien llega al puerto actúa como ese tenant. Por eso solo se publica en el bucle local, comprueba `Host` y exige la cabecera `X-Ragmur-UI`. Desde otra máquina se entra por túnel SSH (`deploy/ui/open.sh`).
+
+### Servidor MCP — `clients/mcp` (cliente, no servicio)
+
+Un proceso que arranca cada agente (Claude Code, OpenCode, T3 Code) y que le habla por `stdio`. Ofrece tres herramientas de solo lectura: `list_documents`, `search` y `ask`. Llama al proxy de la pantalla por un túnel SSH propio, así que usa la misma clave y las mismas rutas que la página. No cambia ningún contrato de `core` ni de `answer`, ni importa sus paquetes (test de límites). Uso y fallos en `docs/mcp.md`; decisión en `DECISIONS.md` §3.95.
 
 ### `GET` y `PUT /v1/config/llm` — fase 2 (construido)
 

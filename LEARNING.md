@@ -69,3 +69,7 @@ conversación en que salió.
 - Ajuste fino puntual — Entrenar con un sí o no por cada par, para que una misma nota signifique lo mismo en cualquier pregunta y sirva para un corte fijo — training/answerable_model.py
 - Reparto con sal — Añadir un texto fijo antes de calcular la huella, para que un reparto nuevo no siga el mismo patrón que otro reparto por huella — eval/phase1/answerable.py
 - Puerta por familia de examen — Cada conjunto de otra forma necesita su regla de trampas y de falsas alarmas; si solo se miran las falsas alarmas, puede colarse que se avisen menos trampas — eval/phase1/answerable.py
+- MCP (Model Context Protocol) — Forma estándar de dar herramientas a un agente de IA: el agente pregunta qué herramientas hay y las llama con argumentos validados — clients/mcp/src/ragmur_mcp/server.py
+- Transporte stdio — El agente arranca el servidor como proceso hijo y le habla por su entrada y salida estándar; por eso el servidor nunca escribe en la salida estándar, solo registra en el error estándar — clients/mcp/src/ragmur_mcp/server.py
+- PR_SET_PDEATHSIG — Pide al núcleo de Linux que mate a un proceso hijo cuando muere su padre; evita túneles SSH huérfanos si el agente mata el servidor de golpe — clients/mcp/src/ragmur_mcp/tunnel.py
+- Retry-After — Cabecera con la que el servidor dice cuántos segundos esperar antes de repetir; el cliente espera y reintenta en vez de fallar — deploy/upload_folder.py
