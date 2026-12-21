@@ -1370,7 +1370,7 @@ Plan en `eval/results/n-2026-12-20/plan.md`. Aprobado por Tymur el 2026-12-20.
 
 
 
-### Ciclo A: Ragmur para tus agentes, con un servidor MCP (plan, 2026-12-21)
+### Ciclo A: Ragmur para tus agentes, con un servidor MCP (cerrado, 2026-12-21)
 
 **Encargo de Tymur (2026-12-21):** «Conectarlo a tus agentes». Elegido entre cuatro opciones, sabiendo que añade una dependencia pequeña (regla 9). Producción no se persigue (memoria del 2026-12-21): Ragmur es su RAG personal.
 
@@ -1409,7 +1409,7 @@ El texto que devuelven es contenido de documentos: las instrucciones del servido
 | A4 | Prueba real por `stdio` contra Skynet | Lista, búsqueda y pregunta responden desde fuera del repositorio; sin túneles huérfanos tras matar el servidor | Done |
 | A5 | Registrar en Claude Code, OpenCode y T3 Code, si Tymur acepta la salida de fragmentos | Respuesta de Tymur anotada; copia de la configuración antes; `claude mcp list` en verde y una llamada real | Done: Claude Code (usuario) y OpenCode responden de verdad; T3 Code registrado |
 | A6 | Llenar Ragmur con documentos públicos: trabajo en España y stack técnico | Fuentes y licencias anotadas; script de descarga y de subida con tests; todo indexado; preguntas de prueba con cita | Done: 368 documentos indexados |
-| A7 | Documentación, comprobaciones y limpieza | `docs/mcp.md`, README, ARCHITECTURE, DECISIONS, LEARNING; `ruff`, `mypy` y tests; push; temporales borrados | Pending |
+| A7 | Documentación, comprobaciones y limpieza | `docs/mcp.md`, README, ARCHITECTURE, DECISIONS, LEARNING; `ruff`, `mypy` y tests; push; temporales borrados | Done |
 
 
 **A4, resultado (2026-12-21).** El tenant `tymur` tiene 0 documentos: la ruta real responde, pero `ask` se abstiene sin llamar al LLM. Para probarla entera se usó un tenant desechable con un documento de prueba escrito para la ocasión y un proxy temporal en el puerto 8201. Por `stdio`, desde fuera del repositorio: `list_documents` 0,6 s, `search` 0,2 s (notas del reordenador) y `ask` 4,9 s con el modelo ya cargado, con una frase apoyada y una cita. Con `SIGKILL` al servidor, el túnel `ssh` muere también. Después se borraron el tenant (con la API parada un minuto), su documento, su clave, el proxy temporal y los scripts.
@@ -1419,6 +1419,8 @@ El texto que devuelven es contenido de documentos: las instrucciones del servido
 **A6, diseño:** las fuentes, con su licencia, en `deploy/corpus/`. Un script descarga a `~/.local/share/ragmur/corpus` (fuera de Git) y otro sube una carpeta por el proxy de la pantalla al tenant `tymur`, sin duplicar y esperando al indexado. Trabajo: textos consolidados del BOE (reutilización libre citando la fuente). Stack: documentación oficial con licencia libre, en español cuando existe (FastAPI, Python).
 
 **A6, resultado (2026-12-21).** `deploy/corpus/fetch.sh` descarga 11 PDF del BOE y 357 páginas técnicas (FastAPI y Python en español; Pydantic, uv y Docker en inglés). `deploy/upload_folder.py` los subió al tenant `tymur`: 368 indexados, ninguno rechazado ni fallido. Fuentes y licencias en `docs/corpus.md`. Nueve preguntas de humo por MCP, leídas a mano (no es una medida de calidad): seis bien y con cita, la trampa (capital de Mongolia) se abstiene, vacaciones a medias (cita los 23 días laborables del convenio TIC, no los 30 naturales del Estatuto, con aviso de base débil) y el salario mínimo de 2026 se abstiene aunque la búsqueda pone su documento primero. Lección del script: el 429 trae la espera exacta; solo el 503 por capacidad necesita margen.
+
+**A7, cierre (2026-12-21).** `ruff`, `mypy` y `shellcheck` limpios. Batería completa: 1849 pasan, 6 se saltan y fallan los mismos 31 de integración de `core`, que piden PostgreSQL (sin Docker en el portátil). Nada nuevo falla. Borrados: los scripts y registros temporales, y la copia local del corpus (se regenera con `fetch.sh`). Quedan como vuelta atrás: `deploy\ui\nginx.conf.pre-mcp` en Skynet y las copias `~/.claude.json.bak.20261221-020220` y `~/.config/opencode/opencode.json.bak.20261221-020220`.
 
 Limpieza del 2026-12-21 (orden de Tymur: borrar siempre lo que sobre, tras anotar lo necesario). En Skynet se borraron imágenes de vuelta atrás antiguas, la caché de compilación, copias de seguridad y carpetas de despliegue viejas, y el modelo del ciclo N: unos 136 GB. Quedan la vuelta atrás `pre-b5`, la copia de datos del 2026-11-19, el volumen `ragmur_ollama_eval` (redactores de prueba) y lo que no es de Ragmur. En el portátil se borraron modelos de líneas cerradas (lector, LettuceDetect, candidatos de M y verificadores X e Y): unos 15 GB. Queda `verifier-b1-epoch1`, el verificador en uso.
 

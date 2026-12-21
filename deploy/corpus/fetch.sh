@@ -80,10 +80,10 @@ for page in tutorial/ faq/programming.txt howto/logging.txt howto/logging-cookbo
   library/contextlib.txt library/itertools.txt library/functools.txt library/collections.txt \
   library/enum.txt library/datetime.txt library/subprocess.txt library/argparse.txt \
   library/abc.txt library/uuid.txt library/sqlite3.txt; do
-  for path in "$py"/$page*; do
+  for path in "$py"/"$page"*; do
     rel="${path#"$py"/}"
     mkdir -p "$work/python-pick/$(dirname "$rel")"
-    cp -r "$path" "$work/python-pick/$rel"
+    cp -R "$path" "$work/python-pick/$rel"
   done
 done
 flatten "$work/python-pick" python-es
