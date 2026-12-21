@@ -1387,8 +1387,9 @@ Llevarlo a un servicio pediría además el cambio de contrato, Z01, el panel y l
 - Usar el proxy de la pantalla: solo lleva la clave de `tymur`.
 - Pasar las preguntas por el MCP: mezclaría el examen con tus documentos.
 
-**Primera ejecución (`eval/results/live/2026-12-21T0606Z`, commit `0cb02c0`, `qwen3.5:4b`, RTX 5080):**
-- Búsqueda (fase 1): párrafo correcto en el top 5 en 30/30 (`tune`) y 30/30 (`check`). Con 140 párrafos el corpus es pequeño y fácil.
-- Respuesta (fase 2): correcta y bien citada 28/30 y 25/30. Se abstiene cuando no hay respuesta 10/10 y 8/10, y avisó de duda en las 2 que respondió.
+**Línea base (`eval/results/live/2026-12-21T0615Z`, commit `7396a17`, `qwen3.5:4b`, verificador B1, RTX 5080):**
+- Búsqueda (fase 1): párrafo correcto en el top 5 en 30/30 (`tune`) y 30/30 (`check`). Con 140 párrafos cortos el corpus es fácil: este examen no sirve para medir cambios de búsqueda. Esos se siguen midiendo con las pruebas de fase 1.
+- Respuesta (fase 2): correcta y bien citada 28/30 y 26/30. Se abstiene cuando no hay respuesta 10/10 y 10/10.
+- Avisa de duda en 1/28 y 7/26 aciertos, y en ninguno de los 5 fallos: hoy el aviso no separa aciertos de fallos.
 - Parte de los fallos son de la regla de puntuación: respuestas humanas largas, como una frase entera, que no se repiten palabra por palabra.
-- Es la línea base. Ningún ajuste se decide con ella sola.
+- Una primera ejecución (`0606Z`) se descartó. 43 de las 222 preguntas «sin respuesta» tenían su respuesta en un párrafo subido de otro artículo. El examen ahora las quita.

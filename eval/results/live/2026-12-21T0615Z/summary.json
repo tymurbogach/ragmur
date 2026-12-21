@@ -1,0 +1,210 @@
+{
+  "run": "2026-12-21T0615Z",
+  "commit": "7396a17",
+  "dirty": false,
+  "label": "baseline: deploy as of 2026-12-21 (qwen3.5:4b, B1)",
+  "dataset": {
+    "name": "XQuAD-es dev",
+    "license": "CC BY-SA 4.0"
+  },
+  "seed": 20261221,
+  "cases": {
+    "tune/answerable": 30,
+    "tune/absent": 10,
+    "check/answerable": 30,
+    "check/absent": 10
+  },
+  "search": {
+    "top_k": 5,
+    "candidates": 100,
+    "rerank": true
+  },
+  "deployment": {
+    "ragmur_deploy-answer-1": {
+      "LLM_MODEL": "ollama_chat/qwen3.5:4b",
+      "LLM_THINK": "false",
+      "LLM_VERIFIER_MODEL": "(default)",
+      "LLM_FALLBACK_MODEL": "(default)",
+      "ANSWER_TOP_K": "(default)",
+      "ANSWER_SEARCH_CANDIDATES": "100",
+      "ANSWER_CONTEXT_CHARS": "(default)",
+      "ANSWER_VERIFIER": "(default)",
+      "ANSWER_UNSUPPORTED_POLICY": "(default)",
+      "ANSWER_WEAK_EVIDENCE_SCORE": "(default)",
+      "ANSWER_DOUBT_MODEL": "ollama_chat/qwen3.5:4b",
+      "ANSWER_DOUBT_SIGNAL": "blind",
+      "ANSWER_REFUSAL_DETECTOR": "true"
+    },
+    "ragmur_deploy-api-1": {
+      "EMBEDDING_MODEL": "(default)",
+      "RERANKER_MODEL": "(default)",
+      "CHUNK_SIZE": "(default)",
+      "CHUNK_OVERLAP": "(default)",
+      "NLI_MODEL": "/app/models/verifiers/es-b1-epoch1",
+      "NLI_DTYPE": "float16",
+      "NLI_EN_MODEL": "(default)",
+      "VERIFY_SUPPORTED_THRESHOLD": "(default)",
+      "VERIFY_WEAK_THRESHOLD": "(default)",
+      "VERIFY_CONTRADICTION_THRESHOLD": "(default)"
+    }
+  },
+  "halves": {
+    "tune": {
+      "search_hit_at_5": {
+        "successes": 30,
+        "total": 30,
+        "rate": 1.0,
+        "wilson_95": [
+          0.8864866068260312,
+          0.9999999999999999
+        ]
+      },
+      "answer": {
+        "right": {
+          "successes": 28,
+          "total": 30,
+          "rate": 0.9333333333333333,
+          "wilson_95": [
+            0.7867654163738308,
+            0.9815229762087295
+          ]
+        },
+        "right_uncited": {
+          "successes": 0,
+          "total": 30,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.11351339317396876
+          ]
+        },
+        "wrong": {
+          "successes": 2,
+          "total": 30,
+          "rate": 0.06666666666666667,
+          "wilson_95": [
+            0.018477023791270378,
+            0.2132345836261692
+          ]
+        },
+        "abstained": {
+          "successes": 0,
+          "total": 30,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.11351339317396876
+          ]
+        }
+      },
+      "abstained_when_absent": {
+        "successes": 10,
+        "total": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "warned_when_right": {
+        "successes": 1,
+        "total": 28,
+        "rate": 0.03571428571428571,
+        "wilson_95": [
+          0.0063325198490377516,
+          0.1771219774335332
+        ]
+      },
+      "warned_when_wrong": {
+        "successes": 0,
+        "total": 2,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.6576197724933469
+        ]
+      },
+      "seconds_p50": 1.01,
+      "errors": 0
+    },
+    "check": {
+      "search_hit_at_5": {
+        "successes": 30,
+        "total": 30,
+        "rate": 1.0,
+        "wilson_95": [
+          0.8864866068260312,
+          0.9999999999999999
+        ]
+      },
+      "answer": {
+        "right": {
+          "successes": 26,
+          "total": 30,
+          "rate": 0.8666666666666667,
+          "wilson_95": [
+            0.703186733179637,
+            0.9469034451594526
+          ]
+        },
+        "right_uncited": {
+          "successes": 0,
+          "total": 30,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.11351339317396876
+          ]
+        },
+        "wrong": {
+          "successes": 3,
+          "total": 30,
+          "rate": 0.1,
+          "wilson_95": [
+            0.03459988874733419,
+            0.25621082579184085
+          ]
+        },
+        "abstained": {
+          "successes": 1,
+          "total": 30,
+          "rate": 0.03333333333333333,
+          "wilson_95": [
+            0.005908590381612455,
+            0.16670390991409173
+          ]
+        }
+      },
+      "abstained_when_absent": {
+        "successes": 10,
+        "total": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "warned_when_right": {
+        "successes": 7,
+        "total": 26,
+        "rate": 0.2692307692307692,
+        "wilson_95": [
+          0.13704448322018375,
+          0.4608304037917617
+        ]
+      },
+      "warned_when_wrong": {
+        "successes": 0,
+        "total": 3,
+        "rate": 0.0,
+        "wilson_95": [
+          5.551115123125783e-17,
+          0.5614970317550454
+        ]
+      },
+      "seconds_p50": 0.98,
+      "errors": 0
+    }
+  },
+  "note": "Search is phase 1 (no LLM). Answer figures include the LLM of the deployment."
+}
