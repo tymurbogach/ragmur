@@ -1405,7 +1405,7 @@ El texto que devuelven es contenido de documentos: las instrucciones del servido
 | A0 | Plan y decisión de la dependencia | Commit | Done |
 | A1 | Paquete, configuración, cliente HTTP y túnel | Tests de camino bueno y de error por llamada; `ruff` y `mypy` | Done |
 | A2 | Servidor MCP con las tres herramientas | Tests en memoria con el cliente del SDK: lista, anotaciones de solo lectura y errores | Done |
-| A3 | `POST /v1/search` en el proxy de la pantalla | Test del fichero de configuración; desplegado en Skynet con `nginx -t`, copia del fichero anterior y la pantalla probada | Pending |
+| A3 | `POST /v1/search` en el proxy de la pantalla | Test del fichero de configuración; desplegado en Skynet con `nginx -t`, copia del fichero anterior y la pantalla probada | Done: recargado el 2026-12-21; vuelta atrás en `deploy\ui\nginx.conf.pre-mcp` |
 | A4 | Prueba real por `stdio` contra Skynet | Lista, búsqueda y pregunta responden desde fuera del repositorio; sin túneles huérfanos tras matar el servidor | Pending |
 | A5 | Registrar en Claude Code, OpenCode y T3 Code, si Tymur acepta la salida de fragmentos | Respuesta de Tymur anotada; copia de la configuración antes; `claude mcp list` en verde y una llamada real | Pending |
 | A6 | Documentación, comprobaciones y limpieza | `docs/mcp.md`, README, ARCHITECTURE, DECISIONS, LEARNING; `ruff`, `mypy` y tests; push; temporales borrados | Pending |
