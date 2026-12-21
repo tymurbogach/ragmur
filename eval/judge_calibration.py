@@ -187,6 +187,10 @@ async def main_async(args: argparse.Namespace) -> int:
             ),
         )
     out_path = folder / "judge-calibration.json"
+    if out_path.exists():
+        # Varios jueces pueden calibrarse en procesos separados: se suman al fichero.
+        earlier = json.loads(out_path.read_text(encoding="utf-8"))
+        summary["judges"] = earlier.get("judges", {}) | summary["judges"]
     out_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     logger.info("Summary: %s", out_path)
     return 0

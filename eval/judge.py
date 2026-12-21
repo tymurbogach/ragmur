@@ -40,7 +40,9 @@ LABELS: Final[dict[str, Verdict]] = {
 OPENCODE_GO_BASE: Final[str] = "https://opencode.ai/inference/go/openai/v1"
 OPENCODE_DB: Final[Path] = Path.home() / ".local/share/opencode/opencode.db"
 REPO_ENV: Final[Path] = Path(__file__).resolve().parent.parent / ".env"
-MAX_TOKENS: Final[int] = 4096
+# Groq reserva `max_tokens` de su cupo por minuto en cada llamada: con 4.096 el cupo se
+# agotaba tras dos o tres llamadas. 1.024 deja sitio al razonamiento de `gpt-oss`.
+MAX_TOKENS: Final[int] = 1024
 TIMEOUT_SECONDS: Final[float] = 180.0
 CONCURRENCY: Final[int] = 2
 # `provider` espera como mucho 10 s ante un 429. Los proveedores gratuitos cortan por

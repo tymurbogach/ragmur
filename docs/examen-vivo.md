@@ -59,6 +59,22 @@ Al terminar, la terminal muestra una tabla con cada medida por mitad y la difere
 - Las cifras tienen intervalos de Wilson al 95 %. Con 100 casos por mitad, una diferencia menor de unos 8 a 10 puntos puede ser ruido.
 - El relleno se lee del disco del portátil (`~/.local/share/ragmur/external-benchmarks`). Licencia CC BY-SA, fuera de Git.
 
+## Examen con tus documentos
+
+`eval/own_exam.py` pregunta sobre los documentos de tu cuenta `tymur`. No sube ni borra nada: pasa por el proxy de la pantalla, en solo lectura.
+
+```bash
+uv run python -m eval.own_exam generate --writer gemini-flash   # una IA escribe las preguntas
+uv run python -m eval.own_exam run --judge gpt-oss              # Ragmur contesta y se puntúa
+```
+
+- La IA que escribe las preguntas, el juez y el modelo que redacta en Ragmur son tres modelos distintos.
+- Un programa solo guarda una pregunta si su respuesta aparece tal cual en el documento.
+- Se saltan los documentos con direcciones IP, MAC o nombres de Tailscale, y las respuestas con correos o teléfonos.
+- Las preguntas y las respuestas de Ragmur se guardan en `~/.local/share/ragmur/own-exam/` (permisos 600). A Git solo van cifras, en `eval/results/own/`.
+- `sources.json`, en esa misma carpeta, dice qué fichero de tu portátil corresponde a cada documento de Ragmur. Los del portfolio no tienen fichero original y no entran.
+- Límite: la IA copia las palabras del documento, así que sus preguntas son más fáciles que las tuyas.
+
 ## La cuenta `test`
 
 - Es un tenant permanente de Skynet, separado de `tymur`. Nada de lo que hace el examen toca tus documentos.
@@ -77,4 +93,4 @@ ssh skynet "$C issue-key $(cat ~/.config/ragmur/test.tenant)" | grep -oE 'rgm_[A
 
 - Mide preguntas de Wikipedia, no tus documentos. Un CV o un inventario del homelab pueden comportarse de otra forma.
 - Las cifras de respuesta dependen del LLM desplegado. Apunta en `--label` qué modelo y qué cambio pruebas.
-- No mide tus propios documentos. Desde §3.98 una IA puede escribir esas preguntas y juzgar las respuestas: es el plan del ciclo I en `TASKS.md`.
+- Tus propios documentos se miden aparte, con `eval/own_exam.py` (sección anterior).
