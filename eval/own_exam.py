@@ -282,7 +282,9 @@ async def run_exam(args: argparse.Namespace) -> int:
     )
     if chosen is not None:
         # Las filas ya están guardadas: si el juez se queda sin cupo, no se pierde nada.
-        summary = await live_exam.regrade(records_path, folder / "summary.json", chosen)
+        summary = await live_exam.regrade(
+            records_path, folder / "summary.json", chosen, has_network_details
+        )
         records_path.chmod(0o600)
     before = live_exam.previous_summary(RESULTS_DIR, folder)
     for line in live_exam.report_lines(summary, before, absent=False):
@@ -299,7 +301,8 @@ async def run_regrade(args: argparse.Namespace) -> int:
     if chosen.model == writer:
         raise SystemExit("the judge must not be the model that wrote the questions")
     summary_path = RESULTS_DIR / args.run / "summary.json"
-    summary = await live_exam.regrade(records_path, summary_path, chosen)
+    # Una respuesta puede citar un fragmento con datos de tu red: esa no sale (D2).
+    summary = await live_exam.regrade(records_path, summary_path, chosen, has_network_details)
     records_path.chmod(0o600)
     for line in live_exam.report_lines(summary, None, absent=False):
         logger.info("%s", line)

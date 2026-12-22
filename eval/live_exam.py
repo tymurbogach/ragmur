@@ -420,17 +420,22 @@ async def examine(
 
 
 async def judge_records(
-    records: list[dict[str, Any]], settings: LLMSettings
+    records: list[dict[str, Any]],
+    settings: LLMSettings,
+    withhold: Callable[[str], bool] | None = None,
 ) -> list[dict[str, Any]]:
     """Añade la nota del juez a cada respuesta que el programa da por mala.
 
-    Cada registro lleva el caso y su fila, como `per_query/cases.jsonl`.
+    Cada registro lleva el caso y su fila, como `per_query/cases.jsonl`. Una respuesta
+    que `withhold` marca no sale hacia el juez: queda sin nota, como `skipped: private`.
     """
-    picked = [
+    wrong = [
         index
         for index, record in enumerate(records)
         if record["kind"] == "answerable" and record["outcome"] == "wrong" and "answer" in record
     ]
+    held = [index for index in wrong if withhold is not None and withhold(records[index]["answer"])]
+    picked = [index for index in wrong if index not in held]
     items = [
         (
             records[index]["question"],
@@ -443,6 +448,8 @@ async def judge_records(
     judged = [dict(record) for record in records]
     for index, grade in zip(picked, grades, strict=True):
         judged[index] |= {"judge": grade.verdict, "judge_reason": grade.reason}
+    for index in held:
+        judged[index] |= {"judge": "error", "judge_reason": "skipped: private"}
     logger.info("judged %d answers", len(grades))
     return judged
 
@@ -454,12 +461,18 @@ def write_records(path: Path, records: list[dict[str, Any]]) -> None:
             out.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
-async def regrade(records_path: Path, summary_path: Path, judge: judges.Judge) -> dict[str, Any]:
+async def regrade(
+    records_path: Path,
+    summary_path: Path,
+    judge: judges.Judge,
+    withhold: Callable[[str], bool] | None = None,
+) -> dict[str, Any]:
     """Juzga una ejecución ya guardada y reescribe sus filas y su resumen.
 
     Va aparte del examen: si el juez se queda sin cupo, las respuestas ya están a salvo.
     """
-    records = await judge_records(read_records(records_path), judges.judge_settings(judge))
+    settings = judges.judge_settings(judge)
+    records = await judge_records(read_records(records_path), settings, withhold)
     write_records(records_path, records)
     return update_summary(summary_path, judge, records)
 

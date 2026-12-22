@@ -298,6 +298,17 @@ async def test_judge_records_grades_only_answers_the_program_marks_wrong(
     assert "judge" not in original[0]
 
 
+async def test_judge_records_withholds_answers_the_filter_marks(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen = fake_judge(monkeypatch)
+    settings = LLMSettings(_env_file=None, llm_model="groq/test")
+    judged = await live_exam.judge_records(records(), settings, lambda answer: "cuarenta" in answer)
+    assert seen == []
+    assert judged[0]["judge"] == "error"
+    assert judged[0]["judge_reason"] == "skipped: private"
+
+
 async def test_regrade_rewrites_saved_rows_and_summary(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

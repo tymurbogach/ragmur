@@ -47,6 +47,7 @@ def test_keep_pair(question: str, answer: str, kept: bool) -> None:
         ("Python 3.12 y Docker 27.1.", False),
         ("Abre http://127.0.0.1:8200 o escucha en 0.0.0.0:8000.", False),
         ("Local en 127.0.0.1, el NAS en 100.64.0.5.", True),
+        ("Lee sonarr por LAN (10.1.2.3:7878/:8989) [3].", True),
         (DOCUMENT, False),
     ],
 )
