@@ -46,6 +46,7 @@ from typing import Any, Final
 from eval import judge as judges
 from eval import live_exam
 from eval.live_exam import ExamCase, Half
+from eval.phase1 import topk
 from eval.reader.gitstate import is_dirty_tree
 from eval.reader.scoring import contains_span, normalize_es
 from ragmur_answer.core.config import LLMSettings
@@ -68,6 +69,9 @@ MAX_CHARS: Final[int] = 6_000
 MAX_ANSWER_CHARS: Final[int] = 80
 # `gpt-oss` razona antes de contestar: con 1.024 tokens se quedaba sin sitio para el JSON.
 WRITER_MAX_TOKENS: Final[int] = 3072
+# Escritor local en el Ollama desechable de Skynet: no gasta cupo de la nube. Solo escribe
+# preguntas; nunca juzga, porque los LLM locales pequeños juzgan mal (§3.72).
+LOCAL_WRITERS: Final[dict[str, str]] = {"qwen9b-local": "ollama_chat/qwen3.5:9b"}
 IPV4: Final[re.Pattern[str]] = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 NETWORK_NAME: Final[re.Pattern[str]] = re.compile(
     r"\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\b|\.ts\.net\b", re.IGNORECASE
@@ -174,6 +178,22 @@ def keep_pair(document: str, question: str, answer: str) -> bool:
         and contains_span(normalize_es(document), answer_norm)
         and not contains_span(normalize_es(question), answer_norm)
     )
+
+
+def writer_settings(writer_id: str) -> LLMSettings:
+    """Ajustes del escritor: uno local de `LOCAL_WRITERS` o un juez en la nube."""
+    if writer_id in LOCAL_WRITERS:
+        return LLMSettings(
+            _env_file=None,
+            llm_model=LOCAL_WRITERS[writer_id],
+            llm_api_base=topk.OLLAMA_URL,
+            # Sin razonamiento: con él, `qwen3.5` gasta los tokens antes de escribir el JSON.
+            llm_think=False,
+            llm_max_tokens=WRITER_MAX_TOKENS,
+            llm_timeout_seconds=300,
+        )
+    settings = judges.judge_settings(judges.JUDGES[writer_id])
+    return settings.model_copy(update={"llm_max_tokens": WRITER_MAX_TOKENS})
 
 
 def is_list_document(text: str) -> bool:
@@ -381,16 +401,13 @@ async def run_generate(args: argparse.Namespace) -> int:
         kept = [json.loads(line) for line in lines]
         done = {record["filename"] for record in kept}
         sources = {name: path for name, path in sources.items() if name not in done}
-    writer = judges.JUDGES[args.writer]
-    settings = judges.judge_settings(writer).model_copy(
-        update={"llm_max_tokens": WRITER_MAX_TOKENS}
-    )
+    settings = writer_settings(args.writer)
     if args.set == "lists":
         records, skipped = await generate_lists(sources, settings=settings)
     else:
         records, skipped = await generate(sources, settings=settings)
     for record in records:
-        record["writer"] = writer.model
+        record["writer"] = settings.llm_model
     records = kept + records
     private_write(questions_file, [json.dumps(r, ensure_ascii=False) for r in records])
     halves = Counter(record["half"] for record in records)
@@ -483,7 +500,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
     write = commands.add_parser("generate", help="write the questions with an LLM")
-    write.add_argument("--writer", choices=sorted(judges.JUDGES), required=True)
+    write.add_argument("--writer", choices=sorted([*judges.JUDGES, *LOCAL_WRITERS]), required=True)
     write.add_argument("--set", choices=sorted(QUESTION_SETS), default="base")
     write.add_argument("--force", action="store_true", help="replace the existing questions")
     write.add_argument(

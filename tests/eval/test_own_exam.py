@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from eval import own_exam
+from eval.phase1 import topk
 from ragmur_answer.core.config import LLMSettings
 from ragmur_answer.llm import provider
 
@@ -185,3 +186,11 @@ def test_write_list_questions_masks_the_text_and_prefixes_the_ids(
     records = asyncio.run(own_exam.write_list_questions("log.md", text, settings=SETTINGS))
     assert len(seen) == 1 and "10.0.0.1" not in seen[0] and "<red>" in seen[0]
     assert [(r["case_id"], r["answers"]) for r in records] == [("lists:log.md#0", ["Globex"])]
+
+
+def test_local_writer_uses_the_skynet_ollama_without_thinking() -> None:
+    settings = own_exam.writer_settings("qwen9b-local")
+    assert settings.llm_model == "ollama_chat/qwen3.5:9b"
+    assert settings.llm_api_base == topk.OLLAMA_URL
+    assert settings.llm_think is False
+    assert settings.llm_max_tokens == own_exam.WRITER_MAX_TOKENS
