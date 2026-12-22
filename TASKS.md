@@ -1477,6 +1477,7 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 | I09 | Nombre del documento en el fragmento | I08 | Ver I.5 | Done: diagnóstico; arreglaría 1 o 2 fallos, no se genera |
 | I10 | Examen de listas | I09 | Ver I.5 | Done: 83 de 91 con `gemma3:12b` (`0756Z`) |
 | I11 | Brazos `named` y `k8` | I10 | Ver I.5 | Done: ninguno pasa la puerta 1; `answer` no cambia |
+| I12 | Fila equivocada en listas: examen de filas y brazos `whole_lines` y `row_rule` | I11 | Ver I.9 | In progress: puertas fijadas |
 | I07 | Cierre: documentación y limpieza | todas | Ver I.5 | Pending |
 
 ### I.5 Detalle de cada fase
@@ -1739,3 +1740,22 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 - ¿Frena `gemma3:12b` a la búsqueda al llenar la GPU (15,4 de 16,3 GB)? 20 búsquedas iguales: mediana 0,71 s con el modelo cargado y 0,70 s sin él. No la frena: no se toca la memoria de Ollama.
 
 **Ciclo I, estado de tus documentos (`gemma3:12b`).** De 172 preguntas, 154 son correctas tras la revisión (89,5 %); sin las 5 preguntas malas, 154 de 167 (92 %). Fallos reales: 6 de búsqueda (fase 1) y 7 del redactor (fase 2). No queda un arreglo barato que pase las puertas. Los fallos de búsqueda son casi todos «documento correcto, fila fuera de los 5 fragmentos»; atacarlos es un cambio de fase 1 (troceado), que exige medirlo antes con `eval/`.
+
+**I12. Fila equivocada en listas (2026-12-22).** Orden de Tymur: intentar arreglar que el redactor lea la fila equivocada.
+- Diagnóstico: el solape (los 120 caracteres que un fragmento repite del anterior) suele empezar a mitad de línea. En una lista, el fragmento abre con la cola de la fila anterior sin su nombre, y el redactor pega ese dato a la fila siguiente.
+- Prueba de causa, un caso: quitar solo esa cola del primer fragmento arregla la respuesta con `gemma3:12b` y con `qwen3.5:4b`. Los otros 3 fallos silenciosos del redactor no son de cola cortada: una columna equivocada y dos lecturas equivocadas.
+- Las 172 preguntas no pueden mostrar este arreglo: solo un fallo conocido viene de la cola.
+- Examen de filas (`eval/row_exam.py`): unos 200 casos de listas y tablas inventadas por programa, sin LLM ni datos tuyos. Filas de 150 a 300 caracteres, cortadas con el troceador real (800 y 120).
+  - Cada caso es un fragmento que abre con la cola de la fila anterior, y esa cola tiene el mismo campo que pide la pregunta.
+  - La pregunta pide ese campo de la primera fila completa del fragmento. Los 5 fragmentos son ese y 4 vecinos del mismo documento.
+  - Nota por valor exacto: bien, valor de la fila anterior, valor de otra fila, abstención o mal.
+- Regla de parada: si `gemma3:12b` con `plain` da el valor de otra fila en menos del 5 % de los casos, se para y no hay nada que arreglar.
+- Brazos, un cambio cada uno:
+  - `whole_lines` (fase 1, troceado): si el fragmento anterior acaba en salto de línea, la continuación empieza en el primer inicio de línea del solape. Si no hay ninguno, empieza justo después del fragmento anterior. Si acaba a mitad de línea, sigue la frontera de palabra de §3.37.
+  - `row_rule` (fase 2, prompt): una regla más: en una lista o tabla, cada línea es un registro distinto y el dato sale de la línea que nombra lo que se pregunta.
+- Puertas para cada brazo:
+  1. Examen de filas, `gemma3:12b`: más ganadas que perdidas frente a `plain`, con McNemar p < 0,05.
+  2. Examen de filas, `qwen3.5:4b`: no hay más perdidas que ganadas con p < 0,05.
+  3. Las 172 preguntas, con la búsqueda guardada: ningún redactor pierde más que gana con p < 0,05, y el agente lee los casos que cambian. Para `whole_lines`, antes y sin GPU: como mucho 1 respuesta de referencia vive solo en una cola que se quita.
+  4. XQuAD, solo para `row_rule` si pasa 1 a 3: ningún redactor contesta más trampas ni acierta menos con p < 0,05.
+- `whole_lines` cambia §3.37, que decidió Tymur, y exige volver a indexar y medir la búsqueda de fase 1. Si pasa 1 a 3, se le pregunta antes de tocar `core`.
