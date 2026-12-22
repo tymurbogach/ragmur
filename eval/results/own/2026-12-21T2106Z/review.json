@@ -5,10 +5,10 @@
   "total": {
     "right_other_source": 10,
     "right": 37,
-    "bad_question": 3,
+    "bad_question": 4,
     "right_program_strict": 21,
     "abstained_with_evidence": 1,
-    "reader_wrong_fact": 4,
+    "reader_wrong_fact": 3,
     "search_wrong_chunk": 2,
     "search_miss": 1,
     "reader_wrong_document": 1,
@@ -20,8 +20,9 @@
       "right": 22,
       "right_program_strict": 9,
       "abstained_with_evidence": 1,
-      "reader_wrong_fact": 3,
+      "reader_wrong_fact": 2,
       "search_wrong_chunk": 2,
+      "bad_question": 1,
       "search_crowded": 1
     },
     "check": {
@@ -33,5 +34,6 @@
       "reader_wrong_document": 1,
       "reader_wrong_fact": 1
     }
-  }
+  },
+  "revision": "2026-12-22: second full read with the same rules. Two documents that disagree, or a question the document itself defines another way, count as bad_question; a fact missing from all five chunks counts as a search failure."
 }

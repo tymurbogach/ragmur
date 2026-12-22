@@ -2,14 +2,14 @@
   "run": "2026-12-22T0437Z",
   "reader": "ollama_chat/gemma3:12b",
   "reviewer": "claude-opus-5.5",
-  "method": "same as 2026-12-21T2106Z; two close calls counted right: a pool size given as 1,81 T for a 2 TB disk, and the short form of a command",
+  "method": "same as 2026-12-21T2106Z; three close calls counted right: a size given in another unit, a shortened command, and a system named by the layer below it",
   "total": {
     "right": 40,
     "right_other_source": 7,
     "right_program_strict": 24,
-    "search_wrong_chunk": 1,
-    "reader_wrong_fact": 5,
-    "reader_answered_off_topic": 1,
+    "search_wrong_chunk": 2,
+    "reader_wrong_fact": 3,
+    "bad_question": 2,
     "search_miss": 1,
     "abstained_with_evidence": 1,
     "search_crowded": 1
@@ -19,9 +19,9 @@
       "right": 21,
       "right_other_source": 5,
       "right_program_strict": 9,
-      "search_wrong_chunk": 1,
-      "reader_wrong_fact": 4,
-      "reader_answered_off_topic": 1,
+      "search_wrong_chunk": 2,
+      "reader_wrong_fact": 2,
+      "bad_question": 2,
       "abstained_with_evidence": 1,
       "search_crowded": 1
     },
@@ -32,5 +32,8 @@
       "search_miss": 1,
       "reader_wrong_fact": 1
     }
-  }
+  },
+  "revision": "2026-12-22: second full read with the same rules. Two documents that disagree, or a question the document itself defines another way, count as bad_question; a fact missing from all five chunks counts as a search failure.",
+  "close_calls": 3,
+  "close_calls_note": "three answers counted right are close calls; if all three are wrong, correct falls from 71 to 68"
 }

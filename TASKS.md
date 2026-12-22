@@ -1674,10 +1674,19 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 
 **I08, resultado.** Pasan las tres puertas: XQuAD 188 de 200 frente a 180, trampas 14 frente a 13, examen propio 71 de 81 frente a 68 (justo el mínimo). `gemma3:12b` se queda (§3.100). Pendiente: que el juez Gemini revise los fallos de `2026-12-22T0414Z` y `0437Z` cuando tenga cupo. Si contradice la revisión del agente en varias respuestas, se repite la decisión.
 
-**I09. Nombre del documento en cada fragmento: diagnóstico antes de medir (2026-12-22).** Hipótesis: el prompt del redactor numera los fragmentos sin decir de qué documento sale cada uno (`generation/prompt.py`), y por eso el redactor mezcla documentos. Antes de gastar GPU, el agente repitió `/v1/search` para los 7 fallos del redactor de `0437Z` (`gemma3:12b`) y miró si el nombre habría indicado el fragmento bueno.
-- En 5 de los 7, los 5 fragmentos salen del mismo documento: el nombre no distingue nada. El redactor lee mal una fila o una línea de una lista larga dentro de ese documento.
-- En 1, la respuesta no está en ningún fragmento: es un fallo de búsqueda mal clasificado como fallo del redactor.
-- En 1, dos documentos dan títulos distintos para lo mismo y la pregunta es ambigua; el nombre quizá ayudaría.
-- En `2106Z` (`qwen3.5:4b`), solo 1 de 6 fallos del redactor es de documento equivocado (`reader_wrong_document`).
+**I09. Nombre del documento en cada fragmento: diagnóstico antes de medir (2026-12-22).** Hipótesis: el prompt del redactor numera los fragmentos sin decir de qué documento sale cada uno (`generation/prompt.py`), y por eso el redactor mezcla documentos. Antes de gastar GPU, el agente repitió `/v1/search` para los 7 fallos que la revisión de `0437Z` (`gemma3:12b`) atribuyó al redactor, y miró si el nombre habría señalado el fragmento bueno.
+- En 3, los 5 fragmentos salen del mismo documento: el nombre no distingue nada. El redactor lee mal una fila o un campo de una lista o tabla, o no contesta teniendo el dato.
+- En 1, la pregunta pide contar equipos. El redactor los nombra pero no da la cifra. El nombre ayudaría poco.
+- En 1, la respuesta no está en ningún fragmento: es un fallo de búsqueda.
+- En 2, la pregunta es ambigua: dos documentos dan títulos distintos, o el propio documento define el término de otra forma. El nombre quizá ayudaría en uno.
+- En `2106Z` (`qwen3.5:4b`), solo 1 fallo del redactor es de documento equivocado (`reader_wrong_document`).
 
-**I09, decisión.** El examen propio no puede mostrar una mejora: el cambio arreglaría como mucho 1 fallo de 10. No se genera. El patrón que sí se repite es leer mal listas y tablas largas de un solo documento. Para medir un arreglo de ese patrón hacen falta más preguntas de ese tipo que las 81 actuales.
+**I09, decisión.** El examen propio no puede mostrar una mejora: el cambio arreglaría como mucho 1 o 2 fallos de 81 preguntas. No se genera. El patrón que más se repite, aunque con pocos casos, es leer mal listas y tablas. Para medir un arreglo de ese patrón hacen falta más preguntas de ese tipo.
+
+**I09, segunda lectura de las revisiones (2026-12-22).** Orden de Tymur: revisarlo todo a fondo antes de seguir. El agente releyó las respuestas que dio por buenas en `2106Z` y `0437Z` y las causas de cada fallo, con las mismas reglas para los dos redactores.
+- Cambian 4 causas. Dos documentos que se contradicen, o un término que el documento define de otra forma, cuentan como pregunta mala. Un dato ausente de los 5 fragmentos cuenta como fallo de búsqueda.
+- Correctas sin cambios: `qwen3.5:4b` 68 de 81, `gemma3:12b` 71 de 81.
+- Fallos reales: `qwen3.5:4b` 4 de búsqueda y 5 del redactor; `gemma3:12b` 4 de búsqueda y 4 del redactor. El primer recuento de esta tarea ponía 7 del redactor: la búsqueda pesa tanto como el redactor en tus documentos.
+- `gemma3:12b` tiene 3 respuestas dudosas contadas como buenas: una cifra en otra unidad, un comando abreviado y un sistema descrito por la capa de debajo. En las tres `qwen3.5:4b` contestó bien. Si las tres son malas, `gemma3:12b` baja a 68 y la puerta 3 de I08 falla.
+- XQuAD: la segunda lectura repite el recuento: 13 de los 21 fallos del programa son correctos.
+- El juez Gemini decide las 3 dudosas cuando tenga cupo. Si las da por malas, I08 se repite con la vuelta atrás preparada.
