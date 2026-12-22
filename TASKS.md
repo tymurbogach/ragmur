@@ -1690,3 +1690,10 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 - `gemma3:12b` tiene 3 respuestas dudosas contadas como buenas: una cifra en otra unidad, un comando abreviado y un sistema descrito por la capa de debajo. En las tres `qwen3.5:4b` contestó bien. Si las tres son malas, `gemma3:12b` baja a 68 y la puerta 3 de I08 falla.
 - XQuAD: la segunda lectura repite el recuento: 13 de los 21 fallos del programa son correctos.
 - El juez Gemini decide las 3 dudosas cuando tenga cupo. Si las da por malas, I08 se repite con la vuelta atrás preparada.
+
+**I10. Examen de listas (2026-12-22).** Orden de Tymur: ampliar el examen propio con preguntas sobre listas y tablas, el patrón de fallo de I09.
+- `eval/own_exam.py --set lists`: el escritor (`gpt-oss-20b`) lee los documentos de listas (la mitad de sus líneas son elementos de lista o filas de tabla, 2.500 caracteres o más). Los lee en hasta 4 ventanas repartidas por el documento, no solo el principio.
+- Cada pregunta nombra uno o dos datos de una fila para que solo encaje esa fila. La respuesta es otro dato de la misma fila.
+- Un programa guarda la pregunta solo si la respuesta sale una vez en el documento: si se repite en otras filas, leer la fila equivocada daría la misma respuesta y el fallo no se vería.
+- Las direcciones de red se tapan antes de enviar el texto (D2), en vez de saltar el documento. Una pregunta o respuesta con algo tapado se descarta.
+- Primero se mide la línea base con el redactor de producción. Un agente revisa cada fallo y le asigna una causa, como en I04.
