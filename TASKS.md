@@ -1472,7 +1472,7 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 | I02 | Calibrar el juez con XQuAD | I01, I03 | Ver I.5 | Done: `gemini-flash` pasa las dos puertas en las dos mitades; segundo juez pendiente de cupo (ver I.9) |
 | I04 | Examen con tus documentos | I02, D2 | Ver I.5 | Línea base hecha (`2026-12-21T2106Z`); falta la nota del juez, sin cupo hasta el 2026-12-22 |
 | I05 | Aviso de duda | I02, I03, I04 | Ver I.5 | Done: ninguna regla pasa en los dos exámenes; la pantalla no cambia (ver I.9) |
-| I06 | Redactor que ignora la evidencia | I04 | Ver I.5 | En curso: medida de la regla 6 con el panel (puertas fijadas en I06) |
+| I06 | Redactor que ignora la evidencia | I04 | Ver I.5 | Hecho: la regla 6 no entra; falla la puerta 4 (§3.99) |
 | I07 | Cierre: documentación y limpieza | todas | Ver I.5 | Pending |
 
 ### I.5 Detalle de cada fase
@@ -1657,3 +1657,6 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 - En XQuAD pasa lo mismo: casi todos los fallos que el juez confirma tienen el párrafo bueno en el top 5 y el redactor elige el dato equivocado.
 
 **I06, propuesta corregida.** El tope por documento arreglaría 1 de 10 fallos reales: se descarta como primer paso. El problema mayor es el redactor. Siguiente paso: atacar la lectura del redactor (instrucción de copiar la cifra o el nombre tal cual del fragmento) y medirla con el panel de dos redactores (§3.88) en los dos exámenes. Es un cambio de `answer` y su despliegue lleva vuelta atrás.
+
+**I06, resultado (2026-12-22).** Las puertas 1 a 3 pasan: `qwen3.5:4b` sube 4,2 puntos en español y 3,1 en inglés, `gemma4:e4b` menos de 1, y nadie contesta más trampas con p < 0,05. La puerta 4 falla: de 40 ganados al azar, solo 10 son fallos reales arreglados, 23 son la misma respuesta con otra forma y 7 siguen mal. La regla no entra (§3.99) y `answer` no cambia.
+

@@ -1401,3 +1401,28 @@ Llevarlo a un servicio pediría además el cambio de contrato, Z01, el panel y l
 **Lo que sigue igual:** `/search` y `/verify` no usan ningún LLM. Las cifras con LLM se publican aparte de las de fase 1. Toda llamada a un LLM pasa por `llm/provider.py` (regla 7).
 
 **Riesgo conocido:** un juez LLM se equivoca. Los LLM locales pequeños dieron 44 % a 57 % de falso apoyo como verificadores (§3.72). Un juez nuevo se compara antes con la nota del programa en un examen con respuesta humana. El plan está en el ciclo I de `TASKS.md`.
+
+### 3.99 La regla de copia exacta del redactor se midió y no entra (2026-12-22)
+
+**Origen:** un agente revisó los fallos del examen con documentos de Tymur (ciclo I). De 10 fallos reales, 6 eran del redactor: tenía el fragmento bueno delante y leyó mal una cifra, una frase o un documento.
+
+**Candidato:** una regla 6 en el prompt. Pide copiar cifras, nombres, fechas, versiones y comandos tal cual, y usar la frase que cumple todas las condiciones de la pregunta. Puertas fijadas antes de generar en `TASKS.md` (I06).
+
+**Medido** con el panel del ciclo B. Cada modelo genera la base y el candidato en la misma sesión de GPU (RTX 5080 de Skynet). La nota es la del programa (acierto literal).
+
+| | `qwen3.5:4b` | `gemma4:e4b` |
+|---|---|---|
+| Acierto, español (1.000) | 56,3 a 60,5 (p < 0,001) | 57,6 a 58,3 (p = 0,28) |
+| Acierto, inglés (1.000) | 72,2 a 75,3 (p < 0,001) | 70,6 a 71,5 (p = 0,11) |
+| Trampas sin aviso, español (700) | 20,4 a 21,6 (p = 0,057) | 19,1 a 19,1 |
+| Trampas sin aviso, inglés (692) | 9,5 a 9,8 | 9,5 a 9,7 |
+
+Las puertas 1 a 3 pasan: nadie empeora, el contrato se cumple y la media sube 2,2 puntos.
+
+**La puerta 4 falla.** Un agente leyó 40 casos ganados al azar. Solo 10 eran fallos reales arreglados. Otros 23 ya eran correctos antes y solo cambian la forma (fecha «13 April 1909» en vez de «April 13, 1909», la frase copiada literal). Los 7 restantes siguen mal. Etiquetas en `eval/results/i-2026-12-22/gate4-review.json`.
+
+**Decidido:** no entra. La subida es sobre todo de la forma que busca el corrector literal, no de mejor lectura. `answer` no cambia.
+
+**Qué se aprende:** el acierto literal premia copiar. Un cambio de prompt que empuja a copiar necesita una lectura de los casos ganados antes de creer la cifra. De los 10 arreglos reales, 5 son abstenciones que pasan a respuesta correcta.
+
+**Registro:** `eval/phase1/reader_exact.py`, resumen en `eval/results/i-2026-12-22/reader-exact.json`. Ollama 0.40.14, contexto 8.192.

@@ -1,0 +1,305 @@
+{
+  "gate": "I06 gate 4: at least 28 of 40 sampled gains are real fixes",
+  "reviewer": "claude-opus-5.5",
+  "seed": 20261222,
+  "counts": {
+    "still_wrong": 7,
+    "same_answer_other_form": 23,
+    "real_fix": 10
+  },
+  "by_model": {
+    "qwen4b": {
+      "still_wrong": 5,
+      "same_answer_other_form": 11,
+      "real_fix": 4
+    },
+    "e4b": {
+      "same_answer_other_form": 12,
+      "real_fix": 6,
+      "still_wrong": 2
+    }
+  },
+  "passes": false,
+  "cases": [
+    {
+      "n": 1,
+      "model": "qwen4b",
+      "set": "es:sel",
+      "id": "ea4cbf55fd6c75eebb3f10bf4ef88929e965612e",
+      "label": "still_wrong"
+    },
+    {
+      "n": 2,
+      "model": "qwen4b",
+      "set": "en:sel",
+      "id": "e3d18da316e3fbbd97fb12c8d8be169000437d3f",
+      "label": "still_wrong"
+    },
+    {
+      "n": 3,
+      "model": "qwen4b",
+      "set": "es:sel",
+      "id": "667b925034b99b5f1b7e4361e8caf5c37df18036",
+      "label": "same_answer_other_form"
+    },
+    {
+      "n": 4,
+      "model": "qwen4b",
+      "set": "es:sel",
+      "id": "34dc1cd9844f9a39659ce913557764273248958b",
+      "label": "same_answer_other_form"
+    },
+    {
+      "n": 5,
+      "model": "qwen4b",
+      "set": "es:sel",
+      "id": "f30f9e8c51e9b2c041e5fa0917dfa703358c041b",
+      "label": "still_wrong"
+    },
+    {
+      "n": 6,
+      "model": "qwen4b",
+      "set": "es:sel",
+      "id": "7bce2492a5cd75f0c40218c415082be98487871b",
+      "label": "real_fix"
+    },
+    {
+      "n": 7,
+      "model": "qwen4b",
+      "set": "es:sel",
+      "id": "de8b06d2b2b15164d8c1c47492b296a589dd3466",
+      "label": "real_fix"
+    },
+    {
+      "n": 8,
+      "model": "qwen4b",
+      "set": "en:sel",
+      "id": "040b6b9d4ceb3cc4f0981e59aabc47227232e371",
+      "label": "same_answer_other_form"
+    },
+    {
+      "n": 9,
+      "model": "qwen4b",
+      "set": "es:sel",
+      "id": "540271fbcce5a383deda3aebe297093193ab9672",
+      "label": "same_answer_other_form"
+    },
+    {
+      "n": 10,
+      "model": "qwen4b",
+      "set": "en:sel",
+      "id": "291349d7293b148763e839d9dceafd3cbd41ce8f",
+      "label": "same_answer_other_form"
+    },
+    {
+      "n": 11,
+      "model": "qwen4b",
+      "set": "es:sel",
+      "id": "bfa08b335577b4a1661b052258b7abf88474a9f8",
+      "label": "same_answer_other_form"
+    },
+    {
+      "n": 12,
+      "model": "qwen4b",
+      "set": "es:sel",
+      "id": "36c279ff4f72aef9ded3525a87d0e68513520b31",
+      "label": "real_fix"
+    },
+    {
+      "n": 13,
+      "model": "qwen4b",
+      "set": "en:sel",
+      "id": "b0dafdb2469893c2f766010518bf83ca9b5889d2",
+      "label": "same_answer_other_form"
+    },
+    {
+      "n": 14,
+      "model": "qwen4b",
+      "set": "en:sel",
+      "id": "3195da7f3bd5ac6d54196cd06fc9cc48c05f6415",
+      "label": "same_answer_other_form"
+    },
+    {
+      "n": 15,
+      "model": "qwen4b",
+      "set": "es:sel",
+      "id": "627d9aa1832700b5a9633d1e6e41d45ec0ab2236",
+      "label": "still_wrong"
+    },
+    {
+      "n": 16,
+      "model": "qwen4b",
+      "set": "es:sel",
+      "id": "a8b4c554af64b8fff5ff8d9386ef5a3aee0643e1",
+      "label": "same_answer_other_form"
+    },
+    {
+      "n": 17,
+      "model": "qwen4b",
+      "set": "en:sel",
+      "id": "a006ed1cfdd9f39e0b55ee78e556c8c3c5c0298b",
+      "label": "same_answer_other_form"
+    },
+    {
+      "n": 18,
+      "model": "qwen4b",
+      "set": "en:sel",
+      "id": "17811da2ee013b1654262e3e00f9d52816a8d786",
+      "label": "same_answer_other_form"
+    },
+    {
+      "n": 19,
+      "model": "qwen4b",
+      "set": "en:sel",
+      "id": "7c2df8f49c22616c7740c6e2a197fff91cd48106",
+      "label": "real_fix"
+    },
+    {
+      "n": 20,
+      "model": "qwen4b",
+      "set": "es:sel",
+      "id": "5407a15f1f602b5dc85cf2ae75b42daecc8b6544",
+      "label": "still_wrong"
+    },
+    {
+      "n": 21,
+      "model": "e4b",
+      "set": "en:sel",
+      "id": "7c3bcac9824075075c5b66c7038928ba198cc7ad",
+      "label": "same_answer_other_form"
+    },
+    {
+      "n": 22,
+      "model": "e4b",
+      "set": "es:sel",
+      "id": "9c6ed8a8fe92b144df5ae0f08ccbc5fe3138194d",
+      "label": "real_fix"
+    },
+    {
+      "n": 23,
+      "model": "e4b",
+      "set": "es:sel",
+      "id": "34dc1cd9844f9a39659ce913557764273248958b",
+      "label": "same_answer_other_form"
+    },
+    {
+      "n": 24,
+      "model": "e4b",
+      "set": "es:sel",
+      "id": "18a5c05701b7359fcd32a379b2ac4a9a5d7544de",
+      "label": "real_fix"
+    },
+    {
+      "n": 25,
+      "model": "e4b",
+      "set": "en:sel",
+      "id": "76b824dc762e95d45e7e154acf53b14bb70331a4",
+      "label": "same_answer_other_form"
+    },
+    {
+      "n": 26,
+      "model": "e4b",
+      "set": "en:sel",
+      "id": "6a7ee965aa8c591159e171ef5cf19ac1a5cf0f4e",
+      "label": "same_answer_other_form"
+    },
+    {
+      "n": 27,
+      "model": "e4b",
+      "set": "es:sel",
+      "id": "1f26dc0949062709dfc3cea2c7c4023faa0f5fec",
+      "label": "still_wrong"
+    },
+    {
+      "n": 28,
+      "model": "e4b",
+      "set": "es:sel",
+      "id": "3df877dc1ebb9910ad7ec29a7d65b53652a6a963",
+      "label": "real_fix"
+    },
+    {
+      "n": 29,
+      "model": "e4b",
+      "set": "en:sel",
+      "id": "0e7fe71df1a928dd9bc4f866d0e854c1b121bc51",
+      "label": "same_answer_other_form"
+    },
+    {
+      "n": 30,
+      "model": "e4b",
+      "set": "en:sel",
+      "id": "dc8766ccfc1c8c8c39ddf24ff42f34b8dcb1f307",
+      "label": "still_wrong"
+    },
+    {
+      "n": 31,
+      "model": "e4b",
+      "set": "en:sel",
+      "id": "7c2df8f49c22616c7740c6e2a197fff91cd48106",
+      "label": "real_fix"
+    },
+    {
+      "n": 32,
+      "model": "e4b",
+      "set": "en:sel",
+      "id": "5d073f59df8a849124a40f0441c4b87f8a46ee5b",
+      "label": "same_answer_other_form"
+    },
+    {
+      "n": 33,
+      "model": "e4b",
+      "set": "en:sel",
+      "id": "6d46c283cdc048f0332520ad6c0fee0ab6afe53f",
+      "label": "same_answer_other_form"
+    },
+    {
+      "n": 34,
+      "model": "e4b",
+      "set": "en:sel",
+      "id": "22c33492da3bb4ce4c4f359d3d1569eaa3d45c8e",
+      "label": "same_answer_other_form"
+    },
+    {
+      "n": 35,
+      "model": "e4b",
+      "set": "en:sel",
+      "id": "51efbd94211048b5231aeb870174441f2ae1abd6",
+      "label": "real_fix"
+    },
+    {
+      "n": 36,
+      "model": "e4b",
+      "set": "es:sel",
+      "id": "ba06ce128771da86b201b19dda88bd98a6aaf820",
+      "label": "same_answer_other_form"
+    },
+    {
+      "n": 37,
+      "model": "e4b",
+      "set": "es:sel",
+      "id": "740c40a2308993ccb5417a87d28f41dc09cadf8d",
+      "label": "real_fix"
+    },
+    {
+      "n": 38,
+      "model": "e4b",
+      "set": "es:sel",
+      "id": "59a6702621d4e5e0b15c8cd1f6529003b2a43e12",
+      "label": "same_answer_other_form"
+    },
+    {
+      "n": 39,
+      "model": "e4b",
+      "set": "en:sel",
+      "id": "fcfe4b03d41b00c785f7c34fd112d856252a43d1",
+      "label": "same_answer_other_form"
+    },
+    {
+      "n": 40,
+      "model": "e4b",
+      "set": "en:sel",
+      "id": "d09b10ecab3f068bbc8ef73be6a5e7df9795e8f2",
+      "label": "same_answer_other_form"
+    }
+  ]
+}

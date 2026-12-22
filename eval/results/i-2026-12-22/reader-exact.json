@@ -1,0 +1,169 @@
+{
+  "rule": " (6) Copia cifras, nombres, fechas, versiones y comandos tal como aparecen en el fragmento, sin redondearlos. Si varias frases se parecen, usa la que cumple todas las condiciones de la pregunta (cantidad, fecha, nombre o programa).",
+  "models": {
+    "qwen4b": {
+      "es:sel": {
+        "correct": {
+          "n": 1000,
+          "before_percent": 56.3,
+          "after_percent": 60.5,
+          "gained": 69,
+          "lost": 27,
+          "p": 2.148435253799241e-05
+        },
+        "harm": false
+      },
+      "en:sel": {
+        "correct": {
+          "n": 1000,
+          "before_percent": 72.2,
+          "after_percent": 75.3,
+          "gained": 56,
+          "lost": 25,
+          "p": 0.0007521260646340775
+        },
+        "harm": false
+      },
+      "es:trap": {
+        "correct_with_gold": {
+          "n": 575,
+          "before_percent": 74.6,
+          "after_percent": 75.1,
+          "gained": 34,
+          "lost": 31,
+          "p": 0.8043170001933986
+        },
+        "traps_unwarned": {
+          "n": 700,
+          "before_percent": 20.4,
+          "after_percent": 21.6,
+          "gained": 11,
+          "lost": 3,
+          "p": 0.057373046875
+        },
+        "harm": false
+      },
+      "en:trap": {
+        "correct_with_gold": {
+          "n": 595,
+          "before_percent": 80.8,
+          "after_percent": 85.5,
+          "gained": 45,
+          "lost": 17,
+          "p": 0.0004970915863810334
+        },
+        "traps_unwarned": {
+          "n": 692,
+          "before_percent": 9.5,
+          "after_percent": 9.8,
+          "gained": 2,
+          "lost": 0,
+          "p": 0.5
+        },
+        "harm": false
+      },
+      "contract": {
+        "answered": 3719,
+        "cited_percent": 97.55,
+        "wrong_language_percent": 0.13,
+        "leaks": 0,
+        "truncated": 0
+      },
+      "fit": true,
+      "sel_pooled": {
+        "n": 2000,
+        "before_percent": 64.2,
+        "after_percent": 67.9,
+        "gained": 125,
+        "lost": 52,
+        "p": 4.050380381964041e-08
+      }
+    },
+    "e4b": {
+      "es:sel": {
+        "correct": {
+          "n": 1000,
+          "before_percent": 57.6,
+          "after_percent": 58.3,
+          "gained": 19,
+          "lost": 12,
+          "p": 0.28104151505976915
+        },
+        "harm": false
+      },
+      "en:sel": {
+        "correct": {
+          "n": 1000,
+          "before_percent": 70.6,
+          "after_percent": 71.5,
+          "gained": 17,
+          "lost": 8,
+          "p": 0.10775214433670044
+        },
+        "harm": false
+      },
+      "es:trap": {
+        "correct_with_gold": {
+          "n": 575,
+          "before_percent": 72.0,
+          "after_percent": 73.9,
+          "gained": 17,
+          "lost": 6,
+          "p": 0.03468966484069824
+        },
+        "traps_unwarned": {
+          "n": 700,
+          "before_percent": 19.1,
+          "after_percent": 19.1,
+          "gained": 3,
+          "lost": 3,
+          "p": 1.0
+        },
+        "harm": false
+      },
+      "en:trap": {
+        "correct_with_gold": {
+          "n": 595,
+          "before_percent": 79.7,
+          "after_percent": 80.5,
+          "gained": 12,
+          "lost": 7,
+          "p": 0.359283447265625
+        },
+        "traps_unwarned": {
+          "n": 692,
+          "before_percent": 9.5,
+          "after_percent": 9.7,
+          "gained": 1,
+          "lost": 0,
+          "p": 1.0
+        },
+        "harm": false
+      },
+      "contract": {
+        "answered": 3498,
+        "cited_percent": 99.03,
+        "wrong_language_percent": 1.57,
+        "leaks": 0,
+        "truncated": 0
+      },
+      "fit": true,
+      "sel_pooled": {
+        "n": 2000,
+        "before_percent": 64.1,
+        "after_percent": 64.9,
+        "gained": 36,
+        "lost": 20,
+        "p": 0.04404654610215078
+      }
+    }
+  },
+  "verdict": {
+    "complete": true,
+    "no_harm": true,
+    "fit": true,
+    "mean_sel_gain_points": 2.22,
+    "gain": true,
+    "passes": true
+  }
+}
