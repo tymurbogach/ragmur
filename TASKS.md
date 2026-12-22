@@ -1769,7 +1769,8 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 | `qwen3.5:4b` | 149 | 212 (gana 74, pierde 11, p < 0,0001) | 157 (gana 23, pierde 15, p 0,26) |
 
 - Valor de la fila anterior: de 45 a 2 con `gemma3:12b` y de 51 a 0 con `qwen3.5:4b`. Los fallos de otro tipo de `qwen3.5:4b` (por ejemplo, la ciudad en vez del estado) siguen en 36.
-- Las 172 preguntas, con la búsqueda guardada: `whole_lines` cambia 141 de 405 fragmentos en `base` y 218 de 455 en `lists`. Sin GPU, no saca ninguna respuesta de referencia de los 5 fragmentos. 39 fragmentos de 3 ficheros que cambiaron desde que se indexaron se quedan como estaban.
+- Las 172 preguntas, con la búsqueda guardada: `whole_lines` cambia 141 de 405 fragmentos en `base` y 218 de 455 en `lists`. Sin GPU, no saca ninguna respuesta de referencia de los 5 fragmentos.
+- Algunos fragmentos guardados no se pueden pasar al troceado nuevo y se quedan como estaban. De los 8 guardados por pregunta: 30 en `base` y 11 en `lists` son de 3 ficheros que cambiaron desde que se indexaron; 11 en cada examen son del portfolio, que no tiene fichero original.
 
 | 172 preguntas, nota del programa | ganadas | perdidas | McNemar p |
 |---|---|---|---|
@@ -1778,8 +1779,15 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 | `row_rule`, `gemma3:12b` | 7 | 4 | 0,55 |
 | `row_rule`, `qwen3.5:4b` | 1 | 1 | 1,0 |
 
-- El agente leyó los 12 casos que cambian con `whole_lines`. Ganadas reales: 2 de `gemma3:12b`, dos fallos del redactor ya conocidos (el portal de una candidatura y el disco de las copias). Perdidas: lecturas distintas con el dato aún en los fragmentos, y una pregunta con dos respuestas válidas. El resto solo cambia la forma.
-- El caso de I12 que dio la pista: con `whole_lines`, los dos redactores dan la experiencia correcta. El programa no lo cuenta porque la respuesta no copia el texto tal cual.
+- El agente leyó los 12 casos que cambian de nota con `whole_lines`, sabiendo el brazo. En todos cambia al menos uno de los 5 fragmentos.
+  - `gemma3:12b`: 2 ganadas reales, dos fallos del redactor ya conocidos (el portal de una candidatura y el disco de las copias). 1 perdida real (deja de nombrar un framework) y 1 a medias (omite una de tres tecnologías). Las otras 2 solo cambian la forma.
+  - `qwen3.5:4b`: ninguna ganada real. 2 perdidas reales: lee 1800 como 18.000, y en una tabla real da la fila equivocada. 1 a medias: el comando sale sin su último paso. Las otras 3 solo cambian la forma.
+  - El caso de I12 que dio la pista no cambia de nota. Con `whole_lines`, los dos redactores dan la experiencia correcta, pero el programa no lo cuenta porque la respuesta no copia el texto tal cual.
+  - Solo se leyeron los casos que cambian de nota. Con las tuyas, `whole_lines` empata: de 2 a 3 casos de 172 están dentro del ruido de la GPU.
 - Puertas: `whole_lines` pasa 1, 2 y 3. `row_rule` falla la 1 y no entra.
-- Siguiente paso, con el visto bueno de Tymur: cambiar el troceador de `core` y apuntarlo en §3.37. Añadir el tipo de continuación a los metadatos del índice, para que un índice viejo no arranque sin reindexar. Medir la búsqueda de fase 1 con documentos largos, reindexar con `reindex --all` y repetir el examen propio en vivo.
+- Riesgo sin medir: la regla no es solo para listas. Un fragmento prefiere acabar en párrafo, así que en prosa con párrafos de más de 120 caracteres el solape desaparece. La repetición usó la búsqueda guardada, así que no mide la búsqueda.
+- Siguiente paso, con el visto bueno de Tymur, en este orden:
+  1. Fijar las puertas y medir la búsqueda de fase 1 con `whole_lines.applied(True)`, sin tocar `core`. Prosa larga con MLDR-es (`eval/phase1/search_mldr.py`) y listas.
+  2. Solo si pasa: cambiar el troceador de `core` y apuntarlo en §3.37. Añadir el tipo de continuación a los metadatos del índice, para que un índice viejo no arranque sin reindexar.
+  3. Reindexar con `reindex --all` y la API parada, y repetir el examen propio en vivo.
 - Límite: en el examen de filas, los 5 fragmentos son el del caso y sus vecinos, no lo que traería la búsqueda real.
