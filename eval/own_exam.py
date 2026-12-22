@@ -90,9 +90,9 @@ LIST_LINE: Final[re.Pattern[str]] = re.compile(r"^\s*(?:[-*+]\s|\d+[.)]\s|\|)")
 # Documento de listas: la mitad de sus líneas son elementos y tiene texto para varias preguntas.
 LIST_SHARE: Final[float] = 0.5
 LIST_MIN_CHARS: Final[int] = 2_500
-# Un documento de 300.000 caracteres no da 60 llamadas: como mucho 4 ventanas repartidas.
-LIST_WINDOWS: Final[int] = 4
-PER_WINDOW: Final[int] = 3
+# Un documento de 300.000 caracteres no da 60 llamadas: como mucho 8 ventanas repartidas.
+LIST_WINDOWS: Final[int] = 8
+PER_WINDOW: Final[int] = 5
 JSON_ARRAY: Final[re.Pattern[str]] = re.compile(r"\[.*\]", re.DOTALL)
 
 WRITER_PROMPT: Final[str] = """\
