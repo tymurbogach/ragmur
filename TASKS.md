@@ -1660,3 +1660,14 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 
 **I06, resultado (2026-12-22).** Las puertas 1 a 3 pasan: `qwen3.5:4b` sube 4,2 puntos en español y 3,1 en inglés, `gemma4:e4b` menos de 1, y nadie contesta más trampas con p < 0,05. La puerta 4 falla: de 40 ganados al azar, solo 10 son fallos reales arreglados, 23 son la misma respuesta con otra forma y 7 siguen mal. La regla no entra (§3.99) y `answer` no cambia.
 
+
+**I08. `gemma3:12b` como redactor, con tus documentos (2026-12-22).** Orden de Tymur: probar un redactor más grande. Cabe en la GPU de Skynet junto a `core` (14,6 de 16,3 GB, todo en GPU). El ciclo B lo midió solo con exámenes públicos y el corrector literal (§3.89): mejor en español, más trampas sin aviso en inglés.
+- Cambio temporal en Skynet: `LLM_MODEL` y `ANSWER_DOUBT_MODEL` a `ollama_chat/gemma3:12b` y `ANSWER_DOUBT_THRESHOLD_EN=0.9990591302986653`, el listón medido para ese modelo en el ciclo B. Vuelta atrás: `.env.answer.pre-i08`. La imagen no cambia.
+- Exámenes: el examen propio (81 preguntas, mismas que `2106Z`) y el examen vivo con XQuAD (300, mismas que `2036Z`). Base: `qwen3.5:4b` en esas dos ejecuciones; con semilla fija repite sus respuestas palabra por palabra.
+- Un agente revisa todas las respuestas que el programa no da por buenas, con el mismo criterio que en `2106Z`.
+- Puertas, fijadas antes de ejecutar:
+  1. Trampas: de las 100 preguntas sin respuesta de XQuAD, `gemma3:12b` contesta como mucho 4 más que `qwen3.5:4b` (13).
+  2. XQuAD contestables: correctas tras la revisión, como mínimo 177 de 200 (`qwen3.5:4b`: 180 con el juez).
+  3. Examen propio: correctas tras la revisión, como mínimo 71 de 81 (`qwen3.5:4b`: 68).
+- Pasa las tres: se queda y se anota en DECISIONS. Falla alguna: vuelta atrás a `qwen3.5:4b`.
+- Límite: los dos exámenes son en español. Las trampas en inglés solo tienen la medida del ciclo B.
