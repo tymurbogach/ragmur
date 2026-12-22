@@ -166,3 +166,17 @@ def test_grade_many_stops_after_repeated_quota_errors(monkeypatch: pytest.Monkey
     )
     assert calls["count"] == judge.QUOTA_STRIKES
     assert [grade.reason for grade in grades].count("skipped: quota") == 10 - judge.QUOTA_STRIKES
+
+
+def test_complete_patiently_passes_the_think_setting(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[object] = []
+
+    async def fake(*_: object, **kwargs: object) -> provider.Completion:
+        seen.append(kwargs.get("think"))
+        return provider.Completion("{}", "m", 1, 1, 0.1, 1)
+
+    monkeypatch.setattr("ragmur_answer.llm.provider.complete", fake)
+    for think in (False, None):
+        settings = LLMSettings(_env_file=None, llm_model="ollama_chat/x", llm_think=think)
+        asyncio.run(judge.complete_patiently([], settings=settings))
+    assert seen == [False, None]

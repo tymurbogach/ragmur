@@ -177,10 +177,14 @@ async def complete_patiently(
     """
     for wait in RATE_LIMIT_WAITS:
         try:
-            return await provider.complete(messages, settings=settings, temperature=0.0)
+            return await provider.complete(
+                messages, settings=settings, temperature=0.0, think=settings.llm_think
+            )
         except provider.LLMRateLimited:
             await asyncio.sleep(wait)
-    return await provider.complete(messages, settings=settings, temperature=0.0)
+    return await provider.complete(
+        messages, settings=settings, temperature=0.0, think=settings.llm_think
+    )
 
 
 async def grade(
