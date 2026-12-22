@@ -1472,7 +1472,7 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 | I02 | Calibrar el juez con XQuAD | I01, I03 | Ver I.5 | Done: `gemini-flash` pasa las dos puertas en las dos mitades; segundo juez pendiente de cupo (ver I.9) |
 | I04 | Examen con tus documentos | I02, D2 | Ver I.5 | Línea base hecha (`2026-12-21T2106Z`); falta la nota del juez, sin cupo hasta el 2026-12-22 |
 | I05 | Aviso de duda | I02, I03, I04 | Ver I.5 | Done: ninguna regla pasa en los dos exámenes; la pantalla no cambia (ver I.9) |
-| I06 | Redactor que ignora la evidencia | I04 | Ver I.5 | En curso: fallos revisados por un agente; el redactor causa 6 de 10 (ver I.9) |
+| I06 | Redactor que ignora la evidencia | I04 | Ver I.5 | En curso: medida de la regla 6 con el panel (puertas fijadas en I06) |
 | I07 | Cierre: documentación y limpieza | todas | Ver I.5 | Pending |
 
 ### I.5 Detalle de cada fase
@@ -1522,6 +1522,19 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 - Proponer arreglos que no dependan del modelo, por ejemplo cómo se presenta el fragmento al redactor.
 - Puerta: mejora la media en `tune` sin empeorar a ningún redactor del panel; confirmar en `check`. Igual que en I05: mejora con la nota del juez y no empeora con la del programa. El panel se mide igual que en I05.
 - Hecho cuando: un arreglo pasa y se despliega con vuelta atrás, o se anota por qué ninguno pasa.
+
+**I06, medida fijada antes de generar (2026-12-22).** La revisión de fallos señala al redactor: lee mal con el fragmento bueno delante. Las preguntas de I04 son pocas para ver un efecto, así que la decisión se toma con los conjuntos del panel del ciclo B.
+- Candidato único: regla 6 en el prompt (`RULE_EXACT` en `eval/phase1/reader_exact.py`). Pide copiar cifras, nombres, fechas, versiones y comandos tal cual, y elegir la frase que cumple todas las condiciones de la pregunta.
+- Panel: `qwen3.5:4b` y `gemma4:e4b`. Cada modelo genera la base de hoy (`fresh`) y el candidato (`exact`) en la misma sesión de GPU.
+- Conjuntos: `es:sel` y `en:sel` (1.000 cada uno), `es:trap` y `en:trap` (trampas y contestables). Ninguna reserva sellada se abre.
+- Puertas, todas a la vez:
+  1. Ningún modelo empeora con p < 0,05 en el acierto de `sel`, en el acierto con el párrafo delante de `trap` ni en las trampas contestadas sin aviso (corte del reordenador de producción).
+  2. Contrato del candidato: cita en el 95 % o más y responde en otro idioma como mucho en el 3 %.
+  3. La media del acierto en `sel` sube 1 punto o más, cada modelo gana más casos de los que pierde y al menos uno con p < 0,05.
+  4. Un agente lee 40 casos ganados al azar: al menos 28 eran fallos reales antes, no la misma respuesta dicha de otra forma. Así la regla no gana solo por copiar la forma literal que busca el programa.
+- La revisión de duda en inglés (§3.82) está calibrada solo para `qwen3.5:4b`: no entra en estas puertas.
+- Si pasa: despliegue con etiqueta de vuelta atrás, examen vivo y examen propio como comprobación. Si no pasa: se anota y `answer` no cambia.
+- Diferencia con la puerta de arriba: el juez en la nube no tiene cupo para miles de respuestas. La puerta 4 lo sustituye.
 
 **I07. Cierre.**
 - `docs/examen-vivo.md`, DECISIONS, LEARNING y README al día.
