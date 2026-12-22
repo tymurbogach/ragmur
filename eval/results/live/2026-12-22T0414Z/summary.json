@@ -53,7 +53,12 @@
       "VERIFY_CONTRADICTION_THRESHOLD": "(default)"
     }
   },
-  "judge": null,
+  "judge": {
+    "id": "gemini-flash",
+    "model": "gemini/gemini-2.5-flash",
+    "route": "gemini",
+    "family": "Google Gemini"
+  },
   "halves": {
     "tune": {
       "search_hit_at_5": {
@@ -140,7 +145,47 @@
         ]
       },
       "seconds_p50": 3.5549999999999997,
-      "errors": 0
+      "errors": 0,
+      "judge": {
+        "correct": {
+          "successes": 93,
+          "total": 100,
+          "rate": 0.93,
+          "wilson_95": [
+            0.8625048526092651,
+            0.9656807389327273
+          ]
+        },
+        "partial": {
+          "successes": 0,
+          "total": 100,
+          "rate": 0.0,
+          "wilson_95": [
+            3.469446951953614e-18,
+            0.03699349820698568
+          ]
+        },
+        "incorrect": {
+          "successes": 7,
+          "total": 100,
+          "rate": 0.07,
+          "wilson_95": [
+            0.03431926106727268,
+            0.137495147390735
+          ]
+        },
+        "unscored": {
+          "successes": 0,
+          "total": 100,
+          "rate": 0.0,
+          "wilson_95": [
+            3.469446951953614e-18,
+            0.03699349820698568
+          ]
+        },
+        "program_wrong_judge_correct": 8,
+        "program_right_judge_incorrect": 0
+      }
     },
     "check": {
       "search_hit_at_5": {
@@ -227,7 +272,47 @@
         ]
       },
       "seconds_p50": 3.55,
-      "errors": 0
+      "errors": 0,
+      "judge": {
+        "correct": {
+          "successes": 95,
+          "total": 100,
+          "rate": 0.95,
+          "wilson_95": [
+            0.8882495307680808,
+            0.9784563208456319
+          ]
+        },
+        "partial": {
+          "successes": 0,
+          "total": 100,
+          "rate": 0.0,
+          "wilson_95": [
+            3.469446951953614e-18,
+            0.03699349820698568
+          ]
+        },
+        "incorrect": {
+          "successes": 5,
+          "total": 100,
+          "rate": 0.05,
+          "wilson_95": [
+            0.02154367915436796,
+            0.11175046923191913
+          ]
+        },
+        "unscored": {
+          "successes": 0,
+          "total": 100,
+          "rate": 0.0,
+          "wilson_95": [
+            3.469446951953614e-18,
+            0.03699349820698568
+          ]
+        },
+        "program_wrong_judge_correct": 5,
+        "program_right_judge_incorrect": 0
+      }
     }
   },
   "note": "Search is phase 1 (no LLM). Answer figures include the LLM of the deployment."

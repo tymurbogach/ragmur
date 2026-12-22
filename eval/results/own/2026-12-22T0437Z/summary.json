@@ -44,7 +44,12 @@
       "VERIFY_CONTRADICTION_THRESHOLD": "(default)"
     }
   },
-  "judge": null,
+  "judge": {
+    "id": "gemini-flash",
+    "model": "gemini/gemini-2.5-flash",
+    "route": "gemini",
+    "family": "Google Gemini"
+  },
   "halves": {
     "tune": {
       "search_hit_at_5": {
@@ -128,7 +133,47 @@
         ]
       },
       "seconds_p50": 3.81,
-      "errors": 0
+      "errors": 0,
+      "judge": {
+        "correct": {
+          "successes": 37,
+          "total": 43,
+          "rate": 0.8604651162790697,
+          "wilson_95": [
+            0.7273641203261714,
+            0.9344427657203511
+          ]
+        },
+        "partial": {
+          "successes": 0,
+          "total": 43,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.08200980322579117
+          ]
+        },
+        "incorrect": {
+          "successes": 6,
+          "total": 43,
+          "rate": 0.13953488372093023,
+          "wilson_95": [
+            0.06555723427964878,
+            0.2726358796738286
+          ]
+        },
+        "unscored": {
+          "successes": 0,
+          "total": 43,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.08200980322579117
+          ]
+        },
+        "program_wrong_judge_correct": 11,
+        "program_right_judge_incorrect": 0
+      }
     },
     "check": {
       "search_hit_at_5": {
@@ -212,7 +257,47 @@
         ]
       },
       "seconds_p50": 3.79,
-      "errors": 0
+      "errors": 0,
+      "judge": {
+        "correct": {
+          "successes": 34,
+          "total": 38,
+          "rate": 0.8947368421052632,
+          "wilson_95": [
+            0.7586947827711269,
+            0.9582974265244647
+          ]
+        },
+        "partial": {
+          "successes": 2,
+          "total": 38,
+          "rate": 0.05263157894736842,
+          "wilson_95": [
+            0.014554208147292413,
+            0.17285462131770377
+          ]
+        },
+        "incorrect": {
+          "successes": 2,
+          "total": 38,
+          "rate": 0.05263157894736842,
+          "wilson_95": [
+            0.014554208147292413,
+            0.17285462131770377
+          ]
+        },
+        "unscored": {
+          "successes": 0,
+          "total": 38,
+          "rate": 0.0,
+          "wilson_95": [
+            0.0,
+            0.09180986822558396
+          ]
+        },
+        "program_wrong_judge_correct": 13,
+        "program_right_judge_incorrect": 0
+      }
     }
   },
   "note": "Tenant tymur through the UI proxy. Text stays in ~/.local/share/ragmur/own-exam."

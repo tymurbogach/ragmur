@@ -1,0 +1,35 @@
+{
+  "run": "2026-12-22T0756Z",
+  "set": "lists",
+  "reader": "ollama_chat/gemma3:12b",
+  "reviewer": "claude-opus-5.5",
+  "method": "same rules as the 2026-12-22 second read of the base set",
+  "total": {
+    "right_program_strict": 8,
+    "right_other_source": 9,
+    "right": 66,
+    "reader_wrong_fact": 3,
+    "search_wrong_chunk": 2,
+    "bad_question": 3
+  },
+  "by_half": {
+    "tune": {
+      "right_program_strict": 7,
+      "right_other_source": 6,
+      "right": 54,
+      "reader_wrong_fact": 1,
+      "search_wrong_chunk": 2,
+      "bad_question": 3
+    },
+    "check": {
+      "reader_wrong_fact": 2,
+      "right": 12,
+      "right_other_source": 3,
+      "right_program_strict": 1
+    }
+  },
+  "correct": 83,
+  "of": 91,
+  "gemini_correct": 83,
+  "gemini_partial": 1
+}

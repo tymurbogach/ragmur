@@ -1699,6 +1699,16 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 - Primero se mide la línea base con el redactor de producción. Un agente revisa cada fallo y le asigna una causa, como en I04.
 - Preguntas: el escritor local `qwen3.5:9b` (Skynet) escribió 109; Groq se quedó sin cupo. El agente quitó 18 antes de pasarlas por Ragmur: la respuesta no contesta la pregunta, la repite, contradice al documento, sin sujeto, o datos personales o de red. Quedan 91 de 18 documentos.
 
+**I09, juez Gemini (2026-12-22, 09:00).** Con cupo, `gemini-flash` juzgó los fallos del programa de las tres ejecuciones.
+- XQuAD `0414Z` (`gemma3:12b`): 188 de 200, igual que la revisión del agente. `qwen3.5:4b`: 180.
+- Examen base `0437Z` (`gemma3:12b`): 71 de 81 y 2 a medias. Coincide en total con el agente, con 4 casos distintos en los dos sentidos. De las 3 dudosas, una es buena, otra a medias y la tercera no la juzga porque el programa ya la daba por buena.
+- Examen base `2106Z` (`qwen3.5:4b`): 70 de 81 y 1 sin juzgar porque trae direcciones de red. Gemini da por buenas dos respuestas que el agente marcó como pregunta mala.
+- Conclusión: la puerta 3 de I08 pasa también con el juez (71). En tus documentos, los dos redactores empatan (70 u 71 frente a 71). La ventaja de `gemma3:12b` está en XQuAD. `gemma3:12b` se queda.
+
+**I10, resultado (`2026-12-22T0756Z`, `gemma3:12b`).** La búsqueda trae el documento correcto en 87 de 91. El programa da 71 de 91. Tras la revisión del agente, 83 son correctas, y Gemini también da 83 (más 1 a medias).
+- Fallos reales: 3 del redactor (2 leen otra fila o campo, 1 da dos cifras) y 2 de búsqueda (la fila no está entre los 5 fragmentos). 3 preguntas son malas: el documento se contradice o admite dos respuestas.
+- El temor de I09 no se confirma: leer listas no es el punto débil. Con listas acierta 83 de 91 (91 %), más que con el examen base.
+
 **I11. Arreglos medidos con la repetición del examen (`eval/own_replay.py`), puertas fijadas antes de generar (2026-12-22).** La búsqueda de producción se guarda una vez (8 fragmentos por pregunta; los 5 primeros coinciden con producción en 81 de 81). Cada brazo cambia una sola cosa frente a producción y se genera en la misma sesión de GPU con `gemma3:12b` (producción) y `qwen3.5:4b` (segunda familia, §3.88).
 - Brazos: `plain` (producción), `named` (cada fragmento lleva el nombre de su documento) y `k8` (el redactor ve 8 fragmentos en vez de 5).
 - Preguntas: examen base (81) más examen de listas (91), 172 en total.

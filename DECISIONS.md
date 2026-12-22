@@ -1444,6 +1444,8 @@ Las puertas 1 a 3 pasan: nadie empeora, el contrato se cumple y la media sube 2,
 
 **Revisión a fondo (2026-12-22).** La puerta 3 pasa por el mínimo gracias a 3 respuestas dudosas. Si el juez Gemini las da por malas, `gemma3:12b` empata con `qwen3.5:4b` (68) y falla la puerta. Entonces se vuelve a `qwen3.5:4b` con `.env.answer.pre-i08` (detalle en `TASKS.md`, I09).
 
+**Juez Gemini (2026-12-22).** XQuAD 188 frente a 180, como la revisión del agente. Examen propio: 71 frente a 70 (más 1 respuesta sin juzgar por privacidad). La puerta 3 pasa; en tus documentos los dos redactores empatan. `gemma3:12b` se queda por XQuAD.
+
 **Límites:**
 - En el examen propio la ventaja son 3 preguntas, las 3 que `qwen3.5:4b` no contestó bien porque eran preguntas mal hechas. Sin ellas empatan (68 de 78). `gemma3:12b` arregla 4 lecturas malas de `qwen3.5:4b` y comete otras 5.
 - Dos casos del examen propio se dieron por buenos por poco: una capacidad dada como 1,81 T y la forma corta de un comando.
