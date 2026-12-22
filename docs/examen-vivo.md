@@ -85,15 +85,40 @@ uv run python -c "from eval.phase1 import router_remote; router_remote.tunnel()"
 
 ### Probar un cambio del redactor sin desplegarlo
 
-`eval/own_replay.py` guarda una vez los fragmentos que da la búsqueda de producción y los pasa a un redactor del Ollama desechable. Cada brazo cambia una sola cosa: `plain` es producción, `named` añade el nombre del documento a cada fragmento y `k8` da 8 fragmentos en vez de 5.
+`eval/own_replay.py` guarda una vez los fragmentos que da la búsqueda de producción y los pasa a un redactor del Ollama desechable. Cada brazo cambia una sola cosa:
+
+- `plain`: producción.
+- `named`: cada fragmento lleva el nombre de su documento.
+- `k8`: el redactor ve 8 fragmentos en vez de 5.
+- `row_rule`: una regla más en el prompt sobre listas y tablas.
+- `whole_lines`: los fragmentos guardados se cambian por los del troceado `whole_lines` de tus ficheros de hoy (ver abajo).
 
 ```bash
 uv run python -m eval.own_replay dump --set lists
 uv run python -m eval.own_replay generate --set lists --model g12b --arm named
 uv run python -m eval.own_replay score --set lists    # cifras en eval/results/own-replay/
+uv run python -m eval.own_replay check-lines --set lists    # sin GPU: respuestas que whole_lines saca
 ```
 
 Aviso: descarga el modelo de producción antes de generar (`ollama stop`). Dos copias de `gemma3:12b` no caben en la GPU.
+
+Compara brazos de la misma sesión de GPU. Para una sesión nueva, pasa `--run` con una etiqueta (por ejemplo `--run i12`) a `generate` y a `score`; así no se mezclan con las respuestas de otra sesión.
+
+### Examen de filas
+
+`eval/row_exam.py` mide si el redactor pega a una fila el dato de la fila anterior. Usa listas y tablas inventadas por programa, sin LLM ni datos tuyos, cortadas con el troceador real.
+
+- Cada caso es un fragmento que abre con la cola cortada de la fila anterior. La pregunta pide un campo de la primera fila completa.
+- La nota es por valor exacto: bien, fila anterior, otra fila, mezcla, abstención o mal.
+- Brazos: `plain`, `whole_lines` (la continuación empieza en un inicio de línea) y `row_rule`.
+
+```bash
+uv run python -m eval.row_exam show                          # cuántos casos hay
+uv run python -m eval.row_exam generate --model g12b --arm whole_lines
+uv run python -m eval.row_exam score                         # cifras en eval/results/row-exam/
+```
+
+Límite: los 5 fragmentos son el del caso y sus vecinos, no lo que traería la búsqueda real.
 
 - La IA que escribe las preguntas, el juez y el modelo que redacta en Ragmur son tres modelos distintos.
 - Un programa solo guarda una pregunta si su respuesta aparece tal cual en el documento.

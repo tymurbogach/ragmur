@@ -87,3 +87,6 @@ conversación en que salió.
 - Leer los casos ganados — Antes de creer una subida, se leen al azar casos que pasaron a acierto: comprueba que el arreglo es real y no un cambio de forma que el corrector premia — eval/phase1/reader_exact.py
 - Repetición sin desplegar — Se guardan una vez los fragmentos de la búsqueda real y se prueban varios prompts o redactores sobre ellos; solo cambia lo que se mide — eval/own_replay.py
 - Ruido de la GPU — El mismo modelo con temperatura 0 escribió distinto 20 de 81 respuestas en producción y en la repetición, pero solo cambió la nota de 1; por eso 2 o 3 casos ganados o perdidos de 172 no prueban nada — eval/own_replay.py
+- Solape entre fragmentos — Cada fragmento repite el final del anterior para no partir una idea; en una lista de filas largas, ese trozo repetido es la cola de una fila sin su nombre, y el redactor la pega a la fila siguiente — eval/whole_lines.py
+- Examen construido por programa — Datos inventados con la respuesta conocida y muchos casos del fallo que se busca; mide un arreglo que un examen real, con uno o dos casos de ese fallo, no puede mostrar — eval/row_exam.py
+- Cambio temporal con `mock.patch.object` — Sustituye una función de otro módulo solo dentro de un bloque `with` y la devuelve al salir, aunque haya un error; así `eval/` prueba otro troceado sin tocar `core` — eval/whole_lines.py

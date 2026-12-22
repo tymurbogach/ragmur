@@ -61,6 +61,7 @@ uv run python -m deploy.upload_folder CARPETA    # sube documentos por el proxy 
 uv run python -m eval.live_exam                   # examen vivo con el tenant test (docs/examen-vivo.md)
 uv run python -m eval.own_exam run --set lists       # examen con tus documentos (docs/examen-vivo.md)
 uv run python -m eval.own_replay score --set lists   # compara cambios del redactor sin desplegar
+uv run python -m eval.row_exam score                 # examen de filas: cola cortada en listas
 uv run alembic upgrade head
 ```
 
