@@ -1470,9 +1470,13 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 | I01 | Juez LLM en `eval/` | I00, D1 | Ver I.5 | Done: `eval/judge.py`, `--judge` en el examen; 34 tests del examen y del juez; puerta en verde |
 | I03 | Examen vivo más grande y con distractores | I00 | Ver I.5 | Done: `2026-12-21T1845Z` en `fae1d2a`; búsqueda sigue al 100 % (ver I.9) |
 | I02 | Calibrar el juez con XQuAD | I01, I03 | Ver I.5 | Done: `gemini-flash` pasa las dos puertas en las dos mitades; segundo juez pendiente de cupo (ver I.9) |
-| I04 | Examen con tus documentos | I02, D2 | Ver I.5 | Línea base hecha (`2026-12-21T2106Z`); falta la nota del juez, sin cupo hasta el 2026-12-22 |
+| I04 | Examen con tus documentos | I02, D2 | Ver I.5 | Done: `2026-12-21T2106Z`; juez Gemini 70 de 81 y 1 sin juzgar por privacidad (ver I09) |
 | I05 | Aviso de duda | I02, I03, I04 | Ver I.5 | Done: ninguna regla pasa en los dos exámenes; la pantalla no cambia (ver I.9) |
 | I06 | Redactor que ignora la evidencia | I04 | Ver I.5 | Hecho: la regla 6 no entra; falla la puerta 4 (§3.99) |
+| I08 | `gemma3:12b` como redactor | I04 | Ver I.5 | Done: se queda (§3.100); Gemini confirma XQuAD 188 frente a 180 |
+| I09 | Nombre del documento en el fragmento | I08 | Ver I.5 | Done: diagnóstico; arreglaría 1 o 2 fallos, no se genera |
+| I10 | Examen de listas | I09 | Ver I.5 | Done: 83 de 91 con `gemma3:12b` (`0756Z`) |
+| I11 | Brazos `named` y `k8` | I10 | Ver I.5 | Done: ninguno pasa la puerta 1; `answer` no cambia |
 | I07 | Cierre: documentación y limpieza | todas | Ver I.5 | Pending |
 
 ### I.5 Detalle de cada fase
@@ -1727,8 +1731,11 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 | `k8` (8 fragmentos) | 3 | 4 | 1,0 | falla |
 
 - Ningún brazo pasa la puerta 1: no se adopta ninguno y `answer` no cambia.
-- Lectura de los casos que cambian: `named` arregla 2 de verdad (una distancia y el portal de la candidatura de I09) y estropea 2 o 3. `k8` ayuda en el examen base (+3) y empeora en el de listas (−4): con más fragmentos hay más filas parecidas que confundir.
+- La puerta 1 falla, así que la revisión a ciegas de la puerta 2 no hace falta. El agente leyó los casos que cambian sabiendo el brazo, solo para entenderlos:
+  - `named` arregla 2 de verdad (una distancia y el portal de la candidatura de I09). Estropea 1 de forma clara y 1 dudosa; el resto solo cambia la forma.
+  - `k8`: de las 3 ganadas del examen base, 2 son solo forma. De las 4 perdidas en listas, 2 son reales (otra fila y un modelo recortado). Hipótesis sin probar: con más fragmentos hay más filas parecidas que confundir.
 - Mismos fragmentos, `gemma3:12b` frente a `qwen3.5:4b`: 119 frente a 112 de 172 según el programa (p 0,21). En listas, 72 frente a 65 (p 0,09).
 - Tiempo de producción, medido sin otra carga en la GPU: 3,5 a 4,5 s por respuesta. Búsqueda unos 1 s, redactor unos 2 s y verificación unos 0,8 s.
+- ¿Frena `gemma3:12b` a la búsqueda al llenar la GPU (15,4 de 16,3 GB)? 20 búsquedas iguales: mediana 0,71 s con el modelo cargado y 0,70 s sin él. No la frena: no se toca la memoria de Ollama.
 
 **Ciclo I, estado de tus documentos (`gemma3:12b`).** De 172 preguntas, 154 son correctas tras la revisión (89,5 %); sin las 5 preguntas malas, 154 de 167 (92 %). Fallos reales: 6 de búsqueda (fase 1) y 7 del redactor (fase 2). No queda un arreglo barato que pase las puertas. Los fallos de búsqueda son casi todos «documento correcto, fila fuera de los 5 fragmentos»; atacarlos es un cambio de fase 1 (troceado), que exige medirlo antes con `eval/`.
