@@ -1426,3 +1426,29 @@ Las puertas 1 a 3 pasan: nadie empeora, el contrato se cumple y la media sube 2,
 **Qué se aprende:** el acierto literal premia copiar. Un cambio de prompt que empuja a copiar necesita una lectura de los casos ganados antes de creer la cifra. De los 10 arreglos reales, 5 son abstenciones que pasan a respuesta correcta.
 
 **Registro:** `eval/phase1/reader_exact.py`, resumen en `eval/results/i-2026-12-22/reader-exact.json`. Ollama 0.40.14, contexto 8.192.
+
+### 3.100 `gemma3:12b` pasa a ser el redactor de producción (2026-12-22)
+
+**Orden de Tymur:** probar un redactor más grande. `gemma3:12b` cabe en la RTX 5080 de Skynet junto a `core`: 15,3 de 16,3 GB, todo en GPU. Puertas fijadas antes en `TASKS.md` (I08).
+
+**Medido** con los exámenes vivos, mismas preguntas que la base `qwen3.5:4b`. Un agente revisó todas las respuestas que el programa no da por buenas.
+
+| | `qwen3.5:4b` | `gemma3:12b` | Puerta |
+|---|---|---|---|
+| XQuAD, correctas tras revisión (200) | 180 (juez Gemini) | 188 (agente) | 177 o más: pasa |
+| XQuAD, preguntas sin respuesta contestadas (100) | 13 | 14 | 17 o menos: pasa |
+| Examen propio, correctas tras revisión (81) | 68 | 71 | 71 o más: pasa por el mínimo |
+| Tiempo típico de `/v1/answer` | 1,0 s | 3,6 s | sin puerta |
+
+**Decidido:** entra. Con las mismas preguntas, el redactor más grande no contesta más trampas en español y acierta más en XQuAD.
+
+**Límites:**
+- En el examen propio la ventaja son 3 preguntas, las 3 que `qwen3.5:4b` no contestó bien porque eran preguntas mal hechas. Sin ellas empatan (68 de 78). `gemma3:12b` arregla 4 lecturas malas de `qwen3.5:4b` y comete otras 5.
+- Dos casos del examen propio se dieron por buenos por poco: una capacidad dada como 1,81 T y la forma corta de un comando.
+- Las revisiones de la base y del candidato no las hizo el mismo revisor. El juez Gemini revisará las de `gemma3:12b` cuando tenga cupo.
+- Las trampas en inglés solo tienen la medida del ciclo B, donde `gemma3:12b` contestaba más (§3.89). La revisión de duda en inglés usa su propio listón (0,99906, medido en el ciclo B).
+- La respuesta tarda unas tres veces más.
+
+**Vuelta atrás:** `C:\Users\Timur\ragmur-deploy-20261207\.env.answer.pre-i08` y `up -d --no-build --no-deps answer` con `-p ragmur_deploy`. La imagen no cambió.
+
+**Registro:** `eval/results/live/2026-12-22T0414Z/` y `eval/results/own/2026-12-22T0437Z/`, con `review.json` en cada una.

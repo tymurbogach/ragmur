@@ -1671,3 +1671,5 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
   3. Examen propio: correctas tras la revisión, como mínimo 71 de 81 (`qwen3.5:4b`: 68).
 - Pasa las tres: se queda y se anota en DECISIONS. Falla alguna: vuelta atrás a `qwen3.5:4b`.
 - Límite: los dos exámenes son en español. Las trampas en inglés solo tienen la medida del ciclo B.
+
+**I08, resultado.** Pasan las tres puertas: XQuAD 188 de 200 frente a 180, trampas 14 frente a 13, examen propio 71 de 81 frente a 68 (justo el mínimo). `gemma3:12b` se queda (§3.100). Pendiente: que el juez Gemini revise los fallos de `2026-12-22T0414Z` y `0437Z` cuando tenga cupo. Si contradice la revisión del agente en varias respuestas, se repite la decisión.

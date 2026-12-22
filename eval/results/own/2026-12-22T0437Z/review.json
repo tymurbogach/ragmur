@@ -1,0 +1,36 @@
+{
+  "run": "2026-12-22T0437Z",
+  "reader": "ollama_chat/gemma3:12b",
+  "reviewer": "claude-opus-5.5",
+  "method": "same as 2026-12-21T2106Z; two close calls counted right: a pool size given as 1,81 T for a 2 TB disk, and the short form of a command",
+  "total": {
+    "right": 40,
+    "right_other_source": 7,
+    "right_program_strict": 24,
+    "search_wrong_chunk": 1,
+    "reader_wrong_fact": 5,
+    "reader_answered_off_topic": 1,
+    "search_miss": 1,
+    "abstained_with_evidence": 1,
+    "search_crowded": 1
+  },
+  "by_half": {
+    "tune": {
+      "right": 21,
+      "right_other_source": 5,
+      "right_program_strict": 9,
+      "search_wrong_chunk": 1,
+      "reader_wrong_fact": 4,
+      "reader_answered_off_topic": 1,
+      "abstained_with_evidence": 1,
+      "search_crowded": 1
+    },
+    "check": {
+      "right_program_strict": 15,
+      "right": 19,
+      "right_other_source": 2,
+      "search_miss": 1,
+      "reader_wrong_fact": 1
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "run": "2026-12-22T0414Z",
+  "reader": "ollama_chat/gemma3:12b",
+  "reviewer": "claude-opus-5.5",
+  "program_right": 175,
+  "program_wrong_reviewed_correct": 13,
+  "program_wrong_reviewed_incorrect": 8,
+  "abstained_with_answer": 4,
+  "correct_after_review": 188,
+  "of": 200,
+  "absent_answered": 14,
+  "absent": 100,
+  "baseline": {
+    "run": "2026-12-21T2036Z",
+    "reader": "ollama_chat/qwen3.5:4b",
+    "reviewer": "gemini-2.5-flash",
+    "correct_after_review": 180,
+    "absent_answered": 13
+  }
+}

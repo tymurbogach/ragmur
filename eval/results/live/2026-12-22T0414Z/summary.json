@@ -1,0 +1,234 @@
+{
+  "run": "2026-12-22T0414Z",
+  "commit": "0bbc216",
+  "dirty": false,
+  "label": "I08: gemma3:12b reader",
+  "dataset": {
+    "name": "XQuAD-es dev",
+    "license": "CC BY-SA 4.0"
+  },
+  "distractors": {
+    "name": "MIRACL-es corpus",
+    "passages": 5000,
+    "files": 100
+  },
+  "seed": 20261221,
+  "cases": {
+    "tune/answerable": 100,
+    "tune/absent": 50,
+    "check/answerable": 100,
+    "check/absent": 50
+  },
+  "search": {
+    "top_k": 5,
+    "candidates": 100,
+    "rerank": true
+  },
+  "deployment": {
+    "ragmur_deploy-answer-1": {
+      "LLM_MODEL": "ollama_chat/gemma3:12b",
+      "LLM_THINK": "false",
+      "LLM_VERIFIER_MODEL": "(default)",
+      "LLM_FALLBACK_MODEL": "(default)",
+      "ANSWER_TOP_K": "(default)",
+      "ANSWER_SEARCH_CANDIDATES": "100",
+      "ANSWER_CONTEXT_CHARS": "(default)",
+      "ANSWER_VERIFIER": "(default)",
+      "ANSWER_UNSUPPORTED_POLICY": "(default)",
+      "ANSWER_WEAK_EVIDENCE_SCORE": "(default)",
+      "ANSWER_DOUBT_MODEL": "ollama_chat/gemma3:12b",
+      "ANSWER_DOUBT_SIGNAL": "blind",
+      "ANSWER_REFUSAL_DETECTOR": "true"
+    },
+    "ragmur_deploy-api-1": {
+      "EMBEDDING_MODEL": "(default)",
+      "RERANKER_MODEL": "(default)",
+      "CHUNK_SIZE": "(default)",
+      "CHUNK_OVERLAP": "(default)",
+      "NLI_MODEL": "/app/models/verifiers/es-b1-epoch1",
+      "NLI_DTYPE": "float16",
+      "NLI_EN_MODEL": "(default)",
+      "VERIFY_SUPPORTED_THRESHOLD": "(default)",
+      "VERIFY_WEAK_THRESHOLD": "(default)",
+      "VERIFY_CONTRADICTION_THRESHOLD": "(default)"
+    }
+  },
+  "judge": null,
+  "halves": {
+    "tune": {
+      "search_hit_at_5": {
+        "successes": 100,
+        "total": 100,
+        "rate": 1.0,
+        "wilson_95": [
+          0.9630065017930143,
+          1.0
+        ]
+      },
+      "gold_in_top_5": {
+        "successes": 100,
+        "total": 100,
+        "rate": 1.0,
+        "wilson_95": [
+          0.9630065017930143,
+          1.0
+        ]
+      },
+      "answer": {
+        "right": {
+          "successes": 85,
+          "total": 100,
+          "rate": 0.85,
+          "wilson_95": [
+            0.7671644040916763,
+            0.9069401471634337
+          ]
+        },
+        "right_uncited": {
+          "successes": 0,
+          "total": 100,
+          "rate": 0.0,
+          "wilson_95": [
+            3.469446951953614e-18,
+            0.03699349820698568
+          ]
+        },
+        "wrong": {
+          "successes": 11,
+          "total": 100,
+          "rate": 0.11,
+          "wilson_95": [
+            0.06254196357064568,
+            0.18631296503080313
+          ]
+        },
+        "abstained": {
+          "successes": 4,
+          "total": 100,
+          "rate": 0.04,
+          "wilson_95": [
+            0.01566330399154762,
+            0.0983707143588792
+          ]
+        }
+      },
+      "abstained_when_absent": {
+        "successes": 44,
+        "total": 50,
+        "rate": 0.88,
+        "wilson_95": [
+          0.7619518261679701,
+          0.9438239984906773
+        ]
+      },
+      "warned_when_right": {
+        "successes": 10,
+        "total": 85,
+        "rate": 0.11764705882352941,
+        "wilson_95": [
+          0.06517357574553165,
+          0.2031860295240371
+        ]
+      },
+      "warned_when_wrong": {
+        "successes": 3,
+        "total": 11,
+        "rate": 0.2727272727272727,
+        "wilson_95": [
+          0.09746059290024889,
+          0.5656453011761291
+        ]
+      },
+      "seconds_p50": 3.5549999999999997,
+      "errors": 0
+    },
+    "check": {
+      "search_hit_at_5": {
+        "successes": 99,
+        "total": 100,
+        "rate": 0.99,
+        "wilson_95": [
+          0.9455138038212946,
+          0.9982325679358593
+        ]
+      },
+      "gold_in_top_5": {
+        "successes": 99,
+        "total": 100,
+        "rate": 0.99,
+        "wilson_95": [
+          0.9455138038212946,
+          0.9982325679358593
+        ]
+      },
+      "answer": {
+        "right": {
+          "successes": 90,
+          "total": 100,
+          "rate": 0.9,
+          "wilson_95": [
+            0.8256343384950865,
+            0.9447708629393249
+          ]
+        },
+        "right_uncited": {
+          "successes": 0,
+          "total": 100,
+          "rate": 0.0,
+          "wilson_95": [
+            3.469446951953614e-18,
+            0.03699349820698568
+          ]
+        },
+        "wrong": {
+          "successes": 10,
+          "total": 100,
+          "rate": 0.1,
+          "wilson_95": [
+            0.0552291370606751,
+            0.17436566150491345
+          ]
+        },
+        "abstained": {
+          "successes": 0,
+          "total": 100,
+          "rate": 0.0,
+          "wilson_95": [
+            3.469446951953614e-18,
+            0.03699349820698568
+          ]
+        }
+      },
+      "abstained_when_absent": {
+        "successes": 42,
+        "total": 50,
+        "rate": 0.84,
+        "wilson_95": [
+          0.7148578393696501,
+          0.916625793219666
+        ]
+      },
+      "warned_when_right": {
+        "successes": 24,
+        "total": 90,
+        "rate": 0.26666666666666666,
+        "wilson_95": [
+          0.18623818738233572,
+          0.36619843788101675
+        ]
+      },
+      "warned_when_wrong": {
+        "successes": 5,
+        "total": 10,
+        "rate": 0.5,
+        "wilson_95": [
+          0.236593090512564,
+          0.7634069094874361
+        ]
+      },
+      "seconds_p50": 3.55,
+      "errors": 0
+    }
+  },
+  "note": "Search is phase 1 (no LLM). Answer figures include the LLM of the deployment."
+}
