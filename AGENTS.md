@@ -59,6 +59,8 @@ uv run python -m eval.run
 .venv/bin/ragmur-mcp                             # servidor MCP; lo arranca el agente (docs/mcp.md)
 uv run python -m deploy.upload_folder CARPETA    # sube documentos por el proxy de la pantalla
 uv run python -m eval.live_exam                   # examen vivo con el tenant test (docs/examen-vivo.md)
+uv run python -m eval.own_exam run --set lists       # examen con tus documentos (docs/examen-vivo.md)
+uv run python -m eval.own_replay score --set lists   # compara cambios del redactor sin desplegar
 uv run alembic upgrade head
 ```
 

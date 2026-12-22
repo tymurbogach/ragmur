@@ -1,0 +1,82 @@
+{
+  "set": "base",
+  "cases": 81,
+  "models": {
+    "g12b": {
+      "plain": {
+        "right": 40,
+        "right_uncited": 7,
+        "wrong": 31,
+        "abstained": 3
+      },
+      "named": {
+        "right_uncited": 8,
+        "right": 41,
+        "wrong": 30,
+        "abstained": 2
+      },
+      "k8": {
+        "right": 43,
+        "right_uncited": 7,
+        "wrong": 28,
+        "abstained": 3
+      },
+      "vs_plain": {
+        "named": {
+          "cases": 81,
+          "before": 47,
+          "after": 49,
+          "gained": 3,
+          "lost": 1,
+          "p": 0.625
+        },
+        "k8": {
+          "cases": 81,
+          "before": 47,
+          "after": 50,
+          "gained": 3,
+          "lost": 0,
+          "p": 0.25
+        }
+      }
+    },
+    "qwen4b": {
+      "plain": {
+        "right_uncited": 9,
+        "right": 38,
+        "wrong": 29,
+        "abstained": 5
+      },
+      "named": {
+        "right_uncited": 6,
+        "right": 43,
+        "wrong": 27,
+        "abstained": 5
+      },
+      "k8": {
+        "right_uncited": 12,
+        "wrong": 27,
+        "right": 40,
+        "abstained": 2
+      },
+      "vs_plain": {
+        "named": {
+          "cases": 81,
+          "before": 47,
+          "after": 49,
+          "gained": 3,
+          "lost": 1,
+          "p": 0.625
+        },
+        "k8": {
+          "cases": 81,
+          "before": 47,
+          "after": 52,
+          "gained": 6,
+          "lost": 1,
+          "p": 0.125
+        }
+      }
+    }
+  }
+}

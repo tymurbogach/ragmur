@@ -69,9 +69,35 @@ uv run python -m eval.own_exam run --judge gemini-flash         # Ragmur contest
 uv run python -m eval.own_exam regrade FECHA --judge gemini-flash  # juzga después una ejecución guardada
 ```
 
+Hay dos conjuntos de preguntas. `--set base` (por defecto) pregunta por cualquier dato. `--set lists` pregunta por una fila concreta de las listas y tablas largas, y solo guarda la pregunta si su respuesta sale una vez en el documento.
+
+```bash
+uv run python -m eval.own_exam generate --writer qwen9b-local --set lists  # escritor local en Skynet
+uv run python -m eval.own_exam run --set lists --judge gemini-flash
+```
+
+`qwen9b-local` escribe preguntas con el Ollama desechable de Skynet: no gasta cupo de la nube. Nunca juzga, porque los modelos locales pequeños juzgan mal (`DECISIONS.md` §3.72). Antes de usarlo, enciende el Ollama desechable y su túnel:
+
+```bash
+uv run python -c "from eval.phase1 import topk; topk.ollama()"
+uv run python -c "from eval.phase1 import router_remote; router_remote.tunnel()"
+```
+
+### Probar un cambio del redactor sin desplegarlo
+
+`eval/own_replay.py` guarda una vez los fragmentos que da la búsqueda de producción y los pasa a un redactor del Ollama desechable. Cada brazo cambia una sola cosa: `plain` es producción, `named` añade el nombre del documento a cada fragmento y `k8` da 8 fragmentos en vez de 5.
+
+```bash
+uv run python -m eval.own_replay dump --set lists
+uv run python -m eval.own_replay generate --set lists --model g12b --arm named
+uv run python -m eval.own_replay score --set lists    # cifras en eval/results/own-replay/
+```
+
+Aviso: descarga el modelo de producción antes de generar (`ollama stop`). Dos copias de `gemma3:12b` no caben en la GPU.
+
 - La IA que escribe las preguntas, el juez y el modelo que redacta en Ragmur son tres modelos distintos.
 - Un programa solo guarda una pregunta si su respuesta aparece tal cual en el documento.
-- Se saltan los documentos con direcciones IP, MAC o nombres de Tailscale, y las respuestas con correos o teléfonos.
+- `base` salta los documentos con direcciones IP, MAC o nombres de Tailscale. `lists` las tapa antes de enviar el texto. Las dos descartan respuestas con correos o teléfonos.
 - Las preguntas y las respuestas de Ragmur se guardan en `~/.local/share/ragmur/own-exam/` (permisos 600). A Git solo van cifras, en `eval/results/own/`.
 - `sources.json`, en esa misma carpeta, dice qué fichero de tu portátil corresponde a cada documento de Ragmur. Los del portfolio no tienen fichero original y no entran.
 - Límite: la IA copia las palabras del documento, así que sus preguntas son más fáciles que las tuyas.

@@ -1718,3 +1718,17 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
   3. `qwen3.5:4b` no empeora: no hay más perdidas que ganadas con p < 0,05.
   4. XQuAD, solo para el brazo que pase 1 a 3: ningún redactor contesta más trampas ni acierta menos con p < 0,05. En `named`, los nombres de XQuAD se ocultan, porque delatan qué fragmentos son de relleno.
 - Se anota el tiempo por respuesta; no tiene puerta.
+
+**I11, resultado (2026-12-22).** Se generaron los 3 brazos con los 2 redactores en la misma sesión de GPU. La repetición reproduce producción: `plain` con `gemma3:12b` da la misma nota que `0437Z` en 80 de 81 preguntas. Cifras en `eval/results/own-replay/`.
+
+| `gemma3:12b`, 172 preguntas | ganadas | perdidas | McNemar p | Puerta 1 |
+|---|---|---|---|---|
+| `named` (nombre del documento) | 5 | 3 | 0,73 | falla |
+| `k8` (8 fragmentos) | 3 | 4 | 1,0 | falla |
+
+- Ningún brazo pasa la puerta 1: no se adopta ninguno y `answer` no cambia.
+- Lectura de los casos que cambian: `named` arregla 2 de verdad (una distancia y el portal de la candidatura de I09) y estropea 2 o 3. `k8` ayuda en el examen base (+3) y empeora en el de listas (−4): con más fragmentos hay más filas parecidas que confundir.
+- Mismos fragmentos, `gemma3:12b` frente a `qwen3.5:4b`: 119 frente a 112 de 172 según el programa (p 0,21). En listas, 72 frente a 65 (p 0,09).
+- Tiempo de producción, medido sin otra carga en la GPU: 3,5 a 4,5 s por respuesta. Búsqueda unos 1 s, redactor unos 2 s y verificación unos 0,8 s.
+
+**Ciclo I, estado de tus documentos (`gemma3:12b`).** De 172 preguntas, 154 son correctas tras la revisión (89,5 %); sin las 5 preguntas malas, 154 de 167 (92 %). Fallos reales: 6 de búsqueda (fase 1) y 7 del redactor (fase 2). No queda un arreglo barato que pase las puertas. Los fallos de búsqueda son casi todos «documento correcto, fila fuera de los 5 fragmentos»; atacarlos es un cambio de fase 1 (troceado), que exige medirlo antes con `eval/`.

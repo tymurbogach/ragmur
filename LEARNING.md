@@ -85,3 +85,5 @@ conversación en que salió.
 - Respuesta en algún fragmento — Mide si la respuesta correcta aparece en cualquiera de los 5 fragmentos encontrados, aunque venga de otro documento; separa un fallo de búsqueda de un fallo de redacción — eval/live_exam.py
 - Prueba de McNemar — Compara dos versiones sobre las mismas preguntas mirando solo las que cambian de resultado; dice si «gana 69, pierde 27» puede ser casualidad — eval/phase1/topk.py
 - Leer los casos ganados — Antes de creer una subida, se leen al azar casos que pasaron a acierto: comprueba que el arreglo es real y no un cambio de forma que el corrector premia — eval/phase1/reader_exact.py
+- Repetición sin desplegar — Se guardan una vez los fragmentos de la búsqueda real y se prueban varios prompts o redactores sobre ellos; solo cambia lo que se mide — eval/own_replay.py
+- Ruido de la GPU — El mismo modelo con temperatura 0 escribió distinto 20 de 81 respuestas en producción y en la repetición, pero solo cambió la nota de 1; por eso 2 o 3 casos ganados o perdidos de 172 no prueban nada — eval/own_replay.py
