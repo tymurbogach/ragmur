@@ -83,3 +83,5 @@ conversación en que salió.
 - Guardar antes de juzgar — El examen escribe sus filas en disco y después llama al juez; si la cuota del juez se acaba, se repite solo el juicio (`regrade`) y no las respuestas — eval/live_exam.py
 - Cortes por deciles — Los umbrales a probar salen de los valores reales de la mitad `tune`, no de una escala inventada; así ningún corte cae fuera de los datos — eval/doubt_signals.py
 - Respuesta en algún fragmento — Mide si la respuesta correcta aparece en cualquiera de los 5 fragmentos encontrados, aunque venga de otro documento; separa un fallo de búsqueda de un fallo de redacción — eval/live_exam.py
+- Prueba de McNemar — Compara dos versiones sobre las mismas preguntas mirando solo las que cambian de resultado; dice si «gana 69, pierde 27» puede ser casualidad — eval/phase1/topk.py
+- Leer los casos ganados — Antes de creer una subida, se leen al azar casos que pasaron a acierto: comprueba que el arreglo es real y no un cambio de forma que el corrector premia — eval/phase1/reader_exact.py
