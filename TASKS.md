@@ -1472,7 +1472,7 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 | I02 | Calibrar el juez con XQuAD | I01, I03 | Ver I.5 | Done: `gemini-flash` pasa las dos puertas en las dos mitades; segundo juez pendiente de cupo (ver I.9) |
 | I04 | Examen con tus documentos | I02, D2 | Ver I.5 | Línea base hecha (`2026-12-21T2106Z`); falta la nota del juez, sin cupo hasta el 2026-12-22 |
 | I05 | Aviso de duda | I02, I03, I04 | Ver I.5 | Done: ninguna regla pasa en los dos exámenes; la pantalla no cambia (ver I.9) |
-| I06 | Redactor que ignora la evidencia | I04 | Ver I.5 | En curso: primera lectura hecha; propuesta de tope por documento (ver I.9) |
+| I06 | Redactor que ignora la evidencia | I04 | Ver I.5 | En curso: fallos revisados por un agente; el redactor causa 6 de 10 (ver I.9) |
 | I07 | Cierre: documentación y limpieza | todas | Ver I.5 | Pending |
 
 ### I.5 Detalle de cada fase
@@ -1625,6 +1625,22 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
   - En 10 preguntas la respuesta no llega al top 5. En la de las prácticas, los 5 fragmentos son del mismo documento largo de preguntas para portales de empleo. Hipótesis: los documentos con muchos fragmentos parecidos llenan el top 5 y dejan fuera al resto.
   - Unos 6 son lecturas equivocadas con el fragmento bueno delante (una cifra o un ajuste equivocados).
   - Dos documentos tuyos dan cifras distintas para el mismo dato: no es un fallo de Ragmur.
-- Para mañana: `uv run python -m eval.own_exam regrade 2026-12-21T2106Z --judge gemini-flash` cuando vuelva el cupo de Gemini.
+- 2026-12-22: Gemini volvió a dar límite de uso y no juzgó ninguna de las 29.
 
-**I06, siguiente paso propuesto.** Medir un tope de fragmentos por documento al elegir los 5 de los 100 candidatos en `answer` (por ejemplo, 2). Es independiente del redactor (§3.88). Puerta: mejora en tus documentos con la nota del juez y no empeora XQuAD (`2036Z`). Es un cambio de `answer` y su despliegue lleva vuelta atrás.
+**Revisión de fallos por un agente (2026-12-22).** Tymur pidió que los agentes lean los fallos y apunten qué hizo mal Ragmur. Un agente (Claude) leyó cada respuesta que el programa no da por buena y la comparó con el texto original. Las causas por pregunta están en el directorio privado (`runs/2026-12-21T2106Z/review.jsonl`). Las cuentas están en `eval/results/own/2026-12-21T2106Z/review.json`.
+
+| Causa | Preguntas |
+|---|---|
+| Correcta y bien citada | 37 |
+| Correcta, cita otro documento con el mismo dato | 10 |
+| Correcta con otras palabras o en otro idioma (el programa es demasiado estricto) | 21 |
+| Pregunta mala o documentos que se contradicen | 3 |
+| El redactor lee mal con el fragmento bueno delante | 5 |
+| El redactor se abstiene con la respuesta en el top 5 | 1 |
+| La búsqueda no trae el fragmento | 4 |
+
+- Ragmur acierta 68 de 81 (84 %), o 68 de 78 sin las preguntas malas (87 %). XQuAD con juez da unas 90 de 100.
+- Fallos reales de Ragmur: 10. Del redactor: 6. De la búsqueda: 4. De esos 4, solo uno es por documento que llena el top 5.
+- En XQuAD pasa lo mismo: casi todos los fallos que el juez confirma tienen el párrafo bueno en el top 5 y el redactor elige el dato equivocado.
+
+**I06, propuesta corregida.** El tope por documento arreglaría 1 de 10 fallos reales: se descarta como primer paso. El problema mayor es el redactor. Siguiente paso: atacar la lectura del redactor (instrucción de copiar la cifra o el nombre tal cual del fragmento) y medirla con el panel de dos redactores (§3.88) en los dos exámenes. Es un cambio de `answer` y su despliegue lleva vuelta atrás.

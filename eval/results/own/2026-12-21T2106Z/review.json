@@ -1,0 +1,37 @@
+{
+  "run": "2026-12-21T2106Z",
+  "reviewer": "claude-opus-5.5",
+  "method": "one agent read every answer the program did not mark right, checked the source text, and gave one cause",
+  "total": {
+    "right_other_source": 10,
+    "right": 37,
+    "bad_question": 3,
+    "right_program_strict": 21,
+    "abstained_with_evidence": 1,
+    "reader_wrong_fact": 4,
+    "search_wrong_chunk": 2,
+    "search_miss": 1,
+    "reader_wrong_document": 1,
+    "search_crowded": 1
+  },
+  "by_half": {
+    "tune": {
+      "right_other_source": 5,
+      "right": 22,
+      "right_program_strict": 9,
+      "abstained_with_evidence": 1,
+      "reader_wrong_fact": 3,
+      "search_wrong_chunk": 2,
+      "search_crowded": 1
+    },
+    "check": {
+      "bad_question": 3,
+      "right_program_strict": 12,
+      "right": 15,
+      "right_other_source": 5,
+      "search_miss": 1,
+      "reader_wrong_document": 1,
+      "reader_wrong_fact": 1
+    }
+  }
+}
