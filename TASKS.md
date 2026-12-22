@@ -1477,7 +1477,7 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 | I09 | Nombre del documento en el fragmento | I08 | Ver I.5 | Done: diagnóstico; arreglaría 1 o 2 fallos, no se genera |
 | I10 | Examen de listas | I09 | Ver I.5 | Done: 83 de 91 con `gemma3:12b` (`0756Z`) |
 | I11 | Brazos `named` y `k8` | I10 | Ver I.5 | Done: ninguno pasa la puerta 1; `answer` no cambia |
-| I12 | Fila equivocada en listas: examen de filas y brazos `whole_lines` y `row_rule` | I11 | Ver I.9 | In progress: puertas fijadas |
+| I12 | Fila equivocada en listas: examen de filas y brazos `whole_lines` y `row_rule` | I11 | Ver I.9 | Medida: `whole_lines` pasa 1 a 3, `row_rule` falla la 1. Falta el visto bueno de Tymur para tocar `core` |
 | I07 | Cierre: documentación y limpieza | todas | Ver I.5 | Pending |
 
 ### I.5 Detalle de cada fase
@@ -1759,3 +1759,27 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
   3. Las 172 preguntas, con la búsqueda guardada: ningún redactor pierde más que gana con p < 0,05, y el agente lee los casos que cambian. Para `whole_lines`, antes y sin GPU: como mucho 1 respuesta de referencia vive solo en una cola que se quita.
   4. XQuAD, solo para `row_rule` si pasa 1 a 3: ningún redactor contesta más trampas ni acierta menos con p < 0,05.
 - `whole_lines` cambia §3.37, que decidió Tymur, y exige volver a indexar y medir la búsqueda de fase 1. Si pasa 1 a 3, se le pregunta antes de tocar `core`.
+
+**I12, resultado (2026-12-22).** Todo se generó en la misma sesión de GPU con los dos redactores. Cifras en `eval/results/row-exam/summary.json` y `eval/results/own-replay/{base,lists}.i12.json`.
+- Examen de filas: 258 casos (97 de experiencia, 81 de salario y 80 de estado). La regla de parada no salta: `gemma3:12b` con `plain` da el valor de otra fila en 58 casos (22 %), 45 de ellos de la fila anterior.
+
+| Examen de filas, correctas de 258 | `plain` | `whole_lines` | `row_rule` |
+|---|---|---|---|
+| `gemma3:12b` | 182 | 247 (gana 70, pierde 5, p < 0,0001) | 189 (gana 16, pierde 9, p 0,23) |
+| `qwen3.5:4b` | 149 | 212 (gana 74, pierde 11, p < 0,0001) | 157 (gana 23, pierde 15, p 0,26) |
+
+- Valor de la fila anterior: de 45 a 2 con `gemma3:12b` y de 51 a 0 con `qwen3.5:4b`. Los fallos de otro tipo de `qwen3.5:4b` (por ejemplo, la ciudad en vez del estado) siguen en 36.
+- Las 172 preguntas, con la búsqueda guardada: `whole_lines` cambia 141 de 405 fragmentos en `base` y 218 de 455 en `lists`. Sin GPU, no saca ninguna respuesta de referencia de los 5 fragmentos. 39 fragmentos de 3 ficheros que cambiaron desde que se indexaron se quedan como estaban.
+
+| 172 preguntas, nota del programa | ganadas | perdidas | McNemar p |
+|---|---|---|---|
+| `whole_lines`, `gemma3:12b` | 3 | 3 | 1,0 |
+| `whole_lines`, `qwen3.5:4b` | 3 | 3 | 1,0 |
+| `row_rule`, `gemma3:12b` | 7 | 4 | 0,55 |
+| `row_rule`, `qwen3.5:4b` | 1 | 1 | 1,0 |
+
+- El agente leyó los 12 casos que cambian con `whole_lines`. Ganadas reales: 2 de `gemma3:12b`, dos fallos del redactor ya conocidos (el portal de una candidatura y el disco de las copias). Perdidas: lecturas distintas con el dato aún en los fragmentos, y una pregunta con dos respuestas válidas. El resto solo cambia la forma.
+- El caso de I12 que dio la pista: con `whole_lines`, los dos redactores dan la experiencia correcta. El programa no lo cuenta porque la respuesta no copia el texto tal cual.
+- Puertas: `whole_lines` pasa 1, 2 y 3. `row_rule` falla la 1 y no entra.
+- Siguiente paso, con el visto bueno de Tymur: cambiar el troceador de `core` y apuntarlo en §3.37. Añadir el tipo de continuación a los metadatos del índice, para que un índice viejo no arranque sin reindexar. Medir la búsqueda de fase 1 con documentos largos, reindexar con `reindex --all` y repetir el examen propio en vivo.
+- Límite: en el examen de filas, los 5 fragmentos son el del caso y sus vecinos, no lo que traería la búsqueda real.

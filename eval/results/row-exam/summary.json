@@ -1,0 +1,97 @@
+{
+  "cases": 258,
+  "fields": {
+    "requisito": 97,
+    "salario": 81,
+    "estado": 80
+  },
+  "seed": 20261222,
+  "models": {
+    "g12b": {
+      "plain": {
+        "right": 182,
+        "other_row": 8,
+        "previous_row": 45,
+        "abstained": 8,
+        "wrong": 10,
+        "mixed": 5
+      },
+      "whole_lines": {
+        "right": 247,
+        "abstained": 3,
+        "wrong": 4,
+        "other_row": 2,
+        "previous_row": 2
+      },
+      "row_rule": {
+        "right": 189,
+        "abstained": 12,
+        "previous_row": 32,
+        "wrong": 10,
+        "mixed": 6,
+        "other_row": 9
+      },
+      "vs_plain": {
+        "whole_lines": {
+          "cases": 258,
+          "before": 182,
+          "after": 247,
+          "gained": 70,
+          "lost": 5,
+          "p": 0.0
+        },
+        "row_rule": {
+          "cases": 258,
+          "before": 182,
+          "after": 189,
+          "gained": 16,
+          "lost": 9,
+          "p": 0.2295
+        }
+      }
+    },
+    "qwen4b": {
+      "plain": {
+        "right": 149,
+        "previous_row": 51,
+        "wrong": 36,
+        "other_row": 9,
+        "mixed": 5,
+        "abstained": 8
+      },
+      "whole_lines": {
+        "right": 212,
+        "mixed": 5,
+        "wrong": 36,
+        "other_row": 2,
+        "abstained": 3
+      },
+      "row_rule": {
+        "right": 157,
+        "previous_row": 41,
+        "wrong": 39,
+        "other_row": 10,
+        "mixed": 4,
+        "abstained": 7
+      },
+      "vs_plain": {
+        "whole_lines": {
+          "cases": 258,
+          "before": 149,
+          "after": 212,
+          "gained": 74,
+          "lost": 11,
+          "p": 0.0
+        },
+        "row_rule": {
+          "cases": 258,
+          "before": 149,
+          "after": 157,
+          "gained": 23,
+          "lost": 15,
+          "p": 0.2559
+        }
+      }
+    }
+  }
+}

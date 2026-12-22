@@ -1,0 +1,82 @@
+{
+  "set": "base",
+  "cases": 81,
+  "models": {
+    "g12b": {
+      "plain": {
+        "right": 40,
+        "right_uncited": 7,
+        "wrong": 31,
+        "abstained": 3
+      },
+      "row_rule": {
+        "right": 44,
+        "right_uncited": 7,
+        "wrong": 26,
+        "abstained": 4
+      },
+      "whole_lines": {
+        "right": 42,
+        "wrong": 29,
+        "right_uncited": 6,
+        "abstained": 4
+      },
+      "vs_plain": {
+        "row_rule": {
+          "cases": 81,
+          "before": 47,
+          "after": 51,
+          "gained": 5,
+          "lost": 1,
+          "p": 0.2188
+        },
+        "whole_lines": {
+          "cases": 81,
+          "before": 47,
+          "after": 48,
+          "gained": 2,
+          "lost": 1,
+          "p": 1.0
+        }
+      }
+    },
+    "qwen4b": {
+      "plain": {
+        "right_uncited": 9,
+        "right": 39,
+        "wrong": 28,
+        "abstained": 5
+      },
+      "row_rule": {
+        "right_uncited": 9,
+        "right": 39,
+        "wrong": 28,
+        "abstained": 5
+      },
+      "whole_lines": {
+        "right_uncited": 9,
+        "right": 40,
+        "wrong": 27,
+        "abstained": 5
+      },
+      "vs_plain": {
+        "row_rule": {
+          "cases": 81,
+          "before": 48,
+          "after": 48,
+          "gained": 1,
+          "lost": 1,
+          "p": 1.0
+        },
+        "whole_lines": {
+          "cases": 81,
+          "before": 48,
+          "after": 49,
+          "gained": 2,
+          "lost": 1,
+          "p": 1.0
+        }
+      }
+    }
+  }
+}
