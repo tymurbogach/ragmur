@@ -1673,3 +1673,11 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 - Límite: los dos exámenes son en español. Las trampas en inglés solo tienen la medida del ciclo B.
 
 **I08, resultado.** Pasan las tres puertas: XQuAD 188 de 200 frente a 180, trampas 14 frente a 13, examen propio 71 de 81 frente a 68 (justo el mínimo). `gemma3:12b` se queda (§3.100). Pendiente: que el juez Gemini revise los fallos de `2026-12-22T0414Z` y `0437Z` cuando tenga cupo. Si contradice la revisión del agente en varias respuestas, se repite la decisión.
+
+**I09. Nombre del documento en cada fragmento: diagnóstico antes de medir (2026-12-22).** Hipótesis: el prompt del redactor numera los fragmentos sin decir de qué documento sale cada uno (`generation/prompt.py`), y por eso el redactor mezcla documentos. Antes de gastar GPU, el agente repitió `/v1/search` para los 7 fallos del redactor de `0437Z` (`gemma3:12b`) y miró si el nombre habría indicado el fragmento bueno.
+- En 5 de los 7, los 5 fragmentos salen del mismo documento: el nombre no distingue nada. El redactor lee mal una fila o una línea de una lista larga dentro de ese documento.
+- En 1, la respuesta no está en ningún fragmento: es un fallo de búsqueda mal clasificado como fallo del redactor.
+- En 1, dos documentos dan títulos distintos para lo mismo y la pregunta es ambigua; el nombre quizá ayudaría.
+- En `2106Z` (`qwen3.5:4b`), solo 1 de 6 fallos del redactor es de documento equivocado (`reader_wrong_document`).
+
+**I09, decisión.** El examen propio no puede mostrar una mejora: el cambio arreglaría como mucho 1 fallo de 10. No se genera. El patrón que sí se repite es leer mal listas y tablas largas de un solo documento. Para medir un arreglo de ese patrón hacen falta más preguntas de ese tipo que las 81 actuales.
