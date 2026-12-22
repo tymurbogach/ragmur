@@ -1697,3 +1697,14 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
 - Un programa guarda la pregunta solo si la respuesta sale una vez en el documento: si se repite en otras filas, leer la fila equivocada daría la misma respuesta y el fallo no se vería.
 - Las direcciones de red se tapan antes de enviar el texto (D2), en vez de saltar el documento. Una pregunta o respuesta con algo tapado se descarta.
 - Primero se mide la línea base con el redactor de producción. Un agente revisa cada fallo y le asigna una causa, como en I04.
+- Preguntas: el escritor local `qwen3.5:9b` (Skynet) escribió 109; Groq se quedó sin cupo. El agente quitó 18 antes de pasarlas por Ragmur: la respuesta no contesta la pregunta, la repite, contradice al documento, sin sujeto, o datos personales o de red. Quedan 91 de 18 documentos.
+
+**I11. Arreglos medidos con la repetición del examen (`eval/own_replay.py`), puertas fijadas antes de generar (2026-12-22).** La búsqueda de producción se guarda una vez (8 fragmentos por pregunta; los 5 primeros coinciden con producción en 81 de 81). Cada brazo cambia una sola cosa frente a producción y se genera en la misma sesión de GPU con `gemma3:12b` (producción) y `qwen3.5:4b` (segunda familia, §3.88).
+- Brazos: `plain` (producción), `named` (cada fragmento lleva el nombre de su documento) y `k8` (el redactor ve 8 fragmentos en vez de 5).
+- Preguntas: examen base (81) más examen de listas (91), 172 en total.
+- Puertas para adoptar un brazo:
+  1. `gemma3:12b`: el programa da más ganadas que perdidas frente a `plain`, con McNemar p < 0,05.
+  2. El agente revisa a ciegas cada caso que cambia (no sabe qué respuesta es de qué brazo). Ganadas reales menos perdidas reales: 4 o más.
+  3. `qwen3.5:4b` no empeora: no hay más perdidas que ganadas con p < 0,05.
+  4. XQuAD, solo para el brazo que pase 1 a 3: ningún redactor contesta más trampas ni acierta menos con p < 0,05. En `named`, los nombres de XQuAD se ocultan, porque delatan qué fragmentos son de relleno.
+- Se anota el tiempo por respuesta; no tiene puerta.
