@@ -405,20 +405,35 @@ function sourceList(citations) {
   }));
 }
 
-// Cada [n] de la respuesta es un botón que abre su fuente. El texto se mete con
+// La misma gramática de citas que lee `answer`: [1], [1, 2] y [3-4].
+const CITATION = /\[(\d{1,3}(?:\s*[,\u2013-]\s*\d{1,3})*)\]/g;
+
+function citedNumbers(group) {
+  return group.split(",").flatMap((part) => {
+    const ends = part.split(/[\u2013-]/).map(Number);
+    const low = ends[0];
+    const high = ends[ends.length - 1];
+    if (low >= high) return [...new Set(ends)];
+    return Array.from({ length: high - low + 1 }, (_, index) => low + index);
+  });
+}
+
+// Cada número citado es un botón que abre su fuente. El texto se mete con
 // `textContent`, nunca como HTML.
 function answerText(text, sources) {
   const paragraph = el("p", "answer");
   let last = 0;
-  for (const match of text.matchAll(/\[(\d+)\]/g)) {
-    const details = sources.get(Number(match[1]));
-    if (!details) continue;
+  for (const match of text.matchAll(CITATION)) {
+    const numbers = citedNumbers(match[1]).filter((number) => sources.has(number));
+    if (!numbers.length) continue;
     paragraph.append(text.slice(last, match.index));
-    const cite = el("button", "cite", match[0]);
-    cite.type = "button";
-    cite.setAttribute("aria-label", t.citeLabel(match[1]));
-    cite.addEventListener("click", () => showSource(details));
-    paragraph.append(cite);
+    for (const number of numbers) {
+      const cite = el("button", "cite", `[${number}]`);
+      cite.type = "button";
+      cite.setAttribute("aria-label", t.citeLabel(number));
+      cite.addEventListener("click", () => showSource(sources.get(number)));
+      paragraph.append(cite);
+    }
     last = match.index + match[0].length;
   }
   paragraph.append(text.slice(last));
