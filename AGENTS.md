@@ -62,6 +62,7 @@ uv run python -m eval.live_exam                   # examen vivo con el tenant te
 uv run python -m eval.own_exam run --set lists       # examen con tus documentos (docs/examen-vivo.md)
 uv run python -m eval.own_replay score --set lists   # compara cambios del redactor sin desplegar
 uv run python -m eval.row_exam score                 # examen de filas: cola cortada en listas
+uv run python -m eval.big_exam show                  # examen grande: decide cuándo dejar de afinar
 uv run alembic upgrade head
 ```
 

@@ -1499,3 +1499,26 @@ Las puertas 1 a 3 pasan: nadie empeora, el contrato se cumple y la media sube 2,
 - El plan anterior está entero y sin cambios en `docs/historial/tareas-hasta-2026-12-23.md`. `REVIEW.md` pasa a `docs/historial/revision-previa.md`.
 - En `ROADMAP.md`, lo descartado y lo aparcado pierde la casilla y lleva su motivo.
 - Los comentarios del código que citan secciones viejas de `TASKS.md` no se tocan: el `TASKS.md` nuevo dice que esas referencias están en el historial.
+
+### 3.104 Un examen grande y difícil para decidir cuándo parar (2026-12-23)
+
+**Problema:** el examen propio tiene 172 preguntas que copian palabras del documento y todas tienen respuesta. No distingue una mejora pequeña del azar ni mide lo que Ragmur se inventa.
+
+**Decisión de Tymur:** escribir uno mayor con Claude, Codex y Gemini, con los datos de red tapados, y fijar antes la nota que basta.
+
+**Cómo se hizo:**
+- Los 42 documentos con original se copiaron con su SHA-256. Se taparon direcciones, correos, teléfonos, claves y calles. Dos documentos que describen la red no salieron del portátil.
+- Codex y Claude se ejecutaron en un aislador (`bwrap`) sin acceso a los ficheros de Tymur. Gemini, por su API. Las condiciones de Google no permiten usar estos textos para mejorar sus productos en el Espacio Económico Europeo (consultadas el 2026-12-23).
+- Un programa quitó las preguntas que copian el texto, las repetidas y las que no se apoyan en una cita literal.
+- Claude y Gemini contestaron cada pregunta sin ver la solución. Solo entra si los dos dan la respuesta de referencia y ninguno la ve ambigua ni contradicha.
+- De 559 candidatas quedaron 394. De 185 preguntas «sin respuesta», 76 sí la tenían en otro documento.
+
+**Cambio durante la revisión:** Gemini leyó mal las preguntas con todos los documentos a la vez. 92 se le repitieron en lotes pequeños, solo con sus documentos de origen y sin decirle la solución.
+
+**Puertas separadas y no una nota única:** `gemma4:12b-it-qat` inventa menos y se niega más. Con una sola nota ganaría uno u otro según cuántas preguntas sin respuesta hubiera.
+
+**Límites:**
+- No se llegó a 600: más preguntas del mismo documento fallan juntas y aportan poco. Los intervalos remuestrean documentos, no preguntas.
+- 211 de las 394 son de Claude, porque Codex agotó su cupo. A esas no las juzga Claude.
+- Solo hay 24 de varios documentos.
+- Los documentos del portfolio no tienen original. Se comprobó con el texto de la web, que puede no ser igual que el indexado.

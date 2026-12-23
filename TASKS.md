@@ -20,14 +20,40 @@ Dejar de afinar Ragmur a ciegas: un último examen grande, con la nota fijada an
 ## Lo que falta, en orden
 
 - [x] **1. Ordenar el plan.** Lista corta aquí, historial aparte y roadmap sin casillas de ideas descartadas.
-- [ ] **2. Escribir las preguntas del examen grande.** Sin GPU. Hasta 600 preguntas sobre los documentos de Tymur, escritas por Claude, Codex y Gemini. Autorizado el 2026-12-23, con los datos de red tapados antes de enviar nada.
-- [ ] **3. Fijar la nota que basta.** Antes de que Ragmur conteste ninguna pregunta.
+- [x] **2. Escribir las preguntas del examen grande.** 394 preguntas que pasaron todos los filtros (§3.104). Detalle abajo.
+- [x] **3. Fijar la nota que basta.** Puertas abajo, escritas el 2026-12-23 antes de la primera respuesta.
 - [ ] **4. Desplegar en Skynet.** Solo cuando Tymur diga que ha terminado de jugar.
   - Arrancar los seis contenedores y apuntar la vuelta atrás.
   - Comprobar que los `.env` no definen las variables quitadas en §3.101.
-  - Subir los arreglos y cambiar a `gemma4:12b-it-qat`: `LLM_MODEL`, `ANSWER_DOUBT_MODEL` y `ANSWER_DOUBT_THRESHOLD_EN` recalibrado.
-- [ ] **5. Hacer el examen grande** con los dos redactores en la misma sesión de GPU.
-- [ ] **6. Decidir con la nota.** Si basta, se para de afinar. Si no, se arreglan solo los fallos que se repitan.
+  - Comparar el SHA-256 de cada documento indexado con `big-exam/manifest.json`. Volver a subir desde `big-exam/sources/` los que no coincidan.
+  - Subir los arreglos y dejar listo `gemma4:12b-it-qat`: `LLM_MODEL`, `ANSWER_DOUBT_MODEL` y `ANSWER_DOUBT_THRESHOLD_EN` recalibrado.
+- [ ] **5. Hacer el examen grande** con los dos redactores, uno detrás de otro (`docs/examen-vivo.md`).
+  - Antes de generar respuestas, pasar las preguntas `absent` por `/v1/search`. Se quita la que tenga la respuesta en un fragmento.
+- [ ] **6. Decidir con la nota.** Si pasan las cuatro puertas, se para de afinar. Si no, se arreglan solo los fallos que se repitan y se confirma con la reserva, una sola vez.
+
+### El examen grande
+
+| Tipo | Qué mide | Examen | Reserva |
+|---|---|---|---|
+| `para` | Un dato, preguntado con otras palabras | 193 | 88 |
+| `multi` | Datos que están en varios documentos | 19 | 5 |
+| `absent` | Los documentos no lo dicen | 64 | 25 |
+| Total | | 276 | 118 |
+
+Huella de `questions.jsonl`: `ec01ba2bf2e6508d00d732edbbb33d0ef5bd63a6438726a74d80eec346583191`. La reserva usa otros documentos y no se abre salvo para confirmar un arreglo.
+
+**Puertas para dejar de afinar.** Están en `GATES` de `eval/big_exam.py`:
+
+| Puerta | Límite |
+|---|---|
+| `para`: respuestas correctas | 85 % o más |
+| `para`: se niega teniendo la respuesta | 10 % o menos |
+| `para`: da algo falso sin avisar | 5 % o menos |
+| `absent`: da algo falso sin avisar | 10 % o menos |
+
+`multi` se informa sin puerta: 19 preguntas son pocas para decidir.
+
+**Qué redactor se queda:** `gemma4:12b-it-qat`, salvo que `gemma3:12b` gane con p < 0,05 (McNemar) en aciertos de `para` o en falsos sin aviso de las 276.
 
 ## Aparcado
 

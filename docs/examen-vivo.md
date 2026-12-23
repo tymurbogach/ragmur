@@ -127,6 +127,23 @@ Límite: los 5 fragmentos son el del caso y sus vecinos, no lo que traería la b
 - `sources.json`, en esa misma carpeta, dice qué fichero de tu portátil corresponde a cada documento de Ragmur. Los del portfolio no tienen fichero original y no entran.
 - Límite: la IA copia las palabras del documento, así que sus preguntas son más fáciles que las tuyas.
 
+## Examen grande
+
+`eval/big_exam.py` es el examen que decide si se deja de afinar. Pregunta por los documentos de `tymur`, en solo lectura, con tres tipos de pregunta: `para` (otras palabras), `multi` (varios documentos) y `absent` (sin respuesta). Las puertas y la huella de las preguntas están en `TASKS.md`.
+
+```bash
+uv run python -m eval.big_exam show                    # cuántas preguntas hay; no usa la GPU
+uv run python -m eval.big_exam run --label gemma3      # pregunta a Ragmur
+uv run python -m eval.big_exam run --label gemma4      # otra vez, con el otro redactor
+uv run python -m eval.big_exam export FECHA1 FECHA2    # respuestas barajadas para el juez
+uv run python -m eval.big_exam score FECHA1 FECHA2     # puertas y cifras
+```
+
+- `export` no dice de qué redactor es cada respuesta. Cada una la juzga un modelo que no escribió la pregunta (`author`).
+- El juez deja sus notas en `big-exam/judge/verdicts.json`: `{"0": "correct", "1": "partial", "2": "incorrect"}`. En `absent`, decir que el dato no está cuenta como `correct`.
+- `run --open-reserve` usa la reserva. Se abre una vez, para confirmar un arreglo.
+- Preguntas, respuestas y notas viven en `~/.local/share/ragmur/big-exam/`. A Git solo van cifras, en `eval/results/big/`.
+
 ## La cuenta `test`
 
 - Es un tenant permanente de Skynet, separado de `tymur`. Nada de lo que hace el examen toca tus documentos.
