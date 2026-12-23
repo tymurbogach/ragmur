@@ -1791,3 +1791,37 @@ Línea base del examen vivo (`eval/results/live/2026-12-21T0615Z`, `qwen3.5:4b`,
   2. Solo si pasa: cambiar el troceador de `core` y apuntarlo en §3.37. Añadir el tipo de continuación a los metadatos del índice, para que un índice viejo no arranque sin reindexar.
   3. Reindexar con `reindex --all` y la API parada, y repetir el examen propio en vivo.
 - Límite: en el examen de filas, los 5 fragmentos son el del caso y sus vecinos, no lo que traería la búsqueda real.
+
+## Revisión del código del servicio (2026-12-23)
+
+Rama `review/service-code`. Se leyó `core`, `answer`, el cliente MCP, la pantalla y los scripts de despliegue. Cada fallo tiene un test que fallaba antes del arreglo.
+
+| Fallo | Efecto | Commit |
+|---|---|---|
+| Dos o más borrados pendientes y uno falla al arrancar | `core` no arrancaba | 37b7caa |
+| Carpeta de originales cambiada de sitio, o base de datos vacía | El arranque borraba los originales de más de una hora | 37b7caa |
+| Los 503 no decían en el log qué falló | Avería sin pista | 0c2ea29 |
+| `owner_id` hasta 128 en `answer` y 256 en `core` | Un usuario podía subir y no preguntar | e0f7f19 |
+| 404 y 405 de `answer` sin `code` | Formato distinto del contrato | e0f7f19 |
+| `upload_folder` no reconocía el 200 de un duplicado | Lo contaba como rechazado y salía con error | ee02b87 |
+| Citas `[1, 2]` y `[2-4]` sin botón en la pantalla | No se podía abrir la fuente desde el texto | 5442aa6 |
+
+Los tests de citas necesitan Node; sin él se saltan. No hay nada desplegado en Skynet.
+
+Límites que quedan, sin arreglar:
+
+- Una copia de PostgreSQL más antigua que los originales: el arranque borra los originales nuevos (aviso en el runbook).
+- Una respuesta de más de 20 frases sale sin verificar (`rejected`). No pasó en las 243 respuestas de los exámenes propios.
+- 120 claves malas por minuto desde una IP bloquean también las claves buenas de esa IP. Solo importa con varios usuarios.
+
+Opciones apagadas, pendientes de que Tymur decida. Nada borrado:
+
+| Opción | Por qué está apagada | Al quitarla |
+|---|---|---|
+| `verifier=llm` y `LLM_VERIFIER_*` | No supera a B1 (§3.72) | Cambia el contrato de `/v1/answer` |
+| `bm25_extra_languages` | No se activa (§3.85) | `Indexer.metadata()` no puede cambiar |
+| `embedding_query_prompt_name` | Candidatos cerrados (§3.84) | Sin efecto fuera de `core` |
+| `nli_tokenizer` y `nli_tokenizer_revision` | Solo para candidatos del ciclo V | Los exámenes viejos del ciclo V dejan de repetirse |
+| `ANSWER_DOUBT_THRESHOLD_ES` | Revisión en español apagada (§3.82) | Sin efecto en inglés |
+| `LLM_FALLBACK_MODEL` | Apagada en Skynet | Casilla de la fase 2 del roadmap |
+| Modelo por defecto de `deploy/connect_llm.py` | Es de nube y entrena con lo que recibe (§3.53) | Obliga a escribir el modelo |
