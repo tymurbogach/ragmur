@@ -1471,3 +1471,31 @@ Las puertas 1 a 3 pasan: nadie empeora, el contrato se cumple y la media sube 2,
 **No cambia:** los metadatos del índice son los mismos, así que no hay que reindexar. `NliVerifier` conserva el parámetro `tokenizer_name`, que usa `training/`.
 
 **Vuelta atrás:** el código está en el commit 8f4dca5.
+
+### 3.102 `gemma4:12b-it-qat` será el redactor de producción (2026-12-23)
+
+**Medido** contra `gemma3:12b`, con puertas escritas antes. Pasa todas. Aprobado por Tymur; falta desplegarlo.
+
+| | `gemma3:12b` | `gemma4:12b-it-qat` | p |
+|---|---|---|---|
+| Examen de filas, correctas de 258 | 182 | 247 | < 0,0001 |
+| Documentos propios, correctas de 172 según el programa | 118 | 128 | 0,013 |
+| Trampas en español contestadas sin aviso, de 700 (menos es mejor) | 151 | 118 | < 0,0001 |
+| Preguntas normales en español, correctas de 1.000 | 607 | 588 | 0,16 |
+| Se niega con la respuesta delante, en español (menos es mejor) | 5 % | 15 % | |
+| Memoria de GPU | 15.601 MiB | 14.278 MiB | |
+
+**Límites:** se niega tres veces más. Las respuestas de `gemma3:12b` son del 20 y el 22 de diciembre, no de la misma sesión de GPU. El examen grande de `TASKS.md` compara los dos en la misma sesión.
+
+**Al desplegar:** `ANSWER_DOUBT_MODEL` cambia con el modelo y `ANSWER_DOUBT_THRESHOLD_EN` se recalibra.
+
+**Consecuencia:** el troceado `whole_lines` (I12) queda aparcado, porque arregla los mismos fallos y obliga a reindexar.
+
+### 3.103 Plan corto e historial aparte (2026-12-23)
+
+**Decisión de Tymur:** ordenar el plan, porque el refinado daba vueltas. `TASKS.md` pesaba 200 KB y tenía 47 casillas abiertas de fases ya hechas.
+
+- `TASKS.md` guarda solo lo que falta, lo aparcado y las reglas vivas.
+- El plan anterior está entero y sin cambios en `docs/historial/tareas-hasta-2026-12-23.md`. `REVIEW.md` pasa a `docs/historial/revision-previa.md`.
+- En `ROADMAP.md`, lo descartado y lo aparcado pierde la casilla y lleva su motivo.
+- Los comentarios del código que citan secciones viejas de `TASKS.md` no se tocan: el `TASKS.md` nuevo dice que esas referencias están en el historial.

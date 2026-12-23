@@ -53,7 +53,6 @@ CORE_URL=http://127.0.0.1:8000 uv run uvicorn ragmur_answer.main:app --reload --
 Lee [ROADMAP.md](ROADMAP.md) antes de implementar. No construyas una fase
 posterior antes de que la fase actual cumpla sus criterios de cierre.
 
-La [revisión previa](REVIEW.md) recoge los ajustes de diseño y las correcciones pendientes del esqueleto.
 La búsqueda híbrida y la verificación funcionan en CPU. Hay un despliegue privado de prueba con GPU en Skynet.
 
 Si mueves el repositorio, crea un entorno virtual nuevo y ejecuta `uv sync --locked`; sus ejecutables pueden conservar la ruta anterior.
@@ -285,7 +284,8 @@ El tenant `tymur` guarda los datos de Tymur. El corpus público de antes (BOE y 
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) — contratos, modelo de datos y decisiones técnicas
 - [`DECISIONS.md`](DECISIONS.md) — por qué el sistema es así, con las alternativas descartadas
 - [`AGENTS.md`](AGENTS.md): reglas para agentes de codificación
-- [`REVIEW.md`](REVIEW.md): revisión previa, pruebas y puntos pendientes
+- [`TASKS.md`](TASKS.md): lo que falta ahora y las reglas de trabajo
+- [`docs/historial/`](docs/historial/): planes y revisiones ya cerrados
 
 ## Licencia
 

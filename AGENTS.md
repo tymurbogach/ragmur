@@ -4,7 +4,7 @@
 
 Ragmur es un servicio RAG expuesto como API HTTP: ingiere documentos, los indexa y responde consultas citando la fuente. Multi-tenant. Son dos servicios en un solo repositorio (decisión del usuario del 2026-12-07, `DECISIONS.md` §3.50): `services/core` (fase 1, sin LLM: ingesta, búsqueda, verificación) y `services/answer` (fase 2, con LLM). `answer` solo habla con `core` por HTTP. Un tercer paquete, `clients/mcp` (`ragmur_mcp`), da Ragmur a los agentes por MCP: es un cliente, no un servicio; no importa `ragmur` ni `ragmur_answer` y solo usa el proxy de la pantalla (`DECISIONS.md` §3.95). Uso actual: RAG personal de Tymur, sin producción (2026-12-21).
 
-Antes de escribir código: leer `ARCHITECTURE.md` (contratos y modelo de datos) y `ROADMAP.md` (tarea actual). `DECISIONS.md` guarda el porqué de cada decisión y las alternativas ya descartadas: consultarlo antes de proponer un cambio de diseño, para no reabrir discusiones cerradas.
+Antes de escribir código: leer `ARCHITECTURE.md` (contratos y modelo de datos) y `TASKS.md` (tarea actual). `ROADMAP.md` guarda el mapa por fases y `docs/historial/`, los planes cerrados. `DECISIONS.md` guarda el porqué de cada decisión y las alternativas ya descartadas: consultarlo antes de proponer un cambio de diseño, para no reabrir discusiones cerradas.
 
 Jerga: Tymur es junior y necesita entender en todo momento lo que se hace y lo que se propone. Explicar cada término técnico la primera vez que aparece.
 
@@ -67,7 +67,7 @@ uv run alembic upgrade head
 
 ## Método de trabajo
 
-- Una tarea del roadmap por vez; marcar su casilla al completarla
+- Una tarea de `TASKS.md` por vez; marcar su casilla al completarla
 - Crear un commit semántico por cada tarea completada y verificada
 - Si hay más de un enfoque razonable, exponer brevemente las opciones y su compromiso antes de implementar. Si solo hay uno sensato, proceder
 - Cuando un cambio invalide algo de `ARCHITECTURE.md`, actualizar el documento en el mismo commit
@@ -81,4 +81,4 @@ uv run alembic upgrade head
 - No publicar una cifra de recuperación sin indicar sobre qué etapa se calcula, ni una de latencia sin indicar el hardware
 - No commitear `.env`, claves ni modelos descargados. De `eval/results/` se versionan los resúmenes por ejecución; los volcados por consulta se ignoran
 - No modificar el esquema de base de datos sin migración
-- No dejar `TODO` en el código: si es trabajo pendiente, va al roadmap
+- No dejar `TODO` en el código: si es trabajo pendiente, va a `TASKS.md`

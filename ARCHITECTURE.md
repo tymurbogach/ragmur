@@ -3,7 +3,7 @@
 Qué se construye y con qué contratos. El porqué de cada decisión está en [`DECISIONS.md`](DECISIONS.md); el orden en [`ROADMAP.md`](ROADMAP.md).
 
 Este documento describe el objetivo, no solo las funciones disponibles. Despliegue privado en Skynet, de uso personal (2026-12-21): `core`, `answer`, la pantalla local y el servidor MCP para agentes. La demo pública está descartada (ver `DECISIONS.md` 3.33).
-La [revisión previa](REVIEW.md) registra las comprobaciones y los puntos pendientes antes de continuar.
+La [revisión previa](docs/historial/revision-previa.md) registra las comprobaciones anteriores a la fase 1.
 
 ## Estructura del repositorio
 
@@ -101,7 +101,7 @@ Las operaciones de búsqueda, indexado, lectura y borrado conservan el tenant ob
 
 ### Modelo local del despliegue
 
-El overlay `docker-compose.llm.yml` añade el servicio `ollama` (modelo `qwen3.5:4b`, `DECISIONS.md` §3.55). Solo `answer` lo usa, por la red del proyecto (`http://ollama:11434`); no publica puertos. `core` no lo conoce y funciona sin él.
+El overlay `docker-compose.llm.yml` añade el servicio `ollama` (modelo `gemma3:12b`, `DECISIONS.md` §3.100). Solo `answer` lo usa, por la red del proyecto (`http://ollama:11434`); no publica puertos. `core` no lo conoce y funciona sin él.
 
 ### `llm/` — puerta única al LLM (fase 2, servicio `answer`)
 
