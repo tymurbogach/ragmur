@@ -12,7 +12,7 @@ from ragmur_mcp.tunnel import FixedEndpoint
 
 
 class FakeRagmur:
-    """Proxy falso: un 429 y un 503 al principio, un duplicado, un fallo y paginación de 2."""
+    """Proxy falso: un 429 y un 503 al principio, un duplicado (200), un fallo y páginas de 2."""
 
     def __init__(self, existing: list[str]) -> None:
         self.documents: dict[str, dict[str, object]] = {
@@ -35,7 +35,7 @@ class FakeRagmur:
             name = request.content.split(b'filename="')[1].split(b'"')[0].decode()
             if name == "copia.md":
                 body = {"document_id": "old-0", "status": "indexed", "duplicate": True}
-                return httpx.Response(202, json=body)
+                return httpx.Response(200, json=body)
             if name == "roto.pdf":
                 return httpx.Response(415, json={"detail": "Unsupported file"})
             document_id = f"new-{len(self.documents)}"
@@ -110,7 +110,7 @@ async def test_filenames_keep_accents(tmp_path: Path) -> None:
         if request.method == "POST":
             seen.append(request.content.split(b'filename="')[1].split(b'"')[0].decode())
             body = {"document_id": "d", "status": "indexed", "duplicate": True}
-            return httpx.Response(202, json=body)
+            return httpx.Response(200, json=body)
         return httpx.Response(200, json={"items": [], "next_cursor": None})
 
     folder = tmp_path / "f"

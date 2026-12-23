@@ -100,7 +100,8 @@ async def upload(
     content = await asyncio.to_thread(path.read_bytes)
     files = {"file": (path.name, content, MIME[path.suffix.lower()])}
     response = await send(http, "POST", f"{base}/v1/documents", sleep, files=files)
-    if response.status_code == 202:
+    # 202: aceptado. 200: ese fichero ya estaba en Ragmur.
+    if response.status_code in (200, 202):
         body = response.json()
         if body.get("duplicate"):
             report.duplicates.append(path.name)
