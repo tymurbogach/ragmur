@@ -1456,3 +1456,18 @@ Las puertas 1 a 3 pasan: nadie empeora, el contrato se cumple y la media sube 2,
 **Vuelta atrás:** `C:\Users\Timur\ragmur-deploy-20261207\.env.answer.pre-i08` y `up -d --no-build --no-deps answer` con `-p ragmur_deploy`. La imagen no cambió.
 
 **Registro:** `eval/results/live/2026-12-22T0414Z/` y `eval/results/own/2026-12-22T0437Z/`, con `review.json` en cada una.
+
+### 3.101 Se quitan cuatro opciones que nadie usa (2026-12-23)
+
+**Decisión de Tymur**, tras la revisión del código del servicio. Estaban apagadas y cada una añadía código y tests que mantener.
+
+| Opción quitada | Por qué sobraba | Qué se pierde |
+|---|---|---|
+| `BM25_EXTRA_LANGUAGES` | Medida y no activada (§3.85) | Reducir cada texto con el BM25 de su idioma |
+| `EMBEDDING_QUERY_PROMPT_NAME` | Era para modelos de embeddings descartados (§3.84) | Probar otro modelo que necesite una instrucción en la consulta |
+| `NLI_TOKENIZER` y `NLI_TOKENIZER_REVISION` | Solo los usaban los candidatos C1 y C3 del ciclo V | Repetir los exámenes de C1 y C3 |
+| Modelo por defecto de `deploy/connect_llm.py` | Era de nube y entrena con lo que recibe (§3.53) | Nada: ahora hay que escribir `--model` y `--api-base` |
+
+**No cambia:** los metadatos del índice son los mismos, así que no hay que reindexar. `NliVerifier` conserva el parámetro `tokenizer_name`, que usa `training/`.
+
+**Vuelta atrás:** el código está en el commit 8f4dca5.

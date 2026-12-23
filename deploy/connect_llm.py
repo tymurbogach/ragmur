@@ -2,7 +2,7 @@
 
 Uso, desde la raíz del repositorio:
 
-    uv run python deploy/connect_llm.py
+    uv run python deploy/connect_llm.py --model MODELO --api-base URL
 
 Pide la clave sin mostrarla (o la lee de `--key-file`). Después:
 
@@ -10,8 +10,9 @@ Pide la clave sin mostrarla (o la lee de `--key-file`). Después:
 2. Lo devuelve a Skynet y recrea solo el contenedor `answer`.
 3. Ejecuta `deploy/smoke_answer.py` con el documento de prueba.
 
-AVISO: los modelos "Contributor" de OpenCode Go entrenan con lo que reciben. Con ellos,
-`answer` solo puede usarse con documentos de prueba o públicos (`DECISIONS.md` §3.53).
+AVISO: con un modelo de nube, los fragmentos de los documentos salen de casa. Los modelos
+"Contributor" de OpenCode Go además entrenan con lo que reciben (`DECISIONS.md` §3.53).
+Por eso no hay modelo por defecto: hay que escribirlo.
 Sin dependencias nuevas: solo biblioteca estándar.
 """
 
@@ -28,8 +29,6 @@ from pathlib import Path
 HOST = os.environ.get("SMOKE_HOST", "skynet-ts")
 DEPLOY_DIR = os.environ.get("SMOKE_DEPLOY_DIR", r"C:\Users\Timur\ragmur-deploy-20261207")
 COMPOSE = "docker compose -p ragmur_deploy -f docker-compose.deploy.yml -f docker-compose.cuda.yml"
-DEFAULT_MODEL = "openai/muse-spark-1.3-contributor"
-DEFAULT_BASE = "https://opencode.ai/inference/go/openai/v1"
 # Un modelo que razona gasta parte del límite antes de escribir la respuesta.
 MAX_TOKENS = "2048"
 
@@ -67,8 +66,8 @@ def run(argv: list[str], env: dict[str, str] | None = None) -> None:
 def main() -> None:
     """Configura `answer` y ejecuta el humo."""
     parser = argparse.ArgumentParser(description="Conecta un LLM a `answer` en Skynet")
-    parser.add_argument("--model", default=DEFAULT_MODEL)
-    parser.add_argument("--api-base", default=DEFAULT_BASE)
+    parser.add_argument("--model", required=True)
+    parser.add_argument("--api-base", required=True)
     parser.add_argument("--key-file", type=Path, help="si falta, se pide por teclado")
     parser.add_argument("--no-smoke", action="store_true")
     args = parser.parse_args()

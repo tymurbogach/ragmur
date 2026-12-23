@@ -92,7 +92,6 @@ class NliVerifier:
         cache_dir: Path,
         max_windows: int = 2000,
         tokenizer_name: str | None = None,
-        tokenizer_revision: str | None = None,
         dtype: NliDtype = "float32",
     ) -> None:
         if dtype not in TORCH_DTYPES:
@@ -107,9 +106,7 @@ class NliVerifier:
                 raise ValueError("a local NLI model must ship its own tokenizer")
             self._load_local(Path(model_name), revision, torch_dtype)
         else:
-            self._load_hub(
-                model_name, revision, cache_dir, tokenizer_name, tokenizer_revision, torch_dtype
-            )
+            self._load_hub(model_name, revision, cache_dir, tokenizer_name, torch_dtype)
         self.dtype = dtype
         self.model.to(device)
         self.model.eval()
@@ -157,7 +154,6 @@ class NliVerifier:
         revision: str,
         cache_dir: Path,
         tokenizer_name: str | None,
-        tokenizer_revision: str | None,
         dtype: torch.dtype,
     ) -> None:
         """Carga un repositorio de Hugging Face con revisión fijada.
@@ -166,11 +162,9 @@ class NliVerifier:
         `config.json` y algunos modelos (mDeBERTa `b5113eb`) se guardaron en
         `float16`.
         """
-        tokenizer_repo = tokenizer_name or model_name
-        tokenizer_rev = tokenizer_revision or revision
         self.tokenizer = AutoTokenizer.from_pretrained(
-            tokenizer_repo,
-            revision=tokenizer_rev,
+            tokenizer_name or model_name,
+            revision=revision,
             cache_dir=str(cache_dir / "hub"),
             trust_remote_code=False,
         )
@@ -289,7 +283,5 @@ def load_verifier(settings: Settings) -> NliVerifier:
         settings.resolved_device,
         settings.model_cache_dir,
         settings.verify_max_windows,
-        settings.nli_tokenizer,
-        settings.nli_tokenizer_revision,
-        settings.nli_dtype,
+        dtype=settings.nli_dtype,
     )

@@ -3,10 +3,10 @@
 import re
 from functools import cached_property, lru_cache
 from pathlib import Path
-from typing import Annotated, Final, Literal
+from typing import Final, Literal
 
-from pydantic import Field, SecretStr, field_validator, model_validator
-from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+from pydantic import Field, SecretStr, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Un modelo NLI local se nombra con una ruta explícita. Ningún nombre de Hugging Face
 # empieza así, de modo que una carpeta que falta nunca se confunde con una descarga.
@@ -66,7 +66,6 @@ class Settings(BaseSettings):
     chunk_overlap: int = Field(default=120, ge=0)
     embedding_model: str = "BAAI/bge-m3"
     embedding_revision: str = "5617a9f61b028005a4858fdac845db406aefb181"
-    embedding_query_prompt_name: str | None = None
     embedding_device: Literal["auto", "cpu", "cuda"] = "auto"
     model_cache_dir: Path = Path("./models/huggingface")
     embedding_batch_size: int = Field(default=16, gt=0)
@@ -78,9 +77,6 @@ class Settings(BaseSettings):
     bm25_revision: str = "22b8d2af71a76161e18dd432d2cee0eefa66e412"
     bm25_language: str = "spanish"
     bm25_disable_stemmer: bool = False
-    # Idiomas extra de BM25 (ciclo P, `DECISIONS.md` §3.84). Vacío: todo se reduce con
-    # `bm25_language`. Con ``["english"]``, los textos ingleses se reducen como inglés.
-    bm25_extra_languages: Annotated[list[str], NoDecode] = Field(default_factory=list)
     bm25_k: float = Field(default=1.2, gt=0, allow_inf_nan=False)
     bm25_b: float = Field(default=0.75, ge=0, le=1, allow_inf_nan=False)
     # 256 de BM25 sin relación con owner_id ni con el paginado de scroll.
@@ -100,13 +96,6 @@ class Settings(BaseSettings):
     # que se comprueba al arrancar. Con un nombre de Hugging Face es la revisión.
     nli_model: str = "./models/verifiers/es-b1-epoch1"
     nli_revision: str = "c367452f57f482fb90ca489b7b29c861dcd8c99ad74730090b7dde6e40fa599a"
-    # Tokenizador separado (ciclo V): por defecto sale del propio modelo.
-    # C1 y C3 traen solo `sentencepiece.bpe.model` y la librería
-    # `sentencepiece` no está instalada, así que usan el tokenizador de
-    # `FacebookAI/xlm-roberta-large`, cuya huella se registra en
-    # `eval/phase1/candidates.py`. Si se da uno, se exige el otro.
-    nli_tokenizer: str | None = None
-    nli_tokenizer_revision: str | None = None
     # Precisión de los pesos del verificador multilingüe (ciclo Q). `float16` exige
     # CUDA; las puntuaciones pasan a `float32` antes del softmax en ambos casos.
     nli_dtype: NliDtype = "float32"
@@ -134,24 +123,6 @@ class Settings(BaseSettings):
 
     log_level: str = "INFO"
 
-    @field_validator("bm25_extra_languages", mode="before")
-    @classmethod
-    def split_extra_languages(cls, value: object) -> object:
-        """Acepta ``english`` o ``english,spanish`` en la variable de entorno."""
-        if isinstance(value, str):
-            return [item.strip() for item in value.split(",") if item.strip()]
-        return value
-
-    @field_validator("nli_tokenizer", "nli_tokenizer_revision", mode="before")
-    @classmethod
-    def empty_nli_string_is_none(cls, value: object) -> object:
-        """Convierte `""` en `None` para el tokenizador separado.
-
-        Igual que con el LLM: una variable vacía en el entorno significa
-        ausencia, y el tokenizador sale del propio modelo.
-        """
-        return None if value == "" else value
-
     @cached_property
     def resolved_device(self) -> Literal["cpu", "cuda"]:
         """Selecciona el dispositivo una vez para todos los modelos del proceso."""
@@ -172,13 +143,6 @@ class Settings(BaseSettings):
         """Un modelo local exige su huella SHA-256 como revisión."""
         if is_local_model(self.nli_model) and not SHA256_PATTERN.fullmatch(self.nli_revision):
             raise ValueError("a local nli_model needs nli_revision set to its SHA-256")
-        return self
-
-    @model_validator(mode="after")
-    def validate_nli_tokenizer(self) -> "Settings":
-        """Exige el tokenizador y su revisión juntos o ninguno."""
-        if (self.nli_tokenizer is None) != (self.nli_tokenizer_revision is None):
-            raise ValueError("nli_tokenizer and nli_tokenizer_revision must be set together")
         return self
 
     @model_validator(mode="after")

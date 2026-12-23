@@ -65,7 +65,6 @@ async def test_verify_verdicts_and_isolation(
         dense = __import__("unittest.mock", fromlist=["Mock"]).Mock()
         dense.dimension = 3
         dense.embed.side_effect = lambda texts, _: [[1.0, 0.0, 0.0] for _ in texts]
-        dense.embed_query.side_effect = dense.embed.side_effect
         sparse = __import__("unittest.mock", fromlist=["Mock"]).Mock()
         sparse.metadata = {"model": "test"}
         sparse.embed.side_effect = lambda texts, _: [SparseVector([1], [1.0]) for _ in texts]
@@ -280,7 +279,6 @@ async def test_verify_corrupt_payload_returns_503(
         dense = __import__("unittest.mock", fromlist=["Mock"]).Mock()
         dense.dimension = 3
         dense.embed.side_effect = lambda texts, _: [[1.0, 0.0, 0.0] for _ in texts]
-        dense.embed_query.side_effect = dense.embed.side_effect
         sparse = __import__("unittest.mock", fromlist=["Mock"]).Mock()
         sparse.metadata = {"model": "test"}
         sparse.embed.side_effect = lambda texts, _: [SparseVector([1], [1.0]) for _ in texts]

@@ -32,7 +32,6 @@ logger = logging.getLogger(__name__)
 # Solo pesos seguros (`safetensors`) y ficheros del tokenizador: nunca pesos
 # clásicos ni descargas fuera de la lista de patrones.
 MODEL_ALLOW_PATTERNS = ["*.json", "*.safetensors"]
-TOKENIZER_ALLOW_PATTERNS = ["*.json", "*.txt", "*.model"]
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -165,13 +164,6 @@ def download_weights(settings: Any) -> float:
         cache_dir=hub,
         allow_patterns=MODEL_ALLOW_PATTERNS,
     )
-    if settings.nli_tokenizer:
-        snapshot_download(
-            repo_id=settings.nli_tokenizer,
-            revision=settings.nli_tokenizer_revision,
-            cache_dir=hub,
-            allow_patterns=TOKENIZER_ALLOW_PATTERNS,
-        )
     return round(time.time() - started, 1)
 
 
@@ -280,8 +272,8 @@ def run(args: argparse.Namespace, started: float) -> dict[str, Any]:
         "candidate": candidate_id(),
         "model": settings.nli_model,
         "revision": settings.nli_revision,
-        "tokenizer": settings.nli_tokenizer or settings.nli_model,
-        "tokenizer_revision": settings.nli_tokenizer_revision or settings.nli_revision,
+        "tokenizer": settings.nli_model,
+        "tokenizer_revision": settings.nli_revision,
         "label_kind": verifier.label_kind,
         "safetensors": verifier.safetensors,
         "download_s": download_s,

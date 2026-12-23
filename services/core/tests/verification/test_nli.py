@@ -122,7 +122,6 @@ def _custom_verifier(
     id2label: dict[int, str],
     logits: list[list[float]],
     tokenizer_name: str | None = None,
-    tokenizer_revision: str | None = None,
     model_name: str = "modelo/falso",
     revision: str = "rev-falsa",
 ) -> tuple[NliVerifier, Mock, Mock]:
@@ -159,7 +158,6 @@ def _custom_verifier(
         "cpu",
         Path("/tmp"),
         tokenizer_name=tokenizer_name,
-        tokenizer_revision=tokenizer_revision,
     )
     return verifier, tok_mock, model_mock
 
@@ -187,16 +185,15 @@ def test_nli_does_not_confuse_not_entailment(monkeypatch: pytest.MonkeyPatch) ->
 
 
 def test_nli_loads_separate_tokenizer(monkeypatch: pytest.MonkeyPatch) -> None:
-    """El tokenizador sale de `nli_tokenizer` cuando está definido."""
+    """El entrenamiento puede dar otro tokenizador con el mismo vocabulario."""
     _, tok_mock, model_mock = _custom_verifier(
         monkeypatch,
         {0: "contradiction", 1: "neutral", 2: "entailment"},
         [[0.1, 0.1, 2.0]],
         tokenizer_name="FacebookAI/xlm-roberta-large",
-        tokenizer_revision="c23d21b",
     )
     assert tok_mock.call_args.args[0] == "FacebookAI/xlm-roberta-large"
-    assert tok_mock.call_args.kwargs["revision"] == "c23d21b"
+    assert tok_mock.call_args.kwargs["revision"] == "rev-falsa"
     assert tok_mock.call_args.kwargs["trust_remote_code"] is False
     assert model_mock.call_args.args[0] == "modelo/falso"
     assert model_mock.call_args.kwargs["use_safetensors"] is True
@@ -254,34 +251,6 @@ def _settings(**overrides: Any) -> Settings:
     return Settings(_env_file=None, **values)
 
 
-def test_nli_tokenizer_defaults_to_model() -> None:
-    """Sin tokenizador separado, sale del propio modelo."""
-    settings = _settings()
-    assert settings.nli_tokenizer is None
-    assert settings.nli_tokenizer_revision is None
-
-
-def test_nli_tokenizer_requires_revision() -> None:
-    """Tokenizador y revisión viajan juntos o no viajan."""
-    with pytest.raises(ValidationError):
-        _settings(nli_tokenizer="FacebookAI/xlm-roberta-large")
-    with pytest.raises(ValidationError):
-        _settings(nli_tokenizer_revision="c23d21b")
-    settings = _settings(
-        nli_tokenizer="FacebookAI/xlm-roberta-large",
-        nli_tokenizer_revision="c23d21b",
-    )
-    assert settings.nli_tokenizer == "FacebookAI/xlm-roberta-large"
-    assert settings.nli_tokenizer_revision == "c23d21b"
-
-
-def test_empty_nli_tokenizer_becomes_none() -> None:
-    """Una variable vacía equivale a no definir el tokenizador."""
-    settings = _settings(nli_tokenizer="", nli_tokenizer_revision="")
-    assert settings.nli_tokenizer is None
-    assert settings.nli_tokenizer_revision is None
-
-
 def _local_folder(tmp_path: Path, content: bytes = b"pesos") -> tuple[Path, str]:
     import hashlib
 
@@ -324,9 +293,7 @@ def test_local_model_requires_weights(tmp_path: Path) -> None:
 def test_local_model_rejects_separate_tokenizer(tmp_path: Path) -> None:
     folder, digest = _local_folder(tmp_path)
     with pytest.raises(ValueError, match="own tokenizer"):
-        NliVerifier(
-            str(folder), digest, "cpu", tmp_path, tokenizer_name="x", tokenizer_revision="y"
-        )
+        NliVerifier(str(folder), digest, "cpu", tmp_path, tokenizer_name="x")
 
 
 def test_local_model_needs_sha256_revision() -> None:
@@ -435,7 +402,7 @@ def test_load_verifier_passes_settings_dtype(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setattr(nli, "NliVerifier", built)
     settings = _settings(nli_dtype="float16", embedding_device="cpu")
     nli.load_verifier(settings)
-    assert built.call_args.args[-1] == "float16"
+    assert built.call_args.kwargs["dtype"] == "float16"
 
 
 def test_probabilities_cast_float16_logits_to_float32() -> None:

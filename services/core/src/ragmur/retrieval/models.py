@@ -45,7 +45,6 @@ def load_models(settings: Settings) -> EmbeddingModels:
         settings.embedding_revision,
         settings.resolved_device,
         settings.model_cache_dir,
-        settings.embedding_query_prompt_name,
     )
     sparse = SparseEmbedder(
         settings.bm25_model,
@@ -56,7 +55,6 @@ def load_models(settings: Settings) -> EmbeddingModels:
         settings.bm25_k,
         settings.bm25_b,
         settings.bm25_avg_len,
-        settings.bm25_extra_languages,
     )
     reranker = Reranker(
         settings.reranker_model,

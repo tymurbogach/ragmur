@@ -614,7 +614,6 @@ El valor se declara explícitamente y forma parte de lo que la tarea 1.7 evalúa
 
 Los documentos usan `embed`; las consultas usan `query_embed`. Sus pesos son distintos en la [implementación de FastEmbed](https://github.com/qdrant/fastembed/blob/main/fastembed/sparse/bm25.py).
 
-Con `BM25_EXTRA_LANGUAGES` (por ejemplo `english`), cada documento se reduce con el reductor de su idioma detectado, y cada consulta con el de su idioma. Si no se reconoce, la consulta usa la unión de todos. La colección no cambia de metadatos, así que activarlo no obliga a reindexar, pero el efecto completo llega al reindexar los documentos de ese idioma. Quitar un idioma ya usado exige reindexar. Apagado por defecto (DECISIONS §3.84, §3.85).
 La configuración registra modelo, versión, idioma, stopwords, stemmer, `k`, `b` y `avg_len`.
 Cambiar la tokenización o los pesos documentales requiere reindexar; no se mezclan configuraciones dentro de una colección.
 

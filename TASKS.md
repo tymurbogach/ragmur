@@ -1814,14 +1814,12 @@ Límites que quedan, sin arreglar:
 - Una respuesta de más de 20 frases sale sin verificar (`rejected`). No pasó en las 243 respuestas de los exámenes propios.
 - 120 claves malas por minuto desde una IP bloquean también las claves buenas de esa IP. Solo importa con varios usuarios.
 
-Opciones apagadas, pendientes de que Tymur decida. Nada borrado:
+Opciones apagadas. Tymur aprobó quitar cuatro el 2026-12-23 (`DECISIONS.md` §3.101): `bm25_extra_languages`, `embedding_query_prompt_name`, `nli_tokenizer` con su revisión, y el modelo por defecto de `deploy/connect_llm.py`. Estas tres se quedan:
 
-| Opción | Por qué está apagada | Al quitarla |
+| Opción | Por qué está apagada | Por qué se queda |
 |---|---|---|
-| `verifier=llm` y `LLM_VERIFIER_*` | No supera a B1 (§3.72) | Cambia el contrato de `/v1/answer` |
-| `bm25_extra_languages` | No se activa (§3.85) | `Indexer.metadata()` no puede cambiar |
-| `embedding_query_prompt_name` | Candidatos cerrados (§3.84) | Sin efecto fuera de `core` |
-| `nli_tokenizer` y `nli_tokenizer_revision` | Solo para candidatos del ciclo V | Los exámenes viejos del ciclo V dejan de repetirse |
-| `ANSWER_DOUBT_THRESHOLD_ES` | Revisión en español apagada (§3.82) | Sin efecto en inglés |
+| `verifier=llm` y `LLM_VERIFIER_*` | No supera a B1 (§3.72) | Quitarla cambia el contrato de `/v1/answer` |
+| `ANSWER_DOUBT_THRESHOLD_ES` | Revisión en español apagada (§3.82) | Se puede volver a medir con otro redactor |
 | `LLM_FALLBACK_MODEL` | Apagada en Skynet | Casilla de la fase 2 del roadmap |
-| Modelo por defecto de `deploy/connect_llm.py` | Es de nube y entrena con lo que recibe (§3.53) | Obliga a escribir el modelo |
+
+Antes de desplegar: comprobar que los `.env` de Skynet no definen las variables quitadas.

@@ -72,15 +72,15 @@ def resolve_stage_candidate() -> candidates.Candidate:
 def nli_container_env() -> list[str]:
     """Traduce las variables del portátil a ``-e`` de Docker para el contenedor.
 
-    Con candidato del registro viajan modelo, revisión, tokenizador y su
-    revisión, más el identificador para el resumen. Sin candidato, la revisión
+    Con candidato del registro viajan modelo y revisión, más el identificador
+    para el resumen. Sin candidato, la revisión
     solo viaja con un modelo (N02): sin modelo seguiría combinada con el
     modelo por defecto, que no es lo que se quiere medir.
     """
     candidate_raw = os.environ.get(NLI_CANDIDATE_ENV, "").strip()
     if candidate_raw:
         spec = candidates.resolve_candidate(candidate_raw)
-        extra = [
+        return [
             "-e",
             f"NLI_MODEL={spec.model}",
             "-e",
@@ -88,14 +88,6 @@ def nli_container_env() -> list[str]:
             "-e",
             f"{NLI_CANDIDATE_CONTAINER_ENV}={spec.id}",
         ]
-        if spec.tokenizer is not None:
-            extra += [
-                "-e",
-                f"NLI_TOKENIZER={spec.tokenizer}",
-                "-e",
-                f"NLI_TOKENIZER_REVISION={spec.tokenizer_revision}",
-            ]
-        return extra
     extra = []
     model = os.environ.get(NLI_MODEL_ENV, "").strip()
     revision = os.environ.get(NLI_REVISION_ENV, "").strip()

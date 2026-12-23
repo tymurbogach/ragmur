@@ -46,7 +46,7 @@ async def search(
         async with resources.models.lock:
             acquired = time.perf_counter()
             dense_vectors = await run_inference(
-                resources.models.dense.embed_query, [request.query], settings.embedding_batch_size
+                resources.models.dense.embed, [request.query], settings.embedding_batch_size
             )
             sparse_vector = await run_inference(resources.models.sparse.query_embed, request.query)
         embedded = time.perf_counter()

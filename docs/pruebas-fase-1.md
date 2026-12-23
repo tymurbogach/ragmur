@@ -165,15 +165,14 @@ calculados con los umbrales medidos) y `host_probe`:
 
 La etapa `nli` mide por defecto el modelo del servicio. Con
 `RAGMUR_NLI_CANDIDATE=<id>` mide un candidato del registro cerrado
-(`eval/phase1/candidates.py`: `base`, `C1`, `C2`, `C3`, `C4`, todos MIT):
+(`eval/phase1/candidates.py`: `base`, `mdeberta`, `C2`, `C4`, todos MIT):
 
 ```sh
 export DOCKER_HOST=unix:///nonexistent RAGMUR_TEST_SSH_HOST=skynet-ts
-RAGMUR_NLI_CANDIDATE=C3 uv run python -m eval.phase1 start --only static nli
+RAGMUR_NLI_CANDIDATE=C2 uv run python -m eval.phase1 start --only static nli
 ```
 
-Qué pasa: el portátil traduce el `id` a `NLI_MODEL`, `NLI_REVISION` y, si
-el candidato lo necesita, `NLI_TOKENIZER` y `NLI_TOKENIZER_REVISION`, y los
+Qué pasa: el portátil traduce el `id` a `NLI_MODEL` y `NLI_REVISION`, y los
 pasa al contenedor. Un `id` fuera del registro falla en el portátil antes
 de tocar Skynet. Sin candidato, `RAGMUR_NLI_MODEL` (N02) sigue funcionando
 igual.

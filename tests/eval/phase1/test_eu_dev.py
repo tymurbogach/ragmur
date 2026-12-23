@@ -140,8 +140,6 @@ def _compute_env(monkeypatch: pytest.MonkeyPatch, offline: str = "1") -> Mock:
     monkeypatch.setenv("DATABASE_URL", "postgresql+asyncpg://x:x@127.0.0.1:59999/x")
     monkeypatch.setenv("API_KEY_HMAC_SECRET", "test-only-hmac-secret")
     monkeypatch.setenv("HF_HUB_OFFLINE", offline)
-    monkeypatch.delenv("NLI_TOKENIZER", raising=False)
-    monkeypatch.delenv("NLI_TOKENIZER_REVISION", raising=False)
     monkeypatch.delenv("NLI_CANDIDATE", raising=False)
     monkeypatch.delenv("NLI_MODEL", raising=False)
     verifier = Mock()

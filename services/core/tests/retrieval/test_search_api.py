@@ -53,11 +53,9 @@ async def test_search_api_authorization_and_indexed_gate(
         weight = {"alice": 3.0, "bob": 2.0, "shared": 1.0}
         dense = Mock()
         dense.dimension = 3
-        # La indexación usa `embed` y la búsqueda `embed_query`: los dos deben dar vectores.
         dense.embed.side_effect = lambda texts, _: [
             [1.0, closeness.get(value.split()[0], 0.0), 0.0] for value in texts
         ]
-        dense.embed_query.side_effect = dense.embed.side_effect
         sparse = Mock()
         sparse.metadata = {"model": "test"}
         sparse.embed.side_effect = lambda texts, _: [

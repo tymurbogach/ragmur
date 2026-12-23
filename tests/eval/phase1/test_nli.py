@@ -435,7 +435,7 @@ def test_contenedor_recibe_modelo_solo_con_variable(
 def test_candidato_viaja_al_contenedor_y_descarga_dentro(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """El candidato traduce modelo, revisión y tokenizador al contenedor.
+    """El candidato traduce modelo y revisión al contenedor.
 
     Un candidato distinto de `base` descarga dentro del contenedor desechable
     (`HF_HUB_OFFLINE=0` con caché en `/tmp/candidates`); el volumen sigue de
@@ -450,12 +450,10 @@ def test_candidato_viaja_al_contenedor_y_descarga_dentro(
     monkeypatch.setattr(skynet, "remote", falso_remote)
     monkeypatch.delenv("RAGMUR_NLI_MODEL", raising=False)
     monkeypatch.delenv("RAGMUR_NLI_REVISION", raising=False)
-    monkeypatch.setenv("RAGMUR_NLI_CANDIDATE", "C1")
+    monkeypatch.setenv("RAGMUR_NLI_CANDIDATE", "C2")
     nli.start_api("skynet-ts", "run1", "red1")
     texto = " ".join(llamadas[-1])
-    assert "NLI_MODEL=joeddav/xlm-roberta-large-xnli" in texto
-    assert "NLI_TOKENIZER=FacebookAI/xlm-roberta-large" in texto
-    assert "NLI_TOKENIZER_REVISION=c23d21b" in texto
+    assert "NLI_MODEL=MoritzLaurer/mDeBERTa-v3-base-mnli-xnli" in texto
     assert "HF_HUB_OFFLINE=0" in texto
     assert "MODEL_CACHE_DIR=/tmp/candidates" in texto
     assert "NLI_DTYPE" not in texto
@@ -710,8 +708,6 @@ def _compute_env(monkeypatch: pytest.MonkeyPatch, offline: str = "1") -> Mock:
     monkeypatch.setenv("DATABASE_URL", "postgresql+asyncpg://x:x@127.0.0.1:59999/x")
     monkeypatch.setenv("API_KEY_HMAC_SECRET", "test-only-hmac-secret")
     monkeypatch.setenv("HF_HUB_OFFLINE", offline)
-    monkeypatch.delenv("NLI_TOKENIZER", raising=False)
-    monkeypatch.delenv("NLI_TOKENIZER_REVISION", raising=False)
     monkeypatch.delenv("NLI_CANDIDATE", raising=False)
     monkeypatch.delenv("NLI_MODEL", raising=False)
     verifier = Mock()
@@ -768,25 +764,21 @@ def test_calculo_fallido_escribe_el_marcador_de_error(
     assert not out.exists()
 
 
-def test_calculo_descarga_pesos_y_tokenizador_con_red(
+def test_calculo_descarga_los_pesos_con_red(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """Con red, los pesos y el tokenizador se descargan antes de cargar."""
+    """Con red, los pesos se descargan antes de cargar."""
     import huggingface_hub
 
     from eval.phase1 import nli_compute
 
     _compute_env(monkeypatch, offline="0")
-    monkeypatch.setenv("NLI_TOKENIZER", "FacebookAI/xlm-roberta-large")
-    monkeypatch.setenv("NLI_TOKENIZER_REVISION", "c23d21b")
     descarga = Mock()
     monkeypatch.setattr(huggingface_hub, "snapshot_download", descarga)
     prepared = _prepared_compute(tmp_path)
     out = tmp_path / "salida" / "nli-out.json"
     assert nli_compute.main(["--prepared", str(prepared), "--out", str(out)]) == 0
-    assert descarga.call_count == 2
-    modelos = [llamada.kwargs["repo_id"] for llamada in descarga.call_args_list]
-    assert "FacebookAI/xlm-roberta-large" in modelos
+    descarga.assert_called_once()
     carga = json.loads(out.read_text(encoding="utf-8"))
-    assert carga["tokenizer"] == "FacebookAI/xlm-roberta-large"
+    assert carga["model"] == descarga.call_args.kwargs["repo_id"]
     assert carga["download_s"] >= 0.0
