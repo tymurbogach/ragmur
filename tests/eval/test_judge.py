@@ -65,7 +65,11 @@ def test_grade_turns_provider_errors_into_error_verdicts(
     async def fake(*_: object, **__: object) -> provider.Completion:
         raise error
 
+    async def no_sleep(_seconds: float) -> None:
+        return None
+
     monkeypatch.setattr("ragmur_answer.llm.provider.complete", fake)
+    monkeypatch.setattr("eval.judge.asyncio.sleep", no_sleep)
     grade = asyncio.run(judge.grade("q", ("a",), "b", settings=SETTINGS))
     assert grade.verdict == "error"
     assert grade.reason == type(error).__name__
