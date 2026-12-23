@@ -116,6 +116,10 @@ psql -h 127.0.0.1 -p 15433 -U ragmur -d ragmur \
 # Tamaño 7 878 kB en origen frente a 7 830 kB en copia: recarga limpia normal.
 ```
 
+> **Aviso.** Al arrancar, la API borra los originales sin fila en `documents` que tengan
+> más de una hora. Una copia de PostgreSQL más antigua que los originales no conoce los
+> documentos nuevos. Restaura una pareja de la misma fecha antes de arrancar la API.
+
 ## 5. Verificación de originales
 
 ```bash

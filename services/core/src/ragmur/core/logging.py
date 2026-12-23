@@ -56,6 +56,20 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(payload, ensure_ascii=False, default=str)
 
 
+def error_chain(exc: BaseException) -> str:
+    """Tipos de un error y de sus causas, del último al primero.
+
+    Solo salen los nombres de los tipos: el mensaje puede llevar texto de documentos,
+    parámetros de SQL o direcciones internas.
+    """
+    names: list[str] = []
+    current: BaseException | None = exc
+    while current is not None and len(names) < 5:
+        names.append(type(current).__name__)
+        current = current.__cause__
+    return " <- ".join(names)
+
+
 def configure_logging(level: str = "INFO") -> None:
     """Deja un único manejador en la raíz que escribe JSON por stdout.
 

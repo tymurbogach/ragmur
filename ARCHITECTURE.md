@@ -697,6 +697,10 @@ Un documento sin texto indexable no se repite.
 El límite por IP de autenticación (`AUTH_RATE_LIMIT_*`, 120 por minuto) cuenta solo los intentos con clave inválida.
 Cada clave válida tiene además su propio límite (`RATE_LIMIT_*`, 60 por minuto).
 
+Al arrancar, el servicio marca como `failed` los trabajos a medias y termina los borrados pendientes, cada documento por separado.
+Después borra los ficheros huérfanos con más antigüedad que `ORPHAN_MIN_AGE_SECONDS`: subidas a medias y originales cuyo identificador no está en `documents`.
+Si `documents` está vacía, no borra ningún original y lo avisa en el log.
+
 PostgreSQL determina qué documentos pueden exponerse. No existe una transacción conjunta entre PostgreSQL, Qdrant y el disco.
 El estado `indexed` solo se publica tras confirmar todos los lotes; búsqueda y verificación excluyen los demás estados.
 Un fallo parcial puede reducir temporalmente el número de resultados, pero no convierte una ingesta incompleta en un documento disponible.

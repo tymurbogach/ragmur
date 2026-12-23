@@ -3,12 +3,14 @@
 import asyncio
 import logging
 import time
+from pathlib import Path
 from uuid import UUID
 
 from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from ragmur.core.config import Settings
+from ragmur.core.logging import error_chain
 from ragmur.db.models import Document
 from ragmur.ingestion.extractors.core import ExtractionResult, Fragment
 from ragmur.ingestion.extractors.runner import extract_in_process
@@ -69,13 +71,18 @@ class IngestionCoordinator:
                 )
             except ValueError:
                 raise
-            except Exception:
+            except Exception as exc:
                 if attempt >= retries:
                     raise
                 delay = self.settings.ingestion_retry_backoff_seconds * 2**attempt
                 logger.warning(
                     "indexado fallido, se repite",
-                    extra={"document_id": str(document_id), "attempt": attempt + 1, "delay": delay},
+                    extra={
+                        "document_id": str(document_id),
+                        "attempt": attempt + 1,
+                        "delay": delay,
+                        "error": error_chain(exc),
+                    },
                 )
                 await self.sleep(delay)
         raise AssertionError("unreachable")
@@ -131,9 +138,10 @@ class IngestionCoordinator:
                     else:
                         doc.status = "failed"
                         doc.error = result.get("error", "Error de extracción")
-                except IncompleteCleanupError:
+                except IncompleteCleanupError as exc:
                     logger.warning(
-                        "limpieza de puntos pendiente", extra={"document_id": str(document_id)}
+                        "limpieza de puntos pendiente",
+                        extra={"document_id": str(document_id), "error": error_chain(exc)},
                     )
                     doc.status = "failed"
                     doc.error = "No se pudo completar la limpieza del índice"
@@ -141,14 +149,18 @@ class IngestionCoordinator:
                     raise
                 except KeyboardInterrupt:
                     raise
-                except Exception:
-                    logger.warning("fallo de extracción", extra={"document_id": str(document_id)})
+                except Exception as exc:
+                    logger.warning(
+                        "fallo de extracción",
+                        extra={"document_id": str(document_id), "error": error_chain(exc)},
+                    )
                     doc.status = "failed"
                     doc.error = "No se pudo completar la extracción"
                 await session.commit()
-        except Exception:
+        except Exception as exc:
             logger.warning(
-                "trabajo de ingesta interrumpido", extra={"document_id": str(document_id)}
+                "trabajo de ingesta interrumpido",
+                extra={"document_id": str(document_id), "error": error_chain(exc)},
             )
             if self.indexer is not None:
                 try:
@@ -176,60 +188,99 @@ class IngestionCoordinator:
     async def reconcile(self) -> None:
         """Marca trabajos interrumpidos y termina borrados antes de servir tráfico.
 
-        Cada documento se trata de forma aislada: una fila corrupta o un fallo
-        transitorio no impide reconciliar el resto ni bloquear el arranque.
+        Cada documento va en su propia sesión: una fila corrupta o un fallo transitorio
+        no impide reconciliar el resto ni bloquea el arranque.
         """
         root = self.settings.storage_dir.resolve()
         await asyncio.to_thread(root.mkdir, parents=True, exist_ok=True)
+        # Columnas sueltas y no objetos: un `rollback()` caduca los objetos de la sesión,
+        # y leerlos después exige una consulta que aquí no se puede hacer.
+        columns = select(Document.id, Document.tenant_id, Document.storage_path)
         async with self.sessions() as session:
             interrupted = (
-                await session.scalars(
-                    select(Document).where(Document.status.in_(("pending", "processing")))
-                )
+                await session.execute(columns.where(Document.status.in_(("pending", "processing"))))
             ).all()
-            for document in interrupted:
-                try:
-                    if self.indexer is not None:
-                        await self.indexer.cleanup(document.tenant_id, document.id)
-                    document.status = "failed"
-                    document.error = "La ingesta se interrumpió durante el reinicio"
-                except Exception:
-                    logger.warning(
-                        "no se pudo limpiar un trabajo interrumpido",
-                        extra={"document_id": str(document.id)},
-                    )
-                    continue
-                await session.commit()
-            deleting = (
-                await session.scalars(select(Document).where(Document.status == "deleting"))
-            ).all()
-            for document in deleting:
-                try:
-                    path = resolve_document_path(root, document.id, document.storage_path)
-                    if self.indexer is not None:
-                        await self.indexer.cleanup(document.tenant_id, document.id)
-                    await asyncio.to_thread(path.unlink, missing_ok=True)
-                    await session.execute(delete(Document).where(Document.id == document.id))
-                except Exception:
-                    logger.warning(
-                        "no se pudo completar un borrado pendiente",
-                        extra={"document_id": str(document.id)},
-                    )
-                    await session.rollback()
-                    continue
-                await session.commit()
-            referenced = set((await session.scalars(select(Document.storage_path))).all())
-        now = time.time()
-        for entry in await asyncio.to_thread(lambda: list(root.iterdir())):
+            deleting = (await session.execute(columns.where(Document.status == "deleting"))).all()
+        for document_id, tenant_id, _ in interrupted:
             try:
-                generated_name = str(UUID(entry.name)) == entry.name
-            except ValueError:
-                generated_name = entry.name.startswith(".upload-")
+                await self._fail_interrupted(tenant_id, document_id)
+            except Exception as exc:
+                logger.warning(
+                    "no se pudo limpiar un trabajo interrumpido",
+                    extra={"document_id": str(document_id), "error": error_chain(exc)},
+                )
+        for document_id, tenant_id, storage_path in deleting:
+            try:
+                await self._finish_deletion(root, tenant_id, document_id, storage_path)
+            except Exception as exc:
+                logger.warning(
+                    "no se pudo completar un borrado pendiente",
+                    extra={"document_id": str(document_id), "error": error_chain(exc)},
+                )
+        await self._remove_orphans(root)
+
+    async def _fail_interrupted(self, tenant_id: UUID, document_id: UUID) -> None:
+        """Limpia los puntos de un trabajo a medias y lo deja como fallido."""
+        if self.indexer is not None:
+            await self.indexer.cleanup(tenant_id, document_id)
+        async with self.sessions() as session:
+            await session.execute(
+                update(Document)
+                .where(Document.id == document_id, Document.tenant_id == tenant_id)
+                .values(status="failed", error="La ingesta se interrumpió durante el reinicio")
+            )
+            await session.commit()
+
+    async def _finish_deletion(
+        self, root: Path, tenant_id: UUID, document_id: UUID, storage_path: str
+    ) -> None:
+        """Termina un borrado: primero los puntos, luego el original y al final la fila."""
+        path = resolve_document_path(root, document_id, storage_path)
+        if self.indexer is not None:
+            await self.indexer.cleanup(tenant_id, document_id)
+        await asyncio.to_thread(path.unlink, missing_ok=True)
+        async with self.sessions() as session:
+            await session.execute(
+                delete(Document).where(Document.id == document_id, Document.tenant_id == tenant_id)
+            )
+            await session.commit()
+
+    async def _remove_orphans(self, root: Path) -> None:
+        """Borra temporales viejos y originales viejos cuyo documento ya no existe.
+
+        El original se reconoce por su nombre, que es el identificador del documento, y no
+        por su ruta: si la carpeta cambia de sitio, sus ficheros siguen teniendo dueño.
+        Con la base de datos vacía no se borra ningún original: es más probable una
+        restauración a medias que una carpeta llena de basura.
+        """
+        async with self.sessions() as session:
+            known = {str(item) for item in (await session.scalars(select(Document.id))).all()}
+        now = time.time()
+        kept = 0
+        for entry in await asyncio.to_thread(lambda: list(root.iterdir())):
+            temporary = entry.name.startswith(".upload-")
+            if not temporary and (not _is_document_name(entry.name) or entry.name in known):
+                continue
             if (
-                generated_name
-                and str(entry) not in referenced
-                and not entry.is_symlink()
-                and entry.is_file()
-                and now - entry.stat().st_mtime >= self.settings.orphan_min_age_seconds
+                entry.is_symlink()
+                or not entry.is_file()
+                or now - entry.stat().st_mtime < self.settings.orphan_min_age_seconds
             ):
-                await asyncio.to_thread(entry.unlink, missing_ok=True)
+                continue
+            if not temporary and not known:
+                kept += 1
+                continue
+            await asyncio.to_thread(entry.unlink, missing_ok=True)
+        if kept:
+            logger.warning(
+                "hay originales y la base de datos está vacía: no se borra ninguno",
+                extra={"files": kept},
+            )
+
+
+def _is_document_name(name: str) -> bool:
+    """Dice si el nombre de fichero es un identificador de documento."""
+    try:
+        return str(UUID(name)) == name
+    except ValueError:
+        return False
