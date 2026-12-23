@@ -67,6 +67,23 @@ async def test_answer_made_only_of_markers_skips_verification(
     assert core.bodies("/v1/verify") == []
 
 
+async def test_owner_id_has_the_same_limit_as_core(client: AsyncClient, core: FakeCore) -> None:
+    accepted = {**BODY, "owner_id": "u" * 256}
+    assert (await client.post("/v1/answer", json=accepted, headers=KEY)).status_code == 200
+    assert core.bodies("/v1/search")[0]["owner_id"] == "u" * 256
+    rejected = {**BODY, "owner_id": "u" * 257}
+    assert (await client.post("/v1/answer", json=rejected, headers=KEY)).status_code == 422
+
+
+@pytest.mark.parametrize(("path", "status"), [("/nope", 404), ("/v1/answer", 405)])
+async def test_routing_errors_use_the_error_format(
+    client: AsyncClient, path: str, status: int
+) -> None:
+    response = await client.get(path)
+    assert response.status_code == status
+    assert response.json()["code"] == f"http_{status}"
+
+
 async def test_missing_api_key_is_401_and_calls_nothing(
     client: AsyncClient, core: FakeCore
 ) -> None:

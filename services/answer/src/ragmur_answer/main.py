@@ -5,9 +5,10 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from ragmur_answer.api.deps import Resources
@@ -57,6 +58,7 @@ def create_app() -> FastAPI:
     app.add_middleware(BodyLimit)
     app.include_router(router)
 
+    # La clase de Starlette, no la de FastAPI: cubre también los 404 y 405 del enrutador.
     @app.exception_handler(HTTPException)
     async def http_error(_: Request, exc: HTTPException) -> JSONResponse:
         return JSONResponse(

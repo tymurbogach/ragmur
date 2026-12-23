@@ -7,7 +7,9 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-OWNER_ID_MAX_LENGTH = 128
+# El mismo límite que `core` (ARCHITECTURE.md): con otro menor, un usuario final podría
+# subir documentos y no preguntar por ellos.
+OWNER_ID_MAX_LENGTH = 256
 
 
 class AnswerRequest(BaseModel):
