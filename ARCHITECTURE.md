@@ -101,7 +101,7 @@ Las operaciones de búsqueda, indexado, lectura y borrado conservan el tenant ob
 
 ### Modelo local del despliegue
 
-El overlay `docker-compose.llm.yml` añade el servicio `ollama` (modelo `gemma3:12b`, `DECISIONS.md` §3.100). Solo `answer` lo usa, por la red del proyecto (`http://ollama:11434`); no publica puertos. `core` no lo conoce y funciona sin él.
+El overlay `docker-compose.llm.yml` añade el servicio `ollama` (modelo `gemma4:12b-it-qat`, `DECISIONS.md` §3.105). Solo `answer` lo usa, por la red del proyecto (`http://ollama:11434`); no publica puertos. `core` no lo conoce y funciona sin él.
 
 ### `llm/` — puerta única al LLM (fase 2, servicio `answer`)
 

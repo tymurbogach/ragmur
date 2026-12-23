@@ -14,7 +14,7 @@ Revisado el 2026-12-23. El trabajo en curso está en [`TASKS.md`](TASKS.md).
 |---|---|
 | 0. Esqueleto | Cerrada |
 | 1. Buscador | Cerrada el 2026-11-21; su mejora, el 2026-12-13, con dos límites documentados (`DECISIONS.md` §3.70) |
-| 2. El que responde | Construida y desplegada. Falta el examen grande de `TASKS.md` para darla por cerrada |
+| 2. El que responde | Construida, desplegada y con el examen grande aprobado (`DECISIONS.md` §3.105) |
 | 3. Escaneados y fotos | Sin empezar. Solo se abre si aparece un documento que lo pida |
 
 Las casillas de este documento son trabajo que se hizo o que se hará. Lo descartado y lo aparcado va en listas aparte, sin casilla.
@@ -403,7 +403,7 @@ cabecera de sesión. El banco usa modelo local fijo; Go solo para humo puntual.
 - XQuAD-es completo con EM y F1: sustituido. Hecho: piloto de 100 preguntas `dev` (G04) y comparación de 4 modelos sobre 100 preguntas `dev` (`eval/results/answer-compare-2026-12-07.md`). Falta: la mitad `dev` completa (G05a). Sin prioridad: el acierto se mide ya con 1.500 preguntas de MLQA por idioma (`eval/results/f-2026-12-17/before.json`)
 - [x] NoMIRACL-es: mide abstención, no EM (ciclo U, `eval/results/u-2026-12-16/informe.md`; en inglés también, `eval/results/f-2026-12-17/before.json`)
 - SciFact como lector NLI sobre etiquetas humanas: descartado, ninguna decisión pendiente depende de esta cifra
-- [x] Modelo local fijado (LM Studio u Ollama en la 5080): primero `qwen3.5:4b` (`DECISIONS.md` §3.55) y desde el 2026-12-22 `gemma3:12b` (§3.100)
+- [x] Modelo local fijado (LM Studio u Ollama en la 5080): primero `qwen3.5:4b` (`DECISIONS.md` §3.55) y desde el 2026-12-22 `gemma3:12b` (§3.100); desde el 2026-12-23, `gemma4:12b-it-qat` (§3.105)
 
 ### 2.1c Configuración por tenant y operación
 
@@ -459,8 +459,8 @@ Descartado con esa medida:
 
 - [x] Cifra del router medida y publicada: no se adopta (§3.73). `/query` no existe, así que no hay subconjunto difícil ni comparación con `/search`
 - [x] Cifra de acuerdo NLI vs LLM documentada (ciclo H, §3.72)
-- [ ] Examen grande con preguntas difíciles sobre los documentos de Tymur, con la nota fijada antes (`TASKS.md`)
-- [ ] README actualizado con el resultado de ese examen
+- [x] Examen grande con preguntas difíciles sobre los documentos de Tymur, con la nota fijada antes: pasa las cuatro puertas (§3.105)
+- [x] README actualizado con el resultado de ese examen
 
 **Nota.** El conjunto de 1.7 incluye aciertos, fallos y negativas.
 El acuerdo entre verificadores no sustituye la comparación con etiquetas humanas: ambos pueden coincidir en un error.

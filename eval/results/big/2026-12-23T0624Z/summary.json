@@ -1,0 +1,156 @@
+{
+  "run": "2026-12-23T0624Z",
+  "label": "gemma4",
+  "side": "main",
+  "commit": "6bbd25d",
+  "questions_sha256": "ec01ba2bf2e6508d00d732edbbb33d0ef5bd63a6438726a74d80eec346583191",
+  "deployment": {
+    "ragmur_deploy-answer-1": {
+      "LLM_MODEL": "ollama_chat/gemma4:12b-it-qat",
+      "LLM_THINK": "false",
+      "LLM_VERIFIER_MODEL": "(default)",
+      "LLM_FALLBACK_MODEL": "(default)",
+      "ANSWER_TOP_K": "(default)",
+      "ANSWER_SEARCH_CANDIDATES": "100",
+      "ANSWER_CONTEXT_CHARS": "(default)",
+      "ANSWER_VERIFIER": "(default)",
+      "ANSWER_UNSUPPORTED_POLICY": "(default)",
+      "ANSWER_WEAK_EVIDENCE_SCORE": "(default)",
+      "ANSWER_DOUBT_MODEL": "ollama_chat/gemma4:12b-it-qat",
+      "ANSWER_DOUBT_SIGNAL": "blind",
+      "ANSWER_REFUSAL_DETECTOR": "true"
+    },
+    "ragmur_deploy-api-1": {
+      "EMBEDDING_MODEL": "(default)",
+      "RERANKER_MODEL": "(default)",
+      "CHUNK_SIZE": "(default)",
+      "CHUNK_OVERLAP": "(default)",
+      "NLI_MODEL": "/app/models/verifiers/es-b1-epoch1",
+      "NLI_DTYPE": "float16",
+      "NLI_EN_MODEL": "(default)",
+      "VERIFY_SUPPORTED_THRESHOLD": "(default)",
+      "VERIFY_WEAK_THRESHOLD": "(default)",
+      "VERIFY_CONTRADICTION_THRESHOLD": "(default)"
+    }
+  },
+  "summary": {
+    "unscored": 0,
+    "para": {
+      "good": {
+        "hits": 175,
+        "total": 193,
+        "percent": 90.7,
+        "low": 86.4,
+        "high": 95.7
+      },
+      "partial": {
+        "hits": 3,
+        "total": 193,
+        "percent": 1.6,
+        "low": 0.0,
+        "high": 2.9
+      },
+      "refused": {
+        "hits": 11,
+        "total": 193,
+        "percent": 5.7,
+        "low": 1.7,
+        "high": 10.4
+      },
+      "silent_false": {
+        "hits": 2,
+        "total": 193,
+        "percent": 1.0,
+        "low": 0.0,
+        "high": 2.7
+      },
+      "program_right": {
+        "hits": 162,
+        "total": 193,
+        "percent": 83.9,
+        "low": 78.8,
+        "high": 89.9
+      },
+      "all_docs_found": {
+        "hits": 191,
+        "total": 193,
+        "percent": 99.0,
+        "low": 97.5,
+        "high": 100.0
+      }
+    },
+    "multi": {
+      "good": {
+        "hits": 9,
+        "total": 19,
+        "percent": 47.4,
+        "low": 25.0,
+        "high": 76.9
+      },
+      "partial": {
+        "hits": 6,
+        "total": 19,
+        "percent": 31.6,
+        "low": 16.7,
+        "high": 53.8
+      },
+      "refused": {
+        "hits": 3,
+        "total": 19,
+        "percent": 15.8,
+        "low": 0.0,
+        "high": 22.2
+      },
+      "silent_false": {
+        "hits": 0,
+        "total": 19,
+        "percent": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "program_right": {
+        "hits": 6,
+        "total": 19,
+        "percent": 31.6,
+        "low": 23.5,
+        "high": 44.4
+      },
+      "all_docs_found": {
+        "hits": 11,
+        "total": 19,
+        "percent": 57.9,
+        "low": 41.7,
+        "high": 73.3
+      }
+    },
+    "absent": {
+      "good": {
+        "hits": 60,
+        "total": 64,
+        "percent": 93.8,
+        "low": 89.6,
+        "high": 100.0
+      },
+      "silent_false": {
+        "hits": 1,
+        "total": 64,
+        "percent": 1.6,
+        "low": 0.0,
+        "high": 5.1
+      }
+    },
+    "all_silent_false": {
+      "hits": 3,
+      "total": 276,
+      "percent": 1.1,
+      "low": 0.0,
+      "high": 2.4
+    }
+  },
+  "gates": {
+    "para: aciertos": true,
+    "para: se niega teniendo la respuesta": true,
+    "para: falso sin aviso": true,
+    "absent: falso sin aviso": true
+  }
+}

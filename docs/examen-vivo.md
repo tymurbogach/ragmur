@@ -100,7 +100,7 @@ uv run python -m eval.own_replay score --set lists    # cifras en eval/results/o
 uv run python -m eval.own_replay check-lines --set lists    # sin GPU: respuestas que whole_lines saca
 ```
 
-Aviso: descarga el modelo de producción antes de generar (`ollama stop`). Dos copias de `gemma3:12b` no caben en la GPU.
+Aviso: descarga el modelo de producción antes de generar (`ollama stop`). Dos copias del redactor no caben en la GPU.
 
 Compara brazos de la misma sesión de GPU. Para una sesión nueva, pasa `--run` con una etiqueta (por ejemplo `--run i12`) a `generate` y a `score`; así no se mezclan con las respuestas de otra sesión.
 
@@ -141,6 +141,7 @@ uv run python -m eval.big_exam score FECHA1 FECHA2     # puertas y cifras
 
 - `export` no dice de qué redactor es cada respuesta. Cada una la juzga un modelo que no escribió la pregunta (`author`).
 - El juez deja sus notas en `big-exam/judge/verdicts.json`: `{"0": "correct", "1": "partial", "2": "incorrect"}`. En `absent`, decir que el dato no está cuenta como `correct`.
+- Resultado del 2026-12-23: pasan las cuatro puertas (`DECISIONS.md` §3.105).
 - `run --open-reserve` usa la reserva. Se abre una vez, para confirmar un arreglo.
 - Preguntas, respuestas y notas viven en `~/.local/share/ragmur/big-exam/`. A Git solo van cifras, en `eval/results/big/`.
 

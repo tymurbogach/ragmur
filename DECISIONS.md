@@ -1522,3 +1522,36 @@ Las puertas 1 a 3 pasan: nadie empeora, el contrato se cumple y la media sube 2,
 - 211 de las 394 son de Claude, porque Codex agotó su cupo. A esas no las juzga Claude.
 - Solo hay 24 de varios documentos.
 - Los documentos del portfolio no tienen original. Se comprobó con el texto de la web, que puede no ser igual que el indexado.
+
+### 3.105 El examen grande pasa: se para de afinar y se queda `gemma4:12b-it-qat` (2026-12-23)
+
+**Resultado** de las 276 preguntas en Skynet (RTX 5080), los dos redactores seguidos y con el commit 6bbd25d. Nota del juez ciego sobre la respuesta final; entre paréntesis, el intervalo del 95 %.
+
+| | Límite | `gemma3:12b` | `gemma4:12b-it-qat` |
+|---|---|---|---|
+| `para`: correctas | ≥ 85 % | 87,6 % (83,7 a 93,3) | 90,7 % (86,4 a 95,7) |
+| `para`: se niega teniendo la respuesta | ≤ 10 % | 5,2 % (1,5 a 8,8) | 5,7 % (1,7 a 10,4) |
+| `para`: falso sin aviso | ≤ 5 % | 1,0 % (0,0 a 2,3) | 1,0 % (0,0 a 2,7) |
+| `absent`: falso sin aviso | ≤ 10 % | 3,1 % (0,0 a 6,7) | 1,6 % (0,0 a 5,1) |
+| `multi`: correctas (sin puerta) | | 7 de 19 | 9 de 19 |
+| Segundos por respuesta, p50 y p95 | | 3,41 y 4,09 | 2,10 y 3,25 |
+
+**Decisión, según la regla escrita antes:** pasan las cuatro puertas, así que se para de afinar. `gemma3:12b` no gana en nada (aciertos de `para`: 2 casos frente a 8, p = 0,11), así que se queda `gemma4:12b-it-qat`. La diferencia entre los dos no está demostrada.
+
+**Comprobaciones:**
+- Un segundo juez de la otra familia repitió las 424 notas: coincide en 403. Con la nota más dura de los dos, las cuatro puertas siguen pasando.
+- Sin contar los avisos, `gemma4:12b-it-qat` da algo falso en 4 de 193 `para` y en 4 de 64 `absent`. También así pasaría.
+- La búsqueda trajo el documento correcto en 191 de 193 `para`, y todos los documentos en 11 de 19 `multi`.
+- Antes de preguntar, un modelo buscó el dato de las 64 `absent` en sus 10 mejores fragmentos: no estaba en ninguna. El mismo control detectó 8 de 8 respuestas presentes.
+
+**Lo que el examen destapa:** 80 de las 175 respuestas buenas de `para` salen con aviso (46 %), igual con los dos redactores. El examen no guarda qué señal avisó. Un aviso tan frecuente pierde valor. Queda aparcado en `TASKS.md`.
+
+**Límites:**
+- Las preguntas las escribieron modelos leyendo los documentos. Las de Tymur pueden ser más vagas.
+- El extremo bajo de los intervalos de `gemma3:12b` y el alto de las negativas de `gemma4:12b-it-qat` cruzan el límite por poco.
+
+**Listón de duda en inglés:** `ANSWER_DOUBT_THRESHOLD_EN=0.9999972584845727`, con la regla de §3.82 y el método del ciclo B (`panel.calibrate`). En NoMIRACL-en `dev`, el mismo conjunto con el que se elige, quedan sin aviso el 28,9 % de las trampas con un 10,9 % de falsas alarmas. `gemma3:12b` da 34,1 % y 11,4 %. No se confirmó en otro conjunto.
+
+**Fallo encontrado al desplegar:** las dos imágenes no se podían construir desde que existe `clients/mcp`, porque los Dockerfiles no copiaban su manifiesto. Se arregla y lo vigila `tests/deploy/test_dockerfiles.py`.
+
+**Construir para Skynet:** el Docker de Windows no resuelve credenciales por SSH. `docker -H ssh://skynet-ts build` desde el portátil sí funciona, porque usa las credenciales locales. Sustituye el rodeo del runbook de copiar la imagen entera.

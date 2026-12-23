@@ -1,0 +1,15 @@
+{
+  "before": "2026-12-23T0559Z",
+  "para_good": {
+    "cases": 193,
+    "only_before": 2,
+    "only_after": 8,
+    "p": 0.1094
+  },
+  "silent_false": {
+    "cases": 276,
+    "only_before": 3,
+    "only_after": 2,
+    "p": 1.0
+  }
+}

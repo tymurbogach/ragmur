@@ -235,7 +235,11 @@ docker compose -p ragmur-skyrestore-20261113 -f "$AISLADO_YML" down
 Docker Desktop en Windows resuelve credenciales con `docker-credential-desktop`,
 que falla en sesiones SSH («no existe una sesión de inicio»). El fallo
 persiste aunque se apunte `DOCKER_CONFIG` a una config vacía: `build` y `pull`
-no funcionan por SSH. Procedimiento aplicado el 2026-11-19:
+no funcionan por SSH.
+
+Desde el 2026-12-23 basta con construir desde el portátil contra el Docker de
+Skynet: `docker -H ssh://skynet-ts build ...`. Usa las credenciales locales y no
+copia la imagen (`DECISIONS.md` §3.105). Procedimiento antiguo, del 2026-11-19:
 
 1. Construir en el ThinkPad con el mismo árbol (`docker build
    -t ragmur_deploy-api:latest --build-arg INSTALL_CUDA=true`).
