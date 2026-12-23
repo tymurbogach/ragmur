@@ -14,7 +14,7 @@ Dejar de afinar Ragmur a ciegas: un último examen grande, con la nota fijada an
 
 - **El refinado está cerrado.** El examen grande pasó sus cuatro puertas con los dos redactores (§3.105). Ahora toca usar Ragmur a diario.
 - Ragmur es el RAG personal de Tymur, sin planes de producción.
-- **En Skynet** corre el código del commit 6bbd25d con `gemma4:12b-it-qat` como redactor. Vuelta atrás: imágenes `:pre-big`, `.env.answer.pre-big` y `ragmur-code-pre-big.tgz`.
+- **En Skynet** corre el código del commit 6bbd25d con `gemma4:12b-it-qat` como redactor. Vuelta atrás: imágenes `:pre-big`, `.env.answer.pre-big` y `ragmur-code-pre-big.tgz`. No incluye copia de los datos; el esquema de la base no cambió.
 - `main` no está subido a GitHub: su CI no ha corrido con estos commits.
 
 ## Hecho
@@ -72,7 +72,7 @@ Nada de esto se empieza sin una razón nueva.
 ## Límites conocidos
 
 - Restaurar una copia de PostgreSQL más antigua que los originales borra los originales nuevos al arrancar. El aviso está en el runbook.
-- Las preguntas que juntan datos de varios documentos fallan a menudo: 9 de 19 bien, y ninguna de las malas salió sin aviso (§3.105).
+- Las preguntas que juntan datos de varios documentos fallan a menudo: entre 6 y 9 de 19 bien, según el juez. Ninguna falsa salió sin aviso; una incompleta, sí (§3.105).
 - Una respuesta de más de 20 frases sale sin verificar. No pasó en las 243 respuestas de los exámenes propios.
 - 120 claves malas por minuto desde una IP bloquean también las claves buenas de esa IP.
 

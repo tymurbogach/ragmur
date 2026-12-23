@@ -12,7 +12,7 @@ Actualizado el 2026-12-23. Ragmur es el RAG personal de Tymur: sin despliegue p�
 - `core` y `answer` funcionan en Skynet (RTX 5080). `answer` redacta con `gemma4:12b-it-qat` en Ollama (`DECISIONS.md` §3.105), verifica cada frase con el verificador NLI reentrenado en español (B1) y avisa cuando la base es débil (`DECISIONS.md` §3.89).
 - Se usa desde la pantalla local (`deploy/ui/open.sh`) o desde Claude Code, OpenCode y T3 Code con el servidor MCP (`docs/mcp.md`).
 - El tenant de Tymur guarda sus propios datos: CV, perfil, homelab y proyectos. El tenant `test` sirve al examen vivo, que mide Ragmur con preguntas de respuesta conocida (`docs/examen-vivo.md`).
-- **Examen grande** (276 preguntas sobre los documentos de Tymur, respuesta final corregida por un juez ciego, RTX 5080): 90,7 % de aciertos en preguntas de un dato, 1,0 % de respuestas falsas sin aviso y 2,1 s de mediana. Con datos repartidos en varios documentos falla más: 9 de 19 (`DECISIONS.md` §3.105).
+- **Examen grande** (276 preguntas sobre los documentos de Tymur, respuesta final corregida por un juez ciego, RTX 5080): en preguntas de un dato, 90,7 % de aciertos y 1,0 % de respuestas falsas sin aviso, pero el 46 % de las buenas también lleva aviso. Mediana de 2,1 s. Con datos repartidos en varios documentos falla más: entre 6 y 9 de 19 según el juez (`DECISIONS.md` §3.105).
 - Las cifras de recuperación de la fase 1 están medidas con `eval/` sobre 35 documentos y 27 consultas; las de punta a punta, en `eval/results/` y en `DECISIONS.md`.
 
 El proyecto incluye FastAPI, servicios Docker, migraciones, `/health` y `/ready`, linting, tipos y CI.

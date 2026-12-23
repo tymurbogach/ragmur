@@ -1539,7 +1539,8 @@ Las puertas 1 a 3 pasan: nadie empeora, el contrato se cumple y la media sube 2,
 **Decisión, según la regla escrita antes:** pasan las cuatro puertas, así que se para de afinar. `gemma3:12b` no gana en nada (aciertos de `para`: 2 casos frente a 8, p = 0,11), así que se queda `gemma4:12b-it-qat`. La diferencia entre los dos no está demostrada.
 
 **Comprobaciones:**
-- Un segundo juez de la otra familia repitió las 424 notas: coincide en 403. Con la nota más dura de los dos, las cuatro puertas siguen pasando.
+- Juzgaron `gemini-2.5-flash` (218 respuestas a preguntas de Claude) y `claude-opus-5-6` (206, al resto). Después se cruzaron: coinciden en 403 de 424. Con la nota más dura de los dos, las cuatro puertas siguen pasando.
+- En `multi`, el segundo juez da 6 de 19 a `gemma4:12b-it-qat`, no 9. Ninguna falsa salió sin aviso; una incompleta, sí.
 - Sin contar los avisos, `gemma4:12b-it-qat` da algo falso en 4 de 193 `para` y en 4 de 64 `absent`. También así pasaría.
 - La búsqueda trajo el documento correcto en 191 de 193 `para`, y todos los documentos en 11 de 19 `multi`.
 - Antes de preguntar, un modelo buscó el dato de las 64 `absent` en sus 10 mejores fragmentos: no estaba en ninguna. El mismo control detectó 8 de 8 respuestas presentes.
@@ -1549,6 +1550,8 @@ Las puertas 1 a 3 pasan: nadie empeora, el contrato se cumple y la media sube 2,
 **Límites:**
 - Las preguntas las escribieron modelos leyendo los documentos. Las de Tymur pueden ser más vagas.
 - El extremo bajo de los intervalos de `gemma3:12b` y el alto de las negativas de `gemma4:12b-it-qat` cruzan el límite por poco.
+
+- La comprobación de las `absent` envió a Claude los fragmentos tapados. Uno era de un documento de red, así que ya no es exacto que esos dos «no salieron del portátil» (§3.104). A Codex y Gemini no se les envió ningún fragmento de esos documentos.
 
 **Listón de duda en inglés:** `ANSWER_DOUBT_THRESHOLD_EN=0.9999972584845727`, con la regla de §3.82 y el método del ciclo B (`panel.calibrate`). En NoMIRACL-en `dev`, el mismo conjunto con el que se elige, quedan sin aviso el 28,9 % de las trampas con un 10,9 % de falsas alarmas. `gemma3:12b` da 34,1 % y 11,4 %. No se confirmó en otro conjunto.
 
