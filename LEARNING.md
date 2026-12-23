@@ -90,3 +90,6 @@ conversación en que salió.
 - Solape entre fragmentos — Cada fragmento repite el final del anterior para no partir una idea; en una lista de filas largas, ese trozo repetido es la cola de una fila sin su nombre, y el redactor la pega a la fila siguiente — eval/whole_lines.py
 - Examen construido por programa — Datos inventados con la respuesta conocida y muchos casos del fallo que se busca; mide un arreglo que un examen real, con uno o dos casos de ese fallo, no puede mostrar — eval/row_exam.py
 - Cambio temporal con `mock.patch.object` — Sustituye una función de otro módulo solo dentro de un bloque `with` y la devuelve al salir, aunque haya un error; así `eval/` prueba otro troceado sin tocar `core` — eval/whole_lines.py
+- rollback() caduca los objetos — Al deshacer una transacción, SQLAlchemy olvida los datos de todos los objetos de esa sesión; leerlos después lanza otra consulta, que en código asíncrono falla — services/core/src/ragmur/ingestion/pipeline.py
+- __cause__ (cadena de errores) — `raise A from B` guarda en A el error original B; así el log puede decir qué falló de verdad sin copiar el mensaje — services/core/src/ragmur/core/logging.py
+- Simulacro que miente — Un test con un servidor falso solo vale si el falso responde igual que el real; el nuestro devolvía 202 y el real 200, y el fallo pasó oculto — tests/deploy/test_upload_folder.py
