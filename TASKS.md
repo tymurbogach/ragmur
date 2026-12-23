@@ -89,7 +89,7 @@ Nada de esto se empieza sin una razón nueva.
 **Skynet y Docker**
 - No se toca Skynet mientras Tymur juega. Antes de usar la GPU se comprueba con `nvidia-smi`.
 - Antes de cada despliegue se guarda una vuelta atrás. Las pruebas crean y borran solo recursos `ragmur-p1-<run_id>-*`.
-- En el portátil no se enciende Docker: al arrancar pone en marcha JobPilot, que entra en portales de empleo. Si ya está encendido, solo se usan contenedores desechables propios.
+- En el portátil se puede usar Docker para las pruebas (Tymur, 2026-12-23). Los contenedores de prueba son desechables y se borran al terminar.
 
 **Git**
 - Un commit por tarea verificada, sin atribuirlo a una IA. Subir a GitHub exige el visto bueno de Tymur.

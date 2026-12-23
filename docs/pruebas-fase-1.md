@@ -274,9 +274,9 @@ nunca etiqueta ni decide la aceptación.
 
 ## Reglas que no se rompen
 
-- El Docker del portátil está prohibido: todo sale con
-  `DOCKER_HOST=unix:///nonexistent`. Skynet solo crea recursos
-  `ragmur-p1-<run_id>-*`.
+- Estas etapas no usan el Docker del portátil: salen con
+  `DOCKER_HOST=unix:///nonexistent` para que todo corra en Skynet, que solo crea
+  recursos `ragmur-p1-<run_id>-*`. Para otras pruebas, el Docker del portátil sí se puede usar.
 - El `quick` nunca llama a `opencode`. El `full` sí, una vez, con plazo, y
   el runner no depende de su éxito.
 - Los sellados (conjuntos reservados de evaluación) no se descargan ni se
