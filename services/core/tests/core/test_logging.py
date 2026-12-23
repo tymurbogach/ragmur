@@ -2,7 +2,7 @@
 
 import logging
 
-from ragmur.core.logging import AccessQueryFilter, JsonFormatter
+from ragmur.core.logging import AccessQueryFilter, JsonFormatter, error_chain
 
 
 def test_access_log_omits_query() -> None:
@@ -19,3 +19,13 @@ def test_access_log_omits_query() -> None:
     rendered = JsonFormatter().format(record)
     assert "/v1/documents" in rendered
     assert "private" not in rendered and "owner_id" not in rendered
+
+
+def test_error_chain_names_the_causes_without_their_messages() -> None:
+    try:
+        try:
+            raise ConnectionError("http://qdrant:6333 private")
+        except ConnectionError as exc:
+            raise RuntimeError("private") from exc
+    except RuntimeError as exc:
+        assert error_chain(exc) == "RuntimeError <- ConnectionError"

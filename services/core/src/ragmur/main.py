@@ -20,7 +20,7 @@ from ragmur.api.routes import documents, health, search, verify
 from ragmur.api.timing import RequestTimingMiddleware
 from ragmur.api.upload_limit import UploadLimitMiddleware
 from ragmur.core.config import get_settings
-from ragmur.core.logging import configure_logging
+from ragmur.core.logging import configure_logging, error_chain
 from ragmur.db.session import (
     acquire_database_lock,
     create_engine,
@@ -127,6 +127,16 @@ def create_app() -> FastAPI:
                 status_code=422,
                 content={"code": "invalid_request", "detail": "Invalid request"},
             )
+        if exc.status_code == 503 and exc.__cause__ is not None:
+            # El cliente recibe un mensaje genérico: sin esta línea nadie sabría qué falló.
+            logger.warning(
+                "petición no atendida",
+                extra={
+                    "path": request.url.path,
+                    "detail": exc.detail,
+                    "error": error_chain(exc.__cause__),
+                },
+            )
         return JSONResponse(
             status_code=exc.status_code,
             content={"code": f"http_{exc.status_code}", "detail": exc.detail},
@@ -138,7 +148,10 @@ def create_app() -> FastAPI:
     @app.exception_handler(SQLAlchemyError)
     async def database_error(request: Request, exc: Exception) -> JSONResponse:
         """Oculta parámetros y excepciones del controlador de base de datos."""
-        logger.warning("dependencia inaccesible")
+        logger.warning(
+            "dependencia inaccesible",
+            extra={"path": request.url.path, "error": error_chain(exc)},
+        )
         return JSONResponse(
             status_code=503, content={"code": "http_503", "detail": "Service unavailable"}
         )
