@@ -17,6 +17,7 @@ COPY --from=ghcr.io/astral-sh/uv:0.13.8@sha256:5cc1805e2426484abca4ad46ea783bab2
 COPY pyproject.toml uv.lock ./
 COPY services/core/pyproject.toml ./services/core/pyproject.toml
 COPY services/answer/pyproject.toml ./services/answer/pyproject.toml
+COPY clients/mcp/pyproject.toml ./clients/mcp/pyproject.toml
 COPY services/answer/src ./services/answer/src
 
 RUN uv sync --locked --no-dev --package ragmur-answer
